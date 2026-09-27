@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "addenda"
+version = "0.1.0"
+description = "MIMIC-IV radiology addenda: prioritizing reports for quality review"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.2",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pre-commit>=4.0",
+    "nbstripout>=0.8",
+    "pytest>=8.0",
+    "jupyterlab>=4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

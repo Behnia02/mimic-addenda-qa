@@ -1,0 +1,9 @@
+# Strip ALL notebook outputs from what git stores.
+# Your local .ipynb keeps its outputs; only the committed version is clean.
+# Requires `python tools/setup_dev.py` once per clone (registers the filter).
+# tools/guard.py blocks the commit if the filter is missing or bypassed.
+*.ipynb filter=nbstripout
+*.ipynb diff=ipynb
+
+# Consistent line endings across Windows / macOS
+* text=auto

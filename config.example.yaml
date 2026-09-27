@@ -1,0 +1,15 @@
+# Copy this file to `config.yaml` (gitignored) and set YOUR local paths.
+# Keep MIMIC data OUTSIDE this repository folder.
+#
+# Windows example:  C:/Users/ben/mimic/mimic-iv-note/2.2
+# macOS example:    /Users/ben/mimic/mimic-iv-note/2.2
+
+paths:
+  # PhysioNet download of MIMIC-IV-Note v2.2 (contains note/radiology.csv.gz, note/radiology_detail.csv.gz)
+  mimic_note: "/path/to/mimic-iv-note/2.2"
+  # Optional: MIMIC-IV v2.2 structured data (hosp/, icu/)
+  mimic_iv: "/path/to/mimiciv/2.2"
+  # Local cache for intermediate files (links, cleaned text, features). Also outside the repo.
+  processed: "/path/to/mimic-addenda-processed"
+
+seed: 42

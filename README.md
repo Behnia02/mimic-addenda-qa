@@ -1,0 +1,98 @@
+# MIMIC-IV Radiology Addenda — AI-Assisted Prioritization for Quality Review
+
+Master's thesis (Nova SBE, AI in Healthcare). Research question: can the language and exam context of an
+original MIMIC-IV radiology report prioritize reports for quality review better than random selection
+under a fixed review budget, using linked addenda as the outcome?
+
+> **Data rule:** MIMIC data never leaves your laptop. GitHub holds code and aggregate results only.
+> This is required by the PhysioNet Data Use Agreement.
+
+---
+
+## Setup (once per person)
+
+**Prerequisites:** your own PhysioNet credentialed access to MIMIC-IV-Note v2.2, plus Git and Python ≥ 3.10.
+
+```bash
+git clone <repo-url>
+cd mimic-addenda-qa
+python -m venv .venv
+# Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
+python tools/setup_dev.py
+```
+
+Then open `config.yaml` (created for you, never committed) and set your local paths.
+**Data must live outside the repo folder**; the config loader refuses paths inside it.
+
+`setup_dev.py` does four things:
+
+1. installs the project and dev tools
+2. registers the **nbstripout** git filter
+3. installs the **pre-commit leak guard**
+4. creates `config.yaml`
+
+If you skip it, the guard will block your first notebook commit and tell you to run it.
+
+---
+
+## How the protection works
+
+| Layer | What it does |
+|---|---|
+| Data outside the repo | Raw and processed MIMIC files are in folders git never sees (`config.yaml`) |
+| `.gitignore` | Ignores data/model formats and folders, in case something lands inside the repo |
+| nbstripout filter | Removes notebook outputs **from what git stores**. **Your local notebook keeps its outputs.** |
+| Leak guard (`tools/guard.py`, pre-commit) | Checks the staged version of every file and blocks the commit on: data/model files, files > 1 MB, notebooks with outputs, report section headers, MIMIC de-id placeholders (`Dr. ___`), note IDs, long free-text cells in `results/` |
+| GitHub Action | Re-runs the guard on every push/PR as a safety net |
+
+**False positive?** For example, a parser that has to contain a section header string: add `guard:allow`
+on that line (or in that notebook cell) and say why in the commit message.
+
+**Never** use `git commit --no-verify`. If the guard blocks something you think is fine, ask the team first.
+
+---
+
+## Working rules
+
+1. **Notebooks:** explore freely with full outputs locally. Teammates see the same outputs by pulling and
+   re-running, because the pipeline is deterministic.
+2. **Sharing results:** write them to `results/` (metrics JSON, aggregate CSV tables, figures) and commit those.
+   Aggregates only; never text, never row-level data.
+3. **Figures:** no plots that render report text (e.g. word clouds from raw snippets, text examples in plots).
+4. **Discussing a case:** share the `note_id` in chat or a PR comment (not in a committed file). Everyone looks
+   it up in their own local copy.
+5. **AI tools:** never paste MIMIC text into ChatGPT, Claude, or other online LLM services (PhysioNet
+   responsible-use policy). Be careful with coding assistants while notebook outputs with report text are visible.
+6. **Models:** trained models/vectorizers stay local (`models/` is ignored); they can memorize report text.
+7. **Small counts:** avoid reporting very small cell counts in tables.
+
+### If something leaks anyway
+
+Stop, don't push more commits, and tell the team immediately. A pushed file stays in git history; removing it
+requires a history rewrite (`git filter-repo`) and every clone must be re-cloned.
+
+---
+
+## Repository layout
+
+```
+mimic-addenda-qa/
+├── config.example.yaml      # template; your config.yaml is gitignored
+├── src/addenda/             # reusable code (config loader, later: links, features, models)
+├── scripts/                 # pipeline entry points (01_build_links.py, ...)
+├── notebooks/exploration/   # outputs stripped on commit, kept locally
+├── results/
+│   ├── metrics/             # JSON metrics per experiment
+│   ├── tables/              # aggregate CSV tables only
+│   └── figures/             # PNG/SVG figures
+├── tests/                   # tests on synthetic data only
+└── tools/                   # setup_dev.py, guard.py
+```
+
+Loading paths in code:
+
+```python
+from addenda.config import load_config
+cfg = load_config()
+radiology = cfg.mimic_note / "note" / "radiology.csv.gz"
+```

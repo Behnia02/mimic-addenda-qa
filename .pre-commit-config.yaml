@@ -1,0 +1,19 @@
+# Installed by `python tools/setup_dev.py`. Runs on every `git commit`.
+# Do NOT bypass with `git commit --no-verify` — CI re-runs the same checks.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: mimic-leak-guard
+        name: MIMIC leak guard (data files, notebook outputs, report text)
+        entry: python tools/guard.py
+        language: system
+        types: [file]
+      

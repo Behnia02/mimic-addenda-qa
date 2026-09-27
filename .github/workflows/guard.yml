@@ -1,0 +1,22 @@
+# Server-side safety net: re-runs the leak guard on every push / PR,
+# in case someone skipped the local hooks. Uses no MIMIC data.
+name: leak-guard
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run leak guard on all tracked files
+        run: git ls-files -z | xargs -0 python tools/guard.py
+      - name: Run tests
+        run: |
+          pip install pytest pyyaml pandas
+          pytest -q

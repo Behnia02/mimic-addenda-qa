@@ -1,0 +1,68 @@
+# ------------------------------------------------------------------
+# MIMIC DATA — must NEVER be committed (PhysioNet DUA)
+# Keep raw data OUTSIDE the repo (see config.example.yaml).
+# These rules are a second line of defence if someone puts it inside.
+# ------------------------------------------------------------------
+data/
+raw/
+processed/
+interim/
+mimic*/
+physionet*/
+
+# Data / serialized formats (aggregate tables in results/ are allowed
+# via explicit exceptions below)
+*.csv
+*.csv.gz
+*.tsv
+*.gz
+*.zip
+*.parquet
+*.feather
+*.arrow
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.db
+*.sqlite
+*.duckdb
+*.xlsx
+
+# Trained models can memorize report text — never commit them
+models/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+
+# Local config with personal data paths
+config.yaml
+.env
+
+# Experiment tracking (local only)
+mlruns/
+wandb/
+
+# Allowed: aggregate result tables only (still scanned by the guard)
+!results/tables/*.csv
+
+# ------------------------------------------------------------------
+# Python / tooling
+# ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
