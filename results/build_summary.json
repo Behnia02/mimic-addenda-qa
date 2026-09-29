@@ -1,0 +1,228 @@
+{
+  "note": "Aggregate counts only; no report text or identifiers.",
+  "script_version": "1.1.4-B-reviewed",
+  "runtime": {
+    "python": "3.13.5",
+    "pandas": "2.2.3",
+    "pyarrow": "24.0.0",
+    "chunk_size": 200000,
+    "debug_max_chunks": 0
+  },
+  "source_files": {
+    "radiology": "radiology.csv",
+    "radiology_detail": "radiology_detail.csv",
+    "patients": "patients.csv",
+    "admissions": "admissions.csv"
+  },
+  "detail": {
+    "detail_rows": 6046121,
+    "detail_field_counts": {
+      "exam_code": 2913024,
+      "exam_name": 2913024,
+      "cpt_code": 168603,
+      "parent_note_id": 25735,
+      "addendum_note_id": 25735
+    },
+    "raw_link_rows": 51470,
+    "candidate_links_unique": 25735,
+    "exam_lines": 2913024,
+    "exam_line_kinds": {
+      "exam": 2673177,
+      "billing_modifier": 155913,
+      "deidentified": 43934,
+      "sedation": 40000
+    },
+    "notes_with_exam_lines": 2301554,
+    "notes_line1_not_regular_exam": 36158,
+    "notes_without_regular_exam": 25612,
+    "notes_with_cpt": 51981,
+    "modality_source": "reviewed"
+  },
+  "links": {
+    "radiology_rows_read": 2321355,
+    "note_type_counts": {
+      "RR": 2295635,
+      "AR": 25720
+    },
+    "requested_link_note_ids": 51470,
+    "requested_link_note_ids_found": 51206,
+    "valid_pairs": 25600,
+    "unique_valid_parents": 25600,
+    "unique_valid_addenda": 25600,
+    "duplicate_rows_among_linked_note_ids": 0,
+    "parents_with_multiple_addenda": 0,
+    "addenda_with_multiple_parents": 0,
+    "orphan_addenda": 117,
+    "valid_pairs_with_same_note_seq": 25600,
+    "excluded_reason_counts": {
+      "self_link": 0,
+      "both_missing_in_radiology": 129,
+      "only_parent_missing": 3,
+      "only_addendum_missing": 3,
+      "parent_not_RR": 0,
+      "addendum_not_AR": 0,
+      "subject_mismatch": 0
+    }
+  },
+  "context_tables": {
+    "patients_file": "patients.csv",
+    "admissions_file": "admissions.csv",
+    "patients_columns_used": [
+      "gender",
+      "anchor_age",
+      "anchor_year",
+      "anchor_year_group"
+    ],
+    "admissions_columns_used": [
+      "admittime",
+      "dischtime",
+      "edregtime",
+      "edouttime",
+      "admission_type",
+      "admission_location",
+      "insurance",
+      "language",
+      "marital_status",
+      "race"
+    ]
+  },
+  "dataset": {
+    "radiology_rows_read_pass2": 2321355,
+    "rr_rows": 2295635,
+    "excluded_missing_id_or_empty_text": 0,
+    "missing_patient_record": 0,
+    "hadm_id_not_in_admissions": 0,
+    "eligible_rows": 2295635,
+    "positives": 25600,
+    "n_has_hadm_id": 1135757,
+    "n_has_exam_name": 2295565,
+    "n_has_cpt": 51394,
+    "n_main_exam_unknown": 25576,
+    "n_exam_during_stay": 825160,
+    "n_exam_in_ed": 328649,
+    "n_has_ed_timestamps": 825912,
+    "n_exam_before_admission": 309314,
+    "n_exam_within_24h_before_admission": 309314,
+    "n_short_report": 6217,
+    "n_inline_addendum_section": 2006,
+    "n_addendum_mention": 4704,
+    "n_possible_inline_addendum": 4704,
+    "n_addendum_header_at_start": 16,
+    "n_combined_exam": 307461,
+    "n_interventional": 81752,
+    "with_age_at_report": 2295635,
+    "positives_with_possible_inline_addendum": 2001,
+    "empty_text": 0,
+    "unique_eligible_note_ids": 2295635,
+    "modality_group_counts": {
+      "ct": "481389",
+      "fluoroscopy": "29937",
+      "intervention": "81752",
+      "mammography": "82611",
+      "mr": "162883",
+      "other": "1899",
+      "ultrasound": "293257",
+      "unknown": "25576",
+      "xray": "1136331"
+    },
+    "pre_admission_lag_hours": {
+      "observations": 309314,
+      "min": 0.016666666666666666,
+      "p25": 1.5833333333333333,
+      "median": 2.7666666666666666,
+      "p75": 4.583333333333333,
+      "p95": 9.083333333333334,
+      "p99": 14.033333333333333,
+      "max": 23.983333333333334,
+      "over_24_hours": 0
+    },
+    "positive_rate": 0.011151598577299963,
+    "valid_parents_expected": 25600,
+    "output_size_bytes": 838535093
+  },
+  "column_roles": {
+    "key": [
+      "note_id",
+      "subject_id",
+      "hadm_id"
+    ],
+    "outcome": [
+      "has_addendum"
+    ],
+    "outcome_sensitivity": [],
+    "feature": [
+      "main_exam_name",
+      "modality_group",
+      "n_regular_exam_lines",
+      "combined_exam",
+      "interventional",
+      "main_exam_unknown",
+      "age_at_report",
+      "exam_hour"
+    ],
+    "sensitivity_only": [
+      "has_hadm_id",
+      "exam_during_stay",
+      "exam_in_ed",
+      "has_ed_timestamps",
+      "exam_before_admission",
+      "exam_within_24h_before_admission",
+      "admission_type_group",
+      "admission_location"
+    ],
+    "fairness_only": [
+      "gender",
+      "race_group",
+      "insurance",
+      "language_group",
+      "marital_status"
+    ],
+    "descriptive_only": [
+      "anchor_year_group",
+      "years_from_anchor",
+      "approx_exam_year",
+      "text_n_chars",
+      "text_n_words",
+      "short_report",
+      "inline_addendum_section",
+      "addendum_mention",
+      "possible_inline_addendum",
+      "addendum_header_at_start"
+    ],
+    "excluded": [
+      "text",
+      "charttime",
+      "exam_weekday",
+      "n_addenda",
+      "exam_name_line1",
+      "exam_names_all",
+      "exam_code_line1",
+      "exam_codes_all",
+      "n_exam_lines",
+      "n_exam_codes_unique",
+      "has_billing_modifier",
+      "has_sedation_line",
+      "cpt_code_primary",
+      "cpt_codes_all",
+      "n_cpt_code_rows",
+      "has_cpt",
+      "admission_type",
+      "race",
+      "language",
+      "has_exam_name"
+    ]
+  },
+  "critical_checks": {
+    "one_row_per_eligible_note_id": true,
+    "all_valid_parents_present_in_eligible_dataset": true,
+    "validated_parent_ids_unique": true,
+    "validated_addendum_ids_unique": true,
+    "exam_metadata_unique_by_note_id": true,
+    "every_report_has_patient_record": true,
+    "every_hadm_id_found_in_admissions": true,
+    "no_empty_text": true,
+    "pre_admission_lag_observations_match_flag": true,
+    "within_24h_is_subset_of_before_admission": true,
+    "over_24h_count_matches_flag_difference": true
+  }
+}
