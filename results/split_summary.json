@@ -1,0 +1,225 @@
+{
+  "note": "Aggregate counts only; no report text or identifiers.",
+  "script_version": "1.1.4-B-reviewed",
+  "status": "passed",
+  "input": {
+    "dataset_file": "dataset.parquet",
+    "parquet_metadata_rows": 2295635,
+    "columns_audited": [
+      "note_id",
+      "subject_id",
+      "hadm_id",
+      "n_addenda",
+      "has_addendum",
+      "n_exam_lines",
+      "n_regular_exam_lines",
+      "n_exam_codes_unique",
+      "n_cpt_code_rows",
+      "has_exam_name",
+      "has_cpt",
+      "has_hadm_id",
+      "gender",
+      "admission_type",
+      "age_at_report",
+      "text_n_chars",
+      "text_n_words",
+      "inline_addendum_section",
+      "addendum_mention",
+      "possible_inline_addendum",
+      "addendum_header_at_start",
+      "main_exam_unknown",
+      "modality_group",
+      "combined_exam",
+      "interventional",
+      "exam_during_stay",
+      "exam_in_ed",
+      "has_ed_timestamps",
+      "exam_before_admission",
+      "exam_within_24h_before_admission",
+      "short_report",
+      "approx_exam_year",
+      "anchor_year_group"
+    ]
+  },
+  "split_method": {
+    "unit": "subject_id",
+    "algorithm": "SHA-256 deterministic hash bucket",
+    "salt": "mimic-radiology-addenda-v1",
+    "hash_buckets": 1000000,
+    "target_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "overall": {
+    "reports": 2295635,
+    "subjects": 237426,
+    "positive_reports": 25600,
+    "positive_rate": 0.011151598577299963,
+    "manifest_subjects": 237426,
+    "manifest_size_bytes": 2164653
+  },
+  "partitions": {
+    "train": {
+      "reports": 1604680,
+      "report_fraction": 0.6990135626961603,
+      "subjects": 165872,
+      "positive_reports": 17887,
+      "positive_rate": 0.011146770695715033,
+      "subjects_with_at_least_one_positive_report": 13919,
+      "with_hadm_id": 793687,
+      "with_exam_name": 1604648,
+      "with_regular_main_exam": 1586807,
+      "with_cpt": 36127,
+      "with_age_at_report": 1604680
+    },
+    "validation": {
+      "reports": 343716,
+      "report_fraction": 0.14972589283575133,
+      "subjects": 35645,
+      "positive_reports": 3802,
+      "positive_rate": 0.011061457715090366,
+      "subjects_with_at_least_one_positive_report": 2944,
+      "with_hadm_id": 169025,
+      "with_exam_name": 343710,
+      "with_regular_main_exam": 339944,
+      "with_cpt": 7373,
+      "with_age_at_report": 343716
+    },
+    "test": {
+      "reports": 347239,
+      "report_fraction": 0.15126054446808834,
+      "subjects": 35909,
+      "positive_reports": 3911,
+      "positive_rate": 0.011263135765279821,
+      "subjects_with_at_least_one_positive_report": 3053,
+      "with_hadm_id": 173045,
+      "with_exam_name": 347207,
+      "with_regular_main_exam": 343308,
+      "with_cpt": 7894,
+      "with_age_at_report": 347239
+    }
+  },
+  "balance_diagnostics": {
+    "positive_rate_max_minus_min": 0.0002016780501894553,
+    "positive_rate_relative_range_vs_overall": 0.018085124638541804,
+    "modality_group_share_by_split": {
+      "test": {
+        "ct": 0.2094,
+        "fluoroscopy": 0.0134,
+        "intervention": 0.036,
+        "mammography": 0.0357,
+        "mr": 0.0698,
+        "other": 0.0008,
+        "ultrasound": 0.1269,
+        "unknown": 0.0113,
+        "xray": 0.4966
+      },
+      "train": {
+        "ct": 0.2097,
+        "fluoroscopy": 0.013,
+        "intervention": 0.036,
+        "mammography": 0.0359,
+        "mr": 0.0712,
+        "other": 0.0008,
+        "ultrasound": 0.128,
+        "unknown": 0.0111,
+        "xray": 0.4943
+      },
+      "validation": {
+        "ct": 0.2098,
+        "fluoroscopy": 0.0128,
+        "intervention": 0.0335,
+        "mammography": 0.0367,
+        "mr": 0.0711,
+        "other": 0.001,
+        "ultrasound": 0.1275,
+        "unknown": 0.011,
+        "xray": 0.4967
+      }
+    },
+    "approx_exam_period_share_by_split": {
+      "test": {
+        "2011-2013": 0.2429,
+        "2014-2016": 0.257,
+        "2017-2019": 0.2149,
+        "<=2010": 0.2766,
+        ">=2020": 0.0086
+      },
+      "train": {
+        "2011-2013": 0.2415,
+        "2014-2016": 0.2576,
+        "2017-2019": 0.2131,
+        "<=2010": 0.2797,
+        ">=2020": 0.008
+      },
+      "validation": {
+        "2011-2013": 0.2428,
+        "2014-2016": 0.2555,
+        "2017-2019": 0.2142,
+        "<=2010": 0.2788,
+        ">=2020": 0.0087
+      }
+    }
+  },
+  "reference_checks": {
+    "reference_candidate_links_unique": true,
+    "reference_valid_pairs": true,
+    "reference_both_missing_in_radiology": true,
+    "reference_only_parent_missing": true,
+    "reference_only_addendum_missing": true,
+    "reference_orphan_addenda": true,
+    "reference_eligible_rows": true,
+    "reference_all_valid_pairs_share_note_seq": true
+  },
+  "reference_checks_enforced": true,
+  "split_stability": {
+    "previous_manifest_found": true,
+    "same_subject_set": true,
+    "subjects_added": 0,
+    "subjects_removed": 0,
+    "subjects_compared": 237426,
+    "assignments_changed": 0
+  },
+  "audit_checks": {
+    "row_count_matches_build_summary": true,
+    "note_id_has_no_missing_values": true,
+    "subject_id_has_no_missing_values": true,
+    "note_id_is_unique": true,
+    "outcome_is_binary": true,
+    "positive_count_matches_build_summary": true,
+    "outcome_matches_n_addenda": true,
+    "text_character_count_is_positive": true,
+    "text_word_count_is_positive": true,
+    "exam_name_flag_matches_count": true,
+    "regular_lines_not_more_than_all_lines": true,
+    "cpt_flag_matches_count": true,
+    "hadm_flag_matches_identifier": true,
+    "age_is_missing_or_in_expected_range": true,
+    "age_is_complete": true,
+    "modality_group_has_no_missing_values": true,
+    "binary_flags_are_binary": true,
+    "within_24h_implies_before_admission": true,
+    "nonnegative_metadata_counts": true,
+    "reference_candidate_links_unique": true,
+    "reference_valid_pairs": true,
+    "reference_both_missing_in_radiology": true,
+    "reference_only_parent_missing": true,
+    "reference_only_addendum_missing": true,
+    "reference_orphan_addenda": true,
+    "reference_eligible_rows": true,
+    "reference_all_valid_pairs_share_note_seq": true,
+    "parquet_metadata_row_count_matches_loaded_rows": true
+  },
+  "split_checks": {
+    "every_report_has_a_split": true,
+    "subject_manifest_is_unique": true,
+    "all_partitions_have_reports": true,
+    "train_validation_subject_overlap_is_zero": true,
+    "train_test_subject_overlap_is_zero": true,
+    "validation_test_subject_overlap_is_zero": true,
+    "split_report_counts_sum_to_total": true,
+    "split_positive_counts_sum_to_total": true
+  }
+}
