@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-R2-v1"
+RULES_VERSION = "C1-v1"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
