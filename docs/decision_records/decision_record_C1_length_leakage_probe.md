@@ -1,0 +1,78 @@
+# C1 length-leakage sanity check
+
+**Status:** proposed diagnostic
+
+## Purpose
+
+Check whether C1 text cleaning materially increases predictability of
+`has_addendum` from report length alone.
+
+This is a diagnostic for cleaning-induced leakage, not a modelling baseline
+and not a replacement for the planned sensitivity analysis of full models.
+
+## Data use
+
+- Fit on the training split only.
+- Evaluate on the validation split only.
+- Do not access the test split.
+- Use the existing patient-level split assignments.
+
+## Text versions
+
+Evaluate report length separately for:
+
+1. raw report text;
+2. C1-R1 cleaned text;
+3. C1-R2 cleaned text (primary cleaning rule).
+
+## Predictor
+
+Use one predictor only:
+
+`log1p(number of words)`
+
+Word counts are computed independently for raw, R1 and R2 text.
+
+## Outcome
+
+Use `has_addendum`, the outcome currently available at this preprocessing
+stage.
+
+## Model
+
+Fit a univariate logistic regression separately for raw, R1 and R2.
+
+No class rebalancing is applied for this diagnostic.
+
+## Evaluation
+
+Report on the validation split:
+
+- outcome prevalence;
+- AUPRC for raw;
+- AUPRC for R1;
+- AUPRC for R2;
+- absolute AUPRC difference between R1 and raw;
+- absolute AUPRC difference between R2 and raw.
+
+Prevalence is reported as context, but the primary diagnostic comparison is
+R1/R2 versus raw because report length is already known to be associated with
+the outcome before cleaning.
+
+## Interpretation
+
+No hard pass/fail threshold is pre-specified.
+
+Evidence of concern would be a meaningful increase in validation AUPRC for
+R1 or R2 relative to raw text, suggesting that cleaning itself amplified a
+length-based shortcut.
+
+A similar or lower AUPRC after cleaning would not support evidence of
+cleaning-induced length leakage.
+
+## Governance
+
+Only aggregate metrics are written to the repository.
+
+No report text, `note_id`, `subject_id`, or other identifiers are written to
+the output.
