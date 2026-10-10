@@ -1,0 +1,328 @@
+# Decision C7: Outcome definition — planned vs unplanned addenda
+
+**Status:** PROPOSED — for team decision (not yet approved)
+**Prepared:** 2026-10-01 / 02, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapters 2.2–2.4, 3.2–3.3, 5.3b–5.4, 6.5–6.6, 7.3–7.3d)
+**Related:** data-quality log G14, G15, G20, G24, G25 (and G13) · decision record C1 (inline addenda) · analysis specification §2 (outcome), §8 (evaluation), §9 (sensitivity analyses) · handover protocol `data_preparation_handover.md`
+**Data basis:** training split only (1,604,680 reports, 165,872 patients, 17,887 positives). Validation and test were not inspected.
+
+---
+
+## 1. Problem
+
+The thesis predicts which radiology reports receive an addendum, to prioritise a **QA review queue** at fixed capacity
+(top 3 / 5 / 10 %). The implicit assumption is that an addendum signals a report that needed to be corrected or
+supplemented — something a reviewer could have caught.
+
+The EDA shows that a large part of the addenda are **planned workflow steps**, not corrections:
+
+- **Type A — pending pathology result:** after an image-guided biopsy the radiologist adds a radiology–pathology
+  correlation note once the pathology result is available ("the pathology and the imaging are concordant").
+- **Type B — pending comparison (likely planned):** especially in mammography, an addendum follows once prior or
+  outside images are available for comparison.
+- **Announced addenda (EDA 5.3b–5.4):** the original report itself states that an addendum will follow
+  ("an addendum will be issued once the outside images / reconstructions / pathology are available"). Such addenda are
+  planned by definition, whatever their content.
+
+A model trained on `has_addendum` learns these workflows ("biopsy → addendum", "announced → addendum") and shows high
+precision without helping QA. The outcome therefore has a **construct-validity problem**: it does not measure what the
+use case needs.
+
+## 2. Evidence (training split only)
+
+### 2.1 Exam groups with near-deterministic addenda (EDA 2.2c, 2.2d)
+
+| exam group (by main exam name) | reports | positives | rate | share of all positives |
+|---|---|---|---|---|
+| breast procedures (breast biopsies, post-procedure mammograms, specimens) | 4,467 | 2,530 | 56.6 % | 14.1 % |
+| other image-guided biopsies (CT lung / abdomen / lymph node / bone …) | 8,769 | 1,143 | 13.0 % | 6.4 % |
+| all other exams | 1,591,444 | 14,214 | 0.89 % | 79.5 % |
+
+Individual breast core biopsies (US-guided, stereotactic, MR-guided) reach rates above 90 %. Not a time artefact: rare
+and frequent interventional exams come from nearly the same periods (2.2c).
+
+### 2.2 What the linked addenda say (EDA 2.2d; all 17,887 positives have an AR text)
+
+| keyword in addendum text | breast procedure | other biopsy | all other exams |
+|---|---|---|---|
+| pathology | 90.7 % | 76.4 % | 3.1 % |
+| concordant / discordant | 89.5 % | 68.7 % | 2.6 % |
+| benign / malignant / carcinoma | 64.6 % | 41.0 % | 10.3 % |
+| comparison / prior | 0.5 % | < 10 | 15.0 % |
+| correction / error | 0.5 % | 1.4 % | 9.2 % |
+| median length (words) | 84 | 38 | 28 |
+
+Local reading of sample addenda (not shared) confirms the standard concordance sentence in breast-procedure and
+biopsy addenda.
+
+### 2.3 Candidate rule for type A and its effect (EDA 2.2g)
+
+The rule (§5.1) flags **3,695 of 17,887 positives (20.7 %)**: 95.2 % of breast-procedure addenda, 76.8 % of
+other-biopsy addenda and 2.9 % (408) of addenda in all other exams — the latter are biopsies the name pattern misses,
+so the **addendum text separates type A better than the exam name**.
+
+| modality | rate `has_addendum` | rate unplanned (excl. type A) | lift (unplanned) | share of unplanned positives |
+|---|---|---|---|---|
+| intervention | 6.86 % | 2.48 % | 2.80 | 10.1 % |
+| mammography | 3.84 % | 2.25 % | 2.55 | 9.1 % |
+| unknown | 2.45 % | 1.30 % | 1.47 | 1.6 % |
+| MR | 1.57 % | 1.56 % | 1.76 | 12.5 % |
+| CT | 1.46 % | 1.46 % | 1.65 | 34.7 % |
+| fluoroscopy | 0.73 % | 0.73 % | 0.82 | 1.1 % |
+| ultrasound | 0.57 % | 0.56 % | 0.64 | 8.2 % |
+| X-ray | 0.40 % | 0.40 % | 0.45 | 22.5 % |
+| **base rate** | **1.115 %** | **0.884 %** | | |
+
+Only biopsy-related modalities change. The best modality lift drops from 6.2 to 2.8 — the "easy" signal disappears.
+
+### 2.4 Content of the remaining addenda (EDA 2.2h)
+
+Of the 14,192 unflagged addenda: comparison / prior images 15.5 %, communication of findings 15.8 %, correction /
+error 9.3 %, measurement 7.2 %, additional images / reconstructions 5.4 %; **56.6 % match no keyword**.
+In **mammography 69.3 %** of the remaining addenda mention comparison / prior images (≈ 900 addenda) vs 9.7–14.3 %
+in CT, MR, ultrasound and X-ray → candidate type B.
+
+### 2.5 What a simple exam-context queue would "achieve" under each outcome (EDA 2.4)
+
+Groups ranked by their training rate, random order within a group; in-sample, therefore optimistic (reference values,
+not results). Main exam rate smoothed towards the base rate (m = 100 reports).
+
+| rule | capacity | all addenda: precision / lift / recall | unplanned: precision / lift / recall |
+|---|---|---|---|
+| main exam (m = 100) | 3 % | 11.74 % / 10.5 / 31.6 % | 4.67 % / 5.3 / 15.9 % |
+| main exam (m = 100) | 10 % | 5.10 % / 4.6 / 45.8 % | 2.89 % / 3.3 / 32.7 % |
+| modality × exam lines | 3 % | 7.06 % / 6.3 / 19.0 % | 3.13 % / 3.5 / 10.6 % |
+| modality | 3 % | 6.86 % / 6.2 / 18.5 % | 2.48 % / 2.8 / 8.4 % |
+
+**Under `has_addendum`, the exam name alone finds almost a third of all addenda in the top 3 %** — mostly the
+planned biopsy addenda. Under the unplanned outcome recall at 3 % halves (31.6 → 15.9 %) and lift halves (10.5 → 5.3).
+About half of the apparent "performance" of an exam-based queue comes from planned addenda.
+
+### 2.6 Independent confirmation from time patterns (EDA 3.2, 3.3)
+
+- **Hour of day:** the rate curves of both outcomes are identical from 17 to 6 h and only diverge during the day
+  (7–16 h) → type-A addenda follow scheduled daytime biopsies; the daytime peak of `has_addendum` is a workflow effect.
+- **Over time:** the type-A share of all addenda rises from 11.7 % (approx. exam period ≤ 2009) to 15.1 % (2010–12),
+  21.3 % (2013–15) and 30.7 % (≥ 2016) (by patient anchor period: 19.8 / 18.5 / 19.9 / 27.9 %). The rate of
+  `has_addendum` rises accordingly (1.04 → 1.20 %), while the unplanned rate shows no monotone trend (0.83–0.94 %,
+  modality-standardised O/E 0.92–1.06).
+  → `has_addendum` **drifts** because of the growing pathology-correlation workflow; the unplanned outcome is more
+  stable over time. Caveat: part of the increase could also be a change in **wording** (a standard concordance
+  sentence introduced later) that the regex matches better in later years → rule recall must be checked by period (§8).
+
+### 2.7 Addenda announced in the original report (EDA 5.3b–5.4; log G20)
+
+2,590 original reports on train contain a future or conditional sentence about an addendum, written at signing
+(after joining hard-wrapped lines; rule in decision record C1 §4.1 step 3, future / conditional pattern):
+
+| announcement trigger | reports | rate all | rate unplanned |
+|---|---|---|---|
+| all announcements | 2,590 | 49.9 % | 33.1 % (type A = 33.6 % of positives) |
+| pathology / biopsy | 491 | 88.6 % | 1.4 % |
+| prior / outside images | 896 | 45.2 % | 45.1 % |
+| reconstructions | 196 | 60.7 % | 60.7 % |
+
+- **Pathology announcements are almost completely type A** (88.6 % vs 1.4 %) → independent confirmation that the
+  type-A rule (§5.1) captures announced pathology correlations.
+- **Prior / outside and reconstruction announcements contain no type A**: these addenda were planned, but count as
+  "unplanned" under (c1). In total ≈ **860 unplanned positives (≈ 6 % of 14,192)** come from reports with an
+  announcement.
+- After the C1 text rule the announcement is still in the model input (legitimate report-time information) and
+  remains a very strong signal (ratio of "addendum" mentions positives / negatives ≈ 79). Under (c1) a text model will
+  therefore place announced, planned addenda at the top of the QA queue.
+
+### 2.8 Comparison not possible at signing (EDA 6.5, 6.6; log G24)
+
+The COMPARISON section of 4,016 original reports on train states that prior / outside images are not available
+("not available at this time", "requested", "pending"):
+
+| comparison content (EDA 6.5) | reports | rate all | rate unplanned | O/E unplanned (main exam × exam lines) |
+|---|---|---|---|---|
+| pending / unavailable | 4,016 | 9.61 % | 9.59 % | **8.04 (7.28–8.89)** |
+| none | 326,952 | 1.08 % | 1.07 % | 1.24 (1.20–1.28) |
+| prior referenced | 808,654 | 1.15 % | 0.80 % | 0.86 (0.84–0.88) |
+
+- No type A in this group (rates identical under both outcomes); ≈ 385 unplanned positives (2.7 %).
+- Local reading: mostly "not available at this time", a few explicit "requested / pending" → the radiologist could not
+  compare at signing; the addendum follows once the images arrive → **planned comparison addendum (type B)**.
+- Only 363 of these reports (9 %) contain an explicit announcement (§2.7) → the announcement rule alone misses most of
+  them.
+
+### 2.9 Further planned-comparison markers from the term analysis (EDA 7.3–7.3c)
+
+Weighted log-odds of terms (unplanned positives vs negatives matched on exam type) surfaced two further markers of
+planned comparison addenda that neither the announcement rule nor the comparison-section rule captures:
+
+| marker (RR text, fixed pattern) | reports | already planned marker | rate all | rate unplanned | type A | O/E unplanned |
+|---|---|---|---|---|---|---|
+| BI-RADS 0 / incomplete ("BI-RADS" + "0" / "incomplete" within 20 chars) | 3,924 | 10.5 % | 14.45 % | 14.40 % | < 10 | **6.06 (5.58–6.58)** |
+| prior-film retrieval ("will / to (attempt to) obtain / retrieve / request … prior / outside / previous / old", "department will attempt") | 1,687 | 13.5 % | 14.29 % | 14.23 % | < 10 | **6.48 (5.71–7.35)** |
+
+BI-RADS 0 means "incomplete — need additional imaging evaluation and/or prior mammograms for comparison"; the
+addendum follows once priors have been compared → planned. **Extended (c3)** (announced, comparison pending, BI-RADS 0,
+prior-film retrieval): **9,932 reports with 1,338 unplanned positives (9.4 % of 14,188)**.
+
+Other findings of the term analysis relevant to C7:
+- **Biopsy-procedure reports** (clip placement, guided core, aseptic technique; 15,242): type A = 86.9 % of their
+  positives, but the residual unplanned rate is raised (O/E 1.32; ≈ 550 unplanned positives) → possible recall gap of
+  the type-A rule → priority stratum in the audit (§8).
+- **Attestation addenda** (attending present / supervised) were checked on the AR texts and are rare (101 of 14,188
+  unplanned addenda, 0.7 %) → no separate planned type.
+
+## 3. Why this matters
+
+1. **Validity:** a QA queue should surface reports that need attention; type-A and announced addenda are written
+   regardless of report quality. Counting them as positives rewards the model for recognising biopsies and
+   announcements.
+2. **Inflated results:** ≈ 21 % of positives are near-trivially predictable from the exam name; an exam-name queue
+   would report twice the lift and recall it achieves on QA-relevant addenda (§2.5). Announced addenda add a further
+   near-trivial text signal (§2.7).
+3. **Temporal stability:** the type-A share almost triples over the study period, so a model trained on
+   `has_addendum` learns a moving target; the unplanned outcome is more stable (§2.6).
+4. **Fairness side effect:** breast procedures concentrate type-A addenda in female patients; group comparisons by sex
+   (spec §10) would be distorted by workflow, not by report quality.
+5. **Thesis contribution:** making the outcome definition explicit and showing its effect is itself a methodological
+   result (construct validity of EHR-derived labels).
+
+## 4. Options considered
+
+| option | description | pros | cons |
+|---|---|---|---|
+| **(a) keep + stratify** | keep `has_addendum`; report results separately for biopsy exams and all other exams | no data change; transparent | model still optimised for planned addenda; headline metrics remain misleading; drifting target |
+| **(b) exclude exam types** | remove breast procedures and biopsies from the population (fixed name list from train) | simple; easy to explain | misses type A outside the name list (408 on train); removes reports that could still get unplanned addenda; name list fragile |
+| **(c1) refine outcome — exclude type A** | positive = addendum whose text is not a pathology correlation | targets the QA construct; text rule catches type A across all exams; population unchanged; more stable over time | needs a validated rule; uses AR text (outcome side only) |
+| **(c2) refine outcome — exclude types A and B** | as (c1), additionally exclude comparison addenda | closest to "unplanned" | type-B keyword ("compar…") is ambiguous (also appears in corrections); precision unknown |
+| **(c3) refine outcome — exclude type A and announced / pending addenda** | as (c1), additionally label 0 if the original report announces an addendum (future / conditional sentence, C1 pattern) **or states that the comparison was not possible at signing** (§2.8) **or contains BI-RADS 0 / a prior-film retrieval statement** (§2.9) | "planned" defined by the radiologist's own statement at signing — no keyword guessing on the AR side; covers much of type B (prior / outside images) and reconstructions; removes the strongest trivial text signal | uses the RR text to define the outcome (same information is in the model input → model learns "announced → not a QA case", which is the intended behaviour); announcement pattern needs precision check (conditional wording such as "if clinically indicated, an addendum may be issued") |
+
+## 5. Proposed decision
+
+**Option (c1) as primary outcome**, with the original outcome and (c2) as sensitivity analyses.
+**Recommended extension: (c3)** — additionally exclude addenda announced in the report — to be adopted into the
+primary outcome if the manual audit (§8) confirms the announcement rule (open question 6). Until then (c3) runs as a
+sensitivity analysis.
+
+### 5.1 Exact rule
+
+- **Type-A flag** `addendum_pathology_correlation` = 1 if the linked addendum text (AR) matches, case-insensitive:
+
+  ```
+  \b(?:dis)?concordan|\bpatholog\w*\W+(?:\w+\W+){0,10}?(?:benign|malignan|carcinoma|result|biops)
+  ```
+
+  (concordance / discordance, or "patholog…" followed within 10 words by a result term).
+- **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
+  otherwise 0. Reports whose only addendum is type A are labelled **0** and **stay in the population** (they received
+  no unplanned addendum).
+- **Announced flag (c3)** `addendum_announced` = 1 if the C1-cleaned report text (`text_clean`) contains a sentence
+  with "addend…" that matches the future / conditional pattern of decision record C1 §4.1 step 3. Outcome (c3)
+  `has_unannounced_unplanned_addendum` = `has_unplanned_addendum` = 1 **and** `addendum_announced` = 0. Announced
+  reports stay in the population and are labelled 0.
+- **Comparison-pending flag (c3)** `comparison_pending` = 1 if the COMPARISON(S) section of `text_clean` (header to next
+  upper-case header, max. 300 characters) matches, case-insensitive,
+  `not\s+available|unavailable|pending|will\s+be|to\s+follow|requested|not\s+yet` (EDA 6.5). Outcome (c3) then
+  requires `addendum_announced` = 0 **and** `comparison_pending` = 0 **and** `birads0_or_prior_retrieval` = 0
+  (patterns in §2.9).
+- **Type B** is **not** removed from the primary outcome until a type-B rule is validated (§8); its treatment is
+  decided by the team (open question 2). (c3) already covers announced comparison addenda.
+- The rules are **fixed** (no data-dependent thresholds), chosen on train and applied identically to all splits.
+- The AR text is used **only to define the outcome**; it is never a model input and never stored in `dataset.parquet`.
+
+### 5.2 Applies to
+
+All splits (train, validation, test) — always, in one build step over the whole dataset. The patient-level split is
+unchanged (hash on `subject_id`, independent of the outcome).
+
+## 6. Implementation
+
+- **Where:** `scripts/01_build_dataset.py`, new step after link validation: read the AR text of every valid link in
+  chunks (as in `validate_links`), apply the frozen regex, write `addendum_pathology_correlation` (int8) and
+  `has_unplanned_addendum` (int8). The regex lives in one place (`src/addenda/` or a constant in the build) and is
+  imported everywhere else.
+- **(c3):** `addendum_announced` is computed in the preparation step after C1 (needs `text_clean`), using the pattern
+  constants from `src/addenda/text.py`.
+- **Column roles:** `outcome` = `has_unplanned_addendum` (or the (c3) outcome after approval); `outcome_sensitivity` =
+  `has_addendum`, (c3) / (c1) whichever is not primary, and later `has_addendum_excl_comparison` if type B is
+  validated; `addendum_pathology_correlation`, `addendum_announced` = descriptive only.
+- **Audit / split script:** report prevalence of all outcomes per partition (`02_audit_and_split.py`).
+- **Build summary:** add aggregate counts of flagged addenda (total, by modality and by `anchor_year_group`;
+  cells < 10 suppressed).
+- **Version:** new build version; change-log entry in the analysis specification (§2, §8, §9).
+
+## 7. Acceptance checks (for the build)
+
+- Row count unchanged; one row per RR.
+- `has_unplanned_addendum` ≤ `has_addendum` for every row; flag = 0 for every report without addendum.
+- Every valid link has an AR text (train: 17,887 / 17,887).
+- Flagged addenda on train = **3,695** (same regex, same data); full data ≈ 3,695 × (all / train reports) ≈ 5,300.
+- (c3): announced reports on train = **2,590**; unplanned positives among them ≈ 860.
+- Prevalence of each outcome similar across train / validation / test (audit script).
+- No AR text in `dataset.parquet`; build summary contains aggregates only.
+
+## 8. Validation of the rule (manual audit, train only)
+
+- **Sample (stratified):** 50 flagged addenda (25 breast procedure, 15 other biopsy, 10 all other exams), 50 unflagged
+  addenda from breast-procedure / biopsy exams, 50 random unflagged addenda from all other exams (incl. ≥ 20
+  mammography). **Additionally stratify by period** (early vs late `anchor_year_group`) so that rule recall can be
+  compared over time (§2.6: type-A share rises from 12 % to 31 %).
+- **(c3):** additionally 30 original reports with a detected announcement (incl. conditional wording) and 20 with an
+  "addendum" mention not classified as announcement → precision / recall of the announcement rule ("does the report
+  announce that an addendum will follow?"); 30 reports with `comparison_pending` = 1 that received an addendum →
+  share whose addendum is a comparison with the then-available images; 30 BI-RADS 0 / prior-retrieval reports with an
+  addendum (same question); **40 unflagged addenda to biopsy-procedure reports** → recall of the type-A rule.
+- **Labels:** A (pathology correlation) / B (comparison with prior or outside images) / C (other: correction,
+  communication, additional findings, measurement, other); for (c3): announced yes / no.
+- **Targets:** type-A rule precision ≥ 95 % and recall ≥ 90 % within biopsy exams, **in both periods**; announcement
+  rule precision ≥ 90 %. If missed: refine the regex on a *new* train sample and re-validate. Report precision /
+  recall with CIs in the thesis.
+- The same sample provides a first estimate for a type-B rule.
+- Two reviewers for a subset (e.g. 30 addenda) → agreement (Cohen's κ).
+
+## 9. Expected effect (train)
+
+- (c1): positives 17,887 → **14,192**; base rate 1.115 % → **0.884 %**.
+- (c3, extended) in addition: **1,338** unplanned positives in 9,932 planned-marker reports become 0 (EDA 7.3c) →
+  ≈ **12,850** positives, base rate ≈ **0.80 %** (train, addendum-only reports excluded).
+- Intervention, mammography and unknown lose most of their excess rate; CT becomes the largest source of positives
+  (34.7 %), followed by X-ray (22.5 %).
+- Exam-context queues become much weaker (main exam at 3 %: lift 10.5 → 5.3, recall 31.6 → 15.9 %; modality: lift
+  6.2 → 2.8) → more of the signal must come from text and exam details; lower headline metrics, but closer to the QA
+  question.
+- The outcome becomes more stable over time (no monotone drift of the unplanned rate).
+- Heuristic baseline, base rate in §8 of the spec and all EDA rate tables are recomputed for the new outcome
+  (EDA continues with both outcomes in parallel).
+
+## 10. Sensitivity analyses
+
+1. **Original outcome** `has_addendum` (size of the definition effect — reported side by side).
+2. **(c3) vs (c1):** with / without announced addenda (whichever is not primary).
+3. **Excluding type B** (once a type-B rule is validated): addenda about comparison with prior / outside images not
+   counted as positives.
+4. **Stratified results:** biopsy / breast-procedure exams vs all other exams.
+5. **Performance by period** (`anchor_year_group`) on the test set, for both outcomes.
+6. Existing sensitivity analyses of spec §9 (text cleaning C1 R2, admission variables, report volume) run on the
+   primary outcome.
+
+## 11. Interactions with other decisions
+
+- **C1 (inline addenda in the RR text):** proposed rule R2 (decision record C1, revised after EDA 7.3b): plain and attending-review inline headers are truncated
+  (post-signing content), announcements are **kept** in the text because they are written at signing. C1 therefore
+  does not remove the announcement signal; (c3) is the outcome-side answer to it. (c3) uses `text_clean` and the C1
+  pattern constants.
+- **G13 (`unknown` exam type):** about half of its excess rate was type A; EDA 2.3 shows the remainder is tied to
+  de-identified exam names (94 % of `unknown`) → limitation, no further action.
+- **Fairness (spec §10):** report subgroup results for the primary outcome; note the effect of type A on sex
+  differences.
+
+## 12. Open questions for the team
+
+- [ ] 1. Approve (c1) as primary outcome, with the original outcome as sensitivity analysis?
+- [ ] 2. Type B (comparison with prior / outside images): QA-relevant (keep as positive) or planned (exclude after
+      validation)? Proposal: keep in primary for now; exclusion as sensitivity analysis.
+- [ ] 3. Who runs the manual-audit validation (§8), and can it be combined with the planned audit pilot?
+- [ ] 4. Who implements the build change, who reviews (PR)?
+- [ ] 5. Re-run of the reproducibility check after the new build.
+- [ ] 6. Adopt (c3) — addenda announced in the report, whose comparison was not possible at signing, or after BI-RADS 0 / prior-film retrieval, count as planned — into the primary outcome if the announcement
+      rule reaches ≥ 90 % precision in the audit?
+
+## 13. Decided on / by
+
+_pending — to be filled in after the team decision (date, names, chosen option, deviations from this proposal)._

@@ -1,0 +1,115 @@
+# Analysis Specification — MIMIC-IV Radiology Addenda
+
+**Status:** DRAFT **v0.3 (proposed)** — updated after the EDA; sections marked **[proposed]** depend on team decisions C1, C3, C7 (see change log).
+**Purpose:** one page of frozen decisions that `01_build_dataset.py`, `02_audit_and_split.py`, data preparation and the models all follow.
+Every decision references the Data Understanding (DU, `00_data_understanding.ipynb`) or EDA (`03_eda.ipynb`) finding it is based on.
+Changes after approval are dated and explained at the bottom.
+
+---
+
+## 1. Population and unit of analysis
+
+- **Unit:** one original radiology report (RR). **Population:** all 2,295,635 RRs in `radiology.csv` (MIMIC-IV-Note v2.2). (DU 2.3)
+- Addenda (AR) are never rows of the analytical dataset; their text is used only to define the outcome (C7) and for the manual audit. (DU 4)
+- **Exclusion [proposed]:** addendum-only "original" reports (`addendum_only_report`, ≈ 20 on full data; no report-time text) (C1, EDA 5.5). Very short reports and reports without exam type stay in, with flags (C2). (DU 7.1, 3.2)
+
+## 2. Outcome [proposed — decision record C7]
+
+- `has_addendum` = 1 if the RR is the parent in a valid link (both notes present, RR → AR, same patient, one-to-one); else 0. 25,600 positives (1.115 %). (DU 4.2–4.5)
+- **c1** `has_unplanned_addendum` = `has_addendum` and the AR text is not a radiology–pathology correlation (frozen type-A regex; 20.7 % of positives on train). (EDA 2.2)
+- **c3** = c1 and no planned marker in the RR (announcement, comparison not possible at signing, BI-RADS 0, prior-film retrieval; 9.4 % of unplanned positives on train). (EDA 5.3d, 6.5, 7.3b)
+- **Primary outcome:** c1, or c3 if adopted after the manual audit; the other definitions are reported as sensitivity analyses / illustration of the definition effect.
+- `possible_inline_addendum` is not used (inflated by hard line wrapping, G18).
+
+## 3. Predictors
+
+**Allowed (known when the report is signed):**
+
+| Group | Variables |
+|---|---|
+| Text | `text_clean` (§4); section texts (C3) for section-based models |
+| Exam | main exam (one-hot with rare names merged + regularisation, or out-of-fold target encoding), exam lines (1 / 2 / ≥ 3 / unknown) (EDA 2.3, 9.4) |
+| Patient | age (group or spline; capped at 91) (DU 5.3, EDA 8.2) |
+| Time | time block from hour of day (late night / early morning / day / evening) (EDA 3.2) |
+| Structure / language [proposed] | relative length (train lookup), weak structure / number of core sections, comparison category, six language-family flags, planned-marker flags (feature tasks F1–F5; EDA 6–7, 9.4) |
+| Optional | `short_report` (C2), number of previous reports (G16) |
+
+**Not on top of the main-exam encoding (redundant, G8):** `modality_group`, `interventional`, `main_exam_unknown`, `combined_exam`.
+
+**Excluded (leakage / identifiers):** `storetime` and turnaround time, `note_seq`, `note_id`, `subject_id`, `hadm_id`, AR text/metadata,
+billing modifiers, sedation lines, `cpt_code`, `dod`, `dischtime`, `discharge_location`, `deathtime`, `hospital_expire_flag`,
+`admit_provider_id`, calendar year, report volume per patient. (DU 8.3, G1)
+
+**Sensitivity only:** all admission / ED-derived variables (explained by exam type, EDA 4; exam precedes admission for ≈ 27 % of linked reports). (DU 6.3)
+
+**Fairness only, not features:** `gender`, `race` (grouped), `insurance`, `language` (with "?" → unknown, G7), `marital_status`. (DU 5.2, 6.2)
+
+## 4. Text cleaning and sections [proposed — decision records C1, C3]
+
+Chosen on the training split only and applied identically to all splits in one step (handover protocol `data_preparation_handover.md`).
+
+- **C1 rule R2:** normalise Unicode whitespace; truncate at the first plain or attending-review addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 (keep attending-review blocks) as sensitivity analysis.
+- **C3:** upper-case label + colon at line start, fixed variant list; IMPRESSION with fallback FINDINGS / full text; core-section count.
+
+## 5. Exam processing
+
+- **Main exam** = first exam line that is not a billing modifier, sedation line or de-identified name; if none → "unknown". (DU 3.3d, 3.3e)
+- **Modality grouping:** reviewed mapping `config/modality_map.json` (two reviews). (DU 3.3)
+
+## 6. Joins
+
+All joins are **left joins from the RR**; the build asserts exactly one row per RR afterwards.
+`radiology_detail` via `note_id`; `patients` via `subject_id`; `admissions` via `hadm_id`. (DU 3.5, 5.1, 6.1)
+
+## 7. Split
+
+- **Patient-level** split by `subject_id`: 70 % train / 15 % validation / 15 % test via a deterministic SHA-256 hash bucket of `salt|subject_id` (salt `mimic-radiology-addenda-v1`, 1,000,000 buckets; `02_audit_and_split.py` v1.1.4-B-reviewed). **Not stratified** — prevalence balance is checked as a diagnostic (`split_summary.json`); a stability check guarantees unchanged assignments across re-runs.
+- Audit checks per partition: report count, positives, prevalence, modality mix, period shares (already in the script); **[proposed]** add positives / prevalence for c1 and c3 once the outcome columns exist (BCR-3).
+- Test set is used **once**, for the locked final pipeline.
+
+## 8. Evaluation
+
+- Natural prevalence in validation and test; class weights allowed in training only.
+- **Primary:** precision, recall and lift at review capacities **3 %, 5 %, 10 %** for the primary outcome; random baseline precision = its prevalence.
+- **Baselines:** B0 random; B1 exam-name queue (EDA 7.4: c3 lift ≈ 4.6 at 3 %, out-of-sample within train); B2 logistic regression on core features; B3 TF-IDF + logistic regression with exam metadata.
+- **Secondary:** AUPRC, calibration (reliability curve, Brier score); performance by period and for procedure reports.
+- Uncertainty: patient-level bootstrap (1,000 resamples), 95 % intervals.
+
+## 9. Sensitivity analyses
+
+1. Text cleaning: C1 R1 vs R2; raw text only as reference.
+2. Outcome definitions: primary vs c1 / c3 vs `has_addendum`.
+3. Admission variables (§3 "sensitivity only").
+4. Label noise: inline-supplemented negatives relabelled (C1 §8).
+5. Section-based vs full-text input (C3).
+6. Optional: time-based split by anchor period (temporal validity).
+
+## 10. Fairness check [updated after EDA 8]
+
+- Test set, primary outcome; selection rate, precision and recall at 3 / 5 / 10 %, AUROC / AUPRC per group; main comparison recall at 3 %; patient-level bootstrap CIs.
+- Groups: sex, age group (all reports); race (white / black / merged Asian–Hispanic–other / unknown), insurance, language (linked subset only). Marital status and small race groups descriptive only (< 100 expected test positives).
+- Interpretation against the exam-standardised O/E of EDA 8.2 (e.g. higher selection of young patients reflects a real higher addendum risk); results under `has_addendum` only to illustrate the workflow-driven sex difference (EDA 8.3).
+
+## 11. Reporting rules
+
+Only aggregates leave the local machine; cells < 10 are suppressed (positives and negatives); no report text, note IDs or de-identification placeholders in any committed file or figure; outputs cleared before commits.
+
+---
+
+## Open for team decision
+
+- [x] Weekday dropped (not preserved by date shifting); hour of day kept as time block.
+- [ ] C7: primary outcome c1 or c3; type B; manual audit.
+- [ ] C1: rule R2; exclusion of addendum-only reports.
+- [ ] C3: header rule and section-based input.
+- [ ] C2: keep + flag short reports.
+- [ ] Split proportions 70/15/15 OK?
+- [ ] Add MIMIC-IV-ED to separate outpatients from ED patients without admission? (default: no) (DU 6.4)
+
+## Change log
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-09-29 | v0.2: option B (raw text in build, cleaning after EDA); extended outcome removed from dataset; admission/ED variables sensitivity-only; weekday dropped; modality map as reviewed JSON | build v1.1-B review with team |
+| 2026-09-30 | Reviewed modality map merged (`config/modality_map.json`); `modality_group` and `interventional` are model features (no longer draft-only) | second review completed by team |
+| 2026-10-01 | **v0.3 (proposed):** split description corrected to the implemented method (SHA-256 hash, not stratified; replaces "seed 42, stratified"); outcome definitions c1 / c3 (C7); text cleaning rule R2 and section rule (C1, C3); exclusion of addendum-only reports; structure / language features F1–F6; redundant exam columns not used on top of the main exam (supersedes the 2026-09-30 entry for `modality_group` / `interventional` in models with main-exam encoding); baselines B0–B3; sensitivity list and fairness plan updated | EDA (training split) — decision records C1, C2, C3, C7 |

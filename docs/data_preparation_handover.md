@@ -1,0 +1,91 @@
+# EDA → Data Preparation: handover protocol
+
+**Purpose:** how findings from the EDA are handed to the data cleaning / quality team, so that every cleaning step is decided correctly (without leakage) and implemented identically for everyone.
+**Related documents:** `docs/analysis_specification.md` (frozen decisions), `docs/data_understanding_findings.md` (quality log, leakage list), `docs/modality_mapping_rules.md`.
+
+---
+
+## 1. Ground rules (apply to every cleaning step)
+
+1. **Decide on train, apply to all.** The EDA looks only at the training split. Every cleaning rule is *chosen* on train and then *applied* identically to train, validation and test.
+2. **Validation and test are never inspected** to design, check or tune a cleaning rule — no looking at their texts, counts or distributions.
+3. **Cleaning happens once, on the whole dataset.** The cleaning script runs over `dataset.parquet` (all splits); the split stays a separate assignment (`subject_split.parquet`). Never clean one split on its own.
+4. **Rules are fixed, not learned.** A cleaning rule must not depend on data statistics (e.g. "drop the 1 % longest reports" computed on the full data). If a threshold is needed, it is computed on train and then written down as a fixed number.
+5. **One implementation.** Each rule lives in one place (a function in `src/addenda/` or one preparation script). Notebooks and models import it; nobody re-implements a rule in a notebook.
+6. **Freeze before the test set is used.** Once the final model is evaluated on test, no cleaning rule changes any more. A later change means a new, documented analysis version.
+7. **Deployment logic.** A rule is only valid if it could also be applied to a new report at the moment it is written (e.g. removing text that is added later is fine; using information from the future is not).
+8. **Everything documented.** Every decision gets a decision record (§3) and an entry in the change log of the analysis specification.
+
+---
+
+## 2. Current cleaning tasks
+
+| # | Task | Source | Status | Decided by |
+|---|---|---|---|---|
+| C1 | **Inline addenda in the report text** — rule **R2**: cut at plain the ADDENDUM header followed by a colon and "ADDENDUM AT ATTENDING REVIEW" headers (wrapping-safe), drop references to an existing addendum, keep announcements, flag + exclude 14 addendum-only reports; Unicode whitespace normalisation; R1 (keep attending-review blocks) as sensitivity analysis | DU 7.3, 7.4; EDA 5.1–5.6, 7.3b–7.3d; log A5, A6, G18–G22, G26 | **proposed — team approval**; decision record `decision_record_C1_inline_addenda.md` | EDA team → team |
+| C2 | Very short reports (< 20 words, 6,217 full / 4,320 train) — keep and flag, or exclude? | DU 7.1; EDA 6.3–6.3b | **proposed: keep + flag** (no fragments / templates found; breast US short reports refer to a combined mammography report; unplanned O/E 1.36); decision record `decision_record_C2_short_reports.md` | EDA team → team |
+| C3 | Section extraction (IMPRESSION / FINDINGS / COMPARISON …) with normalised header variants — upper-case label + colon at line start (wrapping-robust), fixed variant list; fallback FINDINGS / full text without IMPRESSION; core-section count for weak structure; run after C1 | DU 7.2; EDA 6.4–6.4d | **proposed**; decision record `decision_record_C3_section_extraction.md` | EDA team → team |
+| C4 | Hidden missing values in fairness attributes ("?", "UNKNOWN", "OTHER") | DU 6.2 | done in build (recoded) — **except `language` "?" → mislabelled as `non_english` (log G7), build fix open** | cleaning team |
+| C5 | Modality grouping of exam names | DU 3.3 | done — two reviews, `config/modality_map.json` merged | team |
+| C6 | Billing modifier without leading "-" ("79 UNRELATED …", 17 reports) | modality review | optional fix in build | cleaning team |
+| C7 | **Outcome definition — planned vs unplanned addenda**: type-A pathology correlations (AR text, 20.7 % of positives) → c1; additionally planned markers in the report (announcement, comparison not possible at signing, BI-RADS 0, prior-film retrieval; 9.4 % of unplanned positives) → c3 | EDA 2.2–2.4, 5.3b–5.4, 6.5, 7.3–7.4; log G14, G15, G20, G24, G25 | **proposed — team decision + audit**; decision record `decision_record_C7_outcome_definition.md` | whole team |
+
+### 2b. Feature construction tasks (from EDA 9.4)
+
+Implemented once in `src/addenda/`, run over all splits after C1 / C3 (and C7 for F5); train-derived lookups computed on the training split only and stored as fixed values (ground rule 4).
+
+| # | Task | Rule source | Acceptance checks (training split) |
+|---|---|---|---|
+| F1 | **Relative length** = log(1 + words of `text_clean`) minus the **train** median of the same main exam × exam lines; fallback: modality median, then overall median | EDA 6.2, 9.1 | lookup table stored (no validation / test data used); share "much longer" (> +0.5) and "much shorter" (< −0.5) as in EDA 9.1 |
+| F2 | **Number of core sections** (impression, findings, indication/history, comparison, technique; fixed label list) and `weak_struct` = ≤ 1 | EDA 6.4b, C3 | `weak_struct` ≈ 65,455 reports (4.1 %) |
+| F3 | **Comparison category** from the COMPARISON(S) section: pending / outside / none / prior referenced / empty / no section (fixed patterns, priority order) | EDA 6.5 | pending 4,016; none 326,952; prior referenced 808,654 |
+| F4 | **Six language-family flags** (recommendation, preliminary read, hedging, technical limitation, clinical correlation, communication; fixed patterns) | EDA 7.1 | shares 12.0 / 1.3 / 17.4 / 11.9 / 2.0 / 6.6 % |
+| F5 | **Planned-marker flags**: announcement (C1 future/conditional pattern), comparison pending (= F3 pending), BI-RADS 0 / incomplete, prior-film retrieval | EDA 5.3d, 6.5, 7.3b; C7 §5.1 | 9,932 reports with ≥ 1 marker |
+| F6 | **Time block** from `exam_hour`: late night 23–02, early morning 03–06, day 07–15, evening 16–22 | EDA 3.2 | — |
+
+All counts refer to the training split with 14 addendum-only reports excluded and the provisional C1 rule R1; small deviations under R2 are expected (attending-review blocks removed).
+
+Items already handled in the build (age cap, main exam, joins, recodes) are documented in the build change notes and are not repeated here. Build fixes found in the EDA are collected in `build_change_requests.md`.
+
+---
+
+## 3. Decision record (one per cleaning decision)
+
+Copy this block for every decision the EDA hands over.
+
+```markdown
+### Decision C<number>: <short title>
+
+- **Problem:** what was found (with chapter reference, e.g. DU 7.4 / EDA 4.2)
+- **Evidence (train split only):** aggregate numbers that support the decision
+- **Options considered:** A / B / C with pros and cons
+- **Decision:** the chosen option, stated as an exact rule
+  (e.g. regular expression, threshold as a fixed number, list of values)
+- **Applies to:** all splits (train, validation, test) — always
+- **Implementation:** function / script and where it lives
+- **Acceptance checks:** what the cleaning script must verify afterwards
+  (e.g. "row count unchanged", "0 remaining plain headers")
+- **Expected effect:** e.g. number of reports changed on train (aggregate)
+- **Sensitivity analysis:** how the effect of this rule is tested later (if applicable)
+- **Decided on / by:** date, names
+```
+
+---
+
+## 4. Example: the handover for C1 (inline addenda)
+
+> **Superseded by the actual decision record** `decision_record_C1_inline_addenda.md`. The illustrative rule originally given here (truncate at `^[ \t]*ADDENDUM\b`, remove every "addendum" mention, check "0 remaining matches") turned out to be wrong in EDA Chapter 5: the line-start regex fires on hard-wrapped sentences (G18), and removing every mention deletes legitimate announcements written at signing (G20). The structure of the handover below still applies.
+
+What the EDA team delivers to the cleaning team:
+
+1. **Comparison on train** of the candidate rules — per rule: number of reports changed, number of reports that would become empty or very short, share of positives vs negatives affected, and how much of the "addendum" signal remains afterwards.
+2. **Local spot checks** (train only, not shared) of a sample of affected reports per rule, described in words.
+3. **One chosen rule**, written as an exact specification (regular expressions, order of steps, fixed thresholds).
+4. **Acceptance checks** for the script: row count unchanged; changed reports on train identical to the EDA; on full data ≈ the number found on train × (all reports / train reports).
+
+What the cleaning team does:
+
+1. Implements the rule once (`src/addenda/text.py` or a preparation script).
+2. Runs it over the **whole** dataset → `text_clean` for all splits.
+3. Runs the acceptance checks and writes an aggregate summary (JSON) to `results/`.
+4. Adds the decision to the change log of the analysis specification.
