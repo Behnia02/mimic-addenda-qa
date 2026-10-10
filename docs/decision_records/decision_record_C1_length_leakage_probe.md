@@ -16,6 +16,9 @@ and not a replacement for the planned sensitivity analysis of full models.
 - Evaluate on the validation split only.
 - Do not access the test split.
 - Use the existing patient-level split assignments.
+- Use the modelling cohort: exclude reports flagged as
+  `addendum_only_report` by the primary R2 cleaning rule from all three
+  comparisons (raw, R1 and R2), so the evaluated cohort is identical.
 
 ## Text versions
 
