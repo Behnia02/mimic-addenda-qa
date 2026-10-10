@@ -1,0 +1,23 @@
+{
+  "addendum_only_reports": 18,
+  "batch_size": 50000,
+  "batches_processed": 46,
+  "cleaning_rule": "R1",
+  "complete_run": true,
+  "debug_max_batches": 0,
+  "empty_clean_text": 16,
+  "input_file": "dataset.parquet",
+  "input_rows": 2295635,
+  "mean_chars_after": 1166.6,
+  "mean_chars_before": 1167.9,
+  "mean_words_after": 170.0,
+  "mean_words_before": 170.0,
+  "output_file": "text_clean_R1.parquet",
+  "removable_headers_remaining": 0,
+  "reports_changed": 2293948,
+  "rows_processed": 2295635,
+  "rules_version": "C1-v1",
+  "run_mode": "full",
+  "script_version": "0.1.0",
+  "unicode_whitespace_remaining": 0
+}
