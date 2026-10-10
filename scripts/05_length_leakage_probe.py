@@ -300,12 +300,31 @@ def main() -> None:
                 "ERROR: aligned batch sizes do not match."
             )
 
-        if not data["note_id"].equals(r2["note_id"]):
+        data_note_ids = data_batch.column(
+            data_batch.schema.get_field_index("note_id")
+        )
+        r2_note_ids = r2_batch.column(
+            r2_batch.schema.get_field_index("note_id")
+        )
+        r1_note_ids = r1_batch.column(
+            r1_batch.schema.get_field_index("note_id")
+        )
+
+        if (
+            data_note_ids.null_count
+            or r2_note_ids.null_count
+            or r1_note_ids.null_count
+        ):
+            raise SystemExit(
+                "ERROR: null note_id values found."
+            )
+
+        if not data_note_ids.equals(r2_note_ids):
             raise SystemExit(
                 "ERROR: dataset and R2 note_id row order differs."
             )
 
-        if not data["note_id"].equals(r1["note_id"]):
+        if not data_note_ids.equals(r1_note_ids):
             raise SystemExit(
                 "ERROR: dataset and R1 note_id row order differs."
             )
