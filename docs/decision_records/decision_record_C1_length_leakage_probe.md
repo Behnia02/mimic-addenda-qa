@@ -1,6 +1,6 @@
 # C1 length-leakage sanity check
 
-**Status:** proposed diagnostic
+**Status:** completed diagnostic
 
 ## Purpose
 
@@ -81,3 +81,30 @@ Only aggregate metrics are written to the repository.
 
 No report text, `note_id`, `subject_id`, or other identifiers are written to
 the output.
+
+## Result
+
+The diagnostic was run after completion of the C1 R1 and R2 preprocessing.
+
+Validation prevalence was 0.011061.
+
+Validation AUPRC:
+
+- raw: 0.024243
+- R1: 0.024242
+- R2: 0.024195
+
+Absolute AUPRC differences versus raw:
+
+- R1 minus raw: -0.000001
+- R2 minus raw: -0.000048
+
+Report length therefore retained predictive signal for `has_addendum`, as
+already observed in the EDA, but neither R1 nor R2 increased length-only
+predictability relative to raw text.
+
+This diagnostic provides no evidence that C1 cleaning introduced or amplified
+a length-based shortcut.
+
+All provenance and row-alignment checks passed. Test-set rows were not used
+for fitting or evaluation.
