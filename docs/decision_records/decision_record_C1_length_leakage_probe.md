@@ -14,7 +14,9 @@ and not a replacement for the planned sensitivity analysis of full models.
 
 - Fit on the training split only.
 - Evaluate on the validation split only.
-- Do not access the test split.
+- Do not use test-set rows for model fitting, tuning, diagnostic metrics,
+  model selection or interpretation. Only train and validation split
+  assignments are materialised for this diagnostic.
 - Use the existing patient-level split assignments.
 - Use the modelling cohort: exclude reports flagged as
   `addendum_only_report` by the primary R2 cleaning rule from all three
