@@ -1,0 +1,45 @@
+{
+  "cohort_rule": "exclude R2 addendum_only_report from raw, R1 and R2",
+  "delta_auprc_vs_raw": {
+    "R1_minus_raw": -1.0775582176721088e-06,
+    "R2_minus_raw": -4.8404044566706383e-05
+  },
+  "evaluation_split": "validation",
+  "excluded_r2_addendum_only": {
+    "train": 14,
+    "validation": "<10"
+  },
+  "fit_split": "train",
+  "model": {
+    "C": 1.0,
+    "class_weight": null,
+    "max_iter": 1000,
+    "regularization": "L2 (scikit-learn default)",
+    "solver": "lbfgs",
+    "type": "univariate logistic regression"
+  },
+  "n_rows_input": 2295635,
+  "n_train_modelling_cohort": 1604666,
+  "n_validation_modelling_cohort": 343715,
+  "outcome": "has_addendum",
+  "predictor": "log1p(word_count)",
+  "provenance_checks": {
+    "R1_cleaning_rule_expected": true,
+    "R1_rules_version_expected": true,
+    "R2_cleaning_rule_expected": true,
+    "R2_rules_version_expected": true
+  },
+  "row_alignment_checked": true,
+  "rules_version": "C1-v1",
+  "script_version": "0.1.0",
+  "sklearn_version": "1.9.1",
+  "test_split_used_for_fit_or_evaluation": false,
+  "train_positives": 17883,
+  "validation_auprc": {
+    "R1": 0.02424201260456221,
+    "R2": 0.024194686118213175,
+    "raw": 0.02424309016277988
+  },
+  "validation_positives": 3802,
+  "validation_prevalence": 0.011061489897153165
+}
