@@ -64,7 +64,7 @@ that requires zero mentions would be wrong.
 
 ## 5. Why R2 is primary and R1 exists
 
-R2 is the approved primary rule. It cuts attending-review blocks as well as plain addendum headers. R1 keeps attending-review blocks and exists only as a sensitivity analysis, to show how much the results depend on that choice. The evidence and reasoning behind choosing R2 are in `docs/decision_record_C1_inline_addenda.md`.
+R2 is the primary rule. Its formal approval is still pending in the decision record. It cuts attending-review blocks as well as plain addendum headers. R1 keeps attending-review blocks and exists only as a sensitivity analysis, to show how much the results depend on that choice. The evidence and reasoning behind choosing R2 are in `docs/decision_records/decision_record_C1_inline_addenda.md`.
 
 ## 6. addendum_only_report
 
@@ -89,7 +89,7 @@ whitespace, no removable header left, and the cleaned text is never longer than 
 |---|---|---|
 | Reports with words removed | 556 (483 negatives, 73 positives) | 407 |
 | Median words removed among changed | 31 | 28 |
-| addendum_only_report | 14 | 14 |
+| addendum_only_report | Suppressed (small count) | Suppressed (small count) |
 
 These match the values expected in the analysis specification.
 
@@ -126,3 +126,88 @@ model-based leakage probe is a separate analysis.
 |---|---|
 | Rules version in the sidecar | `C1-v1` |
 | Decided on / by | Pending. Section 11 of the decision record is not filled in yet. |
+
+## 11. Privacy and de-identification
+
+MIMIC-IV-Note is de-identified by its authors before release. The free text was processed with a rule-based method combined with a neural network, and each piece of protected health information is replaced by a placeholder made of three underscores (see the dataset documentation on PhysioNet). Automated de-identification is not guaranteed to be perfect, so the project does not rely on it alone.
+
+### Check on the cleaned text
+
+We scanned the cleaned text of the 1,604,680 training reports for residual patterns that look like identifiers. This is a pattern check: a match is not proof of a real identifier, and the absence of matches is not a certification of anonymisation.
+
+| Pattern | Reports matching |
+|---|---|
+| Email-like | 0 |
+| URL-like | 0 |
+| Phone-like | 0 |
+| SSN-like | 0 |
+| Number with 7 or more digits | 0 |
+| Numeric date-like | fewer than 10 |
+
+Placeholders: 1,456,719 reports (90.8%) contain at least one de-identification placeholder, with a median of 2 per report. No other placeholder format was found. The cleaning did not change placeholders in any report where it removed no words (0 differences).
+
+Open point: 9,463 reports (0.6%) contain a run of underscores whose length is not a multiple of three. We have not explained these yet. They may be formatting rather than placeholders, and they will be reviewed locally, without copying any text.
+
+Conclusion: apart from the open point, these patterns give no sign that additional cleaning is needed.
+
+### What this cleaning does and does not do
+
+- It adds no further anonymisation layer and does not replace identifiers with codes.
+- It leaves the de-identification placeholders unchanged in the main version.
+- It never tries to recover or infer identifiers.
+- Splitting text into words for the model (NLP tokenisation) belongs to the modelling stage, not to this cleaning.
+
+### Controls used in the project
+
+- Report text is processed only on approved local machines, under the PhysioNet data use agreement. It is never sent to external services, including language models.
+- Only aggregate results leave the local environment. Counts below 10 are suppressed, and no published number may allow a hidden count to be worked out by subtraction.
+- A pre-commit leak guard blocks data files, notebook outputs and report text from being committed.
+- The project makes no attempt to re-identify any person or institution.
+
+The team considered whether an extra privacy step is needed and kept the controls above. This section documents that reasoning.
+
+## 12. Bias considerations
+
+The cleaning rule is fixed and applied in the same way to every report. It never uses the outcome, the split or any patient characteristic.
+
+### What we checked
+
+On the training split (1,604,680 reports, 17,887 with a linked addendum, 1.11%) we compared four groups: gender, age at report, race group and language group. Age at report is the anchor age plus the report year minus the anchor year. Race and language come from admissions (most frequent value per patient), and reports of patients with no admission record are labelled Unknown. These variables are used for evaluation only, never as model inputs. Small cells are suppressed as elsewhere in the project, and none was needed here.
+
+### Findings
+
+**1. The cleaning treats the groups alike.** It changes between 0.025% and 0.043% of the reports in every group, against 0.035% overall. The largest differences involve groups with few changed reports (15 to 25). This is a descriptive comparison, not a statistical test.
+
+**2. The outcome rate differs between groups.**
+
+| Group | Level | Reports with a linked addendum |
+|---|---|---|
+| Gender | Female | 1.36% |
+| | Male | 0.83% |
+| Age at report | Under 40 | 1.19% |
+| | 40 to 64 | 1.24% |
+| | 65 or older | 0.96% |
+| Race group | White | 1.06% |
+| | Black | 1.18% |
+| | Hispanic/Latino | 1.13% |
+| | Asian | 1.30% |
+| | Other | 1.17% |
+| | Unknown (no admission record) | 1.38% |
+| | Unknown/Declined | 0.84% |
+| Language | English | 1.09% |
+| | Unknown | 1.21% |
+
+Women have a higher rate than men. We do not know why. Exam type is not controlled here and may explain part of the gap, so it should be checked before the difference is interpreted.
+
+**3. The text length after cleaning is similar across groups** (median between 100 and 130 words).
+
+**4. Some variables are weak.** The language variable only separates English from unknown. In the race group, 9.6% of the reports belong to patients with no admission record, so their context is missing.
+
+### Risks that remain
+
+- **Outcome proxy.** A linked addendum is a workflow event, not a confirmed error. It may reflect reporting habits, exam type or urgency rather than report quality, and a model may learn those habits.
+- **Length shortcut.** Positive reports are about twice as long as negative ones in the raw text (median 237 words against 113), and the cleaning does not change this.
+- **Patient subgroups.** A model may capture addenda more often in some groups than in others. Subgroup performance is proposed for the evaluation stage only, never as model input.
+- **Single centre.** All data come from one hospital and one reporting style, so results may not generalise.
+
+The team wants to address these points in the modelling and evaluation stage.
