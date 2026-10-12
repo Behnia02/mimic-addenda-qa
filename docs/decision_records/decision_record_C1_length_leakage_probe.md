@@ -108,3 +108,20 @@ a length-based shortcut.
 
 All provenance and row-alignment checks passed. Test-set rows were not used
 for fitting or evaluation.
+
+## Automated regression tests
+
+Four synthetic regression tests were added in
+`tests/test_length_leakage_probe.py` to verify:
+
+- Successful execution and valid evaluation outputs.
+- Independence of validation metrics from changes to test-set data.
+- Detection of misaligned report identifiers.
+- Rejection of incorrect R2 cleaning provenance.
+
+All four tests passed. These tests use synthetic data only and are
+included in the automated pytest suite executed by GitHub Actions.
+
+The complete repository test suite passed with 41 tests.
+No preprocessing logic, real-data analysis or scientific results
+were changed.
