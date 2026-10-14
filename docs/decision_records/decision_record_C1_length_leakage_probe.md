@@ -1,6 +1,6 @@
 # C1 length-leakage sanity check
 
-**Status:** completed diagnostic
+**Status:** completed diagnostic · **not an input to the R1 / R2 decision** (see "Scope and limitations")
 
 ## Purpose
 
@@ -19,8 +19,9 @@ and not a replacement for the planned sensitivity analysis of full models.
   assignments are materialised for this diagnostic.
 - Use the existing patient-level split assignments.
 - Use the modelling cohort: exclude reports flagged as
-  `addendum_only_report` by the primary R2 cleaning rule from all three
-  comparisons (raw, R1 and R2), so the evaluated cohort is identical.
+  `addendum_only_report` by R2 (on train the same 14 reports as under R1)
+  from all three comparisons (raw, R1 and R2), so the evaluated cohort is
+  identical.
 
 ## Text versions
 
@@ -28,7 +29,7 @@ Evaluate report length separately for:
 
 1. raw report text;
 2. C1-R1 cleaned text;
-3. C1-R2 cleaned text (primary cleaning rule).
+3. C1-R2 cleaned text (alternative rule).
 
 ## Predictor
 
@@ -86,7 +87,9 @@ the output.
 
 The diagnostic was run after completion of the C1 R1 and R2 preprocessing.
 
-Validation prevalence was 0.011061.
+Validation prevalence was 0.0111 (rounded; script version 0.2.0 reports
+split totals before the addendum-only exclusion and no post-exclusion cohort
+counts, so that small excluded counts cannot be derived).
 
 Validation AUPRC:
 
@@ -109,19 +112,31 @@ a length-based shortcut.
 All provenance and row-alignment checks passed. Test-set rows were not used
 for fitting or evaluation.
 
+## Scope and limitations
+
+- The diagnostic touched the validation split once. The handover ground rules
+  say validation is not used to check a cleaning rule, so its result is
+  documented as context only and is **not** used to choose between R1 and R2.
+- With a single length feature, the model only ranks reports by word count.
+  The cleaning changes the word count of about 0.035 % of reports and only
+  shortens them, so the length signal can hardly become stronger; the result
+  was expected. Whether the cleaning removes the right content is assessed by
+  counting and checking the cuts on the training split, not by this
+  diagnostic.
+- The AUPRC differences are reported without confidence intervals and are far
+  smaller than the expected sampling noise.
+
 ## Automated regression tests
 
-Four synthetic regression tests were added in
-`tests/test_length_leakage_probe.py` to verify:
+Five synthetic regression tests in
+`tests/test_length_leakage_probe.py` verify:
 
 - Successful execution and valid evaluation outputs.
 - Independence of validation metrics from changes to test-set data.
+- No cohort counts after the addendum-only exclusion are published
+  (added with script version 0.2.0).
 - Detection of misaligned report identifiers.
 - Rejection of incorrect R2 cleaning provenance.
 
-All four tests passed. These tests use synthetic data only and are
-included in the automated pytest suite executed by GitHub Actions.
-
-The complete repository test suite passed with 41 tests.
-No preprocessing logic, real-data analysis or scientific results
-were changed.
+All tests use synthetic data only and are included in the automated pytest
+suite executed by GitHub Actions.
