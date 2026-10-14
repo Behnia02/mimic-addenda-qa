@@ -1,10 +1,10 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.4-B-reviewed",
+  "script_version": "1.1.5-B-reviewed",
   "runtime": {
     "python": "3.13.5",
-    "pandas": "2.2.3",
-    "pyarrow": "24.0.0",
+    "pandas": "3.0.6",
+    "pyarrow": "25.0.1",
     "chunk_size": 200000,
     "debug_max_chunks": 0
   },
@@ -104,15 +104,11 @@
     "n_exam_before_admission": 309314,
     "n_exam_within_24h_before_admission": 309314,
     "n_short_report": 6217,
-    "n_inline_addendum_section": 2006,
-    "n_addendum_mention": 4704,
-    "n_possible_inline_addendum": 4704,
-    "n_addendum_header_at_start": 16,
     "n_combined_exam": 307461,
     "n_interventional": 81752,
     "with_age_at_report": 2295635,
-    "positives_with_possible_inline_addendum": 2001,
     "empty_text": 0,
+    "n_language_question_mark_not_unknown": 0,
     "unique_eligible_note_ids": 2295635,
     "modality_group_counts": {
       "ct": "481389",
@@ -125,6 +121,16 @@
       "unknown": "25576",
       "xray": "1136331"
     },
+    "language_group_counts": {
+      "english": "1009218",
+      "no_admission": "1159878",
+      "unknown": "126539"
+    },
+    "language_group_values_seen": [
+      "english",
+      "no_admission",
+      "unknown"
+    ],
     "pre_admission_lag_hours": {
       "observations": 309314,
       "min": 0.016666666666666666,
@@ -138,7 +144,7 @@
     },
     "positive_rate": 0.011151598577299963,
     "valid_parents_expected": 25600,
-    "output_size_bytes": 838535093
+    "output_size_bytes": 836336593
   },
   "column_roles": {
     "key": [
@@ -183,11 +189,7 @@
       "approx_exam_year",
       "text_n_chars",
       "text_n_words",
-      "short_report",
-      "inline_addendum_section",
-      "addendum_mention",
-      "possible_inline_addendum",
-      "addendum_header_at_start"
+      "short_report"
     ],
     "excluded": [
       "text",
@@ -223,6 +225,8 @@
     "no_empty_text": true,
     "pre_admission_lag_observations_match_flag": true,
     "within_24h_is_subset_of_before_admission": true,
+    "language_question_mark_always_unknown": true,
+    "language_group_values_valid": true,
     "over_24h_count_matches_flag_difference": true
   }
 }
