@@ -214,7 +214,7 @@ sensitivity analysis.
 
   (concordance / discordance, or "patholog…" followed within 10 words by a result term).
 
-  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; the size of the gap is to be measured on train and the rule revised by team decision (tests: `tests/test_outcomes.py`).
+  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; The gap was measured on the training split (2026-10-14, `tools/c7_rule_counts.py`): **25 addenda** contain "discordan…" but are not matched by the rule (+0.68 % on the 3,695 type-A addenda; 0.14 % of the 17,887 training addenda). Proposal: keep the rule unchanged (frozen on train; the gap is negligible) and report the figure; the 25 addenda are classified as unplanned (c1). Final decision by the team; to be re-checked in the manual audit (tests: `tests/test_outcomes.py`).
   
 - **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
   otherwise 0. Reports whose only addendum is type A are labelled **0** and **stay in the population** (they received
