@@ -224,3 +224,93 @@ def test_empty_or_whitespace_only_text_is_deterministic(text):
     cleaned, flag = first
     assert cleaned.strip() == ""
     assert not flag
+
+
+V2 = "C1 rule v2 (review finding {})"
+INTRO = "Impression normal."
+SEC = ("COMPARISON", "FINDINGS")  # guard:allow synthetic section labels, no real MIMIC text
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(1))
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_header_form_announcement_is_kept(rule):
+    sentence = f"{KW}: will follow once prior images are available."
+    cleaned, _ = clean(f"{INTRO}\n{sentence}", rule)
+    assert sentence in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(2))
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_mid_sentence_colon_does_not_cut(rule):
+    sentence = f"An {KW.lower()} will follow regarding the following: liver lesion."
+    cleaned, _ = clean(f"{INTRO} {sentence}", rule)
+    assert sentence in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(3))
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_uppercase_announcement_at_paragraph_start_is_kept(rule):
+    sentence = f"{KW} TO FOLLOW after comparison with prior."
+    cleaned, _ = clean(f"{INTRO}\n\n{sentence}", rule)
+    assert sentence in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(4))
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_header_with_long_label_is_cut(rule):
+    text = f"{INTRO}\n{KW.title()} regarding comparison with the outside study from another hospital: invented later text."
+    cleaned, _ = clean(text, rule)
+    assert "invented later text" not in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(6))
+@pytest.mark.parametrize("label", ["(ATTENDING REVIEW)", "- ATTENDING REVIEW"])
+def test_punctuated_attending_label_is_cut_in_r2(label):
+    cleaned, _ = clean(f"{INTRO}\n{KW} {label}: invented attending text.", "R2")
+    assert "invented attending text" not in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(7))
+def test_attending_block_in_paragraph_form_is_kept_in_r1():
+    cleaned, _ = clean(f"{INTRO}\n\n{KW} AT ATTENDING REVIEW invented attending text.", "R1")
+    assert "invented attending text" in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(10))
+def test_decimal_in_reference_sentence_does_not_leave_a_fragment():
+    cleaned, _ = clean(f"Nodule measures 4.5 mm, see {KW.lower()} for details. {INTRO}")
+    assert "measures 4." not in cleaned
+    assert INTRO in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(11))
+def test_abbreviation_in_reference_sentence_does_not_leave_a_fragment():
+    cleaned, _ = clean(f"Discussed with Dr. Smith, see {KW.lower()}. {INTRO}")
+    assert "Discussed with Dr." not in cleaned
+    assert INTRO in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(12))
+def test_section_headers_before_a_reference_are_kept():
+    cleaned, _ = clean(f"{SEC[0]}: None\n{SEC[1]}: See {KW.lower()}. {INTRO}")
+    assert f"{SEC[0]}: None" in cleaned
+    assert f"{SEC[1]}:" in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(13))
+def test_future_word_in_previous_line_does_not_protect_a_reference():
+    cleaned, _ = clean(f"Follow-up CT if needed\nSee {KW.lower()}. {INTRO}")
+    assert KW.lower() not in cleaned.lower()
+    assert "Follow-up CT if needed" in cleaned
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(13))
+def test_future_word_about_another_topic_does_not_protect_a_reference():
+    cleaned, _ = clean(f"See {KW.lower()} regarding the nodule, which may be benign. {INTRO}")
+    assert KW.lower() not in cleaned.lower()
+
+
+@pytest.mark.xfail(strict=True, reason=V2.format(14))
+def test_other_reference_wording_is_removed():
+    cleaned, _ = clean(f"As described in the {KW.lower()}, the nodule is stable. {INTRO}")
+    assert KW.lower() not in cleaned.lower()
