@@ -2,19 +2,18 @@
 
 Implements Decision C1: inline addenda in original report text.
 
-Primary rule
-------------
-R2:
-- normalise Unicode whitespace;
-- remove post-signing inline addendum content using the frozen, wrapping-safe C1 patterns;
-- remove references to an already-existing addendum;
-- preserve future / conditional addendum announcements;
-- truncate "ADDENDUM AT ATTENDING REVIEW" blocks.
+Rules
+-----
+R1 is the provisional rule (used in the EDA); R2 is the alternative to test.
+The choice is pending (see eda-change-log-post-handover.md, K2).
 
-Sensitivity rule
-----------------
-R1:
-- identical to R2 except that "ADDENDUM AT ATTENDING REVIEW" blocks are retained.
+Both rules:
+- normalise Unicode whitespace;
+- remove post-signing inline addendum content using the wrapping-safe C1 patterns;
+- remove references to an already-existing addendum;
+- preserve future / conditional addendum announcements.
+
+R1 retains "ADDENDUM AT ATTENDING REVIEW" blocks; R2 truncates them.
 
 Methodological constraints
 --------------------------
@@ -239,8 +238,8 @@ def clean_report_text(
     text:
         Original radiology report text.
     rule:
-        Cleaning rule. "R2" is the approved primary rule.
-        "R1" is retained for sensitivity analysis.
+        Cleaning rule: "R1" (provisional) or "R2" (alternative to test).
+        The default "R2" is kept for backwards compatibility only.
 
     Returns
     -------

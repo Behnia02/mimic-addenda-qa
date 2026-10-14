@@ -1,8 +1,8 @@
 {
   "addendum_only_report": {
-    "0": 10,
+    "0": "<10",
     "1": "<10",
-    "all": "<10"
+    "all": 14
   },
   "changed_length_in_chars": {
     "0": 1585647,
@@ -41,23 +41,16 @@
   "checks": {
     "clean_never_longer_than_raw": true,
     "clean_row_count_matches_dataset": true,
-    "cleaning_rule_is_r2": true,
+    "cleaning_rule_is_expected": true,
+    "empty_only_where_addendum_only": true,
     "no_null_text_clean": true,
     "no_removable_header_left": true,
     "no_special_unicode_whitespace": true,
     "rules_version_is_expected": true,
     "train_rows_match_between_files": true
   },
-  "empty_after_cleaning": {
-    "0": 10,
-    "1": "<10",
-    "all": "<10"
-  },
-  "fewer_than_20_words_after_cleaning": {
-    "0": 4220,
-    "1": 114,
-    "all": 4334
-  },
+  "expected_cleaning_rule": "R2",
+  "fewer_than_20_words_after_cleaning": 4334,
   "median_words_removed_among_changed": 31.0,
   "mentions_remaining": {
     "0": 1431,
