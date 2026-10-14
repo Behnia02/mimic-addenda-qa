@@ -1,12 +1,15 @@
+
 #!/usr/bin/env python3
-"""Apply the approved C1 text-cleaning rule to the canonical report dataset.
+"""Apply a C1 text-cleaning rule to the canonical report dataset.
 
 This is the data-preparation stage between the canonical dataset build and
 downstream section extraction / modelling.
 
-Primary rule
-------------
-R2 is the approved primary C1 rule. R1 is retained for sensitivity analysis.
+Rules
+-----
+R1 is the provisional rule (used in the EDA); R2 is the alternative to test.
+The choice between them is pending (see eda-change-log-post-handover.md, K2).
+Both are produced; R2 is only the default file name, not a decision.
 
 Inputs (local / restricted)
 ---------------------------
@@ -14,7 +17,7 @@ Inputs (local / restricted)
 
 Outputs
 -------
-<processed>/text_clean.parquet
+<processed>/text_clean.parquet (R2)
     Restricted sidecar containing one row per original report:
     note_id, text_clean, addendum_only_report,
     text_n_chars_clean, text_n_words_clean, rules_version, cleaning_rule.
@@ -22,8 +25,8 @@ Outputs
 results/cleaning_summary.json
     Shareable aggregate-only cleaning summary. No report text or identifiers.
 
-Sensitivity / debug runs
-------------------------
+R1 / debug runs
+---------------
 R1 full:
     <processed>/text_clean_R1.parquet
     results/cleaning_summary_R1.json
@@ -52,7 +55,7 @@ Usage from the repository root (environment activated):
 Optional runtime controls
 -------------------------
 CLEAN_RULE:
-    "R2" (default, primary) or "R1" (sensitivity).
+    "R2" (default file name) or "R1".
 CLEAN_BATCH_SIZE:
     Rows per Arrow batch (default: 50000).
 CLEAN_DEBUG_MAX_BATCHES:
@@ -83,7 +86,7 @@ from addenda.text import (
 
 MIN_CELL = 10
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 
 CFG = load_config()
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -156,6 +159,15 @@ def suppress_small_count(value: int) -> int | str:
     return value
 
 
+def round_small_volume_count(value: int) -> int | str:
+    value = int(value)
+
+    if 0 < value < MIN_CELL:
+        return f"<{MIN_CELL}"
+
+    return int(round(value, -1))
+
+
 def build_summary(
     counts: Counter,
     input_rows: int,
@@ -189,10 +201,13 @@ def build_summary(
         "reports_changed": suppress_small_count(
             counts["reports_changed"]
         ),
-        "addendum_only_reports": suppress_small_count(
+        "reports_words_removed": suppress_small_count(
+            counts["reports_words_removed"]
+        ),
+        "addendum_only_reports_rounded_to_10": round_small_volume_count(
             counts["addendum_only_reports"]
         ),
-        "empty_clean_text": suppress_small_count(
+        "empty_clean_text_rounded_to_10": round_small_volume_count(
             counts["empty_clean_text"]
         ),
         "unicode_whitespace_remaining": suppress_small_count(
@@ -352,6 +367,7 @@ def transform_batch(
 
         n_chars_clean = len(text_clean)
         n_words_clean = len(text_clean.split())
+        n_words_raw = len(raw_text.split())
 
         # C1 only normalises or removes content; it must never make
         # a report longer than its raw input.
@@ -375,6 +391,9 @@ def transform_batch(
         if text_clean != raw_text:
             counts["reports_changed"] += 1
 
+        if n_words_clean < n_words_raw:
+            counts["reports_words_removed"] += 1
+
         if addendum_only:
             counts["addendum_only_reports"] += 1
 
@@ -389,7 +408,7 @@ def transform_batch(
 
         counts["chars_before_total"] += len(raw_text)
         counts["chars_after_total"] += n_chars_clean
-        counts["words_before_total"] += len(raw_text.split())
+        counts["words_before_total"] += n_words_raw
         counts["words_after_total"] += n_words_clean
 
         clean_texts.append(text_clean)
@@ -556,9 +575,10 @@ def run_cleaning(
 
         raise RuntimeError("No batches were processed.")
 
-    written = pq.ParquetFile(partial_path)
+    written_schema = pq.read_schema(partial_path)
+    written_rows = pq.read_metadata(partial_path).num_rows
 
-    if not written.schema_arrow.equals(
+    if not written_schema.equals(
         OUTPUT_SCHEMA,
         check_metadata=False,
     ):
@@ -567,7 +587,7 @@ def run_cleaning(
             "Written Parquet schema does not match OUTPUT_SCHEMA."
         )
 
-    if written.metadata.num_rows != totals["rows"]:
+    if written_rows != totals["rows"]:
         partial_path.unlink()
         raise RuntimeError(
             "Written Parquet row count does not match processed rows."
@@ -657,8 +677,12 @@ def main() -> None:
         suppress_small_count(counts["reports_changed"]),
     )
     print(
-        "Addendum-only reports:",
-        suppress_small_count(counts["addendum_only_reports"]),
+        "Reports with words removed:",
+        suppress_small_count(counts["reports_words_removed"]),
+    )
+    print(
+        "Addendum-only reports (rounded to 10):",
+        round_small_volume_count(counts["addendum_only_reports"]),
     )
     print(f"Summary: {OUTPUT_SUMMARY}")
 
