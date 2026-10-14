@@ -291,17 +291,17 @@ POOLED_LABEL = "pooled_small_cells"
 def pool_small_cells(counts: dict) -> tuple[dict, list]:
     """Counts for a breakdown whose total is published, without derivable small cells.
 
-    Cells < MIN_CELL are pooled into one category together with the smallest remaining
-    cell, so that neither the pooled sum nor the published total lets anyone recover a
-    small cell by subtraction (two hidden cells that add up to the maximum, for example,
-    would both be known). Returns the published counts and the names of the pooled categories.
+    Cells < MIN_CELL are pooled into one category together with the two smallest remaining
+    cells. The pooled sum then contains at least two unknown values >= MIN_CELL, so neither
+    the pooled sum nor the published total lets anyone recover a small cell or narrow it
+    down. Returns the published counts and the names of the pooled categories.
     """
     values = {str(k): int(v) for k, v in counts.items() if int(v) > 0}
     small = [k for k, v in values.items() if v < MIN_CELL]
     if not small:
         return {k: str(v) for k, v in sorted(values.items())}, []
     rest = sorted((k for k in values if k not in small), key=lambda k: values[k])
-    pooled = small + rest[:1]
+    pooled = small + rest[:2]
     published = {k: str(v) for k, v in values.items() if k not in pooled}
     pooled_sum = sum(values[k] for k in pooled)
     published[POOLED_LABEL] = str(pooled_sum) if pooled_sum >= MIN_CELL else f"<{MIN_CELL}"
