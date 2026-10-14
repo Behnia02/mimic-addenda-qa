@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Audit the canonical dataset and create patient-level data partitions.
 
-Version 1.1.4-B-reviewed (variant B: text cleaning happens in a later step;
-inline-addendum flags remain descriptive and do not redefine the outcome).
+Version 1.1.5-B-reviewed — audit schema updated for BCR-2.
+The four obsolete inline-addendum indicators are no longer required.
+Text cleaning remains a separate data-preparation step.
 
 Version 1.1 — paths from the team config (config.yaml), audit of the new v1.1
 columns, reference checks against the Data Understanding results, split
@@ -50,7 +51,7 @@ import pyarrow.parquet as pq
 from addenda.config import load_config
 
 
-SCRIPT_VERSION = "1.1.4-B-reviewed"
+SCRIPT_VERSION = "1.1.5-B-reviewed"
 
 PROCESSED_DIR = Path(load_config().processed)
 REFERENCE_STRICT = os.environ.get("AUDIT_REFERENCE_STRICT", "1") != "0"
@@ -86,10 +87,6 @@ REQUIRED_COLUMNS = [
     "text_n_chars",
     "text_n_words",
     # added in v1.1
-    "inline_addendum_section",
-    "addendum_mention",
-    "possible_inline_addendum",
-    "addendum_header_at_start",
     "main_exam_unknown",
     "modality_group",
     "combined_exam",
@@ -194,11 +191,19 @@ def run_audit(frame: pd.DataFrame, expected: dict) -> dict[str, bool]:
         "age_is_complete": bool(frame["age_at_report"].notna().all()),
         "modality_group_has_no_missing_values": bool(frame["modality_group"].notna().all()),
         "binary_flags_are_binary": bool(
-            frame[["inline_addendum_section", "addendum_mention",
-                   "possible_inline_addendum", "addendum_header_at_start", "main_exam_unknown",
-                   "combined_exam", "interventional", "exam_during_stay", "exam_in_ed",
-                   "has_ed_timestamps", "exam_before_admission",
-                   "exam_within_24h_before_admission", "short_report"]].isin([0, 1]).all().all()
+            frame[
+                [
+                    "main_exam_unknown",
+                    "combined_exam",
+                    "interventional",
+                    "exam_during_stay",
+                    "exam_in_ed",
+                    "has_ed_timestamps",
+                    "exam_before_admission",
+                    "exam_within_24h_before_admission",
+                    "short_report",
+                ]
+            ].isin([0, 1]).all().all()
         ),
         "within_24h_implies_before_admission": bool(
             frame["exam_within_24h_before_admission"]

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build the canonical local dataset for the MIMIC-IV radiology addenda thesis.
 
-Version 1.1-B — variant "B" of v1.1: the text is NOT cleaned here. The build only
-detects inline addenda (flags); the cleaning rule is decided by the team after the EDA
-and implemented in a later data-preparation step.
+Version 1.1.5-B-reviewed — BCR-1/BCR-2 corrections:
+- Recode unknown admission language ('?') separately from non-English.
+- Remove obsolete inline-addendum indicators from the build schema.
+- Preserve raw report text; C1 cleaning remains a separate preparation step.
 
 Version 1.1 — extends v1.0 with the decisions from the Data Understanding
 notebook (notebooks/exploration/00_data_understanding.ipynb) and the analysis
@@ -19,7 +20,7 @@ The script:
 3. Loads patient and admission context (incl. fairness attributes and the
    timestamps needed for exam-time care-setting features).
 4. Writes one local Parquet row per original RR report with
-   - the raw text plus flags for inline addenda (cleaning happens in a later step),
+   - the raw report text, preserved without inline-addendum detection or cleaning,
    - the structurally linked primary outcome,
    - derived features known at report time.
 5. Writes an aggregate-only JSON build summary including the column roles
@@ -66,7 +67,7 @@ import pyarrow.parquet as pq
 from addenda.config import load_config
 
 
-SCRIPT_VERSION = "1.1.4-B-reviewed"
+SCRIPT_VERSION = "1.1.5-B-reviewed"
 
 # ---------------------------------------------------------------------------
 # Paths (team config) and runtime options
@@ -133,12 +134,6 @@ AGE_CAP = 91                  # MIMIC de-identification cap (DU 5.2, 5.3)
 SHORT_REPORT_WORDS = 20       # DU 7.1
 MIN_CELL = 10                 # suppression threshold for shared counts
 
-# Inline-addendum detection (DU 7.3, 7.4). Only provisional descriptive flags are
-# computed here; the text and primary outcome are not changed. The patterns may be
-# refined during data-quality EDA before the later cleaning step is frozen.
-ADDENDUM_HEADER_RE = re.compile(r"^[ \t]*ADDENDUM\b", flags=re.IGNORECASE | re.MULTILINE)
-ADDENDUM_WORD_RE = re.compile(r"\baddendum\b[ \t]*:?", flags=re.IGNORECASE)
-
 # Exam line classification (DU 3.3d)
 DEIDENTIFIED_RE = r"^_+$"
 MODIFIER_RE = r"^\s*-\s*\w"
@@ -181,8 +176,6 @@ COLUMN_ROLES = {
     "descriptive_only": [
         "anchor_year_group", "years_from_anchor", "approx_exam_year",
         "text_n_chars", "text_n_words", "short_report",  # raw-text values; recalculate after cleaning
-        "inline_addendum_section", "addendum_mention", "possible_inline_addendum",
-        "addendum_header_at_start",
     ],
     "excluded": [
         "text",                      # raw text contains inline addenda (leakage) → clean first
@@ -221,6 +214,25 @@ def read_header(path: Path) -> list[str]:
 def clean_str(series: pd.Series) -> pd.Series:
     """Trim strings and convert blank strings to pandas missing values."""
     return series.astype("string").str.strip().replace("", pd.NA)
+
+
+def recode_language_group(language: pd.Series) -> pd.Series:
+    """Group recorded language without treating '?' as non-English."""
+    language = clean_str(language).str.upper()
+
+    return pd.Series(
+        np.select(
+            [
+                language.isna().to_numpy(dtype=bool),
+                language.eq("?").fillna(False).to_numpy(dtype=bool),
+                language.eq("ENGLISH").fillna(False).to_numpy(dtype=bool),
+            ],
+            ["missing", "unknown", "english"],
+            default="non_english",
+        ),
+        index=language.index,
+        dtype="string",
+    )
 
 
 def unique_in_order(values: Iterable[object]) -> list[str]:
@@ -629,18 +641,8 @@ def load_context() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                                         .replace({"INFORMATION NOT AVAILABLE": "unknown"})
                                         .fillna("unknown"))
     admissions["language"] = clean_str(admissions["language"])
-    language = admissions["language"]
-    admissions["language_group"] = pd.Series(
-        np.select(
-            [
-                language.isna().to_numpy(dtype=bool),
-                language.eq("ENGLISH").fillna(False).to_numpy(dtype=bool),
-            ],
-            ["missing", "english"],
-            default="non_english",
-        ),
-        index=admissions.index,
-        dtype="string",
+    admissions["language_group"] = recode_language_group(
+        admissions["language"]
     )
     admissions["race_group"] = admissions["race"].map(group_race).astype("string")
     admissions["insurance"] = admissions["insurance"].fillna("unknown")
@@ -693,30 +695,6 @@ def approx_exam_year(anchor_year_group: pd.Series, years_from_anchor: pd.Series)
     return (start + years_from_anchor).astype("Int16")
 
 
-def detect_inline_addendum(text: pd.Series) -> pd.DataFrame:
-    """Flags for inline addenda in the raw text; the text itself is not changed (DU 7.3, 7.4).
-
-    inline_addendum_section   a line starts with "ADDENDUM"
-    addendum_header_at_start  that line is the very beginning of the report
-    addendum_mention          the word "addendum" appears anywhere
-    possible_inline_addendum  section or mention; provisional descriptive flag only
-    """
-    values = text.fillna("")
-    section, at_start = [], []
-    for value in values:
-        match = ADDENDUM_HEADER_RE.search(value)
-        section.append(match is not None)
-        at_start.append(match is not None and value[: match.start()].strip() == "")
-    out = pd.DataFrame(index=text.index)
-    out["inline_addendum_section"] = pd.Series(section, index=text.index).astype("int8")
-    out["addendum_header_at_start"] = pd.Series(at_start, index=text.index).astype("int8")
-    out["addendum_mention"] = values.str.contains(ADDENDUM_WORD_RE).fillna(False).astype("int8")
-    out["possible_inline_addendum"] = (
-        out["inline_addendum_section"] | out["addendum_mention"]
-    ).astype("int8")
-    return out
-
-
 def add_derived(chunk: pd.DataFrame) -> pd.DataFrame:
     chart = pd.to_datetime(chunk["charttime"], errors="coerce")
     chunk["charttime"] = chart
@@ -747,8 +725,7 @@ def add_derived(chunk: pd.DataFrame) -> pd.DataFrame:
                    "marital_status", "race_group", "language_group"]:
         chunk[column] = chunk[column].astype("string").mask(no_adm, "no_admission")
 
-    # inline-addendum detection only (no cleaning here; DU 7.3, 7.4) and raw-text lengths (DU 7.1)
-    chunk = pd.concat([chunk, detect_inline_addendum(chunk["text"])], axis=1)
+    # Raw-text lengths (DU 7.1); C1 handles addendum cleaning separately.
     chunk["text_n_chars"] = chunk["text"].str.len().fillna(0).astype("int32")
     chunk["text_n_words"] = chunk["text"].str.split().str.len().fillna(0).astype("int32")
     chunk["short_report"] = (chunk["text_n_words"] < SHORT_REPORT_WORDS).astype("int8")
@@ -770,9 +747,7 @@ OUTPUT_COLUMNS = (
        "exam_before_admission", "exam_within_24h_before_admission",
        "admission_type", "admission_type_group", "admission_location",
        "insurance", "language", "language_group", "marital_status", "race", "race_group"]
-    + ["text_n_chars", "text_n_words", "short_report",
-       "inline_addendum_section", "addendum_mention", "possible_inline_addendum",
-       "addendum_header_at_start"]
+    + ["text_n_chars", "text_n_words", "short_report"]
 )
 
 STRING_COLUMNS = ["note_id", "subject_id", "hadm_id", "text",
@@ -788,9 +763,7 @@ INT_FILL_COLUMNS = {
     "int8": ["has_addendum", "main_exam_unknown", "combined_exam",
              "interventional", "has_billing_modifier", "has_sedation_line", "has_exam_name", "has_cpt",
              "has_hadm_id", "exam_during_stay", "exam_in_ed", "has_ed_timestamps",
-             "exam_before_admission", "exam_within_24h_before_admission", "short_report",
-             "inline_addendum_section", "addendum_mention", "possible_inline_addendum",
-             "addendum_header_at_start"],
+             "exam_before_admission", "exam_within_24h_before_admission", "short_report"],
 }
 
 
@@ -900,16 +873,14 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
 
             counts["eligible_rows"] += len(chunk)
             counts["positives"] += int(chunk["has_addendum"].sum())
-            for column in ["has_hadm_id", "has_exam_name", "has_cpt", "main_exam_unknown",
-                           "exam_during_stay", "exam_in_ed", "has_ed_timestamps",
-                           "exam_before_admission", "exam_within_24h_before_admission", "short_report",
-                           "inline_addendum_section", "addendum_mention", "possible_inline_addendum",
-                           "addendum_header_at_start", "combined_exam", "interventional"]:
+            for column in [
+                "has_hadm_id", "has_exam_name", "has_cpt", "main_exam_unknown",
+                "exam_during_stay", "exam_in_ed", "has_ed_timestamps",
+                "exam_before_admission", "exam_within_24h_before_admission",
+                "short_report", "combined_exam", "interventional",
+            ]:
                 counts[f"n_{column}"] += int(chunk[column].sum())
             counts["with_age_at_report"] += int(chunk["age_at_report"].notna().sum())
-            counts["positives_with_possible_inline_addendum"] += int(
-                (chunk["has_addendum"].eq(1)
-                 & chunk["possible_inline_addendum"].eq(1)).sum())
             counts["empty_text"] += int(chunk["text_n_words"].eq(0).sum())
             modality_counts.update(chunk["modality_group"].tolist())
             main_exam_counts.update(chunk["main_exam_name"].tolist())
