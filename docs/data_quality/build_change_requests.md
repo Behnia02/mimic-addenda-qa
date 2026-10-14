@@ -42,6 +42,7 @@
 - **After the team decision:** `addendum_pathology_correlation` (type A, regex on AR text, frozen), `has_unplanned_addendum` (c1); if c3 is adopted, planned-marker flags come from data preparation (F5, need `text_clean`) and the c3 outcome is derived there.
 - **Checks:** type-A flagged addenda on train = 3,695; `has_unplanned_addendum` ≤ `has_addendum`; no AR text in `dataset.parquet`.
 - **Also update `02_audit_and_split.py`:** add the new outcome column(s) to `REQUIRED_COLUMNS`, a binary check, and positives / prevalence per partition in `summarize_partition` (spec §7).
+- **Status (2026-10-14):** the rule is implemented as a pure, tested module (`src/addenda/outcomes.py`, `tests/test_outcomes.py`); wiring into `01_build_dataset.py` / `02_audit_and_split.py` is pending the team decision to bundle BCR-3 with BCR-4 / BCR-6 in one build version. Note the `discordant` limitation in the C7 record §5.1.
 
 ### BCR-4 — stay label (log G17)
 - `no_admission` → `no_linked_stay` (all six admission-based variables); `has_hadm_id` → `linked_to_stay`; or document clearly in the data dictionary.

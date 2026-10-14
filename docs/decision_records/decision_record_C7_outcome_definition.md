@@ -209,6 +209,9 @@ sensitivity analysis.
   ```
 
   (concordance / discordance, or "patholog…" followed within 10 words by a result term).
+
+  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; the size of the gap is to be measured on train and the rule revised by team decision (tests: `tests/test_outcomes.py`).
+  
 - **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
   otherwise 0. Reports whose only addendum is type A are labelled **0** and **stay in the population** (they received
   no unplanned addendum).
