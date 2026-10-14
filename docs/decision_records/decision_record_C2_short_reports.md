@@ -1,9 +1,13 @@
 # Decision C2: Very short reports
 
+> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entry C2-1 (wording only; decision unchanged). Where they disagree, the change log wins.
+
+> **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
+
 **Status:** PROPOSED by the EDA team — for team approval
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapter 6.1–6.3b)
 **Related:** data-quality log B1, G3 · decision record C1 · handover protocol `data_preparation_handover.md`
-**Data basis:** training split only, provisional cleaned text (C1 rule R1 as used in the EDA; the proposed rule R2 additionally removes attending-review blocks and does not change the number of short reports), 14 addendum-only reports excluded (1,604,666 reports). Validation and test were not inspected.
+**Data basis:** training split only, provisional cleaned text (C1 rule R1 as used in the EDA; the alternative rule R2 additionally removes attending-review blocks and does not change the number of short reports), 14 addendum-only reports excluded (1,604,666 reports). Validation and test were not inspected.
 
 ---
 
@@ -18,9 +22,9 @@ Reports with fewer than 20 words (DU 7.1: 6,217 on full data) could be fragments
 
   | words | reports | rate all | O/E all | rate unplanned | O/E unplanned |
   |---|---|---|---|---|---|
-  | 5–9 | 830 | 1.69 % | 0.12 (0.07–0.21) | 1.57 % | 1.36 (0.79–2.34) |
-  | 10–19 | 3,479 | 2.64 % | 0.56 (0.46–0.69) | 2.53 % | 1.36 (1.10–1.67) |
-  | 20–49 | 112,951 | 0.60 % | 0.82 (0.76–0.88) | 0.60 % | 0.90 (0.84–0.97) |
+  | 5–9 | 830 | 1.69 % | 0.12 (0.07–0.21) | ≈ rate all (type A < 10) | 1.36 (0.79–2.34) |
+  | 10–19 | 3,479 | 2.64 % | 0.56 (0.46–0.69) | ≈ rate all (type A < 10) | 1.36 (1.10–1.67) |
+  | 20–49 | 112,951 | 0.60 % | 0.82 (0.76–0.88) | ≈ rate all | 0.90 (0.84–0.97) |
   | ≥ 50 | 1,487,395 | 1.15 % | 1.02 (1.00–1.03) | 0.90 % | 1.00 (0.99–1.02) |
 
   Short reports rarely receive planned type-A addenda although they sit in exam groups where these are frequent, but receive **more unplanned addenda than expected**.
