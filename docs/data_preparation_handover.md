@@ -41,7 +41,7 @@ Implemented once in `src/addenda/`, run over all splits after C1 / C3 (and C7 fo
 | F3 | **Comparison category** from the COMPARISON(S) section: pending / outside / none / prior referenced / empty / no section (fixed patterns, priority order) | EDA 6.5 | pending 4,016; none 326,952; prior referenced 808,654 |
 | F4 | **Six language-family flags** (recommendation, preliminary read, hedging, technical limitation, clinical correlation, communication; fixed patterns) | EDA 7.1 | shares 12.0 / 1.3 / 17.4 / 11.9 / 2.0 / 6.6 % |
 | F5 | **Planned-marker flags**: announcement (C1 future/conditional pattern), comparison pending (= F3 pending), BI-RADS 0 / incomplete, prior-film retrieval | EDA 5.3d, 6.5, 7.3b; C7 §5.1 | 9,932 reports with ≥ 1 marker |
-| F6 | **Time block** from `exam_hour`: late night 23–02, early morning 03–06, day 07–15, evening 16–22 | EDA 3.2 | — |
+| F6 | **Time block** from `exam_hour`: late night 23–02, early morning 03–06, day 07–15, evening 16–22 | EDA 3.2 | Implemented: `time_block()` in `src/addenda/features.py` (`FEATURES_VERSION = "F6-v1"`), tests in `tests/test_features.py`; every hour 0–23 maps to exactly one block; no training statistics involved |
 
 All counts refer to the training split with 14 addendum-only reports excluded and the provisional C1 rule R1; small deviations under R2 are expected (attending-review blocks removed).
 
