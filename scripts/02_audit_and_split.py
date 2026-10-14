@@ -51,7 +51,7 @@ import pyarrow.parquet as pq
 from addenda.config import load_config
 
 
-SCRIPT_VERSION = "1.1.5-B-reviewed"
+SCRIPT_VERSION = "1.1.6-B-reviewed"
 
 PROCESSED_DIR = Path(load_config().processed)
 REFERENCE_STRICT = os.environ.get("AUDIT_REFERENCE_STRICT", "1") != "0"
@@ -74,6 +74,9 @@ REQUIRED_COLUMNS = [
     "hadm_id",
     "n_addenda",
     "has_addendum",
+    # added in v1.1.6 (BCR-3, decision record C7)
+    "addendum_pathology_correlation",
+    "has_unplanned_addendum",
     "n_exam_lines",
     "n_regular_exam_lines",
     "n_exam_codes_unique",
@@ -165,6 +168,16 @@ def run_audit(frame: pd.DataFrame, expected: dict) -> dict[str, bool]:
         "outcome_is_binary": bool(frame["has_addendum"].isin([0, 1]).all()),
         "positive_count_matches_build_summary": int(frame["has_addendum"].sum())
         == expected_positives,
+        "outcome_columns_are_binary": bool(
+            frame[["addendum_pathology_correlation", "has_unplanned_addendum"]].isin([0, 1]).all().all()
+        ),
+        "type_a_only_on_reports_with_addendum": bool(
+            frame["addendum_pathology_correlation"].le(frame["has_addendum"]).all()
+        ),
+        "unplanned_equals_addendum_minus_type_a": bool(
+            frame["has_unplanned_addendum"]
+            .eq(frame["has_addendum"] - frame["addendum_pathology_correlation"]).all()
+        ),
         "outcome_matches_n_addenda": bool(
             frame["has_addendum"].eq(frame["n_addenda"].gt(0).astype("int8")).all()
         ),
@@ -275,6 +288,8 @@ def summarize_partition(frame: pd.DataFrame, split_name: str) -> dict:
     part = frame.loc[frame["split"].eq(split_name)]
     rows = int(len(part))
     positives = int(part["has_addendum"].sum())
+    type_a = int(part["addendum_pathology_correlation"].sum())
+    unplanned = int(part["has_unplanned_addendum"].sum())
     subjects = int(part["subject_id"].nunique())
     positive_subjects = int(
         part.loc[part["has_addendum"].eq(1), "subject_id"].nunique()
@@ -285,6 +300,11 @@ def summarize_partition(frame: pd.DataFrame, split_name: str) -> dict:
         "subjects": subjects,
         "positive_reports": positives,
         "positive_rate": percentage(positives, rows),
+        # candidate classifications (C7); has_addendum stays the reference outcome
+        "type_a_reports": type_a,
+        "type_a_share_of_positives": percentage(type_a, positives),
+        "unplanned_reports": unplanned,
+        "unplanned_rate": percentage(unplanned, rows),
         "subjects_with_at_least_one_positive_report": positive_subjects,
         "with_hadm_id": int(part["has_hadm_id"].sum()),
         "with_exam_name": int(part["has_exam_name"].sum()),
