@@ -60,10 +60,17 @@ def suppress(n: int):
 
 
 def by_outcome(mask: pd.Series, y: pd.Series) -> dict:
-    cells = {"0": int((mask & (y == 0)).sum()), "1": int((mask & (y == 1)).sum()), "all": int(mask.sum())}
-    out = {k: suppress(v) for k, v in cells.items()}
-    if out["0"] == SUPPRESSED or out["1"] == SUPPRESSED:
-        out["all"] = SUPPRESSED
+    """Counts by outcome with complementary suppression.
+
+    If either outcome cell is between 1 and 9, BOTH outcome cells are shown as "<10"
+    and only the total is shown. Hiding only the small cell is not enough: the total is
+    published elsewhere (e.g. in r1_vs_r2), so the hidden cell could be derived by
+    subtracting the visible one. A total between 1 and 9 is hidden as well.
+    """
+    cells = {"0": int((mask & (y == 0)).sum()), "1": int((mask & (y == 1)).sum())}
+    small_cell = any(0 < v < MIN_CELL for v in cells.values())
+    out = {k: (SUPPRESSED if small_cell else v) for k, v in cells.items()}
+    out["all"] = suppress(cells["0"] + cells["1"])
     return out
 
 
