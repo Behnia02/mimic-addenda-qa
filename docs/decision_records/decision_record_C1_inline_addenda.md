@@ -1,5 +1,9 @@
 # Decision C1: Inline addenda in the original report text
 
+> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entries C1-1 … C1-11 (R1 provisional, R2 to test). Where they disagree, the change log wins.
+
+> **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
+
 **Status:** PROPOSED by the EDA team — for team approval · **revised 2026-10-01 after EDA 7.3b–7.3d: R2 is now the primary rule**
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapter 5.1–5.6)
 **Related:** data-quality log A5, A6, G18–G22 · decision record C7 (outcome definition) · handover protocol `data_preparation_handover.md` (ground rules §1) · analysis specification §9 (sensitivity analyses)
@@ -21,14 +25,14 @@ MIMIC report text is hard-wrapped at about 80 characters. The build regex `^[ \t
 
 | mention type | reports | rate all | rate unplanned | type-A share of positives | timing (inferred from content) | meaning |
 |---|---|---|---|---|---|---|
-| **plain header** plain ADDENDUM header followed by a colon / upper-case ADDENDUM at paragraph start | 395 | 5.3 % | 5.3 % | < 10 | after signing | supplement written into the report instead of a separate AR → **leakage + label noise** |
-| **attending-review header** "ADDENDUM AT ATTENDING REVIEW:" | 149 | 30.2 % | 30.2 % | < 10 | at countersigning of the resident's draft, i.e. before final signing (assumption) | originally treated as report-time information; **revised: treated as possible leakage (R2), §2.6** |
+| **plain header** plain ADDENDUM header followed by a colon / upper-case ADDENDUM at paragraph start | 395 | 5.3 % | ≈ rate all | < 10 | after signing | supplement written into the report instead of a separate AR → **leakage + label noise** |
+| **attending-review header** "ADDENDUM AT ATTENDING REVIEW:" | 149 | 30.2 % | ≈ rate all | < 10 | at countersigning of the resident's draft, i.e. before final signing (assumption) | originally treated as report-time information; **revised: treated as possible leakage (R2), §2.6** |
 | **reference to an existing addendum** ("see addendum", "addendum was issued") | 12 | suppressed | suppressed | – | after the addendum exists | **leakage** |
 | **announcement** (future / conditional sentence: "an addendum will be issued once …", "when images arrive an addendum can be issued") | 2,590 | 49.9 % | 33.1 % | 33.6 % | at signing | legitimate report-time information; marks **planned** addenda (→ C7) |
-| other | 118 | 8.5 % | 5.9 % | < 10 | unclear | left unchanged |
+| other | 118 | 8.5 % | suppressed | < 10 | unclear | left unchanged |
 
 Local reading of 19 true-header excerpts: 8 attending review, 4 descriptions of a finding, 4 communication of findings, 3 new results / comparison, 0 corrections.
-Announcements by trigger: pathology (491; 88.6 % / 1.4 % → nearly all type A), prior / outside images (896; 45.2 % / 45.1 %), reconstructions (196; 60.7 % / 60.7 %).
+Announcements by trigger (rate all; unplanned): pathology (491; 88.6 %; fewer than 10 unplanned positives → nearly all type A), prior / outside images (896; 45.2 %; type A < 10), reconstructions (196; 60.7 %; type A < 10).
 
 ### 2.3 Rule comparison (EDA 5.4)
 
@@ -81,23 +85,23 @@ Implemented on the original wrapped text: 407 reports changed, 14 addendum-only,
 
 1. **Unicode whitespace:** replace `[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]` with a space and `[\u0085\u2028\u2029]` with `\n` (in Python write these as normal, not raw, strings so that the actual characters are passed — Arrow / RE2 does not accept `\uXXXX` escapes).
 2. **Plain header cut:** find all matches of (case-insensitive)
-   ```
+```
    \baddendum\b((?:[A-Za-z \t]|\r?\n(?![ \t]*\r?\n)){0,40}):
-   ```
+```
    (the word, an optional label of up to 40 letters/spaces that may span one line wrap, then a colon). **Under R2 all such headers count, including "ADDENDUM AT ATTENDING REVIEW"** (under the R1 sensitivity analysis, matches whose label contains "ATTENDING" are ignored). Additionally match an upper-case header without colon at the start of a paragraph (case-sensitive)
-   ```
+```
    (?:\A|\n[ \t]*\n)[ \t]*(ADDENDUM\b)
-   ```
+```
    only if no colon header (pattern above) starts at the same position. Truncate the text at the earliest remaining match.
 3. **Reference sentences:** in the remaining text, for every match of (case-insensitive)
-   ```
+```
    \b(?:see|per|refer\s+to)\s+(?:the\s+)?(?:above\s+|below\s+|attached\s+|separate\s+|prior\s+)?addend
    |\baddend\w*\s+(?:has\s+been|was|is)\s+(?:added|issued|dictated|appended|made)
-   ```
+```
    remove the enclosing sentence (from the previous "." to the next "."), **unless** the sentence matches the future / conditional pattern (case-insensitive)
-   ```
+```
    \b(?:will|would|shall|can|could|may|might|to\s+follow|forthcoming|once|upon|pending|when|if|until|await\w*)\b
-   ```
+```
 4. **Announcements stay in the text.** ("ADDENDUM AT ATTENDING REVIEW" blocks stay only under R1.) Reports that mention "attending review" in other forms are flagged (`attending_review_mention`) for a sensitivity analysis; the exact forms are to be inspected before implementation.
 5. Strip trailing whitespace. Line structure is otherwise preserved (needed for section extraction, C3).
 6. **Flag** `addendum_only_report` = 1 if the rule shortened the text **and** fewer than 20 words remain. These reports are **excluded from the modelling cohort** (no report-time text); counts reported in the cohort flow.
