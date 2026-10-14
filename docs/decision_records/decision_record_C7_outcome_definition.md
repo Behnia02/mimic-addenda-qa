@@ -1,5 +1,9 @@
 # Decision C7: Outcome definition — planned vs unplanned addenda
 
+> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entries C7-1 … C7-9 (`has_addendum` is the reference outcome; c1 / c3 exploratory). Where they disagree, the change log wins.
+
+> **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
+
 **Status:** PROPOSED — for team decision (not yet approved)
 **Prepared:** 2026-10-01 / 02, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapters 2.2–2.4, 3.2–3.3, 5.3b–5.4, 6.5–6.6, 7.3–7.3d)
 **Related:** data-quality log G14, G15, G20, G24, G25 (and G13) · decision record C1 (inline addenda) · analysis specification §2 (outcome), §8 (evaluation), §9 (sensitivity analyses) · handover protocol `data_preparation_handover.md`
@@ -67,7 +71,7 @@ so the **addendum text separates type A better than the exam name**.
 | unknown | 2.45 % | 1.30 % | 1.47 | 1.6 % |
 | MR | 1.57 % | 1.56 % | 1.76 | 12.5 % |
 | CT | 1.46 % | 1.46 % | 1.65 | 34.7 % |
-| fluoroscopy | 0.73 % | 0.73 % | 0.82 | 1.1 % |
+| fluoroscopy | 0.73 % | ≈ rate all (type A < 10) | 0.82 | 1.1 % |
 | ultrasound | 0.57 % | 0.56 % | 0.64 | 8.2 % |
 | X-ray | 0.40 % | 0.40 % | 0.45 | 22.5 % |
 | **base rate** | **1.115 %** | **0.884 %** | | |
@@ -117,13 +121,13 @@ About half of the apparent "performance" of an exam-based queue comes from plann
 | announcement trigger | reports | rate all | rate unplanned |
 |---|---|---|---|
 | all announcements | 2,590 | 49.9 % | 33.1 % (type A = 33.6 % of positives) |
-| pathology / biopsy | 491 | 88.6 % | 1.4 % |
-| prior / outside images | 896 | 45.2 % | 45.1 % |
-| reconstructions | 196 | 60.7 % | 60.7 % |
+| pathology / biopsy | 491 | 88.6 % | suppressed (< 10 unplanned positives) |
+| prior / outside images | 896 | 45.2 % | ≈ rate all (type A < 10) |
+| reconstructions | 196 | 60.7 % | ≈ rate all (type A < 10) |
 
-- **Pathology announcements are almost completely type A** (88.6 % vs 1.4 %) → independent confirmation that the
+- **Pathology announcements are almost completely type A** (88.6 % with an addendum, fewer than 10 of them unplanned) → independent confirmation that the
   type-A rule (§5.1) captures announced pathology correlations.
-- **Prior / outside and reconstruction announcements contain no type A**: these addenda were planned, but count as
+- **Prior / outside and reconstruction announcements contain very few type A (< 10)**: these addenda were planned, but count as
   "unplanned" under (c1). In total ≈ **860 unplanned positives (≈ 6 % of 14,192)** come from reports with an
   announcement.
 - After the C1 text rule the announcement is still in the model input (legitimate report-time information) and
@@ -137,11 +141,11 @@ The COMPARISON section of 4,016 original reports on train states that prior / ou
 
 | comparison content (EDA 6.5) | reports | rate all | rate unplanned | O/E unplanned (main exam × exam lines) |
 |---|---|---|---|---|
-| pending / unavailable | 4,016 | 9.61 % | 9.59 % | **8.04 (7.28–8.89)** |
+| pending / unavailable | 4,016 | 9.61 % | ≈ rate all (type A < 10) | **8.04 (7.28–8.89)** |
 | none | 326,952 | 1.08 % | 1.07 % | 1.24 (1.20–1.28) |
 | prior referenced | 808,654 | 1.15 % | 0.80 % | 0.86 (0.84–0.88) |
 
-- No type A in this group (rates identical under both outcomes); ≈ 385 unplanned positives (2.7 %).
+- Very few type A in this group (< 10); ≈ 385 unplanned positives (2.7 %).
 - Local reading: mostly "not available at this time", a few explicit "requested / pending" → the radiologist could not
   compare at signing; the addendum follows once the images arrive → **planned comparison addendum (type B)**.
 - Only 363 of these reports (9 %) contain an explicit announcement (§2.7) → the announcement rule alone misses most of
@@ -154,8 +158,8 @@ planned comparison addenda that neither the announcement rule nor the comparison
 
 | marker (RR text, fixed pattern) | reports | already planned marker | rate all | rate unplanned | type A | O/E unplanned |
 |---|---|---|---|---|---|---|
-| BI-RADS 0 / incomplete ("BI-RADS" + "0" / "incomplete" within 20 chars) | 3,924 | 10.5 % | 14.45 % | 14.40 % | < 10 | **6.06 (5.58–6.58)** |
-| prior-film retrieval ("will / to (attempt to) obtain / retrieve / request … prior / outside / previous / old", "department will attempt") | 1,687 | 13.5 % | 14.29 % | 14.23 % | < 10 | **6.48 (5.71–7.35)** |
+| BI-RADS 0 / incomplete ("BI-RADS" + "0" / "incomplete" within 20 chars) | 3,924 | 10.5 % | 14.45 % | ≈ rate all | < 10 | **6.06 (5.58–6.58)** |
+| prior-film retrieval ("will / to (attempt to) obtain / retrieve / request … prior / outside / previous / old", "department will attempt") | 1,687 | 13.5 % | 14.29 % | ≈ rate all | < 10 | **6.48 (5.71–7.35)** |
 
 BI-RADS 0 means "incomplete — need additional imaging evaluation and/or prior mammograms for comparison"; the
 addendum follows once priors have been compared → planned. **Extended (c3)** (announced, comparison pending, BI-RADS 0,
@@ -204,9 +208,9 @@ sensitivity analysis.
 
 - **Type-A flag** `addendum_pathology_correlation` = 1 if the linked addendum text (AR) matches, case-insensitive:
 
-  ```
+```
   \b(?:dis)?concordan|\bpatholog\w*\W+(?:\w+\W+){0,10}?(?:benign|malignan|carcinoma|result|biops)
-  ```
+```
 
   (concordance / discordance, or "patholog…" followed within 10 words by a result term).
 - **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
