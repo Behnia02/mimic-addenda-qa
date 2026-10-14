@@ -1,8 +1,8 @@
 # Build change requests — `scripts/01_build_dataset.py` (after EDA)
 
-**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed) — verified by the local rebuild on 2026-10-14 (see "Closing check" at the end); BCR-3 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
+**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed); BCR-3 and BCR-6 **implemented in v1.1.6-B-reviewed** — all verified by local rebuilds on 2026-10-14 (see the "Closing check" sections at the end); BCR-5 is covered by F7 in `src/addenda/features.py` (no build change); BCR-4, BCR-7 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
 **Base version:** build v1.1.4-B-reviewed. **Source:** data-quality log (sections C–G), decision records C1 / C3 / C7.
-**Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F6) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
+**Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F7) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
 
 ---
 
@@ -12,10 +12,10 @@
 |---|---|---|---|---|
 | BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented and verified v1.1.5 (2026-10-14) | — |
 | BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented and verified v1.1.5 (dropped, 2026-10-14) | — |
-| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high, after team decision** | C7 decision |
+| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high** — type A and c1 implemented and verified in v1.1.6 (2026-10-14); c3 columns later | C7 decision (reference outcome stays `has_addendum`) |
 | BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low | — |
-| BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low | — |
-| BCR-6 | `approx_exam_year` at window midpoint | systematically ≈ 1 year too early | low | — |
+| BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low — implemented as F7 `previous_report_count()` in `src/addenda/features.py` (no build change) | — |
+| BCR-6 | `approx_exam_year` at window midpoint | systematically ≈ 1 year too early | low — implemented and verified in v1.1.6 (2026-10-14) | — |
 | BCR-7 | billing modifier without leading "-" | 17 reports misclassified | optional | — |
 | BCR-8 | recover exam names via `exam_code` | ≈ 5.7 % of de-identified names recoverable | optional | — |
 | BCR-9 | document redundant columns | perfect collinearity in linear models | documentation | — |
@@ -29,7 +29,7 @@
 - **Change:** "?" → `unknown`. Thesis wording: "language unknown / not recorded as English".
 - **Check:** `non_english` category empty; `unknown` count = former `non_english` count.
 - **Implemented (v1.1.5-B-reviewed):** `recode_language_group()` in `01_build_dataset.py` (NA/blank → `missing`, "?" → `unknown`, `ENGLISH` → `english`, anything else → `non_english`; comparison after trim + upper-case). Reports without a linked stay keep `no_admission` (set afterwards in `add_derived`, so a "?" can only be `unknown` for a linked stay). The build summary now reports `language_group_counts` (counts < 10 suppressed, with complementary suppression of the next-smallest cell) and two critical checks: `language_question_mark_always_unknown` and `language_group_values_valid`. Tests: `tests/test_language_recode.py`.
-- **Expected after rebuild (train):** `unknown` = 89,268; `non_english` = 0 (the category stays defined in case another MIMIC version records other languages); `missing` = 0 (to be confirmed on the full data).
+- **Expected after rebuild (train):** `unknown` = 89,268; `non_english` = 0 (the category stays defined in case another MIMIC version records other languages); `missing` = 0 (confirmed on the full data, v1.1.5).
 
 ### BCR-2 — inline-addendum flags (log G18, A5)
 - **Now:** `ADDENDUM_HEADER_RE = ^[ \t]*ADDENDUM\b` (IGNORECASE, MULTILINE) also matches a mid-sentence "addendum" that starts a physical line after hard wrapping (~80 characters). Of 1,380 flagged train reports only 475 contain a true header; `possible_inline_addendum` = `addendum_mention` (G8).
@@ -42,7 +42,7 @@
 - **After the team decision:** `addendum_pathology_correlation` (type A, regex on AR text, frozen), `has_unplanned_addendum` (c1); if c3 is adopted, planned-marker flags come from data preparation (F5, need `text_clean`) and the c3 outcome is derived there.
 - **Checks:** type-A flagged addenda on train = 3,695; `has_unplanned_addendum` ≤ `has_addendum`; no AR text in `dataset.parquet`.
 - **Also update `02_audit_and_split.py`:** add the new outcome column(s) to `REQUIRED_COLUMNS`, a binary check, and positives / prevalence per partition in `summarize_partition` (spec §7).
-- **Status (2026-10-14):** the rule is implemented as a pure, tested module (`src/addenda/outcomes.py`, `tests/test_outcomes.py`); wiring into `01_build_dataset.py` / `02_audit_and_split.py` is pending the team decision to bundle BCR-3 with BCR-4 / BCR-6 in one build version. Note the `discordant` limitation in the C7 record §5.1.
+- **Implemented (v1.1.6-B-reviewed, 2026-10-14):** `read_addendum_outcome_flags()` in `01_build_dataset.py` reads the AR text of the validated links chunk by chunk, applies the frozen type-A rule (`src/addenda/outcomes.py`, `OUTCOMES_VERSION = "C7-v1"`) and keeps only two integer columns, `addendum_pathology_correlation` (type A, role `excluded`: descriptive / audit use, never a model input) and `has_unplanned_addendum` (c1, role `outcome_sensitivity`); the addendum text is never stored, printed or logged. `has_addendum` remains the reference outcome (change log K1, K3); c1 and type A are candidate classifications until the manual audit. `02_audit_and_split.py` requires both columns and checks that they are binary, that type A only occurs on reports with an addendum and that c1 = `has_addendum` − type A, and reports type-A and c1 counts and rates per partition. The build summary reports the type-A counts by modality and `anchor_year_group` with small cells pooled (no derivable cells) and four new critical checks (all validated addenda have text, type A only on reports with an addendum, flag count matches, c1 = positives − type A). Tests: `tests/test_outcomes.py`, `tests/test_outcome_wiring.py`, `tests/test_build_schema.py`, `tests/test_pool_small_cells.py`. Known limitation of the rule: "discordant" / "discordance" is not matched (25 addenda on train, +0.68 % of type A; rule kept frozen, C7 record §5.1).
 
 ### BCR-4 — stay label (log G17)
 - `no_admission` → `no_linked_stay` (all six admission-based variables); `has_hadm_id` → `linked_to_stay`; or document clearly in the data dictionary.
@@ -54,6 +54,7 @@
 ### BCR-6 — `approx_exam_year` (log G11, G4)
 - Uses the start year of the 3-year `anchor_year_group` → ≈ 1 year too early. Use the midpoint (start + 1) or only coarse periods.
 - Note: `02_audit_and_split.py` reports period shares with bins ≤ 2010 / 2011–13 / 2014–16 / 2017–19 / ≥ 2020, the EDA uses ≤ 2009 / 2010–12 / 2013–15 / ≥ 2016 → align the bins (cosmetic, no effect on the split).
+- **Implemented (v1.1.6-B-reviewed, 2026-10-14):** `approx_exam_year` = midpoint of the anchor window, `(start + end) // 2`, plus years from anchor. Effect (shares, because the populations differ: new rule on the full data, old start-year rule on train, G4): < 2008 drops from 1.9 % to ≈ 0.02 % (401 reports) and > 2019 rises from 0.8 % to ≈ 3.2 % (72,872 reports). The midpoint removes the systematic early bias (if the real anchor year is spread evenly over the window) but not the ±1-year uncertainty, and by the out-of-period criterion it is not better (2.7 % outside 2008–2019 before, ≈ 3.2 % now), because it moves more reports above the MIMIC period → only coarse periods should be used (D4, D5, G4, G11). The period bins in `02_audit_and_split.py` are unchanged; aligning them with the EDA bins is still open (cosmetic). Tests: `tests/test_approx_exam_year.py`.
 
 ### BCR-7 — billing modifier pattern (log C8)
 - "79 UNRELATED PROCEDURE …" without leading "-" (17 reports) → extend modifier pattern.
@@ -82,5 +83,22 @@ Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verif
 | `build_summary.json` | no `n_inline_addendum_section`, `n_addendum_mention`, `n_possible_inline_addendum`, `n_addendum_header_at_start`, `positives_with_possible_inline_addendum` |
 | `note_id` order and `text` | unchanged, so existing `text_clean` sidecars stay aligned |
 
-
 **Result (2026-10-14, full data):** all checks passed. 2,295,635 reports, 25,600 positives, 52 columns; `non_english` absent (0); `unknown` = 89,268 (train) / 18,049 (validation) / 19,222 (test), i.e. 126,539 in total; split sizes unchanged (train 1,604,680 / validation 343,716 / test 347,239).
+
+## Closing check for BCR-3 / BCR-6 (run locally after the v1.1.6 rebuild)
+
+Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verify_bcr3.py`; compare with `results/build_summary.json` and `results/split_summary.json`:
+
+| check | expected |
+|---|---|
+| `script_version` (build and split summaries) | `1.1.6-B-reviewed` |
+| `dataset.eligible_rows` / `positives` | 2,295,635 / 25,600 (unchanged) |
+| number of columns in `dataset.parquet` | 54 (`addendum_pathology_correlation`, `has_unplanned_addendum` added); no addendum text column |
+| type A (`addendum_pathology_correlation`) | 3,695 train / 771 validation / 815 test (5,281 in total) |
+| c1 (`has_unplanned_addendum`) | = `has_addendum` − type A: 14,192 train / 3,031 validation / 3,096 test (20,319 in total) |
+| `outcomes.addendum_text_found` / `addendum_text_blank` | 25,600 / 0 |
+| `critical_checks` | all 17 true |
+| `approx_exam_year` | = window midpoint + years from anchor for every report |
+| split assignments | unchanged (train 1,604,680 / validation 343,716 / test 347,239) |
+
+**Result (2026-10-14, full data):** all checks passed. Type A 3,695 / 771 / 815 (20.7 % / 20.3 % / 20.8 % of the addenda in each split), c1 14,192 / 3,031 / 3,096; `tools/c7_rule_counts.py` (an independent pass over the addenda) gives the same type-A counts.

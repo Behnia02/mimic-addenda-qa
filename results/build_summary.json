@@ -1,6 +1,6 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.5-B-reviewed",
+  "script_version": "1.1.6-B-reviewed",
   "runtime": {
     "python": "3.13.5",
     "pandas": "3.0.6",
@@ -64,6 +64,12 @@
       "subject_mismatch": 0
     }
   },
+  "outcomes": {
+    "outcomes_version": "C7-v1",
+    "addendum_text_found": 25600,
+    "addendum_text_blank": 0,
+    "type_a_flagged": 5281
+  },
   "context_tables": {
     "patients_file": "patients.csv",
     "admissions_file": "admissions.csv",
@@ -106,6 +112,9 @@
     "n_short_report": 6217,
     "n_combined_exam": 307461,
     "n_interventional": 81752,
+    "n_addendum_pathology_correlation": 5281,
+    "n_has_unplanned_addendum": 20319,
+    "type_a_without_addendum": 0,
     "with_age_at_report": 2295635,
     "empty_text": 0,
     "n_language_question_mark_not_unknown": 0,
@@ -131,6 +140,25 @@
       "no_admission",
       "unknown"
     ],
+    "type_a_modality_counts": {
+      "intervention": "3617",
+      "mammography": "1312",
+      "pooled_small_cells": "33",
+      "ultrasound": "27",
+      "unknown": "292"
+    },
+    "type_a_modality_pooled_categories": [
+      "ct",
+      "mr",
+      "other"
+    ],
+    "type_a_anchor_year_group_counts": {
+      "2008 - 2010": "2287",
+      "2011 - 2013": "1068",
+      "2014 - 2016": "966",
+      "2017 - 2019": "960"
+    },
+    "type_a_anchor_year_group_pooled_categories": [],
     "pre_admission_lag_hours": {
       "observations": 309314,
       "min": 0.016666666666666666,
@@ -144,7 +172,7 @@
     },
     "positive_rate": 0.011151598577299963,
     "valid_parents_expected": 25600,
-    "output_size_bytes": 836336593
+    "output_size_bytes": 836419220
   },
   "column_roles": {
     "key": [
@@ -155,7 +183,9 @@
     "outcome": [
       "has_addendum"
     ],
-    "outcome_sensitivity": [],
+    "outcome_sensitivity": [
+      "has_unplanned_addendum"
+    ],
     "feature": [
       "main_exam_name",
       "modality_group",
@@ -196,6 +226,7 @@
       "charttime",
       "exam_weekday",
       "n_addenda",
+      "addendum_pathology_correlation",
       "exam_name_line1",
       "exam_names_all",
       "exam_code_line1",
@@ -227,6 +258,10 @@
     "within_24h_is_subset_of_before_admission": true,
     "language_question_mark_always_unknown": true,
     "language_group_values_valid": true,
+    "all_validated_addenda_have_text": true,
+    "type_a_only_on_reports_with_addendum": true,
+    "type_a_count_matches_flag_pass": true,
+    "unplanned_equals_positives_minus_type_a": true,
     "over_24h_count_matches_flag_difference": true
   }
 }

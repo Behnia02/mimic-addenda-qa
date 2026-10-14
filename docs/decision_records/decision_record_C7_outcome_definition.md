@@ -253,6 +253,8 @@ unchanged (hash on `subject_id`, independent of the outcome).
 - **Build summary:** add aggregate counts of flagged addenda (total, by modality and by `anchor_year_group`;
   cells < 10 suppressed).
 - **Version:** new build version; change-log entry in the analysis specification (§2, §8, §9).
+- **Status (2026-10-14):** type A and c1 implemented in build v1.1.6-B-reviewed (BCR-3; rule `C7-v1` frozen); acceptance counts verified locally (type A 3,695 / 771 / 815; c1 14,192 / 3,031 / 3,096). c3 flags (announcement, comparison pending, BI-RADS 0, prior-film retrieval) are not implemented yet: they need `text_clean` and the C3 sections. Manual audit (§8) pending.
+- **Column roles as implemented (2026-10-14, supersede the role sentence above, see change log C7-3):** `outcome` = `has_addendum`; `outcome_sensitivity` = `has_unplanned_addendum` (c1); `addendum_pathology_correlation` (type A) has role `excluded`, not `descriptive_only`, because it is derived from the addendum text (descriptive / audit use only, never a model input).
 
 ## 7. Acceptance checks (for the build)
 

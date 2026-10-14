@@ -27,7 +27,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
-from addenda.outcomes import PATHOLOGY_CORRELATION_RE, pathology_correlation  # noqa: E402
+from addenda.outcomes import pathology_correlation  # noqa: E402
 
 MIN_CELL = 10
 DISCORDAN_RE = re.compile(r"\bdiscordan", re.IGNORECASE)

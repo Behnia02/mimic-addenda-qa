@@ -18,7 +18,7 @@ Methodological constraints
 - Pure functions: no file access, no report text, no outcome, no split assignment.
 
 See:
-    docs/data_preparation_handover.md  (section 2b, F6)
+    docs/data_preparation_handover.md  (section 2b, F6 and F7)
     docs/analysis_specification.md     (section 3, Time)
 """
 
