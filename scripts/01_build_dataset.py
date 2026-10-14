@@ -257,9 +257,29 @@ def suppress(n: int) -> str:
     return str(n) if n >= MIN_CELL else f"<{MIN_CELL}"
 
 
+LANGUAGE_GROUPS = ("english", "non_english", "unknown", "missing", "no_admission")
+
+
+def suppress_category_counts(counts: dict) -> dict:
+    """Suppress counts < MIN_CELL, plus the next-smallest cell if only one was hidden.
+
+    The categories partition all eligible rows and that total is published, so a
+    single hidden cell could be recovered by subtraction. Hiding the two smallest
+    cells (when any cell is small) removes that route.
+    """
+    values = {str(k): int(v) for k, v in counts.items()}
+    hidden = {k for k, v in values.items() if 0 < v < MIN_CELL}
+    if len(hidden) == 1:
+        rest = [k for k, v in values.items() if k not in hidden and v > 0]
+        if rest:
+            hidden.add(min(rest, key=lambda k: values[k]))
+    return {k: (f"<{MIN_CELL}" if k in hidden else str(v)) for k, v in sorted(values.items())}
+
+
 # ---------------------------------------------------------------------------
 # Step 1: radiology_detail -> links and exam metadata
 # ---------------------------------------------------------------------------
+
 
 def classify_lines(name: pd.Series) -> pd.Series:
     """Line kind of an exam line (DU 3.3d): exam / billing_modifier / sedation / deidentified."""
@@ -797,6 +817,7 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
     counts: Counter = Counter()
     modality_counts: Counter = Counter()
     main_exam_counts: Counter = Counter()
+    language_group_counts: Counter = Counter()
     pre_admission_lag_parts: list[np.ndarray] = []
     seen_note_ids: set[str] = set()
     writer: pq.ParquetWriter | None = None
@@ -883,6 +904,10 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
             counts["with_age_at_report"] += int(chunk["age_at_report"].notna().sum())
             counts["empty_text"] += int(chunk["text_n_words"].eq(0).sum())
             modality_counts.update(chunk["modality_group"].tolist())
+            language_group_counts.update(chunk["language_group"].astype("string").fillna("missing").tolist())
+            raw_language = chunk["language"].astype("string").str.strip().str.upper()
+            counts["n_language_question_mark_not_unknown"] += int(
+                (raw_language.eq("?") & chunk["language_group"].ne("unknown")).sum())
             main_exam_counts.update(chunk["main_exam_name"].tolist())
 
             if chunk_number % 5 == 0:
@@ -894,6 +919,8 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
     counts["unique_eligible_note_ids"] = len(seen_note_ids)
     stats = {str(k): int(v) for k, v in counts.items()}
     stats["modality_group_counts"] = {k: suppress(v) for k, v in sorted(modality_counts.items())}
+    stats["language_group_counts"] = suppress_category_counts(language_group_counts)
+    stats["language_group_values_seen"] = sorted(language_group_counts)
 
     if pre_admission_lag_parts:
         lag_values = np.concatenate(pre_admission_lag_parts)
@@ -973,6 +1000,12 @@ def main() -> int:
             dataset_stats.get("n_exam_within_24h_before_admission", 0)
             <= dataset_stats.get("n_exam_before_admission", 0)
         ),
+        "language_question_mark_always_unknown": (
+            dataset_stats.get("n_language_question_mark_not_unknown", 1) == 0
+        ),
+        "language_group_values_valid": set(
+            dataset_stats.get("language_group_values_seen", ["invalid"])
+        ).issubset(LANGUAGE_GROUPS),
         "over_24h_count_matches_flag_difference": (
             dataset_stats["pre_admission_lag_hours"]["over_24_hours"]
             == dataset_stats.get("n_exam_before_admission", 0)

@@ -1,6 +1,6 @@
 # Build change requests — `scripts/01_build_dataset.py` (after EDA)
 
-**Status:** PROPOSED — collected during the EDA (training split only), for the build owner.
+**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed) — closing check pending the local rebuild (see "Closing check" at the end); BCR-3 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
 **Base version:** build v1.1.4-B-reviewed. **Source:** data-quality log (sections C–G), decision records C1 / C3 / C7.
 **Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F6) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
 
@@ -10,8 +10,8 @@
 
 | # | change | why | priority | depends on |
 |---|---|---|---|---|
-| BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** | — |
-| BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** | — |
+| BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented v1.1.5, rebuild check pending | — |
+| BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented v1.1.5 (dropped), rebuild check pending | — |
 | BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high, after team decision** | C7 decision |
 | BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low | — |
 | BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low | — |
@@ -28,11 +28,14 @@
 - **Now:** `load_context` maps NA → `missing`, `ENGLISH` → `english`, everything else → `non_english`; raw `language` in v2.2 only has `ENGLISH` and "?" → all 89,268 `non_english` train reports have language "?"; `missing` is empty.
 - **Change:** "?" → `unknown`. Thesis wording: "language unknown / not recorded as English".
 - **Check:** `non_english` category empty; `unknown` count = former `non_english` count.
+- **Implemented (v1.1.5-B-reviewed):** `recode_language_group()` in `01_build_dataset.py` (NA/blank → `missing`, "?" → `unknown`, `ENGLISH` → `english`, anything else → `non_english`; comparison after trim + upper-case). Reports without a linked stay keep `no_admission` (set afterwards in `add_derived`, so a "?" can only be `unknown` for a linked stay). The build summary now reports `language_group_counts` (counts < 10 suppressed, with complementary suppression of the next-smallest cell) and two critical checks: `language_question_mark_always_unknown` and `language_group_values_valid`. Tests: `tests/test_language_recode.py`.
+- **Expected after rebuild (train):** `unknown` = 89,268; `non_english` = 0 (the category stays defined in case another MIMIC version records other languages); `missing` = 0 (to be confirmed on the full data).
 
 ### BCR-2 — inline-addendum flags (log G18, A5)
 - **Now:** `ADDENDUM_HEADER_RE = ^[ \t]*ADDENDUM\b` (IGNORECASE, MULTILINE) also matches a mid-sentence "addendum" that starts a physical line after hard wrapping (~80 characters). Of 1,380 flagged train reports only 475 contain a true header; `possible_inline_addendum` = `addendum_mention` (G8).
 - **Change:** drop both flags (preferred; cleaning flags come from C1 in data preparation), **or** rebuild with wrapping-safe logic (join single newlines; case-sensitive `ADDENDUM` at paragraph start or "addendum + label + colon").
 - **General rule for all line-start regexes on report text:** respect hard wrapping.
+- **Implemented (v1.1.5-B-reviewed):** option "drop" chosen. The four columns `inline_addendum_section`, `addendum_mention`, `possible_inline_addendum` and `addendum_header_at_start` are no longer built (52 output columns); `02_audit_and_split.py` no longer requires or checks them. Inline-addendum handling lives only in the C1 cleaning step (`03_clean_text.py`, `RULES_VERSION`). Tests: `tests/test_build_schema.py`. EDA notebooks pinned to v1.1.4 still use the old columns and must be re-run against v1.1.4 data or updated.
 - **Also update `02_audit_and_split.py`:** `inline_addendum_section`, `possible_inline_addendum` (and `addendum_mention`, `addendum_header_at_start` if dropped) are in `REQUIRED_COLUMNS` and in the check `binary_flags_are_binary` → remove them there too, otherwise the audit fails.
 
 ### BCR-3 — outcome columns (decision record C7)
@@ -58,4 +61,22 @@
 - ≈ 5.7 % of de-identified exam names recoverable via `exam_code`; small effect; optional.
 
 ### BCR-9 — redundant columns (log G8)
-- `possible_inline_addendum` = `addendum_mention`; `interventional` = (modality == intervention); `main_exam_unknown` = (modality == unknown) = (exam lines == 0); `combined_exam` = (exam lines ≥ 2) → document in the data dictionary; models must not use them on top of the one-hot categories.
+- (`possible_inline_addendum` = `addendum_mention` was redundant in v1.1.4; both columns are removed in v1.1.5, BCR-2.) `interventional` = (modality == intervention); `main_exam_unknown` = (modality == unknown) = (exam lines == 0); `combined_exam` = (exam lines ≥ 2) → document in the data dictionary; models must not use them on top of the one-hot categories.
+
+---
+
+## Closing check for BCR-1 / BCR-2 (run locally after the v1.1.5 rebuild)
+
+Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verify_bcr1_bcr2.py`; compare with `results/build_summary.json` and `results/split_summary.json`:
+
+| check | expected |
+|---|---|
+| `script_version` (build and split summaries) | `1.1.5-B-reviewed` |
+| `dataset.eligible_rows` / `positives` | 2,295,635 / 25,600 (unchanged) |
+| number of columns in `dataset.parquet` | 52; none of the four removed inline-addendum columns |
+| `language_group_counts.non_english` | 0 |
+| `language_group_counts.unknown` | = former `non_english` count (all splits; 89,268 in train) |
+| `critical_checks.language_question_mark_always_unknown`, `language_group_values_valid` | true |
+| split assignments | unchanged (stability check: 0 changes; split does not depend on these columns) |
+| `build_summary.json` | no `n_inline_addendum_section`, `n_addendum_mention`, `n_possible_inline_addendum`, `n_addendum_header_at_start`, `positives_with_possible_inline_addendum` |
+| `note_id` order and `text` | unchanged, so existing `text_clean` sidecars stay aligned |
