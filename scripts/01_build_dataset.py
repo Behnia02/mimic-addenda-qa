@@ -285,6 +285,29 @@ def suppress_category_counts(counts: dict) -> dict:
     return {k: (f"<{MIN_CELL}" if k in hidden else str(v)) for k, v in sorted(values.items())}
 
 
+POOLED_LABEL = "pooled_small_cells"
+
+
+def pool_small_cells(counts: dict) -> tuple[dict, list]:
+    """Counts for a breakdown whose total is published, without derivable small cells.
+
+    Cells < MIN_CELL are pooled into one category together with the smallest remaining
+    cell, so that neither the pooled sum nor the published total lets anyone recover a
+    small cell by subtraction (two hidden cells that add up to the maximum, for example,
+    would both be known). Returns the published counts and the names of the pooled categories.
+    """
+    values = {str(k): int(v) for k, v in counts.items() if int(v) > 0}
+    small = [k for k, v in values.items() if v < MIN_CELL]
+    if not small:
+        return {k: str(v) for k, v in sorted(values.items())}, []
+    rest = sorted((k for k in values if k not in small), key=lambda k: values[k])
+    pooled = small + rest[:1]
+    published = {k: str(v) for k, v in values.items() if k not in pooled}
+    pooled_sum = sum(values[k] for k in pooled)
+    published[POOLED_LABEL] = str(pooled_sum) if pooled_sum >= MIN_CELL else f"<{MIN_CELL}"
+    return dict(sorted(published.items())), sorted(pooled)
+
+
 # ---------------------------------------------------------------------------
 # Step 1: radiology_detail -> links and exam metadata
 # ---------------------------------------------------------------------------
@@ -997,10 +1020,12 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
     stats["modality_group_counts"] = {k: suppress(v) for k, v in sorted(modality_counts.items())}
     stats["language_group_counts"] = suppress_category_counts(language_group_counts)
     stats["language_group_values_seen"] = sorted(language_group_counts)
-    # type-A reports by modality and by anchor-year group; complementary suppression because
-    # the total number of type-A reports is published
-    stats["type_a_modality_counts"] = suppress_category_counts(type_a_modality_counts)
-    stats["type_a_anchor_year_group_counts"] = suppress_category_counts(type_a_period_counts)
+    # type-A reports by modality and by anchor-year group; small cells are pooled because
+    # the total number of type-A reports is published (no derivable cells)
+    stats["type_a_modality_counts"], stats["type_a_modality_pooled_categories"] = (
+        pool_small_cells(type_a_modality_counts))
+    stats["type_a_anchor_year_group_counts"], stats["type_a_anchor_year_group_pooled_categories"] = (
+        pool_small_cells(type_a_period_counts))
 
     if pre_admission_lag_parts:
         lag_values = np.concatenate(pre_admission_lag_parts)
