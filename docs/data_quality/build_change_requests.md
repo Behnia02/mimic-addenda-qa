@@ -1,6 +1,6 @@
 # Build change requests — `scripts/01_build_dataset.py` (after EDA)
 
-**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed) — closing check pending the local rebuild (see "Closing check" at the end); BCR-3 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
+**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed) — verified by the local rebuild on 2026-10-14 (see "Closing check" at the end); BCR-3 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
 **Base version:** build v1.1.4-B-reviewed. **Source:** data-quality log (sections C–G), decision records C1 / C3 / C7.
 **Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F6) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
 
@@ -10,8 +10,8 @@
 
 | # | change | why | priority | depends on |
 |---|---|---|---|---|
-| BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented v1.1.5, rebuild check pending | — |
-| BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented v1.1.5 (dropped), rebuild check pending | — |
+| BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented and verified v1.1.5 (2026-10-14) | — |
+| BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented and verified v1.1.5 (dropped, 2026-10-14) | — |
 | BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high, after team decision** | C7 decision |
 | BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low | — |
 | BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low | — |
@@ -74,9 +74,12 @@ Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verif
 | `script_version` (build and split summaries) | `1.1.5-B-reviewed` |
 | `dataset.eligible_rows` / `positives` | 2,295,635 / 25,600 (unchanged) |
 | number of columns in `dataset.parquet` | 52; none of the four removed inline-addendum columns |
-| `language_group_counts.non_english` | 0 |
+| `language_group_counts.non_english` | 0 (category absent from the output) |
 | `language_group_counts.unknown` | = former `non_english` count (all splits; 89,268 in train) |
 | `critical_checks.language_question_mark_always_unknown`, `language_group_values_valid` | true |
 | split assignments | unchanged (stability check: 0 changes; split does not depend on these columns) |
 | `build_summary.json` | no `n_inline_addendum_section`, `n_addendum_mention`, `n_possible_inline_addendum`, `n_addendum_header_at_start`, `positives_with_possible_inline_addendum` |
 | `note_id` order and `text` | unchanged, so existing `text_clean` sidecars stay aligned |
+
+
+**Result (2026-10-14, full data):** all checks passed. 2,295,635 reports, 25,600 positives, 52 columns; `non_english` absent (0); `unknown` = 89,268 (train) / 18,049 (validation) / 19,222 (test), i.e. 126,539 in total; split sizes unchanged (train 1,604,680 / validation 343,716 / test 347,239).

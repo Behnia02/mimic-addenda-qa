@@ -1,6 +1,6 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.4-B-reviewed",
+  "script_version": "1.1.5-B-reviewed",
   "status": "passed",
   "input": {
     "dataset_file": "dataset.parquet",
@@ -23,10 +23,6 @@
       "age_at_report",
       "text_n_chars",
       "text_n_words",
-      "inline_addendum_section",
-      "addendum_mention",
-      "possible_inline_addendum",
-      "addendum_header_at_start",
       "main_exam_unknown",
       "modality_group",
       "combined_exam",
@@ -58,7 +54,7 @@
     "positive_reports": 25600,
     "positive_rate": 0.011151598577299963,
     "manifest_subjects": 237426,
-    "manifest_size_bytes": 2164653
+    "manifest_size_bytes": 2163511
   },
   "partitions": {
     "train": {
