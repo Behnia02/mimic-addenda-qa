@@ -78,15 +78,17 @@ requires a history rewrite (`git filter-repo`) and every clone must be re-cloned
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code (config loader, later: links, features, models)
-├── scripts/                 # pipeline entry points (01_build_links.py, ...)
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py)
+├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, ...
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/
 │   ├── metrics/             # JSON metrics per experiment
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-└── tools/                   # setup_dev.py, guard.py
+├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py)
+├── config/                  # modality_map.json (reviewed exam-name mapping)
+└── docs/                    # specification, decision records, data-quality log, change requests
 ```
 
 Loading paths in code:

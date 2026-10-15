@@ -2,8 +2,8 @@
 """QA of the C1 cleaned text. Writes ONLY aggregates to results/cleaning_qa.json.
 
 Inputs (local / restricted, all under <processed>/)
-    text_clean.parquet       sidecar from 03_clean_text.py (R2, primary)
-    text_clean_R1.parquet    optional, R1 sensitivity sidecar
+    text_clean.parquet       sidecar from 03_clean_text.py (R2; rule checked with --expected-rule)
+    text_clean_R1.parquet    optional, R1 sidecar
     dataset.parquet          canonical dataset: note_id, text, has_addendum (+ subject_id if needed)
     subject_split.parquet    split assignment (one row per subject, or per note)
 
@@ -60,10 +60,17 @@ def suppress(n: int):
 
 
 def by_outcome(mask: pd.Series, y: pd.Series) -> dict:
-    cells = {"0": int((mask & (y == 0)).sum()), "1": int((mask & (y == 1)).sum()), "all": int(mask.sum())}
-    out = {k: suppress(v) for k, v in cells.items()}
-    if out["0"] == SUPPRESSED or out["1"] == SUPPRESSED:
-        out["all"] = SUPPRESSED
+    """Counts by outcome with complementary suppression.
+
+    If either outcome cell is between 1 and 9, BOTH outcome cells are shown as "<10"
+    and only the total is shown. Hiding only the small cell is not enough: the total is
+    published elsewhere (e.g. in r1_vs_r2), so the hidden cell could be derived by
+    subtracting the visible one. A total between 1 and 9 is hidden as well.
+    """
+    cells = {"0": int((mask & (y == 0)).sum()), "1": int((mask & (y == 1)).sum())}
+    small_cell = any(0 < v < MIN_CELL for v in cells.values())
+    out = {k: (SUPPRESSED if small_cell else v) for k, v in cells.items()}
+    out["all"] = suppress(cells["0"] + cells["1"])
     return out
 
 
@@ -108,6 +115,7 @@ def main() -> None:
     p.add_argument("--split-col", default="split")
     p.add_argument("--train-value", default="train")
     p.add_argument("--batch-size", type=int, default=50000)
+    p.add_argument("--expected-rule", default="R2", choices=["R1", "R2"])
     p.add_argument("--overwrite", action="store_true")
     a = p.parse_args()
     if a.batch_size <= 0:
@@ -174,11 +182,11 @@ def main() -> None:
             df["rules_version"].ne(RULES_VERSION).sum()
         )
         n_bad_cleaning_rule += int(
-            df["cleaning_rule"].ne("R2").sum()
+            df["cleaning_rule"].ne(a.expected_rule).sum()
         )
         texts = df["text_clean"].fillna("")
         n_special += sum(normalize_unicode_whitespace(t) != t for t in texts)
-        n_headers += sum(find_addendum_cut_position(t, rule="R2") is not None for t in texts)
+        n_headers += sum(find_addendum_cut_position(t, rule=a.expected_rule) is not None for t in texts)
         keep = df["note_id"].isin(train_ids)
         tr = df[keep]
         clean_parts.append(
@@ -206,8 +214,9 @@ def main() -> None:
             "train_rows_match_between_files": len(train) == len(raw) == len(clean),
             "clean_never_longer_than_raw": bool((train["chars_clean"] <= train["chars_raw"]).all()),
             "rules_version_is_expected": n_bad_rules_version == 0,
-            "cleaning_rule_is_r2": n_bad_cleaning_rule == 0,
+            "cleaning_rule_is_expected": n_bad_cleaning_rule == 0,
         },
+        "expected_cleaning_rule": a.expected_rule,
         "n_rows_dataset": n_dataset,
         "n_train": by_outcome(pd.Series(True, index=train.index), y),
         "special_whitespace_remaining_all_rows": suppress(n_special),
@@ -222,8 +231,10 @@ def main() -> None:
     result["changed_words_removed"] = by_outcome(changed, y)
     result["changed_length_in_chars"] = by_outcome(train["chars_clean"] < train["chars_raw"], y)
     result["addendum_only_report"] = by_outcome(train["addendum_only"], y)
-    result["fewer_than_20_words_after_cleaning"] = by_outcome(train["words_clean"] < 20, y)
-    result["empty_after_cleaning"] = by_outcome(train["words_clean"] == 0, y)
+    result["fewer_than_20_words_after_cleaning"] = suppress(int((train["words_clean"] < 20).sum()))
+    result["checks"]["empty_only_where_addendum_only"] = bool(
+        (~(train["words_clean"] == 0) | train["addendum_only"]).all()
+    )
     result["median_words_removed_among_changed"] = median_or_suppressed(removed[changed])
 
     # 5. Leakage created by the cleaning itself: lengths before and after, by outcome.
@@ -244,12 +255,12 @@ def main() -> None:
         "expected_0": EXPECTED["mentions_remaining_pct_negatives"],
     }
 
-    # 7. R1 versus R2 (sensitivity). R1 comes from its own sidecar, if it exists.
-    r2 = {
+    # 7. R1 versus R2. R1 comes from its own sidecar, if it exists.
+    main_rule = {
         "changed": suppress(int(changed.sum())),
         "addendum_only_report": suppress(int(train["addendum_only"].sum())),
         "median_words_removed_among_changed": median_or_suppressed(removed[changed]),
-        "expected": EXPECTED["R2"],
+        "expected": EXPECTED[a.expected_rule],
     }
     if r1_path.is_file():
         r1_cols = [
@@ -310,7 +321,7 @@ def main() -> None:
         }
     else:
         r1_summary = "text_clean_R1.parquet not found: run 03_clean_text.py with CLEAN_RULE=R1 first."
-    result["r1_vs_r2"] = {"R2": r2, "R1": r1_summary}
+    result["r1_vs_r2"] = {a.expected_rule: main_rule, "R1": r1_summary}
 
     critical_checks = [
         "clean_row_count_matches_dataset",
@@ -320,7 +331,8 @@ def main() -> None:
         "train_rows_match_between_files",
         "clean_never_longer_than_raw",
         "rules_version_is_expected",
-        "cleaning_rule_is_r2",
+        "cleaning_rule_is_expected",
+        "empty_only_where_addendum_only",
     ]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

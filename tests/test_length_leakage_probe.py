@@ -115,10 +115,12 @@ def test_valid_execution(tmp_path, monkeypatch):
     assert result["fit_split"] == "train"
     assert result["evaluation_split"] == "validation"
     assert result["test_split_used_for_fit_or_evaluation"] is False
-    assert result["n_train_modelling_cohort"] == 29
-    assert result["n_validation_modelling_cohort"] == 19
+    assert result["n_train_split"] == 30
+    assert result["n_validation_split"] == 20
+    assert result["excluded_r2_addendum_only_train"] == "<10"
+    assert "not reported" in result["excluded_r2_addendum_only_validation"]
     assert result["row_alignment_checked"] is True
-    assert result["validation_prevalence"] == pytest.approx(10 / 19)
+    assert result["validation_prevalence_modelling_cohort"] == round(10 / 19, 4)
 
     for version in ("raw", "R1", "R2"):
         assert np.isfinite(result["validation_auprc"][version])
@@ -136,9 +138,27 @@ def test_test_rows_do_not_affect_validation(tmp_path, monkeypatch):
     result1 = run_probe(monkeypatch, p1, r1)
     result2 = run_probe(monkeypatch, p2, r2)
 
-    assert result1["validation_prevalence"] == result2["validation_prevalence"]
+    assert (
+        result1["validation_prevalence_modelling_cohort"]
+        == result2["validation_prevalence_modelling_cohort"]
+    )
     assert result1["validation_auprc"] == result2["validation_auprc"]
     assert result1["delta_auprc_vs_raw"] == result2["delta_auprc_vs_raw"]
+
+
+def test_no_cohort_counts_after_exclusion_are_published(tmp_path, monkeypatch):
+    processed, repo = make_data(tmp_path)
+    result = run_probe(monkeypatch, processed, repo)
+
+    forbidden = {
+        "n_train_modelling_cohort",
+        "n_validation_modelling_cohort",
+        "train_positives",
+        "validation_positives",
+        "validation_prevalence",
+        "excluded_r2_addendum_only",
+    }
+    assert forbidden.isdisjoint(result)
 
 
 def test_misaligned_ids_fail_without_output(tmp_path, monkeypatch):

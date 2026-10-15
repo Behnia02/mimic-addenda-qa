@@ -34,7 +34,7 @@ from addenda.text import RULES_VERSION
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 DEFAULT_BATCH_SIZE = 50_000
 MIN_CELL = 10
 SUPPRESSED = f"<{MIN_CELL}"
@@ -275,6 +275,15 @@ def main() -> None:
         "validation": 0,
     }
 
+    split_rows = {
+        "train": 0,
+        "validation": 0,
+    }
+    split_positives = {
+        "train": 0,
+        "validation": 0,
+    }
+
     rows_seen = 0
     next_progress = 250_000
 
@@ -393,6 +402,11 @@ def main() -> None:
         for split_name in ("train", "validation"):
             in_split = row_split.eq(split_name)
 
+            split_rows[split_name] += int(in_split.sum())
+            split_positives[split_name] += int(
+                (in_split & y.eq(1)).sum()
+            )
+
             excluded_addendum_only[split_name] += int(
                 (in_split & addendum_only.eq(1)).sum()
             )
@@ -500,23 +514,22 @@ def main() -> None:
         ),
         "row_alignment_checked": True,
         "n_rows_input": int(n_data),
-        "n_train_modelling_cohort": int(len(y_train)),
-        "n_validation_modelling_cohort": int(
-            len(y_validation)
+        "n_train_split": int(split_rows["train"]),
+        "n_validation_split": int(split_rows["validation"]),
+        "train_positives_split": suppress(split_positives["train"]),
+        "validation_positives_split": suppress(
+            split_positives["validation"]
         ),
-        "train_positives": suppress(int(y_train.sum())),
-        "validation_positives": suppress(
-            int(y_validation.sum())
+        "excluded_r2_addendum_only_train": suppress(
+            excluded_addendum_only["train"]
         ),
-        "excluded_r2_addendum_only": {
-            "train": suppress(
-                excluded_addendum_only["train"]
-            ),
-            "validation": suppress(
-                excluded_addendum_only["validation"]
-            ),
-        },
-        "validation_prevalence": validation_prevalence,
+        "excluded_r2_addendum_only_validation": (
+            "not reported (small count; would be derivable from "
+            "split totals)"
+        ),
+        "validation_prevalence_modelling_cohort": round(
+            validation_prevalence, 4
+        ),
         "validation_auprc": {
             "raw": scores["raw"],
             "R1": scores["R1"],
@@ -555,7 +568,7 @@ def main() -> None:
     print(f"Done. rows checked={rows_seen:,}")
     print(
         "Validation prevalence: "
-        f"{validation_prevalence:.6f}"
+        f"{validation_prevalence:.4f}"
     )
     print(
         "Validation AUPRC: "

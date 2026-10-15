@@ -5,10 +5,8 @@
     "R2_minus_raw": -4.8404044566706383e-05
   },
   "evaluation_split": "validation",
-  "excluded_r2_addendum_only": {
-    "train": 14,
-    "validation": "<10"
-  },
+  "excluded_r2_addendum_only_train": 14,
+  "excluded_r2_addendum_only_validation": "not reported (small count; would be derivable from split totals)",
   "fit_split": "train",
   "model": {
     "C": 1.0,
@@ -19,8 +17,8 @@
     "type": "univariate logistic regression"
   },
   "n_rows_input": 2295635,
-  "n_train_modelling_cohort": 1604666,
-  "n_validation_modelling_cohort": 343715,
+  "n_train_split": 1604680,
+  "n_validation_split": 343716,
   "outcome": "has_addendum",
   "predictor": "log1p(word_count)",
   "provenance_checks": {
@@ -31,15 +29,15 @@
   },
   "row_alignment_checked": true,
   "rules_version": "C1-v1",
-  "script_version": "0.1.0",
+  "script_version": "0.2.0",
   "sklearn_version": "1.9.1",
   "test_split_used_for_fit_or_evaluation": false,
-  "train_positives": 17883,
+  "train_positives_split": 17887,
   "validation_auprc": {
     "R1": 0.02424201260456221,
     "R2": 0.024194686118213175,
     "raw": 0.02424309016277988
   },
-  "validation_positives": 3802,
-  "validation_prevalence": 0.011061489897153165
+  "validation_positives_split": 3802,
+  "validation_prevalence_modelling_cohort": 0.0111
 }

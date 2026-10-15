@@ -20,6 +20,8 @@ dev = [
     "nbstripout>=0.8",
     "pytest>=8.0",
     "jupyterlab>=4.0",
+    "matplotlib>=3.8",
+    "statsmodels>=0.14",
 ]
 
 [tool.setuptools.packages.find]

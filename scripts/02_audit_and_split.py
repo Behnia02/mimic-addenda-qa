@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Audit the canonical dataset and create patient-level data partitions.
 
-Version 1.1.4-B-reviewed (variant B: text cleaning happens in a later step;
-inline-addendum flags remain descriptive and do not redefine the outcome).
+Version 1.1.5-B-reviewed — audit schema updated for BCR-2.
+The four obsolete inline-addendum indicators are no longer required.
+Text cleaning remains a separate data-preparation step.
 
 Version 1.1 — paths from the team config (config.yaml), audit of the new v1.1
 columns, reference checks against the Data Understanding results, split
@@ -50,7 +51,7 @@ import pyarrow.parquet as pq
 from addenda.config import load_config
 
 
-SCRIPT_VERSION = "1.1.4-B-reviewed"
+SCRIPT_VERSION = "1.1.6-B-reviewed"
 
 PROCESSED_DIR = Path(load_config().processed)
 REFERENCE_STRICT = os.environ.get("AUDIT_REFERENCE_STRICT", "1") != "0"
@@ -73,6 +74,9 @@ REQUIRED_COLUMNS = [
     "hadm_id",
     "n_addenda",
     "has_addendum",
+    # added in v1.1.6 (BCR-3, decision record C7)
+    "addendum_pathology_correlation",
+    "has_unplanned_addendum",
     "n_exam_lines",
     "n_regular_exam_lines",
     "n_exam_codes_unique",
@@ -86,10 +90,6 @@ REQUIRED_COLUMNS = [
     "text_n_chars",
     "text_n_words",
     # added in v1.1
-    "inline_addendum_section",
-    "addendum_mention",
-    "possible_inline_addendum",
-    "addendum_header_at_start",
     "main_exam_unknown",
     "modality_group",
     "combined_exam",
@@ -168,6 +168,16 @@ def run_audit(frame: pd.DataFrame, expected: dict) -> dict[str, bool]:
         "outcome_is_binary": bool(frame["has_addendum"].isin([0, 1]).all()),
         "positive_count_matches_build_summary": int(frame["has_addendum"].sum())
         == expected_positives,
+        "outcome_columns_are_binary": bool(
+            frame[["addendum_pathology_correlation", "has_unplanned_addendum"]].isin([0, 1]).all().all()
+        ),
+        "type_a_only_on_reports_with_addendum": bool(
+            frame["addendum_pathology_correlation"].le(frame["has_addendum"]).all()
+        ),
+        "unplanned_equals_addendum_minus_type_a": bool(
+            frame["has_unplanned_addendum"]
+            .eq(frame["has_addendum"] - frame["addendum_pathology_correlation"]).all()
+        ),
         "outcome_matches_n_addenda": bool(
             frame["has_addendum"].eq(frame["n_addenda"].gt(0).astype("int8")).all()
         ),
@@ -194,11 +204,19 @@ def run_audit(frame: pd.DataFrame, expected: dict) -> dict[str, bool]:
         "age_is_complete": bool(frame["age_at_report"].notna().all()),
         "modality_group_has_no_missing_values": bool(frame["modality_group"].notna().all()),
         "binary_flags_are_binary": bool(
-            frame[["inline_addendum_section", "addendum_mention",
-                   "possible_inline_addendum", "addendum_header_at_start", "main_exam_unknown",
-                   "combined_exam", "interventional", "exam_during_stay", "exam_in_ed",
-                   "has_ed_timestamps", "exam_before_admission",
-                   "exam_within_24h_before_admission", "short_report"]].isin([0, 1]).all().all()
+            frame[
+                [
+                    "main_exam_unknown",
+                    "combined_exam",
+                    "interventional",
+                    "exam_during_stay",
+                    "exam_in_ed",
+                    "has_ed_timestamps",
+                    "exam_before_admission",
+                    "exam_within_24h_before_admission",
+                    "short_report",
+                ]
+            ].isin([0, 1]).all().all()
         ),
         "within_24h_implies_before_admission": bool(
             frame["exam_within_24h_before_admission"]
@@ -270,6 +288,8 @@ def summarize_partition(frame: pd.DataFrame, split_name: str) -> dict:
     part = frame.loc[frame["split"].eq(split_name)]
     rows = int(len(part))
     positives = int(part["has_addendum"].sum())
+    type_a = int(part["addendum_pathology_correlation"].sum())
+    unplanned = int(part["has_unplanned_addendum"].sum())
     subjects = int(part["subject_id"].nunique())
     positive_subjects = int(
         part.loc[part["has_addendum"].eq(1), "subject_id"].nunique()
@@ -280,6 +300,11 @@ def summarize_partition(frame: pd.DataFrame, split_name: str) -> dict:
         "subjects": subjects,
         "positive_reports": positives,
         "positive_rate": percentage(positives, rows),
+        # candidate classifications (C7); has_addendum stays the reference outcome
+        "type_a_reports": type_a,
+        "type_a_share_of_positives": percentage(type_a, positives),
+        "unplanned_reports": unplanned,
+        "unplanned_rate": percentage(unplanned, rows),
         "subjects_with_at_least_one_positive_report": positive_subjects,
         "with_hadm_id": int(part["has_hadm_id"].sum()),
         "with_exam_name": int(part["has_exam_name"].sum()),

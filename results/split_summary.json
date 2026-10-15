@@ -1,6 +1,6 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.4-B-reviewed",
+  "script_version": "1.1.6-B-reviewed",
   "status": "passed",
   "input": {
     "dataset_file": "dataset.parquet",
@@ -11,6 +11,8 @@
       "hadm_id",
       "n_addenda",
       "has_addendum",
+      "addendum_pathology_correlation",
+      "has_unplanned_addendum",
       "n_exam_lines",
       "n_regular_exam_lines",
       "n_exam_codes_unique",
@@ -23,10 +25,6 @@
       "age_at_report",
       "text_n_chars",
       "text_n_words",
-      "inline_addendum_section",
-      "addendum_mention",
-      "possible_inline_addendum",
-      "addendum_header_at_start",
       "main_exam_unknown",
       "modality_group",
       "combined_exam",
@@ -58,7 +56,7 @@
     "positive_reports": 25600,
     "positive_rate": 0.011151598577299963,
     "manifest_subjects": 237426,
-    "manifest_size_bytes": 2164653
+    "manifest_size_bytes": 2163511
   },
   "partitions": {
     "train": {
@@ -67,6 +65,10 @@
       "subjects": 165872,
       "positive_reports": 17887,
       "positive_rate": 0.011146770695715033,
+      "type_a_reports": 3695,
+      "type_a_share_of_positives": 0.20657460725666685,
+      "unplanned_reports": 14192,
+      "unplanned_rate": 0.008844130917067577,
       "subjects_with_at_least_one_positive_report": 13919,
       "with_hadm_id": 793687,
       "with_exam_name": 1604648,
@@ -80,6 +82,10 @@
       "subjects": 35645,
       "positive_reports": 3802,
       "positive_rate": 0.011061457715090366,
+      "type_a_reports": 771,
+      "type_a_share_of_positives": 0.20278800631246713,
+      "unplanned_reports": 3031,
+      "unplanned_rate": 0.008818326758137532,
       "subjects_with_at_least_one_positive_report": 2944,
       "with_hadm_id": 169025,
       "with_exam_name": 343710,
@@ -93,6 +99,10 @@
       "subjects": 35909,
       "positive_reports": 3911,
       "positive_rate": 0.011263135765279821,
+      "type_a_reports": 815,
+      "type_a_share_of_positives": 0.2083866018920992,
+      "unplanned_reports": 3096,
+      "unplanned_rate": 0.008916049176503791,
       "subjects_with_at_least_one_positive_report": 3053,
       "with_hadm_id": 173045,
       "with_exam_name": 347207,
@@ -141,25 +151,25 @@
     },
     "approx_exam_period_share_by_split": {
       "test": {
-        "2011-2013": 0.2429,
-        "2014-2016": 0.257,
-        "2017-2019": 0.2149,
-        "<=2010": 0.2766,
-        ">=2020": 0.0086
+        "2011-2013": 0.2378,
+        "2014-2016": 0.2531,
+        "2017-2019": 0.2443,
+        "<=2010": 0.2326,
+        ">=2020": 0.0323
       },
       "train": {
-        "2011-2013": 0.2415,
-        "2014-2016": 0.2576,
-        "2017-2019": 0.2131,
-        "<=2010": 0.2797,
-        ">=2020": 0.008
+        "2011-2013": 0.2396,
+        "2014-2016": 0.2524,
+        "2017-2019": 0.2424,
+        "<=2010": 0.234,
+        ">=2020": 0.0316
       },
       "validation": {
-        "2011-2013": 0.2428,
-        "2014-2016": 0.2555,
-        "2017-2019": 0.2142,
-        "<=2010": 0.2788,
-        ">=2020": 0.0087
+        "2011-2013": 0.2396,
+        "2014-2016": 0.252,
+        "2017-2019": 0.2425,
+        "<=2010": 0.2341,
+        ">=2020": 0.0318
       }
     }
   },
@@ -189,6 +199,9 @@
     "note_id_is_unique": true,
     "outcome_is_binary": true,
     "positive_count_matches_build_summary": true,
+    "outcome_columns_are_binary": true,
+    "type_a_only_on_reports_with_addendum": true,
+    "unplanned_equals_addendum_minus_type_a": true,
     "outcome_matches_n_addenda": true,
     "text_character_count_is_positive": true,
     "text_word_count_is_positive": true,
