@@ -5,6 +5,8 @@ Reads the local dataset.parquet and subject_split.parquet (never leaves the mach
 prints AGGREGATE results only: PASS/FAIL per check and counts with cells < 10 suppressed.
 The printed output is safe to paste into the PR or to share with the team.
 
+Only valid for data built with v1.1.5 (it expects 52 columns). From v1.1.6 on, use tools/verify_bcr3.py.
+
 Usage:  python tools/verify_bcr1_bcr2.py
 """
 from __future__ import annotations

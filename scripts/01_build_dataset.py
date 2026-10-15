@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Build the canonical local dataset for the MIMIC-IV radiology addenda thesis.
 
+Version 1.1.6-B-reviewed — BCR-6: `approx_exam_year` uses the midpoint of the 3-year anchor
+window instead of its start year (≈ 1 year too early before; data-quality log G11).
+BCR-3 (decision record C7): adds the outcome columns
+`addendum_pathology_correlation` (type A, frozen rule on the addendum text) and
+`has_unplanned_addendum` (c1). The addendum text is only read to derive these two integer
+flags; it is never stored, printed or logged. `has_addendum` remains the reference outcome.
+
 Version 1.1.5-B-reviewed — BCR-1/BCR-2 corrections:
 - Recode unknown admission language ('?') separately from non-English.
 - Remove obsolete inline-addendum indicators from the build schema.
@@ -65,9 +72,10 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from addenda.config import load_config
+from addenda.outcomes import OUTCOMES_VERSION, pathology_correlation, unplanned_addendum
 
 
-SCRIPT_VERSION = "1.1.5-B-reviewed"
+SCRIPT_VERSION = "1.1.6-B-reviewed"
 
 # ---------------------------------------------------------------------------
 # Paths (team config) and runtime options
@@ -156,7 +164,7 @@ ADMISSION_TYPE_GROUPS = {
 COLUMN_ROLES = {
     "key": ["note_id", "subject_id", "hadm_id"],
     "outcome": ["has_addendum"],
-    "outcome_sensitivity": [],
+    "outcome_sensitivity": ["has_unplanned_addendum"],   # c1: exploratory until the manual audit (C7, K1)
     "feature": [
         # text: only a cleaned text from the later preparation step may be used
         "main_exam_name", "modality_group", "n_regular_exam_lines",
@@ -182,6 +190,7 @@ COLUMN_ROLES = {
         "charttime",                 # date-shifted; only derived fields are used
         "exam_weekday",              # date shifting does not preserve the real weekday
         "n_addenda",                 # outcome
+        "addendum_pathology_correlation",  # type A: derived from the addendum text; descriptive / audit only, never a model input
         "exam_name_line1", "exam_names_all", "exam_code_line1", "exam_codes_all",
         "n_exam_lines", "n_exam_codes_unique",
         "has_billing_modifier", "has_sedation_line",
@@ -274,6 +283,29 @@ def suppress_category_counts(counts: dict) -> dict:
         if rest:
             hidden.add(min(rest, key=lambda k: values[k]))
     return {k: (f"<{MIN_CELL}" if k in hidden else str(v)) for k, v in sorted(values.items())}
+
+
+POOLED_LABEL = "pooled_small_cells"
+
+
+def pool_small_cells(counts: dict) -> tuple[dict, list]:
+    """Counts for a breakdown whose total is published, without derivable small cells.
+
+    Cells < MIN_CELL are pooled into one category together with the two smallest remaining
+    cells. The pooled sum then contains at least two unknown values >= MIN_CELL, so neither
+    the pooled sum nor the published total lets anyone recover a small cell or narrow it
+    down. Returns the published counts and the names of the pooled categories.
+    """
+    values = {str(k): int(v) for k, v in counts.items() if int(v) > 0}
+    small = [k for k, v in values.items() if v < MIN_CELL]
+    if not small:
+        return {k: str(v) for k, v in sorted(values.items())}, []
+    rest = sorted((k for k in values if k not in small), key=lambda k: values[k])
+    pooled = small + rest[:2]
+    published = {k: str(v) for k, v in values.items() if k not in pooled}
+    pooled_sum = sum(values[k] for k in pooled)
+    published[POOLED_LABEL] = str(pooled_sum) if pooled_sum >= MIN_CELL else f"<{MIN_CELL}"
+    return dict(sorted(published.items())), sorted(pooled)
 
 
 # ---------------------------------------------------------------------------
@@ -632,6 +664,52 @@ def validate_links(pairs: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
     return valid, stats, reasons
 
 
+def read_addendum_outcome_flags(valid: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Type-A flag (decision record C7, section 5.1) per validated addendum, keyed by parent note_id.
+
+    The addendum text is read chunk by chunk ONLY to derive an integer flag. It is not kept,
+    printed or logged, and the returned table has no text column.
+    """
+    log("Step 2b/4: deriving the type-A flag from the validated addenda (text is not kept) ...")
+    wanted = set(valid["addendum_id"])
+    parts: list[pd.DataFrame] = []
+    blank_text = 0
+
+    reader = pd.read_csv(RADIOLOGY, usecols=["note_id", "note_type", "text"],
+                         dtype="string", chunksize=CHUNK_SIZE)
+    for chunk_number, chunk in enumerate(reader, start=1):
+        if DEBUG_MAX_CHUNKS and chunk_number > DEBUG_MAX_CHUNKS:
+            break
+        chunk["note_id"] = clean_str(chunk["note_id"])
+        chunk["note_type"] = clean_str(chunk["note_type"])
+        chunk = chunk.loc[chunk["note_type"].eq("AR") & chunk["note_id"].isin(wanted)]
+        if chunk.empty:
+            continue
+        blank_text += int(chunk["text"].fillna("").str.strip().eq("").sum())
+        parts.append(pd.DataFrame({
+            "addendum_id": chunk["note_id"].to_numpy(),
+            "addendum_pathology_correlation": pathology_correlation(chunk["text"]).to_numpy(),
+        }))  # the text column is dropped here
+        if chunk_number % 5 == 0:
+            log(f"  {chunk_number * CHUNK_SIZE:,} rows read ...")
+
+    flags = (pd.concat(parts, ignore_index=True) if parts
+             else pd.DataFrame({"addendum_id": pd.Series(dtype="string"),
+                                "addendum_pathology_correlation": pd.Series(dtype="int8")}))
+    if not flags["addendum_id"].is_unique:
+        raise RuntimeError("Duplicate addendum rows among validated links; investigate first.")
+    by_parent = (valid.merge(flags, on="addendum_id", how="inner", validate="one_to_one")
+                 .rename(columns={"parent_id": "note_id"})[["note_id", "addendum_pathology_correlation"]])
+    stats = {
+        "addendum_text_found": int(len(flags)),
+        "addendum_text_blank": int(blank_text),
+        "type_a_flagged": int(flags["addendum_pathology_correlation"].sum()),
+    }
+    log(f"  {stats['addendum_text_found']:,} of {len(valid):,} validated addenda read; "
+        f"{stats['type_a_flagged']:,} flagged as type A.")
+    return by_parent, stats
+
+
 # ---------------------------------------------------------------------------
 # Step 3: patient and admission context
 # ---------------------------------------------------------------------------
@@ -710,9 +788,14 @@ def calculate_age_at_report(frame: pd.DataFrame, chart_year: pd.Series) -> pd.Se
 
 
 def approx_exam_year(anchor_year_group: pd.Series, years_from_anchor: pd.Series) -> pd.Series:
-    """Start year of the real anchor window + years since anchor year (±1–2 years; DU 5.3)."""
+    """Midpoint of the anchor window + years since anchor year (BCR-6; ±1 year; DU 5.3).
+
+    The real anchor year lies somewhere in the 3-year window (e.g. "2014 - 2016"), so the
+    midpoint (2015) is unbiased; the start year used up to v1.1.5 was ≈ 1 year too early.
+    """
     start = pd.to_numeric(anchor_year_group.str.slice(0, 4), errors="coerce").astype("Int64")
-    return (start + years_from_anchor).astype("Int16")
+    end = pd.to_numeric(anchor_year_group.str.slice(-4), errors="coerce").astype("Int64")
+    return ((start + end) // 2 + years_from_anchor).astype("Int16")
 
 
 def add_derived(chunk: pd.DataFrame) -> pd.DataFrame:
@@ -755,7 +838,7 @@ def add_derived(chunk: pd.DataFrame) -> pd.DataFrame:
 
 OUTPUT_COLUMNS = (
     ["note_id", "subject_id", "hadm_id", "charttime", "text",
-     "has_addendum", "n_addenda"]
+     "has_addendum", "n_addenda", "addendum_pathology_correlation", "has_unplanned_addendum"]
     + ["exam_name_line1", "exam_code_line1", "exam_names_all", "exam_codes_all",
        "main_exam_name", "main_exam_code", "main_exam_unknown", "modality_group",
        "n_exam_lines", "n_regular_exam_lines", "n_exam_codes_unique", "combined_exam",
@@ -780,7 +863,8 @@ INT_FILL_COLUMNS = {
     "int32": ["n_exam_lines", "n_regular_exam_lines", "n_exam_codes_unique", "n_cpt_code_rows",
               "text_n_chars", "text_n_words"],
     "int16": ["n_addenda"],
-    "int8": ["has_addendum", "main_exam_unknown", "combined_exam",
+    "int8": ["has_addendum", "addendum_pathology_correlation", "has_unplanned_addendum",
+             "main_exam_unknown", "combined_exam",
              "interventional", "has_billing_modifier", "has_sedation_line", "has_exam_name", "has_cpt",
              "has_hadm_id", "exam_during_stay", "exam_in_ed", "has_ed_timestamps",
              "exam_before_admission", "exam_within_24h_before_admission", "short_report"],
@@ -805,7 +889,8 @@ def coerce_output_dtypes(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
-                  patients: pd.DataFrame, admissions: pd.DataFrame) -> tuple[dict, dict]:
+                  patients: pd.DataFrame, admissions: pd.DataFrame,
+                  outcome_flags: pd.DataFrame) -> tuple[dict, dict]:
     log("Step 3/4: writing one analytical row per original RR ...")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if OUT_DATASET.exists():
@@ -818,6 +903,8 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
     modality_counts: Counter = Counter()
     main_exam_counts: Counter = Counter()
     language_group_counts: Counter = Counter()
+    type_a_modality_counts: Counter = Counter()
+    type_a_period_counts: Counter = Counter()
     pre_admission_lag_parts: list[np.ndarray] = []
     seen_note_ids: set[str] = set()
     writer: pq.ParquetWriter | None = None
@@ -854,6 +941,11 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
             chunk = chunk.merge(addendum_counts, on="note_id", how="left", validate="one_to_one")
             chunk["n_addenda"] = chunk["n_addenda"].fillna(0).astype("int16")
             chunk["has_addendum"] = (chunk["n_addenda"] > 0).astype("int8")
+            chunk = chunk.merge(outcome_flags, on="note_id", how="left", validate="one_to_one")
+            chunk["addendum_pathology_correlation"] = (
+                chunk["addendum_pathology_correlation"].fillna(0).astype("int8"))
+            chunk["has_unplanned_addendum"] = unplanned_addendum(
+                chunk["has_addendum"], chunk["addendum_pathology_correlation"])
 
             n_before = len(chunk)
             chunk = chunk.merge(exam, on="note_id", how="left", validate="one_to_one")
@@ -899,8 +991,15 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
                 "exam_during_stay", "exam_in_ed", "has_ed_timestamps",
                 "exam_before_admission", "exam_within_24h_before_admission",
                 "short_report", "combined_exam", "interventional",
+                "addendum_pathology_correlation", "has_unplanned_addendum",
             ]:
                 counts[f"n_{column}"] += int(chunk[column].sum())
+            counts["type_a_without_addendum"] += int(
+                (chunk["addendum_pathology_correlation"].eq(1) & chunk["has_addendum"].eq(0)).sum())
+            type_a_rows = chunk["addendum_pathology_correlation"].eq(1)
+            type_a_modality_counts.update(chunk.loc[type_a_rows, "modality_group"].tolist())
+            type_a_period_counts.update(
+                chunk.loc[type_a_rows, "anchor_year_group"].astype("string").fillna("missing").tolist())
             counts["with_age_at_report"] += int(chunk["age_at_report"].notna().sum())
             counts["empty_text"] += int(chunk["text_n_words"].eq(0).sum())
             modality_counts.update(chunk["modality_group"].tolist())
@@ -921,6 +1020,12 @@ def build_dataset(valid: pd.DataFrame, exam: pd.DataFrame,
     stats["modality_group_counts"] = {k: suppress(v) for k, v in sorted(modality_counts.items())}
     stats["language_group_counts"] = suppress_category_counts(language_group_counts)
     stats["language_group_values_seen"] = sorted(language_group_counts)
+    # type-A reports by modality and by anchor-year group; small cells are pooled because
+    # the total number of type-A reports is published (no derivable cells)
+    stats["type_a_modality_counts"], stats["type_a_modality_pooled_categories"] = (
+        pool_small_cells(type_a_modality_counts))
+    stats["type_a_anchor_year_group_counts"], stats["type_a_anchor_year_group_pooled_categories"] = (
+        pool_small_cells(type_a_period_counts))
 
     if pre_admission_lag_parts:
         lag_values = np.concatenate(pre_admission_lag_parts)
@@ -973,9 +1078,10 @@ def main() -> int:
 
     pairs, exam, detail_stats = read_detail()
     valid, link_stats, excluded_reasons = validate_links(pairs)
+    outcome_flags, outcome_stats = read_addendum_outcome_flags(valid)
     log("Step 3/4 (a): loading patient and admission context ...")
     patients, admissions, context_info = load_context()
-    dataset_stats, modality_draft = build_dataset(valid, exam, patients, admissions)
+    dataset_stats, modality_draft = build_dataset(valid, exam, patients, admissions, outcome_flags)
 
     OUT_MODALITY_DRAFT.write_text(json.dumps(modality_draft, indent=2), encoding="utf-8")
 
@@ -1006,6 +1112,18 @@ def main() -> int:
         "language_group_values_valid": set(
             dataset_stats.get("language_group_values_seen", ["invalid"])
         ).issubset(LANGUAGE_GROUPS),
+        "all_validated_addenda_have_text": (
+            outcome_stats["addendum_text_found"] == int(len(valid))
+            and outcome_stats["addendum_text_blank"] == 0
+        ),
+        "type_a_only_on_reports_with_addendum": dataset_stats.get("type_a_without_addendum", 1) == 0,
+        "type_a_count_matches_flag_pass": (
+            dataset_stats.get("n_addendum_pathology_correlation", -1) == outcome_stats["type_a_flagged"]
+        ),
+        "unplanned_equals_positives_minus_type_a": (
+            dataset_stats.get("n_has_unplanned_addendum", -1)
+            == positives - dataset_stats.get("n_addendum_pathology_correlation", 0)
+        ),
         "over_24h_count_matches_flag_difference": (
             dataset_stats["pre_admission_lag_hours"]["over_24_hours"]
             == dataset_stats.get("n_exam_before_admission", 0)
@@ -1034,6 +1152,7 @@ def main() -> int:
                          "patients": PATIENTS.name, "admissions": ADMISSIONS.name},
         "detail": detail_stats,
         "links": {**link_stats, "excluded_reason_counts": excluded_reasons},
+        "outcomes": {"outcomes_version": OUTCOMES_VERSION, **outcome_stats},
         "context_tables": context_info,
         "dataset": {**dataset_stats,
                     "positive_rate": positives / eligible if eligible else None,

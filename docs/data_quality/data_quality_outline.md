@@ -1,6 +1,6 @@
 # Data quality outline — what the cleaning / data-preparation team needs to do
 
-**Status:** end of EDA (training split only), 2026-10-01.
+**Status:** end of EDA (training split only), 2026-10-01. **Update 2026-10-14:** BCR-1, BCR-2, BCR-3 (type A and c1) and BCR-6 are implemented (build v1.1.5 / v1.1.6) and F7 is implemented in `src/addenda/features.py`; see `build_change_requests.md`. The lists below show the state at the end of the EDA.
 **Purpose:** short, prioritised overview of all data-quality findings. Details and numbers: `data_quality_log.md` (sections A–G); exact rules: decision records C1, C2, C3, C7; build changes: `build_change_requests.md`; process and ground rules: `data_preparation_handover.md`.
 
 ---

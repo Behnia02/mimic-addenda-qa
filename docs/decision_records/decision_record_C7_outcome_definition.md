@@ -214,7 +214,7 @@ sensitivity analysis.
 
   (concordance / discordance, or "patholog…" followed within 10 words by a result term).
 
-  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; the size of the gap is to be measured on train and the rule revised by team decision (tests: `tests/test_outcomes.py`).
+  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; The gap was measured on the training split (2026-10-14, `tools/c7_rule_counts.py`): **25 addenda** contain "discordan…" but are not matched by the rule (+0.68 % on the 3,695 type-A addenda; 0.14 % of the 17,887 training addenda). Proposal: keep the rule unchanged (frozen on train; the gap is negligible) and report the figure; the 25 addenda are classified as unplanned (c1). Final decision by the team; to be re-checked in the manual audit (tests: `tests/test_outcomes.py`).
   
 - **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
   otherwise 0. Reports whose only addendum is type A are labelled **0** and **stay in the population** (they received
@@ -253,6 +253,8 @@ unchanged (hash on `subject_id`, independent of the outcome).
 - **Build summary:** add aggregate counts of flagged addenda (total, by modality and by `anchor_year_group`;
   cells < 10 suppressed).
 - **Version:** new build version; change-log entry in the analysis specification (§2, §8, §9).
+- **Status (2026-10-14):** type A and c1 implemented in build v1.1.6-B-reviewed (BCR-3; rule `C7-v1` frozen); acceptance counts verified locally (type A 3,695 / 771 / 815; c1 14,192 / 3,031 / 3,096). c3 flags (announcement, comparison pending, BI-RADS 0, prior-film retrieval) are not implemented yet: they need `text_clean` and the C3 sections. Manual audit (§8) pending.
+- **Column roles as implemented (2026-10-14, supersede the role sentence above, see change log C7-3):** `outcome` = `has_addendum`; `outcome_sensitivity` = `has_unplanned_addendum` (c1); `addendum_pathology_correlation` (type A) has role `excluded`, not `descriptive_only`, because it is derived from the addendum text (descriptive / audit use only, never a model input).
 
 ## 7. Acceptance checks (for the build)
 

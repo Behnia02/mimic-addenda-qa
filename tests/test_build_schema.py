@@ -49,7 +49,7 @@ def test_revised_build_schema_and_audit():
     )
 
     columns = build["OUTPUT_COLUMNS"]
-    assert len(columns) == len(set(columns)) == 52
+    assert len(columns) == len(set(columns)) == 54
     assert not OBSOLETE.intersection(columns)
     assert set(audit["REQUIRED_COLUMNS"]).issubset(columns)
 
@@ -61,6 +61,8 @@ def test_revised_build_schema_and_audit():
             "charttime": "2020-01-01",
             "text": "A short synthetic report.",
             "has_addendum": 0,
+            "addendum_pathology_correlation": 0,
+            "has_unplanned_addendum": 0,
             "n_addenda": 0,
             "has_exam_name": 0,
             "n_exam_lines": 0,
@@ -85,6 +87,8 @@ def test_revised_build_schema_and_audit():
             "charttime": "2020-01-02",
             "text": "Another synthetic report.",
             "has_addendum": 1,
+            "addendum_pathology_correlation": 1,
+            "has_unplanned_addendum": 0,
             "n_addenda": 1,
             "has_exam_name": 1,
             "main_exam_name": "CHEST",
@@ -119,3 +123,10 @@ def test_revised_build_schema_and_audit():
     invalid_checks = audit["run_audit"](invalid, expected)
     assert not invalid_checks["outcome_matches_n_addenda"]
     assert not invalid_checks["positive_count_matches_build_summary"]
+
+
+    inconsistent = frame.copy()
+    inconsistent.loc[0, "addendum_pathology_correlation"] = 1   # type A without an addendum
+    bad = audit["run_audit"](inconsistent, expected)
+    assert not bad["type_a_only_on_reports_with_addendum"]
+    assert not bad["unplanned_equals_addendum_minus_type_a"]

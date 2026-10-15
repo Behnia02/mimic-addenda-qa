@@ -3,8 +3,8 @@
 Implements the fixed type-A rule of C7 section 5.1:
 
 - ``addendum_pathology_correlation`` = 1 if the linked addendum text matches the frozen
-  pattern (concordance / discordance, or "patholog..." followed within 10 words by a
-  result term).
+  pattern ("concordant" / "concordance" / "disconcordant", but NOT "discordant" / "discordance",
+  see C7 record 5.1; or "patholog..." followed within 10 words by a result term).
 - ``has_unplanned_addendum`` (c1) = 1 if the report has a linked addendum and that
   addendum is not flagged as type A.
 
