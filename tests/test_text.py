@@ -229,9 +229,9 @@ def test_empty_or_whitespace_only_text_is_deterministic(text):
 V2 = "C1 rule v2 (review finding {})"
 INTRO = "Impression normal."
 SEC = ("COMPARISON", "FINDINGS")  # guard:allow synthetic section labels, no real MIMIC text
+TOP = ("EXAMINATION", "INDICATION")  # guard:allow synthetic section labels, no real MIMIC text
 
 
-@pytest.mark.xfail(strict=True, reason=V2.format(1))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_header_form_announcement_is_kept(rule):
     sentence = f"{KW}: will follow once prior images are available."
@@ -239,7 +239,6 @@ def test_header_form_announcement_is_kept(rule):
     assert sentence in cleaned
 
 
-@pytest.mark.xfail(strict=True, reason=V2.format(2))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_mid_sentence_colon_does_not_cut(rule):
     sentence = f"An {KW.lower()} will follow regarding the following: liver lesion."
@@ -247,7 +246,6 @@ def test_mid_sentence_colon_does_not_cut(rule):
     assert sentence in cleaned
 
 
-@pytest.mark.xfail(strict=True, reason=V2.format(3))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_uppercase_announcement_at_paragraph_start_is_kept(rule):
     sentence = f"{KW} TO FOLLOW after comparison with prior."
@@ -314,3 +312,84 @@ def test_future_word_about_another_topic_does_not_protect_a_reference():
 def test_other_reference_wording_is_removed():
     cleaned, _ = clean(f"As described in the {KW.lower()}, the nodule is stable. {INTRO}")
     assert KW.lower() not in cleaned.lower()
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_addendum_on_top_keeps_the_original_report(rule):
+    text = f"{KW}: invented later note.\n\n{TOP[0]}: invented exam\n{TOP[1]}: invented indication\n{LONG_BASE}"
+    cleaned, flag = clean(text, rule)
+    assert "invented later note" not in cleaned
+    assert cleaned.startswith(f"{TOP[0]}: invented exam")
+    assert LONG_BASE in cleaned
+    assert not flag
+
+
+def test_addendum_on_top_and_at_the_end_are_both_removed():
+    text = f"{KW}: invented top note.\n{TOP[0]}: invented exam\n{LONG_BASE}\n{KW}: invented bottom note."
+    cleaned, _ = clean(text)
+    assert "invented top note" not in cleaned
+    assert "invented bottom note" not in cleaned
+    assert LONG_BASE in cleaned
+
+
+def test_report_start_header_after_a_late_addendum_is_not_kept():
+    text = f"{LONG_BASE}\n{KW}: invented later note.\n{TOP[0]}: invented exam"
+    cleaned, _ = clean(text)
+    assert "invented exam" not in cleaned
+    assert LONG_BASE in cleaned
+
+
+def test_comparison_label_inside_a_top_addendum_is_not_kept():
+    text = f"{KW}:\n{SEC[0]}: invented outside study now available."
+    cleaned, flag = clean(text)
+    assert "invented outside study" not in cleaned
+    assert flag
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_upper_case_prefix_before_the_keyword_is_removed(rule):
+    cleaned, _ = clean(f"{LONG_BASE}\nCARDIAC {KW}: invented later text.", rule)
+    assert "invented later text" not in cleaned
+    assert "CARDIAC" not in cleaned
+    assert cleaned == LONG_BASE
+
+
+def test_attending_prefix_is_kept_in_r1_and_cut_in_r2():
+    text = f"{LONG_BASE}\nATTENDING {KW}: invented attending text."
+    assert "invented attending text" in clean(text, "R1")[0]
+    assert "invented attending text" not in clean(text, "R2")[0]
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_announcement_header_followed_by_report_text_is_kept(rule):
+    text = f"{INTRO}\n{KW}: an {KW.lower()} will be dictated once prior images are available.\nTechnique invented text."
+    cleaned, _ = clean(text, rule)
+    assert cleaned == text
+
+
+def test_real_addendum_with_a_recommendation_is_still_cut():
+    text = f"{LONG_BASE}\n{KW}: comparison with prior shows a new nodule; follow-up may be considered."
+    cleaned, _ = clean(text)
+    assert cleaned == LONG_BASE
+
+
+def test_parenthetical_reference_removes_only_the_parenthesis():
+    cleaned, _ = clean(f"Prior images are not available at this time (see {KW.lower()}). {INTRO}")
+    assert cleaned == f"Prior images are not available at this time. {INTRO}"
+
+
+def test_parenthetical_announcement_is_kept():
+    text = f"Comparison is pending (an {KW.lower()} will follow). {INTRO}"
+    cleaned, _ = clean(text)
+    assert cleaned == text
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_v2_cleaning_is_idempotent(rule):
+    text = (
+        f"{KW}: invented top note.\n{TOP[0]}: invented exam\n{LONG_BASE} (see {KW.lower()}).\n"
+        f"CARDIAC {KW}: invented later text."
+    )
+    once, _ = clean(text, rule)
+    twice, _ = clean(once, rule)
+    assert once == twice

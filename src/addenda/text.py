@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-v1"
+RULES_VERSION = "C1-v2"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
@@ -89,6 +89,27 @@ FUTURE_CONDITIONAL_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
+ANNOUNCEMENT_RE = re.compile(
+    r"\b(?:will|shall)\s+(?:be\s+)?"
+    r"(?:follow|issued|dictated|provided|sent|added|appended|forthcoming|rendered)\b"
+    r"|\bto\s+follow\b"
+    r"|\bforthcoming\b",
+    flags=re.IGNORECASE,
+)
+
+HEADER_PREFIX_RE = re.compile(r"[ \t]*(?:[A-Z][A-Z/&-]*[ \t]+){1,2}")
+
+REPORT_START_HEADER_RE = re.compile(
+    r"^[ \t]*(?:EXAMINATION|EXAM|INDICATION|CLINICAL[ \t]+HISTORY|HISTORY"  # guard:allow
+    r"|REASON[ \t]+FOR[ \t]+(?:EXAMINATION|EXAM|STUDY))[ \t]*:",  # guard:allow
+    flags=re.MULTILINE,
+)
+
+ANNOUNCEMENT_WINDOW = 200
+TOP_BLOCK_MAX_WORDS = 20
+MAX_REMOVAL_PASSES = 10
+
+
 def normalize_unicode_whitespace(text: str) -> str:
     """Normalise non-ASCII whitespace while preserving line structure.
 
@@ -108,6 +129,27 @@ def normalize_unicode_whitespace(text: str) -> str:
     text = UNICODE_SPACE_RE.sub(" ", text)
     text = UNICODE_NEWLINE_RE.sub("\n", text)
     return text
+
+
+def first_sentence_after(text: str, start: int) -> str:
+    window = text[start:start + ANNOUNCEMENT_WINDOW]
+    paragraph_end = window.find("\n\n")
+    if paragraph_end != -1:
+        window = window[:paragraph_end]
+    dot = window.find(".")
+    return window if dot == -1 else window[:dot + 1]
+
+
+def is_announcement(label: str, text: str, body_start: int) -> bool:
+    return bool(ANNOUNCEMENT_RE.search(label + " " + first_sentence_after(text, body_start)))
+
+
+def header_line_start(text: str, position: int) -> tuple[int, str]:
+    line_start = text.rfind("\n", 0, position) + 1
+    prefix = text[line_start:position]
+    if prefix and HEADER_PREFIX_RE.fullmatch(prefix):
+        return line_start, prefix
+    return position, ""
 
 
 def find_addendum_cut_position(
@@ -149,8 +191,12 @@ def find_addendum_cut_position(
         colon_header_positions.add(position)
 
         label = match.group(1) or ""
+        position, prefix = header_line_start(text, position)
 
-        if rule == "R1" and "ATTENDING" in label.upper():
+        if rule == "R1" and "ATTENDING" in (prefix + label).upper():
+            continue
+
+        if is_announcement(label, text, match.end()):
             continue
 
         candidates.append(position)
@@ -163,12 +209,31 @@ def find_addendum_cut_position(
         if position in colon_header_positions:
             continue
 
+        if is_announcement("", text, match.end(1)):
+            continue
+
         candidates.append(position)
 
     if not candidates:
         return None
 
     return min(candidates)
+
+
+def find_addendum_removal_span(
+    text: str,
+    rule: str = "R2",
+) -> tuple[int, int] | None:
+    start = find_addendum_cut_position(text, rule=rule)
+    if start is None:
+        return None
+    if len(text[:start].split()) < TOP_BLOCK_MAX_WORDS:
+        line_end = text.find("\n", start)
+        if line_end != -1:
+            header = REPORT_START_HEADER_RE.search(text, line_end + 1)
+            if header is not None:
+                return start, header.start()
+    return start, len(text)
 
 
 def remove_existing_addendum_references(text: str) -> str:
@@ -185,6 +250,24 @@ def remove_existing_addendum_references(text: str) -> str:
     spans_to_remove: list[tuple[int, int]] = []
 
     for match in matches:
+        open_paren = text.rfind("(", 0, match.start())
+        close_before = text.rfind(")", 0, match.start())
+        close_paren = text.find(")", match.end())
+        if (
+            open_paren != -1
+            and open_paren > close_before
+            and close_paren != -1
+            and close_paren - open_paren <= 120
+            and "\n\n" not in text[open_paren:close_paren]
+        ):
+            if FUTURE_CONDITIONAL_RE.search(text[open_paren:close_paren + 1]):
+                continue
+            start = open_paren
+            while start > 0 and text[start - 1] in " \t":
+                start -= 1
+            spans_to_remove.append((start, close_paren + 1))
+            continue
+
         # Sentence boundary: previous "." to next ".".
         sentence_start = text.rfind(".", 0, match.start())
         sentence_start = 0 if sentence_start == -1 else sentence_start + 1
@@ -266,15 +349,14 @@ def clean_report_text(
 
     text_clean = normalize_unicode_whitespace(text)
 
-    cut_position = find_addendum_cut_position(
-        text_clean,
-        rule=rule,
-    )
-
     content_was_removed = False
 
-    if cut_position is not None:
-        text_clean = text_clean[:cut_position]
+    for _ in range(MAX_REMOVAL_PASSES):
+        span = find_addendum_removal_span(text_clean, rule=rule)
+        if span is None:
+            break
+        start, end = span
+        text_clean = text_clean[:start] + text_clean[end:]
         content_was_removed = True
 
     text_before_reference_removal = text_clean
