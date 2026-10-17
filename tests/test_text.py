@@ -361,10 +361,10 @@ def test_upper_case_prefix_before_the_keyword_is_removed(rule):
     assert cleaned == LONG_BASE
 
 
-def test_attending_prefix_is_kept_in_r1_and_cut_in_r2():
-    text = f"{LONG_BASE}\nATTENDING {KW}: invented attending text."
-    assert "invented attending text" in clean(text, "R1")[0]
-    assert "invented attending text" not in clean(text, "R2")[0]
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_attending_prefix_header_is_cut_in_both_rules(rule):
+    cleaned, _ = clean(f"{LONG_BASE}\nATTENDING {KW}: invented attending text.", rule)
+    assert cleaned == LONG_BASE
 
 
 @pytest.mark.xfail(strict=True, reason=REJECTED.format("V1 dropped after a leaked addendum in the v2.1 review"))

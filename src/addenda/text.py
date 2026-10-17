@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-v2.2"
+RULES_VERSION = "C1-v2.3"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
@@ -162,9 +162,9 @@ def find_addendum_cut_position(
         colon_header_positions.add(position)
 
         label = match.group(1) or ""
-        position, prefix = header_line_start(text, position)
+        position, _ = header_line_start(text, position)
 
-        if rule == "R1" and "ATTENDING" in (prefix + label).upper():
+        if rule == "R1" and "ATTENDING" in label.upper():
             continue
 
         candidates.append(position)
