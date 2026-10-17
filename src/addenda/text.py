@@ -4,8 +4,8 @@ Implements Decision C1: inline addenda in original report text.
 
 Rules
 -----
-R1 is the provisional rule (used in the EDA); R2 is the alternative to test.
-The choice is pending (see eda-change-log-post-handover.md, K2).
+R1 is the main rule (C1 decision 2026-10-16, evidence note C1 review);
+R2 is kept for the sensitivity analysis.
 
 Both rules:
 - normalise Unicode whitespace;
@@ -154,7 +154,7 @@ def header_line_start(text: str, position: int) -> tuple[int, str]:
 
 def find_addendum_cut_position(
     text: str,
-    rule: str = "R2",
+    rule: str = "R1",
 ) -> int | None:
     """Return the earliest valid inline-addendum header position.
 
@@ -222,7 +222,7 @@ def find_addendum_cut_position(
 
 def find_addendum_removal_span(
     text: str,
-    rule: str = "R2",
+    rule: str = "R1",
 ) -> tuple[int, int] | None:
     start = find_addendum_cut_position(text, rule=rule)
     if start is None:
@@ -312,7 +312,7 @@ def remove_existing_addendum_references(text: str) -> str:
 
 def clean_report_text(
     text: str,
-    rule: str = "R2",
+    rule: str = "R1",
 ) -> tuple[str, bool]:
     """Clean one radiology report according to Decision C1.
 
@@ -321,8 +321,7 @@ def clean_report_text(
     text:
         Original radiology report text.
     rule:
-        Cleaning rule: "R1" (provisional) or "R2" (alternative to test).
-        The default "R2" is kept for backwards compatibility only.
+        Cleaning rule: "R1" (main rule, default) or "R2" (sensitivity analysis).
 
     Returns
     -------

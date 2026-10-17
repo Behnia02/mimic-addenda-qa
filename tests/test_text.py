@@ -1,6 +1,6 @@
 """Synthetic tests for addenda.text.clean_report_text (decision C1).
 
-Contract: clean_report_text(text, rule="R2") -> (text_clean, addendum_only_report)
+Contract: clean_report_text(text, rule="R1") -> (text_clean, addendum_only_report)
 All texts below are invented. No real MIMIC text is used.
 
 Assumptions to check against the C1 decision record (marked ASSUMPTION in the tests):
@@ -21,7 +21,7 @@ BASE = "Synthetic line one.\nSynthetic line two.\nSynthetic line three."
 LONG_BASE = " ".join(f"word{i}" for i in range(30))  # 30 words, above the 20-word limit
 
 
-def clean(text, rule="R2"):
+def clean(text, rule="R1"):
     return clean_report_text(text, rule=rule)
 
 
@@ -36,9 +36,10 @@ def test_text_without_keyword_is_unchanged(rule):
     assert not flag
 
 
-def test_default_rule_is_r2():
-    text = LONG_BASE + f"\n\n{KW}: invented attending text"
-    assert clean_report_text(text) == clean_report_text(text, rule="R2")
+def test_default_rule_is_r1():
+    text = LONG_BASE + f"\n{KW} AT ATTENDING REVIEW: invented attending text."
+    assert clean_report_text(text) == clean_report_text(text, rule="R1")
+    assert clean_report_text(text) != clean_report_text(text, rule="R2")
 
 
 # 2. Unicode whitespace -----------------------------------------------------------------

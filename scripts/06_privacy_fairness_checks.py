@@ -52,7 +52,7 @@ MIN_CELL = 10
 SUPPRESSED = f"<{MIN_CELL}"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLACEHOLDER = "_" * 3  # built in code so the leak guard does not see a literal placeholder
-EXPECTED_RULE = "R2"
+EXPECTED_RULE = "R1"
 
 PATTERNS = {
     "email_like": r"[\w.+-]+@[\w-]+\.[\w.-]+",

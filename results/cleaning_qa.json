@@ -2,7 +2,7 @@
   "addendum_only_report": {
     "0": "<10",
     "1": "<10",
-    "all": 14
+    "all": 11
   },
   "changed_length_in_chars": {
     "0": 1585647,
@@ -10,9 +10,9 @@
     "all": 1603504
   },
   "changed_words_removed": {
-    "0": 483,
-    "1": 73,
-    "all": 556
+    "0": 377,
+    "1": 28,
+    "all": 405
   },
   "chars_clean_quantiles": {
     "0": {
@@ -21,8 +21,8 @@
       "q75": 1436.0
     },
     "1": {
-      "q25": 805.0,
-      "q50": 1631.0,
+      "q25": 808.0,
+      "q50": 1632.0,
       "q75": 2530.5
     }
   },
@@ -49,19 +49,19 @@
     "rules_version_is_expected": true,
     "train_rows_match_between_files": true
   },
-  "expected_cleaning_rule": "R2",
-  "fewer_than_20_words_after_cleaning": 4334,
-  "median_words_removed_among_changed": 31.0,
+  "expected_cleaning_rule": "R1",
+  "fewer_than_20_words_after_cleaning": 4331,
+  "median_words_removed_among_changed": 28.0,
   "mentions_remaining": {
-    "0": 1431,
-    "1": 1311,
-    "all": 2742
+    "0": 1537,
+    "1": 1356,
+    "all": 2893
   },
   "mentions_remaining_rate_pct": {
-    "0": 0.09,
-    "1": 7.329,
-    "expected_0": 0.089,
-    "expected_1": 7.3
+    "0": 0.097,
+    "1": 7.581,
+    "reference_c1_v1_0": 0.089,
+    "reference_c1_v1_1": 7.3
   },
   "n_rows_dataset": 2295635,
   "n_train": {
@@ -71,30 +71,30 @@
   },
   "r1_vs_r2": {
     "R1": {
-      "addendum_only_report": 14,
-      "changed": 407,
-      "cleaning_rule_is_r1": true,
-      "expected": {
+      "addendum_only_report": 11,
+      "changed": 405,
+      "median_words_removed_among_changed": 28.0,
+      "reference_c1_v1": {
         "addendum_only": 14,
         "changed": 407,
         "median_words_removed": 28
+      }
+    },
+    "R2": {
+      "addendum_only_report": 11,
+      "changed": 555,
+      "cleaning_rule_is_expected": true,
+      "median_words_removed_among_changed": 31.0,
+      "reference_c1_v1": {
+        "addendum_only": 14,
+        "changed": 556,
+        "median_words_removed": 31
       },
-      "median_words_removed_among_changed": 28.0,
       "row_count_matches_dataset": true,
       "rules_version_is_expected": true,
       "train_rows_match": true,
       "unexpected_cleaning_rule_rows": 0,
       "unexpected_rules_version_rows": 0
-    },
-    "R2": {
-      "addendum_only_report": 14,
-      "changed": 556,
-      "expected": {
-        "addendum_only": 14,
-        "changed": 556,
-        "median_words_removed": 31
-      },
-      "median_words_removed_among_changed": 31.0
     }
   },
   "removable_headers_remaining_all_rows": 0,
@@ -109,7 +109,7 @@
     },
     "1": {
       "q25": 116.0,
-      "q50": 236.0,
+      "q50": 237.0,
       "q75": 373.0
     }
   },
@@ -127,14 +127,14 @@
   },
   "words_removed_quantiles_among_changed": {
     "0": {
-      "q25": 18.0,
-      "q50": 30.0,
-      "q75": 52.0
+      "q25": 17.0,
+      "q50": 28.0,
+      "q75": 51.0
     },
     "1": {
-      "q25": 30.0,
-      "q50": 45.0,
-      "q75": 68.0
+      "q25": 16.75,
+      "q50": 30.5,
+      "q75": 64.75
     }
   }
 }
