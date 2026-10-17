@@ -234,7 +234,7 @@ SEC = ("COMPARISON", "FINDINGS")  # guard:allow synthetic section labels, no rea
 TOP = ("EXAMINATION", "INDICATION")  # guard:allow synthetic section labels, no real MIMIC text
 
 
-@pytest.mark.xfail(strict=True, reason=REJECTED.format("a real header is always cut (V1 narrowed to the label)"))
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V1 dropped, header-form announcements are cut (finding 1)"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_header_form_announcement_is_kept(rule):
     sentence = f"{KW}: will follow once prior images are available."
@@ -242,6 +242,7 @@ def test_header_form_announcement_is_kept(rule):
     assert sentence in cleaned
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V1 dropped, mid-sentence announcement before a colon is cut (finding 2)"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_mid_sentence_colon_does_not_cut(rule):
     sentence = f"An {KW.lower()} will follow regarding the following: liver lesion."
@@ -249,6 +250,7 @@ def test_mid_sentence_colon_does_not_cut(rule):
     assert sentence in cleaned
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V1 dropped, upper-case announcement at paragraph start is cut (finding 3)"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_uppercase_announcement_at_paragraph_start_is_kept(rule):
     sentence = f"{KW} TO FOLLOW after comparison with prior."
@@ -365,6 +367,7 @@ def test_attending_prefix_is_kept_in_r1_and_cut_in_r2():
     assert "invented attending text" not in clean(text, "R2")[0]
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V1 dropped after a leaked addendum in the v2.1 review"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_announcement_sentence_before_a_colon_is_kept(rule):
     text = f"{INTRO} If priors become available an {KW.lower()} will be dictated\nfurther invented text: invented."

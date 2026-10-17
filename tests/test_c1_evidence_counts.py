@@ -45,9 +45,10 @@ def test_header_form_announcement_is_cut_and_counted():
     assert f["R1_cut_header_form_announcement"]
 
 
-def test_uppercase_announcement_at_paragraph_start_is_not_cut():
+def test_uppercase_announcement_at_paragraph_start_is_cut_and_counted():
     f = flags(f"Impression normal.\n\n{KW} TO FOLLOW after comparison with prior.")
-    assert not f["R1_cut"] and not f["R2_cut"]
+    assert f["R1_cut_paragraph_header"]
+    assert f["R1_cut_header_form_announcement"]
 
 
 def test_cut_with_conditional_wording_is_counted():
@@ -56,7 +57,7 @@ def test_cut_with_conditional_wording_is_counted():
 
 
 def test_mid_sentence_colon_is_counted():
-    f = flags(f"Impression normal. The {KW.lower()} regarding the lesion: later text.")
+    f = flags(f"Impression normal. An {KW.lower()} will follow regarding the following: liver lesion.")
     assert f["R1_cut_mid_sentence"]
 
 

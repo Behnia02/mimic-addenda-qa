@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-v2.1"
+RULES_VERSION = "C1-v2.2"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
@@ -86,19 +86,6 @@ EXISTING_ADDENDUM_REFERENCE_RE = re.compile(
 FUTURE_CONDITIONAL_RE = re.compile(
     r"\b(?:will|would|shall|can|could|may|might|"
     r"to\s+follow|forthcoming|once|upon|pending|when|if|until|await\w*)\b",
-    flags=re.IGNORECASE,
-)
-
-ANNOUNCEMENT_RE = re.compile(
-    r"\b(?:will|shall)\s+(?:be\s+)?"
-    r"(?:follow|issued|dictated|provided|sent|added|appended|forthcoming|rendered)\b"
-    r"|\bto\s+follow\b"
-    r"|\bforthcoming\b",
-    flags=re.IGNORECASE,
-)
-
-PARAGRAPH_ANNOUNCEMENT_RE = re.compile(
-    r"[ \t]*(?:to[ \t]+follow|will[ \t]+follow|forthcoming|pending)\b",
     flags=re.IGNORECASE,
 )
 
@@ -180,9 +167,6 @@ def find_addendum_cut_position(
         if rule == "R1" and "ATTENDING" in (prefix + label).upper():
             continue
 
-        if ANNOUNCEMENT_RE.search(label):
-            continue
-
         candidates.append(position)
 
     for match in ADDENDUM_PARAGRAPH_HEADER_RE.finditer(text):
@@ -191,9 +175,6 @@ def find_addendum_cut_position(
         # Decision C1: the uppercase paragraph rule applies only when
         # no colon-style header starts at the same position.
         if position in colon_header_positions:
-            continue
-
-        if PARAGRAPH_ANNOUNCEMENT_RE.match(text, match.end(1)):
             continue
 
         candidates.append(position)
