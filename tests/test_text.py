@@ -228,11 +228,13 @@ def test_empty_or_whitespace_only_text_is_deterministic(text):
 
 
 V2 = "C1 rule v2 (review finding {})"
+REJECTED = "rejected after the v2 review: {}"
 INTRO = "Impression normal."
 SEC = ("COMPARISON", "FINDINGS")  # guard:allow synthetic section labels, no real MIMIC text
 TOP = ("EXAMINATION", "INDICATION")  # guard:allow synthetic section labels, no real MIMIC text
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("a real header is always cut (V1 narrowed to the label)"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_header_form_announcement_is_kept(rule):
     sentence = f"{KW}: will follow once prior images are available."
@@ -315,6 +317,7 @@ def test_other_reference_wording_is_removed():
     assert KW.lower() not in cleaned.lower()
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V8 not adopted"))
 @pytest.mark.parametrize("rule", ["R1", "R2"])
 def test_addendum_on_top_keeps_the_original_report(rule):
     text = f"{KW}: invented later note.\n\n{TOP[0]}: invented exam\n{TOP[1]}: invented indication\n{LONG_BASE}"
@@ -325,6 +328,7 @@ def test_addendum_on_top_keeps_the_original_report(rule):
     assert not flag
 
 
+@pytest.mark.xfail(strict=True, reason=REJECTED.format("V8 not adopted"))
 def test_addendum_on_top_and_at_the_end_are_both_removed():
     text = f"{KW}: invented top note.\n{TOP[0]}: invented exam\n{LONG_BASE}\n{KW}: invented bottom note."
     cleaned, _ = clean(text)
@@ -362,10 +366,24 @@ def test_attending_prefix_is_kept_in_r1_and_cut_in_r2():
 
 
 @pytest.mark.parametrize("rule", ["R1", "R2"])
-def test_announcement_header_followed_by_report_text_is_kept(rule):
-    text = f"{INTRO}\n{KW}: an {KW.lower()} will be dictated once prior images are available.\nTechnique invented text."
+def test_announcement_sentence_before_a_colon_is_kept(rule):
+    text = f"{INTRO} If priors become available an {KW.lower()} will be dictated\nfurther invented text: invented."
     cleaned, _ = clean(text, rule)
     assert cleaned == text
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_real_header_with_future_wording_in_the_block_is_cut(rule):
+    text = f"{LONG_BASE}\n{KW}: the final report will be sent to the referring physician. New nodule."
+    cleaned, _ = clean(text, rule)
+    assert cleaned == LONG_BASE
+
+
+@pytest.mark.parametrize("rule", ["R1", "R2"])
+def test_paragraph_header_with_future_wording_later_in_the_line_is_cut(rule):
+    text = f"{LONG_BASE}\n\n{KW} The report will be sent to the clinician. New nodule."
+    cleaned, _ = clean(text, rule)
+    assert cleaned == LONG_BASE
 
 
 def test_real_addendum_with_a_recommendation_is_still_cut():

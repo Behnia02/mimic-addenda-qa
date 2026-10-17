@@ -39,9 +39,10 @@ def test_plain_header_cut_under_both_rules():
     assert not f["R1_cut_mid_sentence"]
 
 
-def test_header_form_announcement_is_not_cut():
+def test_header_form_announcement_is_cut_and_counted():
     f = flags(f"Impression normal.\n{KW}: will follow once prior images are available.")
-    assert not f["R1_cut"] and not f["R2_cut"]
+    assert f["R1_cut"] and f["R2_cut"]
+    assert f["R1_cut_header_form_announcement"]
 
 
 def test_uppercase_announcement_at_paragraph_start_is_not_cut():

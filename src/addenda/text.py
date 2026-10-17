@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-v2"
+RULES_VERSION = "C1-v2.1"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
@@ -97,16 +97,13 @@ ANNOUNCEMENT_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
-HEADER_PREFIX_RE = re.compile(r"[ \t]*(?:[A-Z][A-Z/&-]*[ \t]+){1,2}")
-
-REPORT_START_HEADER_RE = re.compile(
-    r"^[ \t]*(?:EXAMINATION|EXAM|INDICATION|CLINICAL[ \t]+HISTORY|HISTORY"  # guard:allow
-    r"|REASON[ \t]+FOR[ \t]+(?:EXAMINATION|EXAM|STUDY))[ \t]*:",  # guard:allow
-    flags=re.MULTILINE,
+PARAGRAPH_ANNOUNCEMENT_RE = re.compile(
+    r"[ \t]*(?:to[ \t]+follow|will[ \t]+follow|forthcoming|pending)\b",
+    flags=re.IGNORECASE,
 )
 
-ANNOUNCEMENT_WINDOW = 200
-TOP_BLOCK_MAX_WORDS = 20
+HEADER_PREFIX_RE = re.compile(r"[ \t]*(?:[A-Z][A-Z/&-]*[ \t]+){1,2}")
+
 MAX_REMOVAL_PASSES = 10
 
 
@@ -129,19 +126,6 @@ def normalize_unicode_whitespace(text: str) -> str:
     text = UNICODE_SPACE_RE.sub(" ", text)
     text = UNICODE_NEWLINE_RE.sub("\n", text)
     return text
-
-
-def first_sentence_after(text: str, start: int) -> str:
-    window = text[start:start + ANNOUNCEMENT_WINDOW]
-    paragraph_end = window.find("\n\n")
-    if paragraph_end != -1:
-        window = window[:paragraph_end]
-    dot = window.find(".")
-    return window if dot == -1 else window[:dot + 1]
-
-
-def is_announcement(label: str, text: str, body_start: int) -> bool:
-    return bool(ANNOUNCEMENT_RE.search(label + " " + first_sentence_after(text, body_start)))
 
 
 def header_line_start(text: str, position: int) -> tuple[int, str]:
@@ -196,7 +180,7 @@ def find_addendum_cut_position(
         if rule == "R1" and "ATTENDING" in (prefix + label).upper():
             continue
 
-        if is_announcement(label, text, match.end()):
+        if ANNOUNCEMENT_RE.search(label):
             continue
 
         candidates.append(position)
@@ -209,7 +193,7 @@ def find_addendum_cut_position(
         if position in colon_header_positions:
             continue
 
-        if is_announcement("", text, match.end(1)):
+        if PARAGRAPH_ANNOUNCEMENT_RE.match(text, match.end(1)):
             continue
 
         candidates.append(position)
@@ -227,12 +211,6 @@ def find_addendum_removal_span(
     start = find_addendum_cut_position(text, rule=rule)
     if start is None:
         return None
-    if len(text[:start].split()) < TOP_BLOCK_MAX_WORDS:
-        line_end = text.find("\n", start)
-        if line_end != -1:
-            header = REPORT_START_HEADER_RE.search(text, line_end + 1)
-            if header is not None:
-                return start, header.start()
     return start, len(text)
 
 
