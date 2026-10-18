@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Audit the canonical dataset and create patient-level data partitions.
 
+M10 (2026-10-18, BCR-6): the period bins of `approx_exam_period_share_by_split` now come from
+`addenda.periods` (the EDA notebooks use the same definition). The bins and the output are
+identical to v1.1.7, so the version number is unchanged (checked by comparing split_summary.json).
+
 Version 1.1.7-B-reviewed — BCR-10: the reference checks use the total number of excluded links and
 the number of addenda without a valid original report (the build summary no longer publishes the
 small per-reason counts or the orphan count). New checks: the published exclusion reasons add up
@@ -54,6 +58,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from addenda.config import load_config
+from addenda.periods import exam_period
 
 
 SCRIPT_VERSION = "1.1.7-B-reviewed"
@@ -465,11 +470,7 @@ def main() -> int:
         else None
     )
 
-    frame["exam_period"] = pd.cut(
-        frame["approx_exam_year"].astype("float"),
-        bins=[0, 2010, 2013, 2016, 2019, 3000],
-        labels=["<=2010", "2011-2013", "2014-2016", "2017-2019", ">=2020"],
-    )
+    frame["exam_period"] = exam_period(frame["approx_exam_year"])   # one definition: addenda.periods (M10)
 
     summary = {
         "note": "Aggregate counts only; no report text or identifiers.",
