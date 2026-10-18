@@ -1,0 +1,381 @@
+{
+  "acceptance_vs_eda": {
+    "all_within_tolerance": true,
+    "any_header_pct": {
+      "difference_points": -0.019,
+      "observed_pct": 99.381,
+      "reference_eda_pct": 99.4,
+      "tolerance_points": 0.06,
+      "within_tolerance": true
+    },
+    "comparison": {
+      "empty_section": {
+        "difference": 0,
+        "observed": 240,
+        "reference_eda": 240,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      },
+      "no_section": {
+        "difference": 0,
+        "observed": 446938,
+        "reference_eda": 446938,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      },
+      "none": {
+        "difference": 0,
+        "observed": 326952,
+        "reference_eda": 326952,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      },
+      "outside": {
+        "difference": 0,
+        "observed": 17866,
+        "reference_eda": 17866,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      },
+      "pending": {
+        "difference": 0,
+        "observed": 4016,
+        "reference_eda": 4016,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      },
+      "prior_referenced": {
+        "difference": 0,
+        "observed": 808654,
+        "reference_eda": 808654,
+        "tolerance_reports": 80,
+        "within_tolerance": true
+      }
+    },
+    "impression_present_pct": {
+      "difference_points": 0.019,
+      "observed_pct": 89.119,
+      "reference_eda_pct": 89.1,
+      "tolerance_points": 0.06,
+      "within_tolerance": true
+    },
+    "language_pct": {
+      "clinical_correlation": {
+        "difference_points": 0.025,
+        "observed_pct": 2.025,
+        "reference_eda_pct": 2.0,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      },
+      "communication": {
+        "difference_points": 0.044,
+        "observed_pct": 6.644,
+        "reference_eda_pct": 6.6,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      },
+      "hedging": {
+        "difference_points": -0.05,
+        "observed_pct": 17.35,
+        "reference_eda_pct": 17.4,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      },
+      "preliminary_read": {
+        "difference_points": -0.03,
+        "observed_pct": 1.27,
+        "reference_eda_pct": 1.3,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      },
+      "recommendation": {
+        "difference_points": 0.009,
+        "observed_pct": 12.009,
+        "reference_eda_pct": 12.0,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      },
+      "technical_limitation": {
+        "difference_points": -0.005,
+        "observed_pct": 11.895,
+        "reference_eda_pct": 11.9,
+        "tolerance_points": 0.06,
+        "within_tolerance": true
+      }
+    },
+    "marker_announced": {
+      "difference": 50,
+      "observed": 2640,
+      "reference_eda": 2590,
+      "tolerance_reports": 642,
+      "within_tolerance": true
+    },
+    "marker_any": {
+      "difference": 45,
+      "observed": 9977,
+      "reference_eda": 9932,
+      "tolerance_reports": 642,
+      "within_tolerance": true
+    },
+    "marker_comparison_pending": {
+      "difference": 0,
+      "observed": 4016,
+      "reference_eda": 4016,
+      "tolerance_reports": 80,
+      "within_tolerance": true
+    },
+    "tolerance_notes": [
+      "Tolerances are fixed before the run: exact references 0.005 % of the reports in scope, shares 0.06 points, announcement-based references 0.04 %.",
+      "EDA 5.3d classified mentions in the original text with priority header > reference > announcement; C7 5.1 uses the cleaned text without priority.",
+      "A difference outside the tolerance is reported, not hidden, and has to be explained before the features are used.",
+      "The difference to a number that is pooled or hidden in the summary is hidden too."
+    ],
+    "weak_struct": {
+      "difference": -11,
+      "observed": 65444,
+      "reference_eda": 65455,
+      "tolerance_reports": 80,
+      "within_tolerance": true
+    }
+  },
+  "checks": {
+    "categories_are_in_the_fixed_lists": true,
+    "impression_input_only_if_impression_present": true,
+    "lookup_fitted_on_train_reports_only": true,
+    "marker_any_is_the_union": true,
+    "n_language_families_is_the_sum": true,
+    "no_missing_relative_length": true,
+    "note_id_unique": true,
+    "pending_marker_equals_pending_category": true,
+    "row_count_matches_sidecar": true,
+    "sidecar_cleaning_rule_is_expected": true,
+    "sidecar_rules_version_is_expected": true,
+    "weak_struct_equals_at_most_one_core_section": true
+  },
+  "comparison": {
+    "category": {
+      "counts": {
+        "empty_section": 240,
+        "no_section": 446938,
+        "none": 326952,
+        "outside": 17866,
+        "pending": 4016,
+        "prior_referenced": 808654
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": []
+    }
+  },
+  "complete_run": true,
+  "impression_and_input": {
+    "marginals": {
+      "impression_header_missing": {
+        "pct": 10.881,
+        "reports": 174603
+      },
+      "impression_header_without_text": {
+        "pct": 0.032,
+        "reports": 519
+      },
+      "impression_present": {
+        "pct": 89.119,
+        "reports": 1430063
+      },
+      "input_from_findings": {
+        "pct": 6.499,
+        "reports": 104293
+      },
+      "input_from_full_text": {
+        "pct": 4.414,
+        "reports": 70829
+      },
+      "input_from_impression": {
+        "pct": 89.087,
+        "reports": 1429544
+      }
+    },
+    "partition": {
+      "counts": {
+        "empty_impression_header__findings_input": 314,
+        "empty_impression_header__full_text_input": 205,
+        "impression_text": 1429544,
+        "no_impression_header__findings_input": 103979,
+        "no_impression_header__full_text_input": 70624
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": []
+    }
+  },
+  "input_files": {
+    "dataset": "dataset.parquet",
+    "sidecar": "text_clean.parquet",
+    "split": "subject_split.parquet"
+  },
+  "language": {
+    "clinical_correlation": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.197,
+        "reports": 3156
+      },
+      "pct": 2.025,
+      "reports": 32491
+    },
+    "communication": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.342,
+        "reports": 5484
+      },
+      "pct": 6.644,
+      "reports": 106622
+    },
+    "hedging": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.484,
+        "reports": 7763
+      },
+      "pct": 17.35,
+      "reports": 278408
+    },
+    "n_language_families": {
+      "counts": {
+        "0": 1026434,
+        "1": 395760,
+        "2": 132118,
+        "3": 41006,
+        "4": 8317,
+        "5": 979,
+        "6": 52
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": []
+    },
+    "preliminary_read": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.004,
+        "reports": 71
+      },
+      "pct": 1.27,
+      "reports": 20383
+    },
+    "recommendation": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.257,
+        "reports": 4121
+      },
+      "pct": 12.009,
+      "reports": 192705
+    },
+    "technical_limitation": {
+      "extra_reports_if_wrapped_lines_are_joined": {
+        "pct": 0.032,
+        "reports": 506
+      },
+      "pct": 11.895,
+      "reports": 190880
+    }
+  },
+  "markers": {
+    "marker_announced": {
+      "pct": 0.165,
+      "reports": 2640
+    },
+    "marker_any": {
+      "pct": 0.622,
+      "reports": 9977
+    },
+    "marker_birads0": {
+      "pct": 0.245,
+      "reports": 3924
+    },
+    "marker_comparison_pending": {
+      "pct": 0.25,
+      "reports": 4016
+    },
+    "marker_prior_retrieval": {
+      "pct": 0.105,
+      "reports": 1687
+    }
+  },
+  "n_reports_in_scope": 1604666,
+  "n_rows": 2295635,
+  "n_train_reports": 1604680,
+  "output_file": "text_features_R1.parquet",
+  "provisional": true,
+  "relative_length": {
+    "groups": {
+      "counts": {
+        "longer": 398088,
+        "much_longer": 147739,
+        "much_shorter": 151016,
+        "shorter": 385893,
+        "typical": 521930
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": []
+    },
+    "median_relative_length": 0.0,
+    "min_stratum_reports": 50,
+    "much_longer_pct": 9.207,
+    "much_shorter_pct": 9.411,
+    "n_strata_stored": 1101,
+    "reference_level": {
+      "counts": {
+        "exam_lines": 1593080,
+        "modality": 11586
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": [
+        "overall"
+      ]
+    }
+  },
+  "relative_length_version": "F1-v1",
+  "rules_version": "C1-v2.3",
+  "run_mode": "full",
+  "scope": "train split, addendum-only reports excluded (as in the EDA); validation and test are not counted",
+  "script_version": "0.1.0",
+  "section_diagnostics": {
+    "canonical_section_with_several_headers": {
+      "pct": 0.383,
+      "reports": 6144
+    },
+    "impression_text_ends_at_unmapped_header": {
+      "pct": 0.682,
+      "reports": 10947
+    }
+  },
+  "sections_version": "C3-v1",
+  "soft_checks": {
+    "relative_length_median_within_0.05_of_zero_on_train": true
+  },
+  "structure": {
+    "any_header": {
+      "pct": 99.381,
+      "reports": 1594729
+    },
+    "n_core_sections": {
+      "counts": {
+        "0": 12248,
+        "1": 53196,
+        "2": 269625,
+        "3": 220893,
+        "4": 290508,
+        "5": 758196
+      },
+      "marginals_shown": true,
+      "pooled_categories": [],
+      "zero_categories": []
+    },
+    "weak_struct": {
+      "pct": 4.078,
+      "reports": 65444
+    }
+  },
+  "text_features_version": "F2-F5-v1",
+  "text_rule": "R1"
+}
