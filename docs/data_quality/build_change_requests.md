@@ -75,7 +75,8 @@
   4. `02_audit_and_split.py` checks the total number of excluded links and `addenda_without_valid_parent` against the Data Understanding references, that the published reasons add up, that no published reason is below 10, that `addenda_without_valid_parent` equals addenda − valid pairs, and that the private statistics are absent.
   No data column and no row changes.
 - **Guards:** `tests/test_excluded_reasons.py` (synthetic data, includes a control that shows the two derivations would work on the unfiltered statistics and a list of the reviewed keys of `links`); `tests/test_results_no_small_cells.py` fails if any committed `results/*.json` contains an integer between 1 and 9 (it prints the JSON path, never the value).
-- **Not covered by this change:** the split is still written in markdown cells of the Data Understanding notebook (owner: Ben) and in earlier versions of the files in the git history (outline M1).
+- **BCR-10b (Data Understanding notebook):** 19 markdown cells of `00_Data_Understanding.ipynb` (owner: Ben) were edited the same way: counts below 10 read "fewer than 10", the numbers that would reveal one by subtraction (split of the excluded links, orphan addenda, notes only in `radiology_detail` by note type) are not shown, and patient counts that would reveal one are rounded with "≈". Code cells are untouched; outputs are never committed, so re-running them prints the exact numbers only on the local machine.
+- **Not covered:** earlier versions of the files in the git history (outline M1).
 
 ---
 
