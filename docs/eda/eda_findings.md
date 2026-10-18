@@ -37,7 +37,7 @@
 ## 3. Time and patient factors (Chapter 3)
 
 - Hour of day: both outcome curves identical 17–6 h, diverge 7–16 h (type A follows daytime biopsies); late-night excess persists after standardisation.
-- Type-A share of addenda rises over time (11.7 % ≤ 2009 → 30.7 % ≥ 2016); unplanned rate stable (O/E 0.92–1.06) (G15).
+- Type-A share of addenda rises over time (11.7 % ≤ 2009 → 30.7 % ≥ 2016; periods of the start-year rule, the same reports as ≤ 2010 → ≥ 2017 with the midpoint rule, re-checked); unplanned rate stable (O/E 0.92–1.06) (G15).
 - First report of a patient and young age show excess risk beyond exam type; number of previous reports as candidate feature (G16).
 - Mild clustering of positives within patients beyond volume and exam mix (O/E 1.16 / 1.07) (G1).
 

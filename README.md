@@ -78,7 +78,7 @@ requires a history rewrite (`git filter-repo`) and every clone must be re-cloned
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py)
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py), exam periods (periods.py)
 ├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, ...
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/

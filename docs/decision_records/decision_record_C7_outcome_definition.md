@@ -106,7 +106,7 @@ About half of the apparent "performance" of an exam-based queue comes from plann
 - **Hour of day:** the rate curves of both outcomes are identical from 17 to 6 h and only diverge during the day
   (7–16 h) → type-A addenda follow scheduled daytime biopsies; the daytime peak of `has_addendum` is a workflow effect.
 - **Over time:** the type-A share of all addenda rises from 11.7 % (approx. exam period ≤ 2009) to 15.1 % (2010–12),
-  21.3 % (2013–15) and 30.7 % (≥ 2016) (by patient anchor period: 19.8 / 18.5 / 19.9 / 27.9 %). The rate of
+  21.3 % (2013–15) and 30.7 % (≥ 2016) (periods of the start-year rule of build ≤ v1.1.5; with the midpoint rule of v1.1.6 the same reports are ≤ 2010 / 2011–13 / 2014–16 / ≥ 2017, re-checked 2026-10-18 on the training split: 11.7 / 15.1 / 21.3 %, then 30.8 % for 2017–19 and 29.5 % for ≥ 2020; BCR-6, M10) (by patient anchor period: 19.8 / 18.5 / 19.9 / 27.9 %). The rate of
   `has_addendum` rises accordingly (1.04 → 1.20 %), while the unplanned rate shows no monotone trend (0.83–0.94 %,
   modality-standardised O/E 0.92–1.06).
   → `has_addendum` **drifts** because of the growing pathology-correlation workflow; the unplanned outcome is more
