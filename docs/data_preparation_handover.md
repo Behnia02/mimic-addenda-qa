@@ -16,6 +16,8 @@
 7. **Deployment logic.** A rule is only valid if it could also be applied to a new report at the moment it is written (e.g. removing text that is added later is fine; using information from the future is not).
 8. **Everything documented.** Every decision gets a decision record (§3) and an entry in the change log of the analysis specification.
 
+**Disclosed exception to ground rule 2.** The validation split was used once, for a length-leakage probe (`scripts/05_length_leakage_probe.py`, with its decision record `decision_record_C1_length_leakage_probe.md` and `results/length_leakage_probe.json`). The probe asked whether the cleaning makes report length reveal the outcome. Its result was context only: it was not used to choose between R1 and R2 and not to change any rule. The probe was removed on 2026-10-18 (commit `f089df1`; the files are in the history at `0ccdacd`). The same question is answered on train by `scripts/04_clean_qa.py` (length quantiles before and after cleaning, by outcome; `results/cleaning_qa.json`).
+
 ---
 
 ## 2. Current cleaning tasks
