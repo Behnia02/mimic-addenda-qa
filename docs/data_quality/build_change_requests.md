@@ -1,6 +1,6 @@
 # Build change requests — `scripts/01_build_dataset.py` (after EDA)
 
-**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed); BCR-3 and BCR-6 **implemented in v1.1.6-B-reviewed** — all verified by local rebuilds on 2026-10-14 (see the "Closing check" sections at the end); BCR-5 is covered by F7 in `src/addenda/features.py` (no build change); BCR-4, BCR-7 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
+**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed); BCR-3 and BCR-6 **implemented in v1.1.6-B-reviewed** — all verified by local rebuilds on 2026-10-14 (see the "Closing check" sections at the end); BCR-5 is covered by F7 in `src/addenda/features.py` (no build change); BCR-10 (small cells in the link statistics) **implemented in v1.1.7-B-reviewed**; BCR-4, BCR-7 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
 **Base version:** build v1.1.4-B-reviewed. **Source:** data-quality log (sections C–G), decision records C1 / C3 / C7.
 **Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F7) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
 
@@ -19,6 +19,7 @@
 | BCR-7 | billing modifier without leading "-" | 17 reports misclassified | optional | — |
 | BCR-8 | recover exam names via `exam_code` | ≈ 5.7 % of de-identified names recoverable | optional | — |
 | BCR-9 | document redundant columns | perfect collinearity in linear models | documentation | — |
+| BCR-10 | link statistics without small cells | two per-reason counts below 10 were published, and two more published numbers made them derivable; outline M1 rule and M8 acceptance | **high** — implemented in v1.1.7 (2026-10-18) | — |
 
 ---
 
@@ -65,6 +66,17 @@
 ### BCR-9 — redundant columns (log G8)
 - (`possible_inline_addendum` = `addendum_mention` was redundant in v1.1.4; both columns are removed in v1.1.5, BCR-2.) `interventional` = (modality == intervention); `main_exam_unknown` = (modality == unknown) = (exam lines == 0); `combined_exam` = (exam lines ≥ 2) → document in the data dictionary; models must not use them on top of the one-hot categories.
 
+### BCR-10 — small cells in the link statistics (outline M1, acceptance of M8)
+- **Problem:** `links.excluded_reason_counts` in `build_summary.json`, and the reference numbers in `02_audit_and_split.py`, showed two exclusion reasons with fewer than 10 cases. Two more published numbers made the same cells derivable: addenda in radiology − valid pairs − `orphan_addenda` is the number of addenda whose parent is missing, and `requested_link_note_ids` − `requested_link_note_ids_found`, together with candidate links − valid pairs, gives the sum of the two smallest reasons. The rule "no cell below 10, shown or derivable" was not met.
+- **Change (v1.1.7-B-reviewed):**
+  1. `publish_excluded_reasons()` in `01_build_dataset.py` pools all reasons with cases (`pool_small_cells`) and lists the reasons without cases by name (`excluded_reason_zero_categories`).
+  2. `publish_link_stats()` keeps `orphan_addenda` and `requested_link_note_ids_found` out of the summary (`PRIVATE_LINK_STATS`); they are computed but not written.
+  3. New `links.addenda_without_valid_parent` = addenda in radiology − valid pairs (all addenda that cannot be linked to a valid original report). The split into "no link at all" and "parent missing" is not published.
+  4. `02_audit_and_split.py` checks the total number of excluded links and `addenda_without_valid_parent` against the Data Understanding references, that the published reasons add up, that no published reason is below 10, that `addenda_without_valid_parent` equals addenda − valid pairs, and that the private statistics are absent.
+  No data column and no row changes.
+- **Guards:** `tests/test_excluded_reasons.py` (synthetic data, includes a control that shows the two derivations would work on the unfiltered statistics and a list of the reviewed keys of `links`); `tests/test_results_no_small_cells.py` fails if any committed `results/*.json` contains an integer between 1 and 9 (it prints the JSON path, never the value).
+- **Not covered by this change:** the split is still written in markdown cells of the Data Understanding notebook (owner: Ben) and in earlier versions of the files in the git history (outline M1).
+
 ---
 
 ## Closing check for BCR-1 / BCR-2 (run locally after the v1.1.5 rebuild)
@@ -102,3 +114,18 @@ Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verif
 | split assignments | unchanged (train 1,604,680 / validation 343,716 / test 347,239) |
 
 **Result (2026-10-14, full data):** all checks passed. Type A 3,695 / 771 / 815 (20.7 % / 20.3 % / 20.8 % of the addenda in each split), c1 14,192 / 3,031 / 3,096; `tools/c7_rule_counts.py` (an independent pass over the addenda) gives the same type-A counts.
+
+## Closing check for BCR-10 (run locally after the v1.1.7 rebuild)
+
+Run `01_build_dataset.py` then `02_audit_and_split.py`, copy `build_summary.json` and `split_summary.json` to `results/`, then `python -m pytest -q`:
+
+| check | expected |
+|---|---|
+| `script_version` (build and split summaries) | `1.1.7-B-reviewed` |
+| `links.excluded_reason_counts` | one pooled cell (`pooled_small_cells`) equal to candidate links − valid pairs (135); no other cell |
+| `links.excluded_reason_pooled_categories` / `excluded_reason_zero_categories` | the three "missing note" reasons / the four other reasons |
+| `links.orphan_addenda`, `links.requested_link_note_ids_found` | absent |
+| `links.addenda_without_valid_parent` | 120 = addenda − valid pairs |
+| split summary | `reference_checks` has 10 entries (was 8) and `audit_checks` 33 (was 31), all true; the per-reason and orphan reference checks are gone |
+| everything else | unchanged: 2,295,635 reports, 25,600 positives, 54 columns, split sizes and assignments; `dataset.parquet` and `subject_split.parquet` have the same SHA-256 as before the rebuild |
+| `pytest` | `tests/test_results_no_small_cells.py` passes (no integer 1–9 in any `results/*.json`) |

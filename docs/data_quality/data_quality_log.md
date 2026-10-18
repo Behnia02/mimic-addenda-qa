@@ -13,9 +13,9 @@ Legend — **Status:** `open` (needs a decision) · `handled` (already solved in
 
 | # | Finding | Size | Source | Proposed handling | Status |
 |---|---|---|---|---|---|
-| A1 | Addenda that cannot be linked to a report (117 without any link, 3 with missing parent) | 120 AR (0.47 %) | DU 4.3 | cannot be used; parents (if any) are labelled 0 → limitation | info |
-| A2 | Links whose notes are missing from `radiology` (129 both, 3 AR, 3 RR) | 135 links | DU 4.1–4.3 | dropped by validation | handled |
-| A3 | Notes that exist only in `radiology_detail` (no text) | 6,121 (5,989 RR, 132 AR) | DU 3.5 | dropped by design (left join from radiology) | handled |
+| A1 | Addenda that cannot be linked to a report (the split into addenda without any link and addenda whose parent is missing is not shown, cells < 10) | 120 AR (0.47 %) | DU 4.3 | cannot be used; parents (if any) are labelled 0 → limitation | info |
+| A2 | Links whose notes are missing from `radiology` (any of the two notes; the split by side is not shown, cells < 10) | 135 links | DU 4.1–4.3 | dropped by validation | handled |
+| A3 | Notes that exist only in `radiology_detail` (no text) | 6,121 (the split by note type is not shown: with the number of excluded links it would give a count < 10) | DU 3.5 | dropped by design (left join from radiology) | handled |
 | A4 | Parent and addendum share `charttime`, `storetime`, `hadm_id`, `note_seq` → no ordering information | all 25,600 pairs | DU 2.5, 4.4 | no time-to-event claims; `storetime` excluded; "patient had an addendum before" not usable as a feature (unknown whether it existed at report time) | handled |
 | A5 | **Inline addenda in original reports** (word "addendum" in 7.8 % of positives vs 0.12 % of negatives; 2,006 reports with an ADDENDUM line, 4,704 with the word; 16 with the ADDENDUM line at the very start). **EDA 5.3b: most "ADDENDUM lines" are wrapped sentences, see G18; mention types see G19–G20** | 4,704 reports | DU 7.3, 7.4; build; EDA 5.2–5.3b | text cleaning rule decided on train: R1 (decision record `decision_record_C1_inline_addenda.md`) | **proposed** (team approval); build flags removed in v1.1.5 (BCR-2), inline addenda are handled only by the C1 cleaning step |
 | A6 | Label noise: negatives with an inline addendum may be supplemented reports without a link | up to 2,703 negatives | DU 7.3, 7.4 | limitation; eextended outcome not in dataset (the former `possible_inline_addendum` flag was removed in v1.1.5, BCR-2). EDA 5.3b narrows this: true inline ADDENDUM headers ≈ 410 negatives on train (G19) | info |
