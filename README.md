@@ -78,15 +78,15 @@ requires a history rewrite (`git filter-repo`) and every clone must be re-cloned
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py), exam periods (periods.py)
-├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, ...
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py)
+├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 08_text_features.py, ...
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/
 │   ├── metrics/             # JSON metrics per experiment
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py)
+├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py), manual validation of the section extraction (c3_validation_sample.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
 └── docs/                    # specification, decision records, data-quality log, change requests
 ```

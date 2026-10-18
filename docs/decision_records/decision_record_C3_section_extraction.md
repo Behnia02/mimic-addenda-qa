@@ -70,3 +70,20 @@ Section-based inputs (IMPRESSION only, FINDINGS + IMPRESSION) and structure feat
 ## 8. Decided on / by
 
 _pending._
+
+## 9. Implementation (added 2026-10-18, data cleaning team; the decision in section 8 is still pending)
+
+Code: `src/addenda/sections.py`, `SECTIONS_VERSION = "C3-v1"`; features F1 to F5 are computed by `scripts/08_text_features.py` (see `data_preparation_handover.md` section 2b). The module follows section 4 and fixes the points that the text leaves open:
+
+1. **Header pattern and labels.** The pattern of section 4.1 is used as written (multiline, case-sensitive). Runs of white space inside a label are collapsed to one space before the label is looked up in the fixed mapping of section 4.2.
+2. **Other headers end a section.** Any upper-case label followed by a colon is a header, also when it is not in the mapping (organ sub-headings, template labels). It ends the section before it, and its own text belongs to no canonical section. This is how the EDA cut the sections. Consequence: text after a sub-heading is not part of an IMPRESSION or FINDINGS section; the number of reports where the impression text ends at such a header is measured (`impression_text_ends_at_unmapped_header` in `results/text_features_summary.json`) and checked in the manual validation (section 10).
+3. **Several headers of the same section.** The non-empty texts are joined with a line break, in reading order.
+4. **Empty section.** A header without text counts as present (`n_core_sections`, `impression_missing`) but is not usable as model input: the input falls back from IMPRESSION to FINDINGS to the full text. The source used is stored per report (`section_input_source`).
+5. **Comparison category (F3).** Only the first COMPARISON header is used; its text is cut at 300 characters; priority pending, then outside, then none, then prior referenced; an empty section and a missing section are separate categories.
+6. **Pattern engine.** The EDA ran the language-family and marker patterns (F4, F5) with the Arrow (RE2) engine, where `\b`, `\w`, `\d` and `\s` are ASCII only, and the comparison patterns (F3) with Python `re`. The module uses `re.ASCII | re.IGNORECASE` for F4 and F5 and plain `re.IGNORECASE` for F3, so each pattern has the meaning it had in the EDA (differences could only occur next to non-ASCII letters). Patterns are copied verbatim from the EDA.
+7. **Provisional.** All text-derived features carry `provisional = 1`, the text rule (R1 main, R2 sensitivity) and the rules version. They stay provisional until the team accepts the final cleaning rule and this decision.
+8. **Known limits, not corrected on purpose** (the values stay identical to the EDA; the size of each limit is measured in the run): a phrase split by a hard line break, "follow up" written as two words, and truncation at sub-headings. See data-quality log H1 to H3.
+
+## 10. Manual validation of the extraction (proposed)
+
+`tools/c3_validation_sample.py` draws a reproducible sample of train reports (a uniform random part and five targeted strata where an error is more likely), writes local review pages, and analyses the ratings (`results/c3_validation.json`, aggregates only, cells below 10 hidden). Four questions per report: headers, impression, findings, comparison category. Proposed acceptance rule, to be agreed **before** the ratings are read: the lower end of the 95 % Wilson interval of the random sample is at least 0.90 for the headers and the impression question. The result is reported as true or false and is an input to the decision in section 8, not the decision. A second reader on the same sample gives the agreement (cells below 10 hidden; kappa only when all four cells are 0 or at least 10).
