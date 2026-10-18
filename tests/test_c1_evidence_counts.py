@@ -39,20 +39,32 @@ def test_plain_header_cut_under_both_rules():
     assert not f["R1_cut_mid_sentence"]
 
 
-def test_header_form_announcement_is_counted():
+def test_header_form_announcement_is_cut_and_counted():
     f = flags(f"Impression normal.\n{KW}: will follow once prior images are available.")
-    assert f["R1_cut_header_form_announcement"] and f["R2_cut_header_form_announcement"]
+    assert f["R1_cut"] and f["R2_cut"]
+    assert f["R1_cut_header_form_announcement"]
 
 
-def test_uppercase_announcement_at_paragraph_start_is_counted():
+def test_uppercase_announcement_at_paragraph_start_is_cut_and_counted():
     f = flags(f"Impression normal.\n\n{KW} TO FOLLOW after comparison with prior.")
     assert f["R1_cut_paragraph_header"]
     assert f["R1_cut_header_form_announcement"]
 
 
+def test_cut_with_conditional_wording_is_counted():
+    f = flags(f"Impression normal.\n{KW}: new nodule; follow-up may be considered.")
+    assert f["R1_cut"] and f["R1_cut_header_form_announcement"]
+
+
 def test_mid_sentence_colon_is_counted():
     f = flags(f"Impression normal. An {KW.lower()} will follow regarding the following: liver lesion.")
     assert f["R1_cut_mid_sentence"]
+
+
+def test_upper_case_prefix_is_not_counted_as_mid_sentence():
+    f = flags(f"Impression normal.\nCARDIAC {KW}: later text.")
+    assert f["R1_cut"]
+    assert not f["R1_cut_mid_sentence"]
 
 
 def test_recognised_attending_header_differs_between_rules():

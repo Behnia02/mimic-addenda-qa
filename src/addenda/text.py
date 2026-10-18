@@ -4,8 +4,8 @@ Implements Decision C1: inline addenda in original report text.
 
 Rules
 -----
-R1 is the provisional rule (used in the EDA); R2 is the alternative to test.
-The choice is pending (see eda-change-log-post-handover.md, K2).
+R1 is the main rule (C1 decision 2026-10-16, evidence note C1 review);
+R2 is kept for the sensitivity analysis.
 
 Both rules:
 - normalise Unicode whitespace;
@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-RULES_VERSION = "C1-v1"
+RULES_VERSION = "C1-v2.3"
 
 VALID_RULES = {"R1", "R2"}
 # Unicode whitespace normalisation from Decision C1.
@@ -89,6 +89,11 @@ FUTURE_CONDITIONAL_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
+HEADER_PREFIX_RE = re.compile(r"[ \t]*(?:[A-Z][A-Z/&-]*[ \t]+){1,2}")
+
+MAX_REMOVAL_PASSES = 10
+
+
 def normalize_unicode_whitespace(text: str) -> str:
     """Normalise non-ASCII whitespace while preserving line structure.
 
@@ -110,9 +115,17 @@ def normalize_unicode_whitespace(text: str) -> str:
     return text
 
 
+def header_line_start(text: str, position: int) -> tuple[int, str]:
+    line_start = text.rfind("\n", 0, position) + 1
+    prefix = text[line_start:position]
+    if prefix and HEADER_PREFIX_RE.fullmatch(prefix):
+        return line_start, prefix
+    return position, ""
+
+
 def find_addendum_cut_position(
     text: str,
-    rule: str = "R2",
+    rule: str = "R1",
 ) -> int | None:
     """Return the earliest valid inline-addendum header position.
 
@@ -149,6 +162,7 @@ def find_addendum_cut_position(
         colon_header_positions.add(position)
 
         label = match.group(1) or ""
+        position, _ = header_line_start(text, position)
 
         if rule == "R1" and "ATTENDING" in label.upper():
             continue
@@ -171,6 +185,16 @@ def find_addendum_cut_position(
     return min(candidates)
 
 
+def find_addendum_removal_span(
+    text: str,
+    rule: str = "R1",
+) -> tuple[int, int] | None:
+    start = find_addendum_cut_position(text, rule=rule)
+    if start is None:
+        return None
+    return start, len(text)
+
+
 def remove_existing_addendum_references(text: str) -> str:
     """Remove sentences that refer to an already-existing addendum.
 
@@ -185,6 +209,24 @@ def remove_existing_addendum_references(text: str) -> str:
     spans_to_remove: list[tuple[int, int]] = []
 
     for match in matches:
+        open_paren = text.rfind("(", 0, match.start())
+        close_before = text.rfind(")", 0, match.start())
+        close_paren = text.find(")", match.end())
+        if (
+            open_paren != -1
+            and open_paren > close_before
+            and close_paren != -1
+            and close_paren - open_paren <= 120
+            and "\n\n" not in text[open_paren:close_paren]
+        ):
+            if FUTURE_CONDITIONAL_RE.search(text[open_paren:close_paren + 1]):
+                continue
+            start = open_paren
+            while start > 0 and text[start - 1] in " \t":
+                start -= 1
+            spans_to_remove.append((start, close_paren + 1))
+            continue
+
         # Sentence boundary: previous "." to next ".".
         sentence_start = text.rfind(".", 0, match.start())
         sentence_start = 0 if sentence_start == -1 else sentence_start + 1
@@ -229,7 +271,7 @@ def remove_existing_addendum_references(text: str) -> str:
 
 def clean_report_text(
     text: str,
-    rule: str = "R2",
+    rule: str = "R1",
 ) -> tuple[str, bool]:
     """Clean one radiology report according to Decision C1.
 
@@ -238,8 +280,7 @@ def clean_report_text(
     text:
         Original radiology report text.
     rule:
-        Cleaning rule: "R1" (provisional) or "R2" (alternative to test).
-        The default "R2" is kept for backwards compatibility only.
+        Cleaning rule: "R1" (main rule, default) or "R2" (sensitivity analysis).
 
     Returns
     -------
@@ -266,15 +307,14 @@ def clean_report_text(
 
     text_clean = normalize_unicode_whitespace(text)
 
-    cut_position = find_addendum_cut_position(
-        text_clean,
-        rule=rule,
-    )
-
     content_was_removed = False
 
-    if cut_position is not None:
-        text_clean = text_clean[:cut_position]
+    for _ in range(MAX_REMOVAL_PASSES):
+        span = find_addendum_removal_span(text_clean, rule=rule)
+        if span is None:
+            break
+        start, end = span
+        text_clean = text_clean[:start] + text_clean[end:]
         content_was_removed = True
 
     text_before_reference_removal = text_clean

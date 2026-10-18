@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Apply a C1 text-cleaning rule to the canonical report dataset.
 
@@ -7,9 +6,8 @@ downstream section extraction / modelling.
 
 Rules
 -----
-R1 is the provisional rule (used in the EDA); R2 is the alternative to test.
-The choice between them is pending (see eda-change-log-post-handover.md, K2).
-Both are produced; R2 is only the default file name, not a decision.
+R1 is the main rule (C1 decision 2026-10-16, evidence note C1 review);
+R2 is produced for the sensitivity analysis.
 
 Inputs (local / restricted)
 ---------------------------
@@ -17,7 +15,7 @@ Inputs (local / restricted)
 
 Outputs
 -------
-<processed>/text_clean.parquet (R2)
+<processed>/text_clean.parquet (R1)
     Restricted sidecar containing one row per original report:
     note_id, text_clean, addendum_only_report,
     text_n_chars_clean, text_n_words_clean, rules_version, cleaning_rule.
@@ -25,11 +23,11 @@ Outputs
 results/cleaning_summary.json
     Shareable aggregate-only cleaning summary. No report text or identifiers.
 
-R1 / debug runs
+R2 / debug runs
 ---------------
-R1 full:
-    <processed>/text_clean_R1.parquet
-    results/cleaning_summary_R1.json
+R2 full:
+    <processed>/text_clean_R2.parquet
+    results/cleaning_summary_R2.json
 
 Debug runs:
     Written only under <processed>/ with a _debug suffix.
@@ -55,7 +53,7 @@ Usage from the repository root (environment activated):
 Optional runtime controls
 -------------------------
 CLEAN_RULE:
-    "R2" (default file name) or "R1".
+    "R1" (default, main rule) or "R2" (sensitivity analysis).
 CLEAN_BATCH_SIZE:
     Rows per Arrow batch (default: 50000).
 CLEAN_DEBUG_MAX_BATCHES:
@@ -86,7 +84,7 @@ from addenda.text import (
 
 MIN_CELL = 10
 
-SCRIPT_VERSION = "0.2.0"
+SCRIPT_VERSION = "0.3.0"
 
 CFG = load_config()
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -96,7 +94,7 @@ INPUT_DATASET = PROCESSED_DIR / "dataset.parquet"
 
 BATCH_SIZE = int(os.environ.get("CLEAN_BATCH_SIZE", "50000"))
 DEBUG_MAX_BATCHES = int(os.environ.get("CLEAN_DEBUG_MAX_BATCHES", "0"))
-RULE = os.environ.get("CLEAN_RULE", "R2").upper()
+RULE = os.environ.get("CLEAN_RULE", "R1").upper()
 
 if RULE not in VALID_RULES:
     raise SystemExit(
@@ -110,10 +108,10 @@ if BATCH_SIZE <= 0:
 if DEBUG_MAX_BATCHES < 0:
     raise SystemExit("ERROR: CLEAN_DEBUG_MAX_BATCHES must be >= 0.")
 
-if RULE == "R2":
+if RULE == "R1":
     output_stem = "text_clean"
 else:
-    output_stem = "text_clean_R1"
+    output_stem = "text_clean_R2"
 
 if DEBUG_MAX_BATCHES:
     output_stem += "_debug"
@@ -122,10 +120,10 @@ OUTPUT_TEXT = PROCESSED_DIR / f"{output_stem}.parquet"
 
 if DEBUG_MAX_BATCHES:
     OUTPUT_SUMMARY = PROCESSED_DIR / f"{output_stem}_summary.json"
-elif RULE == "R2":
+elif RULE == "R1":
     OUTPUT_SUMMARY = REPO_ROOT / "results" / "cleaning_summary.json"
 else:
-    OUTPUT_SUMMARY = REPO_ROOT / "results" / "cleaning_summary_R1.json"
+    OUTPUT_SUMMARY = REPO_ROOT / "results" / "cleaning_summary_R2.json"
 
 OUTPUT_SCHEMA = pa.schema(
     [

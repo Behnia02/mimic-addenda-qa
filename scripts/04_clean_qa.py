@@ -2,8 +2,8 @@
 """QA of the C1 cleaned text. Writes ONLY aggregates to results/cleaning_qa.json.
 
 Inputs (local / restricted, all under <processed>/)
-    text_clean.parquet       sidecar from 03_clean_text.py (R2; rule checked with --expected-rule)
-    text_clean_R1.parquet    optional, R1 sidecar
+    text_clean.parquet       sidecar from 03_clean_text.py (R1, main rule; rule checked with --expected-rule)
+    text_clean_R2.parquet    optional, sidecar of the alternative rule (R2, sensitivity analysis)
     dataset.parquet          canonical dataset: note_id, text, has_addendum (+ subject_id if needed)
     subject_split.parquet    split assignment (one row per subject, or per note)
 
@@ -44,7 +44,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SUPPRESSED = f"<{MIN_CELL}"
 
 # Reference values from the guide (train). Shown next to the observed ones, not used as pass/fail.
-EXPECTED = {
+ALTERNATIVE_RULE = {"R1": "R2", "R2": "R1"}
+
+REFERENCE_C1_V1 = {
     "R2": {"changed": 556, "addendum_only": 14, "median_words_removed": 31},
     "R1": {"changed": 407, "addendum_only": 14, "median_words_removed": 28},
     "mentions_remaining_pct_positives": 7.30,
@@ -115,7 +117,7 @@ def main() -> None:
     p.add_argument("--split-col", default="split")
     p.add_argument("--train-value", default="train")
     p.add_argument("--batch-size", type=int, default=50000)
-    p.add_argument("--expected-rule", default="R2", choices=["R1", "R2"])
+    p.add_argument("--expected-rule", default="R1", choices=["R1", "R2"])
     p.add_argument("--overwrite", action="store_true")
     a = p.parse_args()
     if a.batch_size <= 0:
@@ -123,7 +125,8 @@ def main() -> None:
 
     processed = Path(load_config().processed)
     clean_path = processed / "text_clean.parquet"
-    r1_path = processed / "text_clean_R1.parquet"
+    alt_rule = ALTERNATIVE_RULE[a.expected_rule]
+    alt_path = processed / f"text_clean_{alt_rule}.parquet"
     data_path = processed / "dataset.parquet"
     split_path = processed / "subject_split.parquet"
     out_path = REPO_ROOT / "results" / "cleaning_qa.json"
@@ -251,18 +254,18 @@ def main() -> None:
     result["mentions_remaining_rate_pct"] = {
         "1": round(100 * hit_pos / pos, 3) if hit_pos >= MIN_CELL and pos >= MIN_CELL else SUPPRESSED,
         "0": round(100 * hit_neg / neg, 3) if hit_neg >= MIN_CELL and neg >= MIN_CELL else SUPPRESSED,
-        "expected_1": EXPECTED["mentions_remaining_pct_positives"],
-        "expected_0": EXPECTED["mentions_remaining_pct_negatives"],
+        "reference_c1_v1_1": REFERENCE_C1_V1["mentions_remaining_pct_positives"],
+        "reference_c1_v1_0": REFERENCE_C1_V1["mentions_remaining_pct_negatives"],
     }
 
-    # 7. R1 versus R2. R1 comes from its own sidecar, if it exists.
+    # 7. R1 versus R2. The alternative rule comes from its own sidecar, if it exists.
     main_rule = {
         "changed": suppress(int(changed.sum())),
         "addendum_only_report": suppress(int(train["addendum_only"].sum())),
         "median_words_removed_among_changed": median_or_suppressed(removed[changed]),
-        "expected": EXPECTED[a.expected_rule],
+        "reference_c1_v1": REFERENCE_C1_V1[a.expected_rule],
     }
-    if r1_path.is_file():
+    if alt_path.is_file():
         r1_cols = [
             "note_id",
             "addendum_only_report",
@@ -270,20 +273,20 @@ def main() -> None:
             "rules_version",
             "cleaning_rule",
         ]
-        need(r1_path, r1_cols)
+        need(alt_path, r1_cols)
         r1_bad_version = 0
         r1_bad_rule = 0
         r1_parts = []
         n_r1 = 0
 
-        for df in batches(r1_path, r1_cols, a.batch_size):
+        for df in batches(alt_path, r1_cols, a.batch_size):
             n_r1 += len(df)
 
             r1_bad_version += int(
                 df["rules_version"].ne(RULES_VERSION).sum()
             )
             r1_bad_rule += int(
-                df["cleaning_rule"].ne("R1").sum()
+                df["cleaning_rule"].ne(alt_rule).sum()
             )
 
             r1_parts.append(
@@ -311,17 +314,17 @@ def main() -> None:
             "changed": suppress(int(r1_changed.sum())),
             "addendum_only_report": suppress(int(r1["addendum_only_report"].astype(bool).sum())),
             "median_words_removed_among_changed": median_or_suppressed(r1_removed[r1_changed]),
-            "expected": EXPECTED["R1"],
+            "reference_c1_v1": REFERENCE_C1_V1[alt_rule],
             "train_rows_match": r1_train_coverage_ok,
             "rules_version_is_expected": r1_bad_version == 0,
-            "cleaning_rule_is_r1": r1_bad_rule == 0,
+            "cleaning_rule_is_expected": r1_bad_rule == 0,
             "unexpected_rules_version_rows": suppress(r1_bad_version),
             "unexpected_cleaning_rule_rows": suppress(r1_bad_rule),
             "row_count_matches_dataset": n_r1 == n_dataset,
         }
     else:
-        r1_summary = "text_clean_R1.parquet not found: run 03_clean_text.py with CLEAN_RULE=R1 first."
-    result["r1_vs_r2"] = {a.expected_rule: main_rule, "R1": r1_summary}
+        r1_summary = f"{alt_path.name} not found: run 03_clean_text.py with CLEAN_RULE={alt_rule} first."
+    result["r1_vs_r2"] = {a.expected_rule: main_rule, alt_rule: r1_summary}
 
     critical_checks = [
         "clean_row_count_matches_dataset",
@@ -347,20 +350,20 @@ def main() -> None:
         if result["checks"].get(name) is not True
     ]
 
-    if r1_path.is_file():
-        r1_checks = result["r1_vs_r2"]["R1"]
+    if alt_path.is_file():
+        r1_checks = result["r1_vs_r2"][alt_rule]
 
         if r1_checks["train_rows_match"] is not True:
-            failed_checks.append("r1_train_rows_match")
+            failed_checks.append(f"{alt_rule}_train_rows_match")
 
         if r1_checks["rules_version_is_expected"] is not True:
-            failed_checks.append("r1_rules_version_is_expected")
+            failed_checks.append(f"{alt_rule}_rules_version_is_expected")
 
-        if r1_checks["cleaning_rule_is_r1"] is not True:
-            failed_checks.append("r1_cleaning_rule_is_r1")
+        if r1_checks["cleaning_rule_is_expected"] is not True:
+            failed_checks.append(f"{alt_rule}_cleaning_rule_is_expected")
 
         if r1_checks["row_count_matches_dataset"] is not True:
-            failed_checks.append("r1_row_count_matches_dataset")
+            failed_checks.append(f"{alt_rule}_row_count_matches_dataset")
 
     print(
         f"Wrote {out_path}. Aggregates only, "
