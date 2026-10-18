@@ -110,8 +110,7 @@ Median length before and after cleaning, by outcome:
 The cleaning barely changes the length distribution of either group (quartiles also move by one word or a few
 characters), so it does not create a length pattern that favours the outcome. Positive reports are about twice as
 long as negative ones before cleaning. That difference already exists in the raw data and is not caused by the
-cleaning. A model may use length as a signal, and this should be kept in mind when results are interpreted. The
-model-based leakage probe is a separate analysis.
+cleaning. A model may use length as a signal, and this should be kept in mind when results are interpreted.
 
 ## 9. Limitations
 
