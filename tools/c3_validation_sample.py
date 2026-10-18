@@ -30,13 +30,14 @@ Questions per report (answers: yes / no / not applicable)
     comparison_ok  the comparison category shown (pending, outside, none, prior referenced, empty
                    section, no section) is right for the COMPARISON section of the report
 
-Proposed acceptance rule (to agree with the team BEFORE the first look at the ratings; it is a proposal):
+Acceptance rule (fixed on 2026-10-18, before the sample was drawn and before any rating was read):
 the lower end of the 95 % Wilson interval of the random sample is at least 0.90 for headers_ok and
-impression_ok (reader 1). It is reported as true / false, never as a decision.
+impression_ok (reader 1; not-applicable answers are left out of the denominator). It is reported as
+true / false and is an input to the decision record C3 (section 8), not the decision.
 
 Results rules (outline M1): a count between 1 and 9 is never shown and never derivable. The yes, no and
 not-applicable counts of a question are shown together or not at all: when one of them is between 1 and 9
-all counts and the percentage are hidden and only the true / false statement about the proposed rule is
+all counts and the percentage are hidden and only the true / false statement about the acceptance rule is
 given. The exact numbers go to a local file in the processed
 folder (not in the repository) for the thesis text; the printed output and the results file are safe to
 share.
@@ -68,7 +69,7 @@ from addenda import text_features as TF  # noqa: E402
 from addenda.small_cells import SUPPRESSED, flag_count, is_small, suppress, wilson_interval  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.1.1"
 DEFAULT_SEED = 20261018
 DEFAULT_N_RANDOM = 150
 DEFAULT_N_PER_STRATUM = 20
@@ -93,7 +94,7 @@ QUESTION_TEXT = {
                    "(not applicable: the report has no findings).",
     "comparison_ok": "The comparison category shown is right for the COMPARISON section of the report.",
 }
-PROPOSED_THRESHOLD = 0.90
+ACCEPTANCE_THRESHOLD = 0.90
 THRESHOLD_QUESTIONS = ("headers_ok", "impression_ok")
 CSV_COLUMNS = ["draw_id", "reader", "review_id", *QUESTIONS, "notes"]
 VIEW_DIR = "c3_validation"
@@ -475,7 +476,7 @@ def question_summary(answers: list[str], hide: bool = True, threshold: bool = Fa
             out.update({"yes_pct_of_rated": round(100 * yes / n, 1),
                         "ci95_pct": [round(100 * low, 1), round(100 * high, 1)]})
     if threshold and n:
-        out["lower_bound_at_least_0.90"] = bool(wilson_interval(yes, n)[0] >= PROPOSED_THRESHOLD)
+        out["lower_bound_at_least_0.90"] = bool(wilson_interval(yes, n)[0] >= ACCEPTANCE_THRESHOLD)
     return out
 
 
@@ -552,12 +553,12 @@ def analyse_ratings(key: dict, first: dict, second: dict | None, hide: bool = Tr
         "provisional": True,
         "design": key["design"],
         "scope": "train split, addendum-only reports excluded; manual review of cleaned text (rule R1)",
-        "proposed_acceptance_rule": {
-            "status": "proposal, to be agreed with the team before the ratings are read",
+        "acceptance_rule": {
+            "status": "fixed on 2026-10-18, before the sample was drawn and before any rating was read",
             "questions": list(THRESHOLD_QUESTIONS),
             "group": "random",
             "reader": "reader1",
-            "lower_end_of_95pct_wilson_interval_at_least": PROPOSED_THRESHOLD,
+            "lower_end_of_95pct_wilson_interval_at_least": ACCEPTANCE_THRESHOLD,
         },
         "interpretation": "The random group estimates the share of train reports for which the parser is right. "
                           "The targeted groups are enriched on purpose and do not estimate it.",

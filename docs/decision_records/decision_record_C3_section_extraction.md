@@ -85,6 +85,19 @@ Code: `src/addenda/sections.py`, `SECTIONS_VERSION = "C3-v1"`; features F1 to F5
 8. **Known limits, not corrected on purpose** (the values stay identical to the EDA; the size of each limit is measured in the run): a phrase split by a hard line break, "follow up" written as two words, and truncation at sub-headings. See data-quality log H1 to H3.
 9. **Effect of item 1, measured.** The EDA patterns accept a single space inside a label only. In the first full run (R1, train) the pipeline finds 148 core sections (a section of a report) that the EDA patterns miss, all because of repeated spaces inside the label; the EDA patterns find none that the pipeline misses. This moves 11 reports from at most one core section to two or more, which is the whole difference in `weak_struct` (65,444 against 65,455; data-quality log H6; `tools/c3_weak_struct_check.py`). The rule of item 1 is kept: a label with a doubled space is still that label. The team can reverse it with the decision in section 8.
 
-## 10. Manual validation of the extraction (proposed)
+## 10. Manual validation of the extraction
 
-`tools/c3_validation_sample.py` draws a reproducible sample of train reports (a uniform random part and five targeted strata where an error is more likely), writes local review pages, and analyses the ratings (`results/c3_validation.json`, aggregates only, cells below 10 hidden). Four questions per report: headers, impression, findings, comparison category. Proposed acceptance rule, to be agreed **before** the ratings are read: the lower end of the 95 % Wilson interval of the random sample is at least 0.90 for the headers and the impression question. The result is reported as true or false and is an input to the decision in section 8, not the decision. A second reader on the same sample gives the agreement (cells below 10 hidden; kappa only when all four cells are 0 or at least 10).
+`tools/c3_validation_sample.py` draws a reproducible sample of train reports, writes local review pages, and analyses the ratings (`results/c3_validation.json`, aggregates only, cells below 10 hidden).
+
+**Sample.** 150 train reports drawn uniformly at random (addendum-only reports excluded, cleaned text of rule R1, seed 20261018), and 5 reports from each of five targeted strata where an error is more likely (impression text ends at an unmapped header; impression header without text; one section with several headers; weakly structured; no header at all). The targeted reports show failure modes; they are enriched on purpose, estimate nothing about all reports and do not enter the rule.
+
+**Reader and questions.** One reader (reader 1) rates every report on four questions: headers, impression, findings and comparison category. The answers are yes or no; for impression and findings also not applicable when the report has no such section.
+
+**Acceptance rule, fixed on 2026-10-18, before the sample was drawn and before any rating was read.** On the random sample, for the headers question and for the impression question, the lower end of the 95 % Wilson interval of the share rated yes is at least 0.90. Not-applicable answers are left out of the denominator (n = yes + no). With 150 rated reports this means at least 143 yes (95.3 %). The tool reports each of the two statements as true or false in `results/c3_validation.json`; the findings and comparison questions and all targeted strata are reported but do not enter the rule. The rule is demanding: with 150 ratings, a parser whose true accuracy is 95 % passes about half of the time and one at 97 % about nine times in ten.
+
+**What follows from the result.**
+
+- Both statements true: C3-v1 is kept for F2, F3 and the section-based model input, as described in section 4.
+- One statement false: the rated errors are read to find the cause. If the parser is changed, the changed parser is checked on a new random sample (other seed, drawn after the change); the first sample is not used again to accept it. If the extraction cannot be repaired simply, F2 and F3 are dropped and the model input is the full text only (section 7, question 2).
+
+The result is an input to the decision in section 8, not the decision. Agreement between two readers is reported only if a second reader rates the same sample (cells below 10 hidden; kappa only when all four cells are 0 or at least 10); it is not part of the rule.

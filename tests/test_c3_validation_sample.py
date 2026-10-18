@@ -341,7 +341,7 @@ def analyse(drawn, tmp_path, first_rows, second_rows=None, **kwargs):
     return V.run_analyse(processed, tmp_path / "results", first, second, log=QUIET, **kwargs)
 
 
-def test_all_yes_gives_shown_counts_and_meets_the_proposed_rule(drawn, tmp_path):
+def test_all_yes_gives_shown_counts_and_meets_the_acceptance_rule(drawn, tmp_path):
     _, key = drawn
     safe = analyse(drawn, tmp_path, make_ratings(key, "reader1"))
     random_group = safe["groups"]["random"]
@@ -351,7 +351,11 @@ def test_all_yes_gives_shown_counts_and_meets_the_proposed_rule(drawn, tmp_path)
         assert entry["ci95_pct"][1] == 100.0
     assert random_group["headers_ok"]["lower_bound_at_least_0.90"] is True
     assert random_group["comparison_ok"].get("lower_bound_at_least_0.90") is None        # not a threshold question
-    assert safe["provisional"] is True and safe["proposed_acceptance_rule"]["status"].startswith("proposal")
+    assert safe["provisional"] is True and safe["acceptance_rule"]["status"].startswith("fixed on 2026-10-18")
+    assert "proposed_acceptance_rule" not in safe
+    assert safe["acceptance_rule"]["lower_end_of_95pct_wilson_interval_at_least"] == 0.90
+    assert safe["acceptance_rule"]["questions"] == ["headers_ok", "impression_ok"]
+    assert safe["acceptance_rule"]["group"] == "random" and safe["acceptance_rule"]["reader"] == "reader1"
 
 
 def test_a_small_number_of_no_answers_hides_all_counts_but_keeps_the_rule_statement(processed, tmp_path):
