@@ -552,13 +552,15 @@ def build_acceptance(frame: pd.DataFrame, diagnostics: pd.DataFrame, summary: di
 
     walk(accept)
     accept["all_within_tolerance"] = all(verdicts)
-    accept["tolerance_note"] = (
+    # Short sentences: the leak guard treats any string of more than 200 characters in results/ as possible free text.
+    accept["tolerance_notes"] = [
         "Tolerances are fixed before the run: exact references 0.005 % of the reports in scope, shares 0.06 points, "
-        "announcement-based references 0.04 % (EDA 5.3d classified mentions in the original text with priority "
-        "header > reference > announcement; C7 5.1 uses the cleaned text without priority). A difference outside the "
-        "tolerance is reported, not hidden, and has to be explained before the features are used. The difference to "
-        "a number that is pooled or hidden in the summary is hidden too."
-    )
+        "announcement-based references 0.04 %.",
+        "EDA 5.3d classified mentions in the original text with priority header > reference > announcement; "
+        "C7 5.1 uses the cleaned text without priority.",
+        "A difference outside the tolerance is reported, not hidden, and has to be explained before the features are used.",
+        "The difference to a number that is pooled or hidden in the summary is hidden too.",
+    ]
     return accept
 
 

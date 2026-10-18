@@ -369,7 +369,7 @@ def test_acceptance_block_is_present_and_has_the_expected_shape(processed, resul
     assert set(acceptance["comparison"]) == set(S.EDA_REFERENCE["comparison"])
     assert acceptance["weak_struct"]["reference_eda"] == S.EDA_REFERENCE["weak_struct"]
     assert acceptance["all_within_tolerance"] is False          # a tiny synthetic corpus cannot match the EDA counts
-    assert "tolerance" in acceptance["tolerance_note"]
+    assert all("tolerance" in note.lower() or "difference" in note.lower() or "EDA" in note for note in acceptance["tolerance_notes"])
 
 
 def test_a_feature_count_of_three_is_hidden_with_its_share(tmp_path):
@@ -722,6 +722,25 @@ def test_the_early_check_reads_no_text(tmp_path, corpus, monkeypatch):
     monkeypatch.setattr(S.pq, "read_table", spy)
     S.preflight(folder, folder / "text_clean.parquet", "R1", True)
     assert all(columns is not None and "text_clean" not in columns for _, columns in asked)
+
+
+GUARD = Path(__file__).resolve().parents[1] / "tools" / "guard.py"
+
+
+def test_the_result_files_pass_the_repository_leak_guard(processed, results):
+    """The guard blocks strings of more than 200 characters in results/ (possible free text); check the real files."""
+    spec = importlib.util.spec_from_file_location("repo_guard_for_results", GUARD)
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    run(processed, results)
+    run(processed, results, rule="R2")
+    S.compare_rules(processed, results, log=QUIET)
+    names = ["text_features_summary.json", "text_features_summary_R2.json", "text_features_r1_vs_r2.json"]
+    assert sorted(p.name for p in results.glob("*.json")) == sorted(names)
+    for name in names:
+        text = (results / name).read_text(encoding="utf-8")
+        assert guard.check_results_table(f"results/{name}", text) == [], name
+        assert guard.scan_text(text, f"results/{name}") == [], name
 
 
 def test_invalid_arguments_are_refused(processed, results):
