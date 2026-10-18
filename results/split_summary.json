@@ -1,6 +1,6 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.6-B-reviewed",
+  "script_version": "1.1.7-B-reviewed",
   "status": "passed",
   "input": {
     "dataset_file": "dataset.parquet",
@@ -176,12 +176,14 @@
   "reference_checks": {
     "reference_candidate_links_unique": true,
     "reference_valid_pairs": true,
-    "reference_both_missing_in_radiology": true,
-    "reference_only_parent_missing": true,
-    "reference_only_addendum_missing": true,
-    "reference_orphan_addenda": true,
+    "reference_excluded_links_total": true,
+    "reference_addenda_without_valid_parent": true,
     "reference_eligible_rows": true,
-    "reference_all_valid_pairs_share_note_seq": true
+    "reference_all_valid_pairs_share_note_seq": true,
+    "excluded_reasons_add_up": true,
+    "excluded_reasons_no_small_cell": true,
+    "addenda_without_valid_parent_matches_counts": true,
+    "private_link_stats_not_published": true
   },
   "reference_checks_enforced": true,
   "split_stability": {
@@ -217,12 +219,14 @@
     "nonnegative_metadata_counts": true,
     "reference_candidate_links_unique": true,
     "reference_valid_pairs": true,
-    "reference_both_missing_in_radiology": true,
-    "reference_only_parent_missing": true,
-    "reference_only_addendum_missing": true,
-    "reference_orphan_addenda": true,
+    "reference_excluded_links_total": true,
+    "reference_addenda_without_valid_parent": true,
     "reference_eligible_rows": true,
     "reference_all_valid_pairs_share_note_seq": true,
+    "excluded_reasons_add_up": true,
+    "excluded_reasons_no_small_cell": true,
+    "addenda_without_valid_parent_matches_counts": true,
+    "private_link_stats_not_published": true,
     "parquet_metadata_row_count_matches_loaded_rows": true
   },
   "split_checks": {
