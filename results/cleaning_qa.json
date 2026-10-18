@@ -2,7 +2,7 @@
   "addendum_only_report": {
     "0": "<10",
     "1": "<10",
-    "all": 11
+    "all": 14
   },
   "changed_length_in_chars": {
     "0": 1585647,
@@ -10,9 +10,9 @@
     "all": 1603504
   },
   "changed_words_removed": {
-    "0": 377,
+    "0": 379,
     "1": 28,
-    "all": 405
+    "all": 407
   },
   "chars_clean_quantiles": {
     "0": {
@@ -50,12 +50,12 @@
     "train_rows_match_between_files": true
   },
   "expected_cleaning_rule": "R1",
-  "fewer_than_20_words_after_cleaning": 4331,
+  "fewer_than_20_words_after_cleaning": 4334,
   "median_words_removed_among_changed": 28.0,
   "mentions_remaining": {
-    "0": 1537,
+    "0": 1535,
     "1": 1356,
-    "all": 2893
+    "all": 2891
   },
   "mentions_remaining_rate_pct": {
     "0": 0.097,
@@ -71,8 +71,8 @@
   },
   "r1_vs_r2": {
     "R1": {
-      "addendum_only_report": 11,
-      "changed": 405,
+      "addendum_only_report": 14,
+      "changed": 407,
       "median_words_removed_among_changed": 28.0,
       "reference_c1_v1": {
         "addendum_only": 14,
@@ -81,8 +81,8 @@
       }
     },
     "R2": {
-      "addendum_only_report": 11,
-      "changed": 555,
+      "addendum_only_report": 14,
+      "changed": 556,
       "cleaning_rule_is_expected": true,
       "median_words_removed_among_changed": 31.0,
       "reference_c1_v1": {
@@ -129,7 +129,7 @@
     "0": {
       "q25": 17.0,
       "q50": 28.0,
-      "q75": 51.0
+      "q75": 52.0
     },
     "1": {
       "q25": 16.75,

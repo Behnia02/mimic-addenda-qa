@@ -1,11 +1,11 @@
 {
-  "addendum_only_reports_rounded_to_10": 10,
+  "addendum_only_reports_rounded_to_10": 20,
   "batch_size": 50000,
   "batches_processed": 46,
   "cleaning_rule": "R1",
   "complete_run": true,
   "debug_max_batches": 0,
-  "empty_clean_text_rounded_to_10": 10,
+  "empty_clean_text_rounded_to_10": 20,
   "input_file": "dataset.parquet",
   "input_rows": 2295635,
   "mean_chars_after": 1166.6,
@@ -15,10 +15,10 @@
   "output_file": "text_clean.parquet",
   "removable_headers_remaining": 0,
   "reports_changed": 2293948,
-  "reports_words_removed": 597,
+  "reports_words_removed": 599,
   "rows_processed": 2295635,
-  "rules_version": "C1-v2",
+  "rules_version": "C1-v2.3",
   "run_mode": "full",
-  "script_version": "0.2.0",
+  "script_version": "0.3.0",
   "unicode_whitespace_remaining": 0
 }

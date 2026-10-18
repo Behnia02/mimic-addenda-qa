@@ -18,7 +18,7 @@
     "median_placeholders_per_report": 2.0,
     "mismatch_in_reports_where_no_words_removed": 0,
     "reports_with_other_placeholder_format": 0,
-    "reports_with_placeholder": 1456723,
+    "reports_with_placeholder": 1456719,
     "reports_with_underscore_run_not_multiple_of_3": 9463
   },
   "part_b_subgroups": {
@@ -34,7 +34,7 @@
         },
         "65+": {
           "changed_by_cleaning_pct": 0.024,
-          "changed_reports": 168,
+          "changed_reports": 170,
           "median_words_after_cleaning": 115.0,
           "outcome_rate_pct": 0.963,
           "positives": 6698,
@@ -53,8 +53,8 @@
     "gender": {
       "levels": {
         "F": {
-          "changed_by_cleaning_pct": 0.026,
-          "changed_reports": 231,
+          "changed_by_cleaning_pct": 0.027,
+          "changed_reports": 233,
           "median_words_after_cleaning": 114.0,
           "outcome_rate_pct": 1.356,
           "positives": 11848,
@@ -73,8 +73,8 @@
     "language_group": {
       "levels": {
         "English": {
-          "changed_by_cleaning_pct": 0.025,
-          "changed_reports": 326,
+          "changed_by_cleaning_pct": 0.026,
+          "changed_reports": 328,
           "median_words_after_cleaning": 115.0,
           "outcome_rate_pct": 1.09,
           "positives": 13957,
@@ -142,7 +142,7 @@
         },
         "White": {
           "changed_by_cleaning_pct": 0.029,
-          "changed_reports": 274,
+          "changed_reports": 276,
           "median_words_after_cleaning": 115.0,
           "outcome_rate_pct": 1.058,
           "positives": 10162,
