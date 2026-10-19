@@ -235,6 +235,7 @@
       "exam_names_all",
       "exam_code_line1",
       "exam_codes_all",
+      "main_exam_code",
       "n_exam_lines",
       "n_exam_codes_unique",
       "has_billing_modifier",

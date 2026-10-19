@@ -198,6 +198,7 @@ COLUMN_ROLES = {
         "n_addenda",                 # outcome
         "addendum_pathology_correlation",  # type A: derived from the addendum text; descriptive / audit only, never a model input
         "exam_name_line1", "exam_names_all", "exam_code_line1", "exam_codes_all",
+        "main_exam_code",            # catalogue code of the main exam; main_exam_name is the feature
         "n_exam_lines", "n_exam_codes_unique",
         "has_billing_modifier", "has_sedation_line",
         "cpt_code_primary", "cpt_codes_all", "n_cpt_code_rows", "has_cpt",
