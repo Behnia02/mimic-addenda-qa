@@ -86,7 +86,7 @@ mimic-addenda-qa/
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py), manual validation of the section extraction (c3_validation_sample.py)
+├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py), manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
 └── docs/                    # specification, decision records, data-quality log, change requests
 ```
