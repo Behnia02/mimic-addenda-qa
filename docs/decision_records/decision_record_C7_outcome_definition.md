@@ -4,7 +4,7 @@
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
-**Status:** PROPOSED — for team decision (not yet approved)
+**Status:** PROPOSED — decided in part (update of 2026-10-19). Decided: the reference outcome `has_addendum` and the rule for changing the scope (section 13), the type-A regex gap (section 5.1), type B (section 12, Q2) and the audit design (section 8.1). Open: the scope itself, which is decided only after the audit (section 12, Q1 and Q6), and the named readers. Where the body below still calls c1 "primary", the change log wins.
 **Prepared:** 2026-10-01 / 02, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapters 2.2–2.4, 3.2–3.3, 5.3b–5.4, 6.5–6.6, 7.3–7.3d)
 **Related:** data-quality log G14, G15, G20, G24, G25 (and G13) · decision record C1 (inline addenda) · analysis specification §2 (outcome), §8 (evaluation), §9 (sensitivity analyses) · handover protocol `data_preparation_handover.md`
 **Data basis:** training split only (1,604,680 reports, 165,872 patients, 17,887 positives). Validation and test were not inspected.
@@ -106,7 +106,7 @@ About half of the apparent "performance" of an exam-based queue comes from plann
 - **Hour of day:** the rate curves of both outcomes are identical from 17 to 6 h and only diverge during the day
   (7–16 h) → type-A addenda follow scheduled daytime biopsies; the daytime peak of `has_addendum` is a workflow effect.
 - **Over time:** the type-A share of all addenda rises from 11.7 % (approx. exam period ≤ 2009) to 15.1 % (2010–12),
-  21.3 % (2013–15) and 30.7 % (≥ 2016) (periods of the start-year rule of build ≤ v1.1.5; with the midpoint rule of v1.1.6 the same reports are ≤ 2010 / 2011–13 / 2014–16 / ≥ 2017, re-checked 2026-10-18 on the training split: 11.7 / 15.1 / 21.3 %, then 30.8 % for 2017–19 and 29.5 % for ≥ 2020; BCR-6, M10) (by patient anchor period: 19.8 / 18.5 / 19.9 / 27.9 %). The rate of
+  21.3 % (2013–15) and 30.7 % (≥ 2016) (periods of the start-year rule of build ≤ v1.1.5; with the midpoint rule of v1.1.6 the same reports are ≤ 2010 / 2011–13 / 2014–16 / ≥ 2017, re-checked 2026-10-18 on the training split: 11.7 / 15.1 / 21.3 %, then 30.8 % for 2017–19 and 29.5 % for ≥ 2020; BCR-6) (by patient anchor period: 19.8 / 18.5 / 19.9 / 27.9 %). The rate of
   `has_addendum` rises accordingly (1.04 → 1.20 %), while the unplanned rate shows no monotone trend (0.83–0.94 %,
   modality-standardised O/E 0.92–1.06).
   → `has_addendum` **drifts** because of the growing pathology-correlation workflow; the unplanned outcome is more
@@ -214,7 +214,7 @@ sensitivity analysis.
 
   (concordance / discordance, or "patholog…" followed within 10 words by a result term).
 
-  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; The gap was measured on the training split (2026-10-14, `tools/c7_rule_counts.py`): **25 addenda** contain "discordan…" but are not matched by the rule (+0.68 % on the 3,695 type-A addenda; 0.14 % of the 17,887 training addenda). Proposal: keep the rule unchanged (frozen on train; the gap is negligible) and report the figure; the 25 addenda are classified as unplanned (c1). Final decision by the team; to be re-checked in the manual audit (tests: `tests/test_outcomes.py`).
+  **Note (2026-10-14):** the pattern `\b(?:dis)?concordan` matches "concordant", "concordance" and "disconcordant", but **not** "discordant" / "discordance" (the "con" is missing). The description above and the regex therefore disagree. The pattern is kept unchanged because the check number (3,695 on train) depends on it; The gap was measured on the training split (2026-10-14, `tools/c7_rule_counts.py`): **25 addenda** contain "discordan…" but are not matched by the rule (+0.68 % on the 3,695 type-A addenda; 0.14 % of the 17,887 training addenda). Proposal: keep the rule unchanged (frozen on train; the gap is negligible) and report the figure; the 25 addenda are classified as unplanned (c1). Decided on 2026-10-19: the rule stays frozen (`C7-v1`), the figure above is reported, the 25 addenda stay classified as unplanned (c1) and are all read in the manual audit (§8). Tests: `tests/test_outcomes.py`.
   
 - **Primary outcome** `has_unplanned_addendum` = 1 if `has_addendum` = 1 **and** `addendum_pathology_correlation` = 0;
   otherwise 0. Reports whose only addendum is type A are labelled **0** and **stay in the population** (they received
@@ -268,6 +268,8 @@ unchanged (hash on `subject_id`, independent of the outcome).
 
 ## 8. Validation of the rule (manual audit, train only)
 
+> **Audit design decided on 2026-10-19: see section 8.1.** The plan below is the proposal of 2026-10-01 and is kept as history; where it differs from section 8.1, section 8.1 applies.
+
 - **Sample (stratified):** 50 flagged addenda (25 breast procedure, 15 other biopsy, 10 all other exams), 50 unflagged
   addenda from breast-procedure / biopsy exams, 50 random unflagged addenda from all other exams (incl. ≥ 20
   mammography). **Additionally stratify by period** (early vs late `anchor_year_group`) so that rule recall can be
@@ -283,7 +285,39 @@ unchanged (hash on `subject_id`, independent of the outcome).
   rule precision ≥ 90 %. If missed: refine the regex on a *new* train sample and re-validate. Report precision /
   recall with CIs in the thesis.
 - The same sample provides a first estimate for a type-B rule.
+- **Regex gap (decided 2026-10-19):** the 25 training addenda that contain "discordan…" and are not matched by the frozen rule (§5.1, note of 2026-10-14) are all read and labelled A / B / C in addition to the strata; the number that is type A is reported separately.
 - Two reviewers for a subset (e.g. 30 addenda) → agreement (Cohen's κ).
+
+### 8.1 Audit design (decided on 2026-10-19)
+
+The plan above is the proposal of 2026-10-01 and is kept as history; where it differs, this section applies. Reasons for the change: 50 flagged items give a precision lower bound of at most 92.9 % even without an error (86.7 % per period, with 25 items each), so that plan could not demonstrate its own targets; and "recall within biopsy exams at least 90 %" is almost guaranteed by construction, because most addenda of biopsy exams are flagged by the rule even if every unflagged one were type A. The informative figure is the overall recall.
+
+**Frame and scope.** Training split only, fixed seed; sample ids and labels stay local and are never committed. Validation and test texts are never read. The frame is the 17,887 training addenda: 3,695 flagged by the type-A rule (`C7-v1`) and 14,192 unflagged (c1). The 25 "discordan" addenda that the rule does not match (section 5.1) are taken out of the unflagged frames and all read as a separate census stratum; the number of them that are type A is reported separately and enters the recall estimate as a known count. The split of the unflagged addenda into biopsy exams and other exams, and the counts per stratum and period, are confirmed by a local frame count (aggregates only, cells below 10 pooled) before the draw. If a cell has fewer items than its allocation, all its items are read and the difference is moved to the other period of the same stratum; this is decided from the frame counts alone and written down before the draw.
+
+**Stage 1: type A and type B (can start now).** It needs only the addendum text, the original report as written and the exam name, so the choice between the text rules R1 and R2 does not matter.
+
+| Stratum | Items |
+|---|---|
+| flagged by the type-A rule | 150 |
+| unflagged, from biopsy exams | 100 |
+| unflagged, from other exams | 200 |
+| "discordan" gap (census) | 25 |
+
+Each of the first three strata is split into an early and a late period with equal allocation. The periods are the coarse set of `addenda.periods` (decision log, period bins): early is up to 2013 (the first two bins), late is 2014 onwards, fixed before the draw and moved by one bin edge only for the reason given above. At most one item per patient, so the sample is not clustered. The sample is drawn once and read in a fixed random order, so that any initial part is itself a valid stratified random sample: stopping early costs precision, not validity. Overall estimates are weighted by the frame counts.
+
+**Readers and protocol.** One reader labels all items; a second reader independently labels a random 60 of the main sample. This is how the "two independent annotators" of the change log (K1) are read here: the agreement is estimated on a random subset, and the labels outside it rest on one reader, which the thesis says. Readers are blind to the rule's flag, the stratum and the period, and read in shuffled order. Labels: A (pathology correlation), B (comparison with prior or outside images), C (other), unclear, plus a tick "also contains A". A one-page guideline with examples is written and frozen before the first label and kept local. The primary agreement measure is Cohen's kappa for A versus not A with a bootstrap 95 % interval; the three-class kappa is secondary. The kappa is reported whatever its value; if the agreement is clearly poor, the guideline is revised and the thesis says so. Disagreements in the 60 are discussed and the consensus label is used; if there is none, a third reader (the supervisor) decides. Readers are credentialed PhysioNet users on the data use agreement, working locally; they are named by the team (open).
+
+**Targets.**
+
+1. Precision of the type-A rule: point estimate at least 95 % and lower end of the 95 % interval at least 90 %; the early and the late period are reported separately, and a gap of more than 10 points goes to discussion.
+2. Overall recall of the type-A rule (all unflagged strata and the census, weighted by the frame counts): point estimate at least 90 %, reported with its 95 % interval. The lower end of the interval is not a pass criterion (see below).
+3. Recall within biopsy exams is reported, not a pass criterion.
+
+With 150 flagged items and no error the lower bound of the precision is 97.5 % (95.1 % per period of 75 items), and up to 7 errors keep it at 90 % or more. The recall is harder to bound: with 200 unflagged items from other exams, 100 from biopsy exams and no missed type-A addendum, the lower end of the 95 % interval is at best about 93 %; one missed addendum brings it to about 90 % and two to about 88 % (assuming that none of the 25 "discordan" addenda is type A and that every flagged addendum is type A, so the real bound can only be lower). The sample therefore cannot show a lower end of 90 % unless the rule misses almost nothing; for a true missed rate of 0.5 % in the other exams, the chance of finding at most one in 200 is about 74 %. This is why the lower end of the recall is reported and is not a pass criterion. If a target is missed, the rule is refined on a new training sample, re-audited and frozen before the test set is used (ground rule 6); `has_addendum` is unaffected either way. If the time runs out, c1 stays a candidate classification and the thesis reports its estimated precision and recall with intervals, with no change of scope.
+
+**What the audit cannot show.** Whether a pathology correlation is irrelevant for quality review (change log K3); that needs a clinician. The wording stays "pathology-correlation addenda" and "consistent with planned", never "irrelevant". Optional: a clinician reads 20 to 30 type-A addenda and the 25 "discordan" ones.
+
+**Stage 2: the c3 flags (after rule v2).** It starts when the flags are final (rule v2). Sizes: 80 reports with a detected announcement (target: lower end of the 95 % interval of the precision at least 90 %; 35 items is the minimum with no error, 60 tolerate one error, 80 tolerate two); 40 reports with an addendum mention that the rule did not flag (recall of the announcement rule); 30 reports with `comparison_pending` and an addendum, and 30 reports with BI-RADS 0 or prior-film retrieval and an addendum (each estimates a share, no target). The 40 unflagged addenda to biopsy-procedure reports of the original plan are part of the stage-1 biopsy stratum.
 
 ## 9. Expected effect (train)
 
@@ -323,15 +357,27 @@ unchanged (hash on `subject_id`, independent of the outcome).
 
 ## 12. Open questions for the team
 
-- [ ] 1. Approve (c1) as primary outcome, with the original outcome as sensitivity analysis?
-- [ ] 2. Type B (comparison with prior / outside images): QA-relevant (keep as positive) or planned (exclude after
+- [x] 1. Approve (c1) as primary outcome, with the original outcome as sensitivity analysis?
+      **Decided on 2026-10-19: no.** `has_addendum` stays the reference outcome; c1 and c3 are exploratory and always reported alongside; the scope can change only by the rule in section 13.
+- [x] 2. Type B (comparison with prior / outside images): QA-relevant (keep as positive) or planned (exclude after
       validation)? Proposal: keep in primary for now; exclusion as sensitivity analysis.
+      **Decided on 2026-10-19:** type B stays a positive in the reference outcome `has_addendum` and in c1 (c3 removes only the marker-based cases defined in §5.1); it is labelled B in the manual audit (§8); a validated type-B rule, if one is built, is used only for an exclusion sensitivity analysis (§10, point 3).
 - [ ] 3. Who runs the manual-audit validation (§8), and can it be combined with the planned audit pilot?
+      The design was decided on 2026-10-19 (section 8.1); who reads is open.
 - [ ] 4. Who implements the build change, who reviews (PR)?
 - [ ] 5. Re-run of the reproducibility check after the new build.
-- [ ] 6. Adopt (c3) — addenda announced in the report, whose comparison was not possible at signing, or after BI-RADS 0 / prior-film retrieval, count as planned — into the primary outcome if the announcement
+      Defined on 2026-10-19: an independent re-run of 01, 02 and `verify_bcr3.py` on a clean checkout that must match the closing-check table of BCR-3; open (Ben).
+- [x] 6. Adopt (c3) — addenda announced in the report, whose comparison was not possible at signing, or after BI-RADS 0 / prior-film retrieval, count as planned — into the primary outcome if the announcement
       rule reaches ≥ 90 % precision in the audit?
+      **Decided on 2026-10-19: not now.** c3 stays an exploratory variant; stage 2 of the audit (section 8.1) measures the announcement rule (target: lower end of the 95 % interval of the precision at least 90 %). Adopting c1 or c3 as the headline outcome follows the rule of section 13.
 
 ## 13. Decided on / by
 
-_pending — to be filled in after the team decision (date, names, chosen option, deviations from this proposal)._
+_Filled on 2026-10-19 (date, chosen option, deviations from this proposal). Still pending: the scope of the outcome, which is decided only after the audit, and the named readers._
+
+- **2026-10-19, type-A rule gap:** the type-A rule stays frozen (`C7-v1`); the 25 "discordan" addenda stay unplanned (c1) and are all read in the manual audit (sections 5.1 and 8).
+- **2026-10-19, type B:** type B stays a positive in `has_addendum` and c1; it is labelled B in the audit; a validated type-B rule is used only for an exclusion sensitivity analysis (section 12, Q2).
+- **2026-10-19, reference outcome:** `has_addendum` stays the reference outcome (change log of 2026-10-11, entries C7-1 to C7-9; the change log wins over the body of this record); c1 and c3 are exploratory and always reported alongside. The scope can change only if all four hold: (1) the audit meets the targets of section 8.1; (2) the team records the change in the decision log (`docs/decision_records/decision_log.md`); (3) it happens before any evaluation on the test set; (4) the results for `has_addendum` stay in every table. Deviation from this proposal: c1 is not the primary outcome (section 12, Q1) and c3 is not adopted (Q6).
+- **2026-10-19, audit design:** audit in two stages with the sample, targets and protocol of section 8.1. Deviations from section 8: sizes (150 / 100 / 200 instead of 50 / 50 / 50), the precision target as a lower bound, the overall recall as an estimate with its interval, the biopsy recall reported and not a pass criterion, the periods reported separately instead of required in both, a second reader on 60 items instead of 30, and the 25 "discordan" addenda read as a census stratum.
+- **2026-10-19, acceptance of BCR-3:** the implementation of BCR-3 is accepted (the two columns are implemented as specified and verified), not the claim that type A is planned or irrelevant for quality; open condition: the independent re-run of section 12, Q5.
+- **2026-10-19, data handling:** the use of the addendum text, the local audit files, the pooling of small cells and the training-only scope are fixed in the specification (sections 1 and 11); ground rule 2 is amended in the handover (section 1).

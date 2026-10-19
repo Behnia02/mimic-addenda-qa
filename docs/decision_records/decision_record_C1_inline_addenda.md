@@ -160,9 +160,9 @@ All splits (train, validation, test) — always, in one step over the whole data
 
 ## 11. Decided on / by
 
-**Open question 1 (main text rule): R1 is the main rule, R2 is the sensitivity analysis.** Rules version in use: C1-v2.3. This section was filled on 2026-10-19 from the M2 / M3 decision summary of 2026-10-17 (Ben). It records the result documented there and adds no decision of its own.
+**Open question 1 (main text rule): R1 is the main rule, R2 is the sensitivity analysis.** Rules version in use: C1-v2.3. This section was filled on 2026-10-19 from the decision summary of 2026-10-17 (Ben). It records the result documented there and adds no decision of its own.
 
-**Decided on / by.** The decision rule was fixed before the labelling, at the team meeting of 2026-10-15. The result and the decision are recorded by Ben in the decision summary of 2026-10-17: "M2 decided (R1 main rule, R2 sensitivity analysis) — final after the second reviewer's agreement (Afonso)." The status of this record as a whole stays PROPOSED: open questions 2 to 4 of section 10 are not answered here.
+**Decided on / by.** The decision rule was fixed before the labelling, at the team meeting of 2026-10-15. The result and the decision are recorded by Ben in the decision summary of 2026-10-17: R1 is the main rule and R2 the sensitivity analysis, final after the second reviewer's agreement (Afonso). The status of this record as a whole stays PROPOSED: open questions 2 to 4 of section 10 are not answered here.
 
 | item | what is documented |
 |---|---|

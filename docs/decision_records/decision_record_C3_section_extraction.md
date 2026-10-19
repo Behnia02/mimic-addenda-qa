@@ -69,7 +69,7 @@ Section-based inputs (IMPRESSION only, FINDINGS + IMPRESSION) and structure feat
 
 ## 8. Decided on / by
 
-Confirmed on 2026-10-19 and recorded by Catarina Palma (data cleaning team). Sections 10.2 to 10.4 were written while this section was pending; their statements that nothing is decided describe that state.
+Confirmed on 2026-10-19. Sections 10.2 to 10.4 were written while this section was pending; their statements that nothing is decided describe that state.
 
 **Decision.** The proposal of section 4 is kept as it is implemented in C3-v1 (section 9). The parser is not changed.
 
