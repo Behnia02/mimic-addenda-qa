@@ -16,7 +16,12 @@ from pathlib import Path
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 # "file.json:json.path" -> reason why this integer is not a count of patients, reports or addenda
-ALLOWED: dict[str, str] = {}
+ALLOWED: dict[str, str] = {
+    "c3_validation.json:design.n_per_targeted_stratum_requested": (
+        "reports requested per targeted stratum, fixed by the design before the draw (decision record C3, "
+        "section 10); a design parameter, not a result cell"
+    ),
+}
 
 
 def small_integers(node, path=""):

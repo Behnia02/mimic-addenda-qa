@@ -124,3 +124,22 @@ The page shows the report text with marks and, below it, what the parser extract
 | 2026-10-19 01:37 | Observation, not a change of the guide: the header pattern accepts labels of 2 to 41 characters, so longer labels are not seen (headers no, note long label). |
 
 **Limits of the reading.** One reader, without clinical training; the questions are mostly structural (where a section starts and ends). Where the clinical meaning of a block mattered, the note says assumed or synonym label.
+
+### 10.2 Result of the analysis
+
+The analysis was run once on 2026-10-19 (`python tools/c3_validation_sample.py analyse --reader1 <csv>`, tool version 0.1.1, draw `b0f36641fe`), after the acceptance rule (section 10, pushed on 2026-10-18) and the reading guide (10.1) were written. The CSV that was analysed has the SHA-256 `2f58bac82ab1fe0d3c99db303533d18429071b04ec13069e889ecf807ea9d34a`; the file stays on the reader's computer. An earlier download of the CSV was incomplete (an answer was missing); the tool refused it, and nothing was computed or written from it. The missing answers were filled in before the CSV above was downloaded; no result had been seen at that point.
+
+**Acceptance rule (random sample, 150 reports, reader 1).** Both statements are true: for the headers question and for the impression question the lower end of the 95 % Wilson interval of the share rated yes is at least 0.90. By the rule fixed in section 10, C3-v1 is kept for F2, F3 and the section-based model input as described in section 4. The exact counts are in the local file written by the tool (a cell between 1 and 9 is not published, as elsewhere in the project); the thesis text reports them from there.
+
+**Not part of the rule** (`results/c3_validation.json`).
+
+- Findings, random sample: 98 yes, 22 no, 30 not applicable; 81.7 % of the 120 rated reports (95 % interval 73.8 to 87.6 %). In 22 of the 120 reports that have a findings section, the extracted findings text is cut short, mixed with other sections, or empty. This does not enter the rule. It matters where the findings text is used: as the fallback model input when the impression is missing (6.50 % of train reports in the first full run) and in any analysis of the findings text. The causes are read from the reader's notes before any change is proposed.
+- Comparison category, random sample: counts hidden (a cell between 1 and 9). In the 25 targeted reports: 25 yes.
+- The five targeted strata (5 reports each) show failure modes and estimate nothing about all reports; their counts are hidden except for the comparison question.
+
+**What the result does not show.**
+
+- It is the reading of one reader without clinical training, on structural questions. The final guide (10.1) counts a labelled section as that section and an exam title as no section; under a stricter reading some ratings would change. This was not run; if it is, it is reported as an additional analysis and not as the rule.
+- The sample comes from the cleaned text of rule R1 (train split, addendum-only reports excluded). Rule R2 was not read separately.
+- It concerns what the parser extracts. It does not say that the sections carry any signal for the outcome; that is tested in the modelling phase.
+- The result is an input to the decision in section 8, not the decision; section 8 stays pending. The text-feature files stay `provisional` until the cleaning rule is final (decision record C1, section 11) and C3 is accepted (data-quality log H5).
