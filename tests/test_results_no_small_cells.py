@@ -1,4 +1,4 @@
-"""Committed result files must not show a count between 1 and 9 (outline M1: cells < 10 are hidden).
+"""Committed result files must not show a count between 1 and 9 (small-cell rule: cells < 10 are hidden).
 
 A hidden cell is written as the string "<10". A plain integer between 1 and 9 in a results JSON is
 either a small count that slipped through (fix the script that wrote it) or a value that is not a

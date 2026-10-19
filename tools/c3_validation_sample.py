@@ -35,7 +35,7 @@ the lower end of the 95 % Wilson interval of the random sample is at least 0.90 
 impression_ok (reader 1; not-applicable answers are left out of the denominator). It is reported as
 true / false and is an input to the decision record C3 (section 8), not the decision.
 
-Results rules (outline M1): a count between 1 and 9 is never shown and never derivable. The yes, no and
+Results rules (small-cell rule): a count between 1 and 9 is never shown and never derivable. The yes, no and
 not-applicable counts of a question are shown together or not at all: when one of them is between 1 and 9
 all counts and the percentage are hidden and only the true / false statement about the acceptance rule is
 given. The exact numbers go to a local file in the processed

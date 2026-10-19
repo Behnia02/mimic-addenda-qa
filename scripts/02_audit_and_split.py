@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the canonical dataset and create patient-level data partitions.
 
-M10 (2026-10-18, BCR-6): the period bins of `approx_exam_period_share_by_split` now come from
+2026-10-18, BCR-6: the period bins of `approx_exam_period_share_by_split` now come from
 `addenda.periods` (the EDA notebooks use the same definition). The bins and the output are
 identical to v1.1.7, so the version number is unchanged (checked by comparing split_summary.json).
 
@@ -267,7 +267,7 @@ def reference_checks(build: dict) -> dict[str, bool]:
     checks["reference_all_valid_pairs_share_note_seq"] = (
         links["valid_pairs_with_same_note_seq"] == links["valid_pairs"]
     )
-    # BCR-10 (outline M1): no small cell, shown or derivable, in the link statistics.
+    # BCR-10 (small-cell rule): no small cell, shown or derivable, in the link statistics.
     published = links["excluded_reason_counts"]
     shown = [int(v) for v in published.values() if not str(v).startswith("<")]
     hidden = len(shown) < len(published)
@@ -470,7 +470,7 @@ def main() -> int:
         else None
     )
 
-    frame["exam_period"] = exam_period(frame["approx_exam_year"])   # one definition: addenda.periods (M10)
+    frame["exam_period"] = exam_period(frame["approx_exam_year"])   # one definition: addenda.periods
 
     summary = {
         "note": "Aggregate counts only; no report text or identifiers.",

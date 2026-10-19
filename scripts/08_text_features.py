@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compute the text-derived features F1 to F5 for every report (outline M9, decisions C3 and C1).
+"""Compute the text-derived features F1 to F5 for every report (decisions C3 and C1).
 
 Stage: after ``03_clean_text.py`` (cleaned text) and ``02_audit_and_split.py`` (split). The features are
 computed from the cleaned text of ONE rule (R1 main, R2 for the sensitivity analysis) and carry that rule
 as provenance. They are PROVISIONAL until the team accepts the final cleaning rule and decision C3
-(outline 9.2, 9.3).
+(see the decision log).
 
 Inputs (local / restricted, all under <processed>/)
     text_clean.parquet         cleaned text of rule R1  (text_clean_R2.parquet for R2)
@@ -25,7 +25,7 @@ Rules
 - Fixed rules only (``addenda.sections``, ``addenda.text_features``). The only learned object is the F1
   lookup, fitted on the train reports (addendum-only reports excluded) and applied unchanged to all splits.
 - Summaries use the training split only (handover ground rule 2); validation and test are never counted.
-- No text, note_id or subject_id is written to a result file. Small cells (outline M1: no cell of 1 to 9,
+- No text, note_id or subject_id is written to a result file. Small cells (small-cell rule: no cell of 1 to 9,
   shown or derivable) are handled in three ways: a yes / no feature hides its count and share if the yes- or
   the no-side is below 10; every group of numbers that add up to the number of reports is published ONCE, as
   a partition, and cells below 10 are pooled with the two smallest other cells; sums and shares of those
@@ -84,7 +84,7 @@ DATASET_COLUMNS = ["note_id", "subject_id", "main_exam_name", "modality_group", 
 #  - announcement-based references: the EDA classified mentions in the original text with the priority
 #    header > reference > announcement, decision C7 5.1 uses the cleaned text without priority; reports with
 #    an attending-review block or a removed reference can differ, so 0.04 % (about 640 reports);
-#  - R1 versus R2: outline 9.4, 0.02 % of the reports in scope.
+#  - R1 versus R2: 0.02 % of the reports in scope (decision log).
 EXACT_TOLERANCE_FRACTION = 0.00005
 SHARE_TOLERANCE_POINTS = 0.06
 ANNOUNCEMENT_TOLERANCE_FRACTION = 0.0004
@@ -313,7 +313,7 @@ def partition(cells: dict) -> dict:
     """One breakdown of all reports in scope into exclusive cells, published once.
 
     The total of the cells is public, so a cell between 1 and 9 is pooled with the two smallest other cells
-    (outline M1). Anything that is a sum or a share of these cells ("marginals") may only be published when
+    (small-cell rule). Anything that is a sum or a share of these cells ("marginals") may only be published when
     nothing is pooled, otherwise it would let the pooled cells be calculated. ``marginals_shown`` says which.
     """
     published, pooled = pool_small_cells(cells)
@@ -678,7 +678,7 @@ def run(
     n_train = int(is_train.sum())
     if is_small(n_train - n_scope):
         raise CheckFailed("The number of addendum-only reports in the train split is between 1 and 9: the train "
-                          "size and the size of the scope together would reveal it. Review the rule (outline M1) "
+                          "size and the size of the scope together would reveal it. Review the small-cell rule "
                           "before publishing.")
 
     summary: dict = {
@@ -747,7 +747,7 @@ def run(
 
 
 def compare_rules(processed: Path, results_dir: Path, overwrite: bool = False, log=print) -> dict:
-    """Rows of the train scope whose feature values differ between the R1 and the R2 text (outline 9.4)."""
+    """Rows of the train scope whose feature values differ between the R1 and the R2 text."""
     first, second = (processed / f"text_features_{r}.parquet" for r in ("R1", "R2"))
     for path in (first, second):
         if not path.is_file():
@@ -792,7 +792,7 @@ def compare_rules(processed: Path, results_dir: Path, overwrite: bool = False, l
         "n_reports_in_scope": n_scope,
         "addendum_only_flags_identical_in_R1_and_R2": same_flags,
         "tolerance_reports": tolerance,
-        "tolerance_note": "outline 9.4: about 0.02 % of the train reports; a feature above it needs an explanation",
+        "tolerance_note": "tolerance fixed in advance: about 0.02 % of the train reports; a feature above it needs an explanation",
         "relative_length_material_change_log_units": RELATIVE_LENGTH_MATERIAL_CHANGE,
         "rows_that_differ_between_R1_and_R2": {
             name: (0 if count == 0 else difference_shown(count)) for name, count in changed.items()

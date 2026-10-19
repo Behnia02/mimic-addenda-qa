@@ -1,4 +1,4 @@
-"""Synthetic tests for the small-cell helpers (outline M1). No MIMIC data is used."""
+"""Synthetic tests for the small-cell helpers. No MIMIC data is used."""
 
 import ast
 import math

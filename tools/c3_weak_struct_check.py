@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local check: why is weak_struct 11 reports lower than the EDA value? (M9, first full run).
+"""Local check: why is weak_struct 11 reports lower than the EDA value? (first full run of the text features).
 
 The first full run of ``scripts/08_text_features.py`` gave 65,444 weakly structured reports in the training
 scope, the EDA (6.4c) 65,455. The difference is inside the tolerance; this tool was written to find its cause.

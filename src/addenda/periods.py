@@ -1,6 +1,6 @@
 """Coarse exam periods from ``approx_exam_year`` — the one definition used by the whole project.
 
-Why this module exists (outline M10, BCR-6)
+Why this module exists (BCR-6)
 -------------------------------------------
 MIMIC shifts the dates of every patient and only reveals the 3-year window of the patient's anchor
 year (``anchor_year_group``: "2008 - 2010", "2011 - 2013", "2014 - 2016", "2017 - 2019"). The build

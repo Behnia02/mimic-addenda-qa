@@ -16,7 +16,7 @@ Fallback (fixed, written down here)
 3. else the overall median.
 
 Because only strata with at least 50 reports are stored, every stored median is an aggregate of at least 50
-reports and the lookup can be shown without revealing single reports (outline M1).
+reports and the lookup can be shown without revealing single reports (small-cell rule).
 
 Fit and apply
 -------------

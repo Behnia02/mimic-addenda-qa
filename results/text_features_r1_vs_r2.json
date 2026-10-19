@@ -30,6 +30,6 @@
   "scope": "train split, addendum-only reports excluded; validation and test are not counted",
   "script_version": "0.1.0",
   "text_features_version": "F2-F5-v1",
-  "tolerance_note": "outline 9.4: about 0.02 % of the train reports; a feature above it needs an explanation",
+  "tolerance_note": "tolerance fixed in advance: about 0.02 % of the train reports; a feature above it needs an explanation",
   "tolerance_reports": 321
 }

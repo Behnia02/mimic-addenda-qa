@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the canonical local dataset for the MIMIC-IV radiology addenda thesis.
 
-Version 1.1.7-B-reviewed — BCR-10 (outline M1 / M8): no small cell, shown or derivable, in the link
+Version 1.1.7-B-reviewed — BCR-10 (small-cell rule): no small cell, shown or derivable, in the link
 statistics of the build summary. The reasons why candidate links are excluded are pooled
 (`pool_small_cells`). `orphan_addenda` and `requested_link_note_ids_found` stay out of the summary,
 and `addenda_without_valid_parent` (all addenda minus valid pairs) replaces the orphan count.

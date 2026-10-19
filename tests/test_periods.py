@@ -1,4 +1,4 @@
-"""Synthetic tests for the coarse exam periods (outline M10, BCR-6). No MIMIC data is used.
+"""Synthetic tests for the coarse exam periods (BCR-6). No MIMIC data is used.
 
 The tests lock three things: the bins themselves, their alignment with the anchor windows (so the
 midpoint rule of the build and the bins cannot drift apart), and that the audit script and the EDA

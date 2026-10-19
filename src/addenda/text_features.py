@@ -14,10 +14,10 @@ F1 (relative length) needs a train-only lookup and lives in ``addenda.relative_l
 Status of the features
 ----------------------
 They are computed from ``text_clean`` (rule C1-v2.3, R1 main, R2 for the sensitivity analysis) and are
-PROVISIONAL until the team accepts the final cleaning rule and decision C3 (outline 9.3). Every output
-carries ``text_rule``, ``rules_version`` and the ``provisional`` flag (outline 9.2).
+PROVISIONAL until the team accepts the final cleaning rule and decision C3. Every output
+carries ``text_rule``, ``rules_version`` and the ``provisional`` flag.
 
-Roles of the F5 flags (outline 9.5)
+Roles of the F5 flags
 -----------------------------------
 They are descriptive and sensitivity variables. They may be predictors only under the reference
 outcome ``has_addendum`` and with an ablation; under the exploratory outcome c3 they partly define the

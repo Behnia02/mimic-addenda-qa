@@ -1,4 +1,4 @@
-"""Helpers for aggregate results that may be shared: no cell below 10, shown or derivable (outline M1).
+"""Helpers for aggregate results that may be shared: no cell below 10, shown or derivable.
 
 Why this module exists
 ----------------------
