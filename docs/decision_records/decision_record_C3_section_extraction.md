@@ -1,6 +1,6 @@
 # Decision C3: Section extraction and header normalisation
 
-**Status:** PROPOSED by the EDA team — for team approval
+**Status:** ACCEPTED on 2026-10-19 — proposed by the EDA team, kept as implemented in C3-v1 (section 8)
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapters 6.4–6.6, 9.2)
 **Related:** data-quality log B2, B3, G18, G23 · decision record C1 (applied first) · feature task F2 / F3 in `data_preparation_handover.md`
 **Data basis:** training split only, provisional cleaned text (C1), 14 addendum-only reports excluded (1,604,666 reports). Validation and test were not inspected.
@@ -64,14 +64,23 @@ Section-based inputs (IMPRESSION only, FINDINGS + IMPRESSION) and structure feat
 
 ## 7. Open questions for the team
 
-- [ ] 1. Approve option (b) and the variant list?
-- [ ] 2. Use section-based input for the advanced text model, or full text only?
+- [x] 1. Approve option (b) and the variant list? **Yes (2026-10-19):** as implemented in C3-v1 (section 9).
+- [x] 2. Use section-based input for the advanced text model, or full text only? **Section-based input** (IMPRESSION, then FINDINGS, then the full text, as in section 9); the comparison with the full text stays as the sensitivity analysis of section 6.
 
 ## 8. Decided on / by
 
-_pending._
+Confirmed on 2026-10-19 and recorded by Catarina Palma (data cleaning team). Sections 10.2 to 10.4 were written while this section was pending; their statements that nothing is decided describe that state.
 
-## 9. Implementation (added 2026-10-18, data cleaning team; the decision in section 8 is still pending)
+**Decision.** The proposal of section 4 is kept as it is implemented in C3-v1 (section 9). The parser is not changed.
+
+1. Option (b) and the variant list are accepted as implemented in `src/addenda/sections.py` (`SECTIONS_VERSION = "C3-v1"`). There is no new version of the rule.
+2. The limits found in the manual validation are described in the thesis with the numbers of sections 10.2 to 10.4: (a) the headers statement is true under the final reading guide and false under the stricter reading of an exam title that introduces the findings (10.2, 10.3); (b) by the indicators, the extraction of the findings is incomplete in about 12 % of the train reports (8.5 % a findings header without text, 3.5 % cut at a sub-heading), and the model input would change for at most 0.17 % of the reports if the parser were changed (10.4); (c) the validation is the reading of one reader without clinical training, on structural questions, and the analyses of 10.3 and 10.4 were run after the result was known and are descriptive.
+3. The comparison of the section-based input with the full text (section 6) stays as the sensitivity analysis.
+4. Not adopted: (a) a change of the parser so that a sub-heading does not end the findings; it would be a new version of the rule, checked on a new random sample drawn after the change (section 10); (b) the full text instead of the findings as the fallback input. A new random sample to repeat the check of the headers statement is not part of this decision; it can be added later if there is time (it needs a small change of the sample tool, 10.3).
+
+The text-feature files stay `provisional`: the final cleaning rule (decision record C1, section 11) is not final yet (data-quality log H5). This decision does not change that flag.
+
+## 9. Implementation (added 2026-10-18, data cleaning team; the decision in section 8 was taken on 2026-10-19)
 
 Code: `src/addenda/sections.py`, `SECTIONS_VERSION = "C3-v1"`; features F1 to F5 are computed by `scripts/08_text_features.py` (see `data_preparation_handover.md` section 2b). The module follows section 4 and fixes the points that the text leaves open:
 
@@ -142,7 +151,7 @@ The analysis was run once on 2026-10-19 (`python tools/c3_validation_sample.py a
 - It is the reading of one reader without clinical training, on structural questions. The final guide (10.1) counts a labelled section as that section and an exam title as no section; under a stricter reading some ratings would change. This was not run; if it is, it is reported as an additional analysis and not as the rule.
 - The sample comes from the cleaned text of rule R1 (train split, addendum-only reports excluded). Rule R2 was not read separately.
 - It concerns what the parser extracts. It does not say that the sections carry any signal for the outcome; that is tested in the modelling phase.
-- The result is an input to the decision in section 8, not the decision; section 8 stays pending. The text-feature files stay `provisional` until the cleaning rule is final (decision record C1, section 11) and C3 is accepted (data-quality log H5).
+- The result is an input to the decision in section 8, not the decision; section 8 was still pending when this section was written. The text-feature files stay `provisional` until the cleaning rule is final (decision record C1, section 11) and C3 is accepted (data-quality log H5).
 
 ### 10.3 Additional analysis of the reader's notes (exploratory)
 

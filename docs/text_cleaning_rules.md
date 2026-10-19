@@ -1,6 +1,6 @@
 # Text cleaning rules (decision C1)
 
-Status: ready for review. R1 is the main rule and R2 the sensitivity analysis (M2, decided on a rule fixed before the review; final once the second reviewer's agreement is known). Rules version: C1-v2.3. The decision records C1, C2, C3 and C7 are still PROPOSED. C2 and C3 are not covered here and are treated as final only when formally approved.
+Status: ready for review. R1 is the main rule and R2 the sensitivity analysis (M2, decided on a rule fixed before the review; final once the second reviewer's agreement is known). Rules version: C1-v2.3. The decision records C1, C2 and C7 are still PROPOSED; C3 was accepted on 2026-10-19 (decision record C3, section 8). C2 and C3 are not covered here; C2 is treated as final only when formally approved.
 All examples are invented. No real MIMIC text appears in this document, only aggregate numbers.
 In the examples, `<KEYWORD>` stands for the word that marks an addendum.
 

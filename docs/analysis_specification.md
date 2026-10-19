@@ -1,6 +1,6 @@
 # Analysis Specification — MIMIC-IV Radiology Addenda
 
-**Status:** DRAFT **v0.3 (proposed)** — updated after the EDA; sections marked **[proposed]** depend on team decisions C1, C3, C7 (see change log).
+**Status:** DRAFT **v0.3 (proposed)** — updated after the EDA; sections marked **[proposed]** depend on team decisions C1 and C7 (C3 was accepted on 2026-10-19; see change log).
 **Purpose:** one page of frozen decisions that `01_build_dataset.py`, `02_audit_and_split.py`, data preparation and the models all follow.
 Every decision references the Data Understanding (DU, `00_data_understanding.ipynb`) or EDA (`03_eda.ipynb`) finding it is based on.
 Changes after approval are dated and explained at the bottom.
@@ -46,12 +46,12 @@ billing modifiers, sedation lines, `cpt_code`, `dod`, `dischtime`, `discharge_lo
 
 **Fairness only, not features:** `gender`, `race` (grouped), `insurance`, `language` (with "?" → unknown, G7), `marital_status`. (DU 5.2, 6.2)
 
-## 4. Text cleaning and sections [proposed — decision records C1, C3]
+## 4. Text cleaning and sections [C1 proposed; C3 accepted on 2026-10-19]
 
 Chosen on the training split only and applied identically to all splits in one step (handover protocol `data_preparation_handover.md`).
 
 - **C1 rule R1 (main), R2 (sensitivity analysis):** normalise Unicode whitespace; truncate at the first plain addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 keeps the attending-review blocks; R2 also truncates at attending-review headers. Main rule recorded in the decision summary of 2026-10-17, final once the second reviewer's agreement is known (decision record C1, section 11).
-- **C3:** upper-case label + colon at line start, fixed variant list; IMPRESSION with fallback FINDINGS / full text; core-section count. Implemented in `src/addenda/sections.py` (`C3-v1`, record section 9); the features are provisional until the decision is taken.
+- **C3:** upper-case label + colon at line start, fixed variant list; IMPRESSION with fallback FINDINGS / full text; core-section count. Implemented in `src/addenda/sections.py` (`C3-v1`, record section 9). Accepted on 2026-10-19 as implemented, parser unchanged (decision record C3, section 8); the features stay provisional until the cleaning rule is final (C1).
 
 ## 5. Exam processing
 
@@ -103,7 +103,7 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 - [x] Weekday dropped (not preserved by date shifting); hour of day kept as time block.
 - [ ] C7: primary outcome c1 or c3; type B; manual audit.
 - [ ] C1: main rule R1 with R2 as sensitivity analysis (recorded in the decision summary of 2026-10-17, final once the second reviewer's agreement is known; decision record C1, section 11); exclusion of addendum-only reports.
-- [ ] C3: header rule and section-based input.
+- [x] C3: header rule and section-based input (accepted on 2026-10-19, decision record C3, section 8).
 - [ ] C2: keep + flag short reports.
 - [ ] Split proportions 70/15/15 OK?
 - [ ] Add MIMIC-IV-ED to separate outpatients from ED patients without admission? (default: no) (DU 6.4)
@@ -134,3 +134,4 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 | 2026-10-19 | **Findings-cut count tool, version 0.2.0** (`tools/c3_findings_cut_count.py` and its tests, replacing version 0.1.0). The first count with version 0.1.0 on the train reports showed a blind spot: a findings header with no text (typically directly followed by a sub-heading, which ends the section) was counted among the reports without a findings header. Version 0.2.0 puts these reports in a group of their own and describes it (what follows the findings header, the labels of the headers that follow, the model input of these reports), shows the three group sizes as one breakdown, and tightens the small-cell rule for the crossing with the reader (when the hidden cells of a column add up to less than 10, the smallest other non-zero cell is hidden too). Same scope and same purpose: the parser is not changed, no outcome and no addendum text is used, and a cut or an empty section is an indicator and not an error rate. Output: aggregates only, counts of 1 to 9 hidden; exact numbers, all labels and review ids stay in a local file | decision record C3 section 10.3; tools/c3_findings_cut_count.py |
 | 2026-10-19 | **Manual validation of the section extraction (C3): count of the findings cut in all train reports (descriptive, after the result was known).** Of 1,604,666 train reports, 136,058 (8.5 %) have a findings header without text (99.9 % followed by a sub-heading) and 55,788 (3.5 %) have findings cut inside; the findings are the model input in 104,293 reports (6.5 %) and 1.4 % of those are cut. The model input would change for at most 2,725 reports (0.17 %) if the parser kept the findings across a sub-heading; the structure features count header presence and are not affected. All reports of the random sample with a findings header and no text are rated no by the reader. The acceptance rule and its result (10.2) are unchanged; the options for the team (10.3) stand, none decided | decision record C3 section 10.4; tools/c3_findings_cut_count.py |
 | 2026-10-19 | **Data-quality log and handover: answers to open checks that the repository already held.** H4 closed: announced markers +50 and any marker +45 against the EDA, tolerance 642 reports, inside it (cause not tested directly). G22: the prevalence of the cohort is 1.11 % with or without the 14 addendum-only reports. F1: definition compared with EDA 9.1 (same reference and cut points; the pipeline uses the modality median for strata under 50 reports, 0.7 % of the reports; the EDA printed no shares). H3: pointer to the count of the cut and empty findings (C3 record 10.4). No code, test or result changes | data_quality_log.md H3, H4, G22; data_preparation_handover.md F1 |
+| 2026-10-19 | **Decision C3 (section extraction) recorded: accepted as implemented in C3-v1.** The proposal of the decision record is kept and the parser is not changed. The limits found in the manual validation (headers statement under the two readings of an exam title, findings incomplete in about 12 % of the train reports by the indicators, model input affected in at most 0.17 %) are described with the numbers of record sections 10.2 to 10.4. The comparison of section-based input with the full text stays as the sensitivity analysis. The text-derived features stay `provisional` until the cleaning rule (C1) is final. No code, test or result changes | decision record C3 sections 7 and 8; confirmed on 2026-10-19 |
