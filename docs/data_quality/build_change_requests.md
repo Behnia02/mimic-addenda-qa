@@ -86,7 +86,7 @@
 
 ## Closing check for BCR-1 / BCR-2 (run locally after the v1.1.5 rebuild)
 
-Run `01_build_dataset.py` then `02_audit_and_split.py`, then `python tools/verify_bcr1_bcr2.py`; compare with `results/build_summary.json` and `results/split_summary.json`:
+Run `01_build_dataset.py` then `02_audit_and_split.py`, then the check tool of that time (`tools/verify_bcr1_bcr2.py`, valid only for build v1.1.5, 52 columns; removed on 2026-10-19 and in the git history; `tools/verify_bcr3.py` is the check for the current build); compare with `results/build_summary.json` and `results/split_summary.json`:
 
 | check | expected |
 |---|---|

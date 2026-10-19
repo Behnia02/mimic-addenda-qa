@@ -1,7 +1,7 @@
 # EDA → Data Preparation: handover protocol
 
 **Purpose:** how findings from the EDA are handed to the data cleaning / quality team, so that every cleaning step is decided correctly (without leakage) and implemented identically for everyone.
-**Related documents:** `docs/analysis_specification.md` (frozen decisions), `docs/data_understanding_findings.md` (quality log, leakage list), `docs/modality_mapping_rules.md`.
+**Related documents:** `docs/analysis_specification.md` (frozen decisions), `docs/data_quality/data_quality_log.md` (quality log, leakage list), `docs/modality_mapping_rules.md`.
 
 ---
 

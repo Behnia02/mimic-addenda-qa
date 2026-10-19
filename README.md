@@ -78,7 +78,7 @@ requires a history rewrite (`git filter-repo`) and every clone must be re-cloned
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py)
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py), audit frame and sample draw (audit_frame.py)
 ├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 08_text_features.py, 09_time_features.py, ...
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/
@@ -86,9 +86,9 @@ mimic-addenda-qa/
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py), manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py)
+├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py), manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py), manual audit of the type-A rule (audit_frame_counts.py, audit_draw_sample.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
-└── docs/                    # specification, decision records, data-quality log, change requests
+└── docs/                    # start with docs/README.md: which document says what and which one wins
 ```
 
 Loading paths in code:

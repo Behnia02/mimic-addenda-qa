@@ -1,0 +1,41 @@
+# Documents: what says what, and which one wins
+
+All documents contain aggregates only: no report text, no identifiers.
+
+## Which one wins
+
+1. `00_eda_change_log_post_handover.md` is binding until the documents it affects are revised. Where it disagrees with another document, it wins.
+2. `analysis_specification.md` holds the frozen analysis decisions. Its change log (last section) dates every change to it.
+3. `decision_records/decision_log.md` is the one list of the decisions taken, with status and the document in which each takes effect. The decision records hold the reasoning.
+4. Everything else describes how something is done or what was found.
+
+## The documents
+
+| Document | What it is |
+|---|---|
+| `00_eda_change_log_post_handover.md` | Changes of interpretation and status after the EDA hand-over (2026-10-01 to 2026-10-11). Binding. |
+| `analysis_specification.md` | Frozen analysis decisions: data, outcomes, features, split, evaluation, sensitivity analyses, open items, change log. |
+| `data_preparation_handover.md` | Ground rules for every cleaning step (decide on train, apply to all) and the feature tasks F1 to F7. |
+| `data_dictionary.md` | Every column of the dataset and of the feature files: type, role, meaning. Checked by `tests/test_column_roles.py`. |
+| `decision_records/decision_log.md` | All decisions taken, with status. Open points at the end. |
+| `decision_records/decision_record_C1_inline_addenda.md` | Cleaning of addendum content inside the original report (R1 main rule, R2 sensitivity). |
+| `decision_records/decision_record_C2_short_reports.md` | Short reports: keep and flag. |
+| `decision_records/decision_record_C3_section_extraction.md` | Section extraction and its manual validation. |
+| `decision_records/decision_record_C7_outcome_definition.md` | Outcome definition, the type-A rule, and the design of the manual audit (section 8.1). |
+| `text_cleaning_rules.md` | The cleaning rules as implemented, with invented examples. |
+| `modality_mapping_rules.md` | How exam names are mapped to modality groups. |
+| `data_quality/data_quality_log.md` | Findings on data quality, section by section. |
+| `data_quality/data_quality_outline.md` | One-page overview of the findings and what to do about each (state at the end of the EDA). |
+| `data_quality/build_change_requests.md` | Changes to the build script (BCR-1 to BCR-10) and their closing checks. |
+| `eda/eda_findings.md` | The EDA, chapter by chapter. |
+| `eda/00_README_how_to_review.md` | Reading order for the EDA documents. |
+
+## Names that appear in older documents
+
+- The change log and the first versions of the records use hyphens (`analysis-specification.md`, `eda-change-log-post-handover.md`, `decision-record-C7-outcome-definition.md`, ...). They are the files with underscores listed above. `eda-sync-2026-10-10.md` was absorbed into the change log.
+- `03_eda.ipynb` is the EDA notebook. The reviewed version is `notebooks/exploration/03_eda_Combination.ipynb` (change log, header).
+- `data_understanding_findings.md` is `data_quality/data_quality_log.md`.
+
+## The manual audit of the type-A rule
+
+Design and targets: decision record C7, section 8.1. Tools: `tools/audit_frame_counts.py` (frame count and checks), then `tools/audit_draw_sample.py` (draw and seal). The reading guideline, the reading sheets and the labels stay in the local audit folder and are never committed; only `results/audit_seal.json` (hashes, seed, sizes) is.

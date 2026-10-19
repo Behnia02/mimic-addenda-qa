@@ -1,10 +1,10 @@
 # Decision C7: Outcome definition — planned vs unplanned addenda
 
-> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entries C7-1 … C7-9 (`has_addendum` is the reference outcome; c1 / c3 exploratory). Where they disagree, the change log wins.
+> **Current state (2026-10-19).** `has_addendum` is the reference outcome; c1 and c3 are exploratory and are always reported alongside (change log `00_eda_change_log_post_handover.md`, entries C7-1 to C7-9; where it disagrees with the body of this record, the change log wins). The type-A rule is frozen (`C7-v1`, section 5.1). The audit that validates it is designed in section 8.1 (stage 1 now, stage 2 after rule v2). The scope of the outcome can change only by the rule of section 13. Sections 4 and 5 are the proposal of 2026-10-01 and are kept as the reasoning behind c1 and c3. All decisions are listed in `decision_log.md`.
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
-**Status:** PROPOSED — decided in part (update of 2026-10-19). Decided: the reference outcome `has_addendum` and the rule for changing the scope (section 13), the type-A regex gap (section 5.1), type B (section 12, Q2) and the audit design (section 8.1). Open: the scope itself, which is decided only after the audit (section 12, Q1 and Q6), and the named readers. Where the body below still calls c1 "primary", the change log wins.
+**Status:** PROPOSED, decided in part. Decided: the reference outcome and the rule for changing the scope (section 13), the type-A regex gap (section 5.1), type B (section 12, Q2) and the audit design (section 8.1). Open: the scope itself, which is decided only after the audit (section 12, Q1 and Q6), and the named readers.
 **Prepared:** 2026-10-01 / 02, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapters 2.2–2.4, 3.2–3.3, 5.3b–5.4, 6.5–6.6, 7.3–7.3d)
 **Related:** data-quality log G14, G15, G20, G24, G25 (and G13) · decision record C1 (inline addenda) · analysis specification §2 (outcome), §8 (evaluation), §9 (sensitivity analyses) · handover protocol `data_preparation_handover.md`
 **Data basis:** training split only (1,604,680 reports, 165,872 patients, 17,887 positives). Validation and test were not inspected.

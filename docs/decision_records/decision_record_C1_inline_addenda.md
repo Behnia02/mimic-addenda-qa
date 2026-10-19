@@ -2,7 +2,7 @@
 
 > **Update (2026-10-19): main text rule answered. R1 is the main rule and R2 the sensitivity analysis** (section 11; final once the second reviewer's agreement is known). For the question which rule is the main one, this update replaces the notice below and the wording "R2 is now the primary rule" in the status line, section 2.6, section 3 (option e), section 4 and open question 1 of section 10. Those parts, and the expected values of sections 6 and 7, stay unchanged as the earlier proposal and as the record of the reasoning.
 
-> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entries C1-1 … C1-11 (R1 provisional, R2 to test). Where they disagree, the change log wins.
+> ⚠ **Partly superseded (2026-10-11)** — see `00_eda_change_log_post_handover.md`, entries C1-1 … C1-11 (R1 provisional, R2 to test). Where they disagree, the change log wins.
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 

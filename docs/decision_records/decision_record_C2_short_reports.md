@@ -1,6 +1,6 @@
 # Decision C2: Very short reports
 
-> ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entry C2-1 (wording only; decision unchanged). Where they disagree, the change log wins.
+> ⚠ **Partly superseded (2026-10-11)** — see `00_eda_change_log_post_handover.md`, entry C2-1 (wording only; decision unchanged). Where they disagree, the change log wins.
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
