@@ -18,7 +18,7 @@
 | BCR-6 | `approx_exam_year` at window midpoint | systematically ≈ 1 year too early | low — implemented and verified in v1.1.6 (2026-10-14); period bins unified in `addenda.periods` (2026-10-18) | — |
 | BCR-7 | billing modifier without leading "-" | 17 reports misclassified | optional | — |
 | BCR-8 | recover exam names via `exam_code` | ≈ 5.7 % of de-identified names recoverable | optional | — |
-| BCR-9 | document redundant columns | perfect collinearity in linear models | documentation | — |
+| BCR-9 | document redundant columns | perfect collinearity in linear models | documentation — done in `docs/data_dictionary.md`, section 3 (2026-10-19) | — |
 | BCR-10 | link statistics without small cells | two per-reason counts below 10 were published, and two more published numbers made them derivable; small-cell rule and acceptance of the implementation | **high** — implemented in v1.1.7 (2026-10-18) | — |
 
 ---
@@ -65,7 +65,10 @@
 - ≈ 5.7 % of de-identified exam names recoverable via `exam_code`; small effect; optional.
 
 ### BCR-9 — redundant columns (log G8)
-- (`possible_inline_addendum` = `addendum_mention` was redundant in v1.1.4; both columns are removed in v1.1.5, BCR-2.) `interventional` = (modality == intervention); `main_exam_unknown` = (modality == unknown) = (exam lines == 0); `combined_exam` = (exam lines ≥ 2) → document in the data dictionary; models must not use them on top of the one-hot categories.
+- (`possible_inline_addendum` = `addendum_mention` was redundant in v1.1.4; both columns are removed in v1.1.5, BCR-2.) `interventional` = (modality == intervention); `main_exam_unknown` = (modality == unknown) = (exam lines == 0); `combined_exam` = (exam lines ≥ 2) → documented in the data dictionary (section 3); models must not use them on top of the one-hot categories.
+
+### Note (2026-10-19) — role of `main_exam_code`
+- `main_exam_code` was the only output column without a role in `COLUMN_ROLES`. It is now in the role `excluded`, like the other exam-code columns: `main_exam_name` is the feature and the code adds nothing to it. No value of the dataset changes, so the build version stays `1.1.7-B-reviewed`; `results/build_summary.json` lists the column under `excluded`. `tests/test_column_roles.py` checks that every output column has exactly one role and that the summary agrees with the code.
 
 ### BCR-10 — small cells in the link statistics
 - **Problem:** `links.excluded_reason_counts` in `build_summary.json`, and the reference numbers in `02_audit_and_split.py`, showed two exclusion reasons with fewer than 10 cases. Two more published numbers made the same cells derivable: addenda in radiology − valid pairs − `orphan_addenda` is the number of addenda whose parent is missing, and `requested_link_note_ids` − `requested_link_note_ids_found`, together with candidate links − valid pairs, gives the sum of the two smallest reasons. The rule "no cell below 10, shown or derivable" was not met.
