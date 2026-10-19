@@ -50,7 +50,7 @@ billing modifiers, sedation lines, `cpt_code`, `dod`, `dischtime`, `discharge_lo
 
 Chosen on the training split only and applied identically to all splits in one step (handover protocol `data_preparation_handover.md`).
 
-- **C1 rule R2:** normalise Unicode whitespace; truncate at the first plain or attending-review addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 (keep attending-review blocks) as sensitivity analysis.
+- **C1 rule R1 (main), R2 (sensitivity analysis):** normalise Unicode whitespace; truncate at the first plain addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 keeps the attending-review blocks; R2 also truncates at attending-review headers. Main rule recorded in the decision summary of 2026-10-17, final once the second reviewer's agreement is known (decision record C1, section 11).
 - **C3:** upper-case label + colon at line start, fixed variant list; IMPRESSION with fallback FINDINGS / full text; core-section count. Implemented in `src/addenda/sections.py` (`C3-v1`, record section 9); the features are provisional until the decision is taken.
 
 ## 5. Exam processing
@@ -102,7 +102,7 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 
 - [x] Weekday dropped (not preserved by date shifting); hour of day kept as time block.
 - [ ] C7: primary outcome c1 or c3; type B; manual audit.
-- [ ] C1: rule R2; exclusion of addendum-only reports.
+- [ ] C1: main rule R1 with R2 as sensitivity analysis (recorded in the decision summary of 2026-10-17, final once the second reviewer's agreement is known; decision record C1, section 11); exclusion of addendum-only reports.
 - [ ] C3: header rule and section-based input.
 - [ ] C2: keep + flag short reports.
 - [ ] Split proportions 70/15/15 OK?
@@ -126,3 +126,4 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 | 2026-10-18 | **Disclosure added (ground rule 2):** the validation split was used once, for the length-leakage probe (`scripts/05_length_leakage_probe.py`); the result was not used to choose between R1 and R2. The probe, its decision record and its result file were removed (commit `f089df1`, history at `0ccdacd`); the question is answered on train by `scripts/04_clean_qa.py`. Written down in the handover, section 1 | handover section 1 (ground rules) |
 | 2026-10-18 | **Manual validation of the section extraction (C3): acceptance rule fixed before the sample was drawn and before any rating was read.** Random sample of 150 train reports (rule R1, addendum-only excluded, seed 20261018), one reader, four questions. Rule: the lower end of the 95 % Wilson interval of the share rated yes is at least 0.90 for the headers question and for the impression question on the random sample (not-applicable answers left out of the denominator; 143 of 150 yes). The five targeted strata (5 reports each) do not enter the rule. The result is reported as true / false in `results/c3_validation.json`. Written down in decision record C3, section 10 | handover section 1 (ground rule 8); decision record C3 section 10 |
 | 2026-10-19 | **Reading guide of the C3 manual validation recorded** (decision record C3, section 10.1): final version and the dated history of its refinements during the reading (the last, at 01:20, replaced the instruction that an exam title introducing the findings counts as the findings header by a rule based on the words of the label). The acceptance rule of 2026-10-18 is unchanged. Written before the analysis was run | decision record C3 section 10.1 |
+| 2026-10-19 | **Decision record C1 brought in line with the decision on the main text rule** (M2, decision summary of 2026-10-17: R1 main rule, R2 sensitivity analysis, final once the second reviewer's agreement is known). Section 11 of the record filled from that summary, with an update notice at the top; the status line, section 4 and open question 1 point to it. The specification now names R1 as the main rule (text-cleaning line and open-items list). The parts of the record that describe the earlier proposal (R2 primary) stay unchanged as history. Documentation only; no number or code changed | decision record C1 section 11 |

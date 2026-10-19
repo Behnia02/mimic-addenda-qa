@@ -1,10 +1,12 @@
 # Decision C1: Inline addenda in the original report text
 
+> **Update (2026-10-19): main text rule answered. R1 is the main rule and R2 the sensitivity analysis** (section 11; final once the second reviewer's agreement is known). For the question which rule is the main one, this update replaces the notice below and the wording "R2 is now the primary rule" in the status line, section 2.6, section 3 (option e), section 4 and open question 1 of section 10. Those parts, and the expected values of sections 6 and 7, stay unchanged as the earlier proposal and as the record of the reasoning.
+
 > ⚠ **Partly superseded (2026-10-11)** — see `eda-change-log-post-handover.md`, entries C1-1 … C1-11 (R1 provisional, R2 to test). Where they disagree, the change log wins.
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
-**Status:** PROPOSED by the EDA team — for team approval · **revised 2026-10-01 after EDA 7.3b–7.3d: R2 is now the primary rule**
+**Status:** PROPOSED by the EDA team — for team approval · revised 2026-10-01 after EDA 7.3b–7.3d (R2 proposed as the primary rule) · **open question 1 answered (recorded in the decision summary of 2026-10-17): R1 is the main rule, R2 the sensitivity analysis (section 11)**
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapter 5.1–5.6)
 **Related:** data-quality log A5, A6, G18–G22 · decision record C7 (outcome definition) · handover protocol `data_preparation_handover.md` (ground rules §1) · analysis specification §9 (sensitivity analyses)
 **Data basis:** training split only (1,604,680 reports, 17,887 positives). Validation and test were not inspected.
@@ -79,6 +81,8 @@ Implemented on the original wrapped text: 407 reports changed, 14 addendum-only,
 
 ## 4. Proposed decision
 
+> Earlier proposal. The main-rule question was answered the other way round (decision summary of 2026-10-17): R1 is the main rule and R2 the sensitivity analysis (section 11).
+
 **Rule R2 (option e)** — revised; originally option (d) / R1. R1 becomes the sensitivity analysis (§2.6).
 
 ### 4.1 Exact rule (applied in this order to the original report text)
@@ -149,10 +153,25 @@ All splits (train, validation, test) — always, in one step over the whole data
 ## 10. Open questions for the team
 
 - [ ] 1. Approve R2 as the primary text rule (R1 as sensitivity analysis) — revised after EDA 7.3b?
+  Answered in section 11: R1 is the main rule and R2 the sensitivity analysis (final once the second reviewer's agreement is known).
 - [ ] 2. Exclude the 14 (≈ 20 full data) addendum-only reports from the modelling cohort?
 - [ ] 3. Label sensitivity for plain-header negatives: run it, or only document as limitation?
 - [ ] 4. Who implements `src/addenda/text.py`, who reviews (PR)?
 
 ## 11. Decided on / by
 
-_pending — to be filled in after the team decision._
+**Open question 1 (main text rule): R1 is the main rule, R2 is the sensitivity analysis.** Rules version in use: C1-v2.3. This section was filled on 2026-10-19 from the M2 / M3 decision summary of 2026-10-17 (Ben). It records the result documented there and adds no decision of its own.
+
+**Decided on / by.** The decision rule was fixed before the labelling, at the team meeting of 2026-10-15. The result and the decision are recorded by Ben in the decision summary of 2026-10-17: "M2 decided (R1 main rule, R2 sensitivity analysis) — final after the second reviewer's agreement (Afonso)." The status of this record as a whole stays PROPOSED: open questions 2 to 4 of section 10 are not answered here.
+
+| item | what is documented |
+|---|---|
+| Decision rule (fixed in advance) | S3 with at least 3 reports of later content (ATT_NEW): R2. S3 with none of them and at most 15 unclear: R1. Anything else: R2 as the main rule and R1 as the sensitivity analysis, because leakage is the worse error. |
+| Reading | The first reviewer (Ben) read all 149 training reports where R1 and R2 differ (the recognised attending-review blocks). The sheets were blind: the passage around the cut only, no outcome, no identifier. |
+| Result | 149 read as written at the attending review (ATT_ORIG), none as later content (ATT_NEW), none unclear. No block showed a sign of later timing. Under the rule fixed in advance this gives R1. |
+| Other attending-review mentions | A sample of 30 other attending-review mentions (those without the keyword) showed no later content either (ATT_NEW 0), so the rule is not extended to them. |
+| Still open | A second reviewer (Afonso) labels 30 randomly drawn rows of the same 252-row sample, blind and independent, and Cohen's kappa is computed. The decision is final once the agreement on the S3 / S4 rows is acceptable. If it is not, the question is reopened. |
+
+**Limits stated in the decision summary.** The timing of the blocks is not observed in the data; the decision rests on the content read by one reviewer until kappa is available, and the S4 sample is small (30). The strong association of the blocks with the outcome in the EDA (O/E about 19) is read as more likely a workflow association (cases with attending revisions also receive addenda more often); this is a reading of the labels, not a tested claim. Under R1 the word "addendum" stays in the attending-review headers, a possible shortcut for a model, which the R2 sensitivity analysis addresses.
+
+**Not changed by this entry.** Sections 2.6, 3, 4, 6 and 7 still describe the earlier proposal. The expected values in section 6 for rules version C1-v2.3 are an open task of the decision summary.
