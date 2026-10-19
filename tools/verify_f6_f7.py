@@ -21,12 +21,16 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
-from addenda.features import TIME_BLOCK_NAMES, previous_report_count, time_block  # noqa: E402
+from addenda.features import (  # noqa: E402
+    PRIOR_REPORT_LABELS,
+    TIME_BLOCK_NAMES,
+    previous_report_count,
+    prior_report_group,
+    time_block,
+)
 
 MIN_CELL = 10
-BINS = [-1, 0, 3, 10, 25, float("inf")]
-LABELS = ["0 (first)", "1-3", "4-10", "11-25", ">25"]
-EDA_G16_UNPLANNED_PCT = dict(zip(LABELS, [1.10, 1.06, 0.90, 0.78, 0.70]))
+EDA_G16_UNPLANNED_PCT = dict(zip(PRIOR_REPORT_LABELS, [1.10, 1.06, 0.90, 0.78, 0.70]))
 
 
 def shown(n: int) -> str:
@@ -59,7 +63,7 @@ def main() -> int:
 
     frame = frame.merge(split, on="subject_id", how="left", validate="many_to_one")
     train = frame.loc[frame["split"].eq("train")].copy()
-    train["bin"] = pd.cut(train["f7"].astype("int64"), bins=BINS, labels=LABELS)
+    train["bin"] = prior_report_group(train["f7"].astype("int64"))
     print("\nF7 by number of previous reports (TRAIN; cells < 10 suppressed):")
     rows = []
     for label, part in train.groupby("bin", observed=True):
