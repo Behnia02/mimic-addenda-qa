@@ -159,3 +159,39 @@ Run on 2026-10-19, after the result in 10.2 was known, with `tools/c3_validation
 - Change the parser so that an unmapped header inside the findings does not end them. This is a new version of the rule: it is checked on a new random sample, drawn after the change with another seed; the first sample is not used again to accept it (section 10). The effect on the impression and on the structure features is checked first.
 - Repeat the check of the headers statement on a new random sample (other seed), with the final guide and the rule written down before the draw. This settles the question whichever way the exam-title reports are read. The sample tool keeps one draw at a time, so it needs a small change first so that a second draw does not replace the first.
 - How often a sub-heading ends the findings in all train reports is not measured; it can be counted with the parser (aggregates only).
+
+### 10.4 Count of the findings cut in all train reports (descriptive)
+
+Run on 2026-10-19, after 10.2 and 10.3, with `tools/c3_findings_cut_count.py` (version 0.2.0) on all train reports except the addendum-only ones (1,604,666 of 2,295,635 reports), text rule R1, parser C3-v1. It answers the last point listed in 10.3. The tool does not change the parser and uses no outcome and no addendum text. Every number below is an indicator and not an error rate: a header that ends the findings does not always make them wrong (a procedure section, for example, may be a real boundary), and the error measure is the reader's rating in 10.2. An earlier run with version 0.1.0 counted a findings header without text among the reports without a findings header; this was seen when its output was crossed with the reader's ratings, version 0.2.0 replaces it, and the output of 0.1.0 is not used. The output of the tool is aggregates only; a count of 1 to 9 is hidden.
+
+**Three groups** (train, addendum-only excluded).
+
+| Group | Reports | Share |
+|---|---|---|
+| no findings header | 447,281 | 27.9 % |
+| findings header, no findings text | 136,058 | 8.5 % |
+| findings header and findings text | 1,021,327 | 63.6 % |
+
+**Findings header without text.** 99.9 % of these reports have a header that is not a canonical section directly after the findings header (a sub-heading, which ends the findings at once); the rest have a canonical header or the end of the text there (the tool pools this breakdown because one of its cells is below 10). The labels of the sub-headings are mostly names of body regions or organs, and some are exam names; the largest are LOWER CHEST (39,659 reports), LIVER (20,053), CHEST (9,235), HEART AND VASCULATURE (5,498) and CT HEAD WITHOUT CONTRAST (5,179); labels are shown only when seen in at least 100 reports. The model input of these reports is the impression in 134,770 and the full text in 1,288; it is never the findings, because the findings are empty.
+
+**Findings with text: how they end.** Not cut (at a canonical header or at the end of the text): 964,355 (94.4 %). Cut inside (at a header that is not a canonical section, with a canonical header later): 55,788 (5.5 %). Cut trailing (at such a header, with no canonical header later): 1,184 (0.1 %). For the cut inside, the part of the text between the findings header and the next canonical header that lies after the cut has a median of 0.74 (quartiles 0.33 and 0.88). The largest labels that end the findings inside are PROCEDURE (8,421 reports), UPPER ABDOMEN (4,773), OSSEOUS STRUCTURES (3,365), BREAST ULTRASOUND (2,874) and ABDOMEN (2,630).
+
+**Reports whose model input is the findings** (impression missing or without text): 104,293, which is 6.5 % of the reports in scope. Not cut: 102,856 (98.6 %); cut inside: 256 (0.2 %); cut trailing: 1,181 (1.1 %). Cut together: 1,437, which is 1.4 % of this group and 0.09 % of the reports in scope. A report with a findings header and no text is never in this group.
+
+**Crossed with the reader's findings answer** (random sample of 150, reader 1; the totals of the columns are those of 10.2, so the tool hides a second cell whenever it hides a small one).
+
+- All 30 reports rated not applicable are in the group without a findings header.
+- Every report of the sample with a findings header and no text is rated no (none yes, none not applicable). They are the largest group of the 22 reports rated no; the exact number is in the local file. The two other groups that hold a no, cut inside and no findings header, have fewer than 10 reports each.
+- No report of the group not cut is rated no.
+- Reports cut inside are rated yes and no (fewer than 10 each): a cut is an indicator and not an error.
+- Fewer than 10 reports are rated yes and fewer than 10 rated no although the tool finds no findings header. This count does not explain them (the notes of 10.3 name a variant name, a missing colon, a combined label or a long label, each in fewer than 10 reports); the review ids are in the local file.
+
+**What the count shows.**
+
+- By the indicators, the extraction of the findings is incomplete in about 12 % of the train reports (8.5 % without text, 3.5 % cut inside; 191,846 reports). The main mechanism is a sub-heading directly after the findings header, which follows from the rule of section 4 (any header ends a section).
+- The effect on the section-based model input is small. The impression is the input wherever it has text; the findings are the input in 6.5 % of the reports, and in that group 1.4 % are cut. The structure features of F2 count the presence of a header, not its text, so an empty or cut findings section does not change them.
+- A change of the parser that keeps the findings across a sub-heading would change the findings of up to 191,846 reports, but the model input of at most 2,725 (the 1,437 cut reports of the group above and the 1,288 reports with empty findings and no impression text, which use the full text now), which is 0.17 % of the reports in scope. The impression and the structure features would have to be checked first (section 10.3).
+- The same mechanism for the impression (an impression header without text, impression text that ends at an unmapped header) is measured by the section diagnostics of the text-feature script (section 9, item 2) and was part of the manual validation (10.2).
+- Not measured: in how many cases the text after a sub-heading belongs to the findings. The reader's rating of the random sample is the only error measure.
+
+**Options for the team** (section 7). The options of 10.3 stand and nothing is decided here. This count adds the sizes above to them, and it removes the last point of 10.3, which asked how often a sub-heading ends the findings.
