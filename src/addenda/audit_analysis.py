@@ -331,6 +331,7 @@ def agreement(double: pd.DataFrame, reps: int = BOOTSTRAP_REPS, seed: int = BOOT
     ci = [float(np.quantile(values, 0.025)), float(np.quantile(values, 0.975))] if len(values) else [math.nan, math.nan]
     three = double["reader1_label"].isin(["A", "B", "C"]) & double["reader2_label"].isin(["A", "B", "C"])
     return {"items": int(usable.sum()), "kappa_a_vs_not_a": kappa, "kappa_a_vs_not_a_ci95": ci,
+            "percent_agreement_a_vs_not_a": float(np.mean(a == b)) if len(a) else math.nan,
             "kappa_three_class": cohen_kappa(double.loc[three, "reader1_label"], double.loc[three, "reader2_label"]),
             "three_class_items": int(three.sum()),
             "clearly_poor": bool(np.isfinite(kappa) and kappa < KAPPA_CLEARLY_POOR)}

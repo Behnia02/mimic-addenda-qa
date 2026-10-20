@@ -113,6 +113,7 @@ def test_a_perfect_rule_meets_the_targets():
     assert result["recall_overall"]["estimate"] == 1.0
     assert result["targets_met"] is True
     assert result["agreement"]["kappa_a_vs_not_a"] == 1.0
+    assert result["agreement"]["percent_agreement_a_vs_not_a"] == 1.0
 
 
 def test_the_key_must_match_the_frame():
@@ -209,6 +210,7 @@ def test_poor_agreement_is_flagged():
     assert agreement["kappa_a_vs_not_a"] < KAPPA_CLEARLY_POOR and agreement["clearly_poor"] is True
     lo, hi = agreement["kappa_a_vs_not_a_ci95"]
     assert lo <= agreement["kappa_a_vs_not_a"] <= hi
+    assert 0.0 <= agreement["percent_agreement_a_vs_not_a"] < 1.0
 
 
 def test_a_large_gap_between_the_periods_is_flagged():

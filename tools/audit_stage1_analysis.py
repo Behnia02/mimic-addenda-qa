@@ -109,6 +109,7 @@ def repo_summary(result: dict, info: dict, sealed: dict) -> dict:
         "agreement": {
             "items": suppress(agreement["items"]),
             "kappa_a_vs_not_a": agreement["kappa_a_vs_not_a"], "kappa_a_vs_not_a_ci95": agreement["kappa_a_vs_not_a_ci95"],
+            "percent_agreement_a_vs_not_a": agreement["percent_agreement_a_vs_not_a"],
             "kappa_three_class": agreement["kappa_three_class"],
             "clearly_poor_threshold": KAPPA_CLEARLY_POOR, "clearly_poor": agreement["clearly_poor"],
         },
@@ -173,7 +174,8 @@ def main() -> int:
     print(f"precision of the type-A rule: {p['estimate']}  95 % CI {p['ci95']}  target met: {p['met']}")
     print(f"overall recall:               {r['estimate']}  95 % CI {r['ci95']}  target met: {r['met']}")
     print(f"kappa A vs not A:             {summary['agreement']['kappa_a_vs_not_a']}  "
-          f"95 % CI {summary['agreement']['kappa_a_vs_not_a_ci95']}  clearly poor: {summary['agreement']['clearly_poor']}")
+          f"95 % CI {summary['agreement']['kappa_a_vs_not_a_ci95']}  clearly poor: {summary['agreement']['clearly_poor']}  "
+          f"raw agreement: {summary['agreement']['percent_agreement_a_vs_not_a']}")
     print(f"ALL TARGETS MET: {summary['targets_met']}")
     print(f"local result: {out['folder'] / LOCAL_RESULT_NAME}\nrepository summary: {args.repo_summary}")
     return 0
