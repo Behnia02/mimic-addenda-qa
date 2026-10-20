@@ -235,7 +235,7 @@ def test_census_type_a_lowers_the_recall_as_a_known_count():
     assert result["recall_overall"]["estimate"] < base["recall_overall"]["estimate"]
 
 
-def test_bootstrap_intervals_contain_the_estimates():
+def test_intervals_contain_the_estimates():
     staged, truth, items, labelled, extra = labelled_setup()
     result = analyse(labelled, extra["double"], reps=200)
     for name in ("recall_overall", "recall_biopsy"):
@@ -246,9 +246,90 @@ def test_bootstrap_intervals_contain_the_estimates():
         assert lo <= result["type_b_share"][name]["estimate"] <= hi
 
 
+def synthetic_cells(missed_biopsy=0, missed_other=0, flagged_errors=2, read_all=False):
+    """Six cells with the frame sizes of the real audit; type A is 1 for the flagged items except some errors."""
+    spec = [("flagged", "early", 75, 1036), ("flagged", "late", 75, 2659),
+            ("unflagged_biopsy", "early", 50, 266), ("unflagged_biopsy", "late", 50, 103),
+            ("unflagged_other", "early", 100, 6431), ("unflagged_other", "late", 100, 7367)]
+    rows = []
+    for stratum, period, n, size in spec:
+        if read_all:
+            n = size = min(size, 60)
+        for _ in range(n):
+            rows.append({"stratum": stratum, "period": period, "cell": f"{stratum}|{period}", "cell_items": size,
+                         "cell_patients": size, "items_in_cell": 1, "weight": size / n,
+                         "biopsy": stratum != "unflagged_other", "type_a": 1.0 if stratum == "flagged" else 0.0,
+                         "type_b": 0.0})
+    items = pd.DataFrame(rows)
+    for stratum, k in (("unflagged_biopsy", missed_biopsy), ("unflagged_other", missed_other)):
+        items.loc[items.index[items["stratum"].eq(stratum)][:k], "type_a"] = 1.0
+    items.loc[items.index[items["stratum"].eq("flagged")][:flagged_errors], "type_a"] = 0.0
+    census = pd.DataFrame([{"stratum": CENSUS, "period": "early", "cell": "census|early", "cell_items": 25,
+                            "cell_patients": 25, "items_in_cell": 1, "weight": 1.0, "biopsy": False, "type_a": 0.0,
+                            "type_b": 0.0}] * 25)
+    return pd.concat([items, census], ignore_index=True)
+
+
+def test_no_missed_type_a_does_not_give_an_interval_of_width_zero():
+    from addenda.audit_analysis import jeffreys_ratios, ratios
+    items = synthetic_cells(missed_biopsy=0, missed_other=0)
+    assert ratios(items)["recall_overall"] == 1.0
+    lo, hi = jeffreys_ratios(items, reps=2000)["recall_overall"]
+    assert hi == 1.0 and lo < 0.99, (lo, hi)
+
+
+def test_more_missed_type_a_lowers_the_lower_limit_and_the_draws_are_reproducible():
+    from addenda.audit_analysis import jeffreys_ratios
+    lows = [jeffreys_ratios(synthetic_cells(missed_other=k), reps=1000)["recall_overall"][0] for k in (0, 1, 3, 6)]
+    assert lows == sorted(lows, reverse=True) and lows[0] > lows[-1]
+    first = jeffreys_ratios(synthetic_cells(missed_other=2), reps=500)
+    again = jeffreys_ratios(synthetic_cells(missed_other=2), reps=500)
+    assert first == again
+
+
+def test_a_cell_read_in_full_adds_no_uncertainty():
+    from addenda.audit_analysis import jeffreys_ratios, ratios
+    items = synthetic_cells(missed_biopsy=1, missed_other=2, read_all=True)
+    point = ratios(items)["recall_overall"]
+    lo, hi = jeffreys_ratios(items, reps=500)["recall_overall"]
+    assert lo == pytest.approx(point) and hi == pytest.approx(point)
+
+
+def test_the_interval_is_wide_enough_for_the_c7_example():
+    """C7 section 8.1: 300 unflagged items without a miss still allow a recall of about 96 % in the frame of 14,000."""
+    from addenda.audit_analysis import jeffreys_ratios
+    lo, _ = jeffreys_ratios(synthetic_cells(), reps=4000)["recall_overall"]
+    assert 0.90 < lo < 0.97
+
+
 def test_stratum_proportion_weights_the_periods_by_their_frame_size():
     items = pd.DataFrame({
         "stratum": ["flagged"] * 4, "period": ["early", "early", "late", "late"], "cell": ["e", "e", "l", "l"],
         "cell_items": [100, 100, 300, 300], "cell_patients": [100, 100, 300, 300], "items_in_cell": [1, 1, 1, 1],
         "type_a": [1.0, 1.0, 0.0, 1.0]})
     assert stratum_proportion(items, "flagged", "type_a")["estimate"] == pytest.approx(0.25 * 1.0 + 0.75 * 0.5)
+
+
+def test_a_comment_equal_to_pending_marks_the_item_and_nothing_else_does():
+    raw = pd.DataFrame({"item_no": ["1", "2", "3", "4"], "label": ["C", "C", "C", "C"], "also_A": ["", "", "", ""],
+                        "comment": ["pending", " Pending ", "pending results", ""], "pending": ["", "", "", "x"]})
+    assert list(normalise_sheet(raw)["pending"]) == [True, True, False, True]
+    assert not normalise_sheet(raw.drop(columns=["comment", "pending"]))["pending"].any()
+
+
+def test_pending_items_labelled_c_are_counted_as_a_in_the_sensitivity_only():
+    staged, truth, items, _, _ = labelled_setup(miss_rate=0.0, false_rate=0.0)
+    flagged = items.loc[items["stratum"].eq("flagged")].sort_values("read_order").iloc[:8]
+    marked = truth.copy()
+    marked[flagged["note_id"]] = "C"
+    first = sheet(items, marked).assign(pending=lambda d: d["item_no"].isin(flagged["read_order"]))
+    second = sheet(items, marked, "reader2_order")
+    second["pending"] = False
+    in_second = items.loc[items["second_reader"].eq(1)].set_index("reader2_order")["read_order"]
+    second["pending"] = second["item_no"].map(in_second).isin(flagged["read_order"]).to_numpy()
+    labelled, extra = final_labels(items, first, second, None)
+    result = analyse(labelled, extra["double"], reps=0)
+    assert result["pending_items"] == 8
+    assert result["precision"]["estimate"] < 1.0
+    assert result["sensitivity_unclear"]["pending_as_a"]["precision"] == pytest.approx(1.0)
+    assert result["sensitivity_unclear"]["pending_as_a"]["recall_overall"] == pytest.approx(result["recall_overall"]["estimate"])

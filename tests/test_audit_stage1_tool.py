@@ -144,4 +144,35 @@ def test_the_sheets_are_read_without_the_text_columns(tmp_path):
     guideline, folder, result = drawn_study(tmp_path)
     fill(folder, result, 1, rule_is_right)
     sheet = stage1.read_sheet(folder / draw.SHEET_NAMES[1])
-    assert list(sheet.columns) == ["item_no", "label", "also_a"]
+    assert list(sheet.columns) == ["item_no", "label", "also_a", "pending"]
+
+
+def test_pending_comments_are_found_and_counted_both_ways(tmp_path, monkeypatch):
+    guideline, folder, result = drawn_study(tmp_path)
+    fill(folder, result, 1, rule_is_right)
+    fill(folder, result, 2, rule_is_right)
+    path = folder / draw.SHEET_NAMES[1]
+    sheet = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    sample = result["sample"].set_index("read_order")
+    flagged_numbers = [int(i) for i in sheet["item_no"] if sample.loc[int(i), "stratum"] == "flagged"][:6]
+    for number in flagged_numbers:
+        row = sheet["item_no"].astype(int).eq(number)
+        sheet.loc[row, "label"] = "C"
+        sheet.loc[row, "comment"] = "pending"
+    sheet.to_csv(path, index=False, encoding="utf-8-sig")
+    # the same six items in the second sheet, so that the two readers agree
+    second_path = folder / draw.SHEET_NAMES[2]
+    second = pd.read_csv(second_path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    numbers = result["sample"].set_index("reader2_order")["read_order"]
+    for i, row in second.iterrows():
+        if int(numbers[int(row["item_no"])]) in flagged_numbers:
+            second.loc[i, "label"] = "C"
+    second.to_csv(second_path, index=False, encoding="utf-8-sig")
+    summary_path = tmp_path / "summary.json"
+    assert run_main(monkeypatch, tmp_path, "--guideline", str(guideline), "--reps", "50",
+                    "--repo-summary", str(summary_path)) == 0
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["pending_items"] == "<10"          # six items: hidden by the small-cell rule
+    sens = summary["sensitivity_unclear"]
+    assert sens["pending_as_a"]["precision"] > summary["precision"]["estimate"]
+    assert sens["pending_as_a"]["precision"] == 1.0

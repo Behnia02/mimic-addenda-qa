@@ -25,11 +25,13 @@ REPO_ROOT = counts.REPO_ROOT
 CONSENSUS_NAME = "audit_consensus.csv"
 LOCAL_RESULT_NAME = "audit_stage1_results_local.json"
 REPO_SUMMARY_NAME = "audit_stage1_summary.json"
-SHEET_COLUMNS = ["item_no", "label", "also_A"]
+SHEET_COLUMNS = ["item_no", "label", "also_A", "comment", "pending"]   # comment / pending: only to find the "pending" items
 
 
 def read_sheet(path: Path) -> pd.DataFrame:
-    return normalise_sheet(pd.read_csv(path, usecols=SHEET_COLUMNS, dtype=str, encoding="utf-8-sig", keep_default_na=False))
+    raw = pd.read_csv(path, usecols=lambda column: column in SHEET_COLUMNS, dtype=str, encoding="utf-8-sig",
+                      keep_default_na=False)
+    return normalise_sheet(raw)
 
 
 def verify_seal(folder: Path, key: pd.DataFrame, guideline: Path) -> dict:
@@ -46,7 +48,8 @@ def verify_seal(folder: Path, key: pd.DataFrame, guideline: Path) -> dict:
     return sealed
 
 
-def load_inputs(processed: Path, guideline: Path) -> dict:
+def load_inputs(processed: Path, guideline: Path, primary_labels: Path | None = None,
+                second_labels: Path | None = None) -> dict:
     folder = counts.audit_dir(processed)
     key = pd.read_parquet(folder / draw.KEY_NAME)
     key["note_id"] = key["note_id"].astype(str)
@@ -62,8 +65,8 @@ def load_inputs(processed: Path, guideline: Path) -> dict:
         "folder": folder,
         "sealed": sealed,
         "items": items,
-        "reader1": read_sheet(folder / draw.SHEET_NAMES[1]),
-        "reader2": read_sheet(folder / draw.SHEET_NAMES[2]),
+        "reader1": read_sheet(primary_labels or folder / draw.SHEET_NAMES[1]),
+        "reader2": read_sheet(second_labels or folder / draw.SHEET_NAMES[2]),
         "consensus": read_sheet(consensus_path) if consensus_path.is_file() else None,
     }
 
@@ -90,6 +93,7 @@ def repo_summary(result: dict, info: dict, sealed: dict) -> dict:
         "items_read": suppress(info["items_read"]),
         "reading_complete": info["complete"],
         "unclear_items": suppress(result["unclear_items"]),
+        "pending_items": suppress(result["pending_items"]),
         "precision": {
             "estimate": precision["estimate"], "ci95": precision["ci95"],
             "target_point": precision["target_point"], "target_lower": precision["target_lower"], "met": precision["met"],
@@ -111,7 +115,7 @@ def repo_summary(result: dict, info: dict, sealed: dict) -> dict:
         "targets_met": result["targets_met"],
         "interval_methods": {
             "precision": "Wilson 95 % with effective sample size (linearised Hajek variance, finite-population correction)",
-            "ratios_and_shares": "stratified bootstrap within the six cells, census fixed, percentile 95 %",
+            "ratios_and_shares": "Jeffreys posterior draws within the six cells with finite-population draw of the unread items, census fixed, percentile 95 % (2,000 draws)",
             "kappa": "bootstrap over the double-read items, percentile 95 %",
         },
     })
@@ -124,8 +128,9 @@ def local_result(result: dict, info: dict, labelled: pd.DataFrame) -> dict:
                   "labels_per_cell": {f"{s}|{p}": {k: int(v) for k, v in row.items()} for (s, p), row in table.iterrows()}})
 
 
-def run(processed: Path, guideline: Path, allow_partial: bool, reps: int) -> dict:
-    inputs = load_inputs(processed, guideline)
+def run(processed: Path, guideline: Path, allow_partial: bool, reps: int, primary_labels: Path | None = None,
+        second_labels: Path | None = None) -> dict:
+    inputs = load_inputs(processed, guideline, primary_labels, second_labels)
     labelled, extra = final_labels(inputs["items"], inputs["reader1"], inputs["reader2"], inputs["consensus"], allow_partial)
     result = analyse(labelled, extra["double"], reps)
     return {"folder": inputs["folder"], "sealed": inputs["sealed"], "labelled": labelled, "info": extra["info"],
@@ -136,18 +141,29 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Stage-1 analysis of the manual audit of the type-A rule (C7 section 8.1).")
     parser.add_argument("--guideline", required=True, type=Path, help="the frozen reading guideline (must match the seal)")
     parser.add_argument("--allow-partial", action="store_true", help="analyse the longest labelled prefix of the reading order")
-    parser.add_argument("--reps", type=int, default=BOOTSTRAP_REPS, help="bootstrap replicates")
+    parser.add_argument("--reps", type=int, default=BOOTSTRAP_REPS, help="number of draws of the intervals (posterior draws and kappa bootstrap)")
     parser.add_argument("--repo-summary", type=Path, default=REPO_ROOT / "results" / REPO_SUMMARY_NAME)
+    parser.add_argument("--primary-labels", type=Path, default=None,
+                        help="labels of the first reading (item_no, label, also_A); default: the sheet of reader 1. "
+                             "With two readers sharing the work: the file written by tools/audit_split_readers.py merge")
+    parser.add_argument("--second-labels", type=Path, default=None,
+                        help="labels of the second reading; default: the sheet of reader 2 (see --primary-labels)")
     args = parser.parse_args()
     if not args.guideline.is_file():
         print(f"ERROR: guideline not found: {args.guideline}")
         return 1
+    if (args.primary_labels is None) != (args.second_labels is None):
+        print("ERROR: give both --primary-labels and --second-labels, or neither.")
+        return 1
     try:
-        out = run(Path(load_config().processed), args.guideline, args.allow_partial, args.reps)
-    except RuntimeError as error:
+        out = run(Path(load_config().processed), args.guideline, args.allow_partial, args.reps,
+                  args.primary_labels, args.second_labels)
+    except (RuntimeError, ValueError, FileNotFoundError) as error:
         print(f"ERROR: {error}")
         return 1
     summary = repo_summary(out["result"], out["info"], out["sealed"])
+    summary["reading_design"] = ("two readers share the first reading; second readings cross over"
+                                 if args.primary_labels else "one reader for all items; a second reader for a random subset")
     (out["folder"] / LOCAL_RESULT_NAME).write_text(
         json.dumps(local_result(out["result"], out["info"], out["labelled"]), indent=2) + "\n", encoding="utf-8")
     args.repo_summary.parent.mkdir(parents=True, exist_ok=True)
