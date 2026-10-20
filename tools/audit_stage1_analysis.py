@@ -18,6 +18,7 @@ from addenda.audit_analysis import (  # noqa: E402
     AUDIT_ANALYSIS_VERSION, BOOTSTRAP_REPS, KAPPA_CLEARLY_POOR, analyse, design_table, final_labels, normalise_sheet,
 )
 from addenda.audit_frame import AUDIT_FRAME_VERSION, AUDIT_SEED, assign_strata, seal  # noqa: E402
+from addenda.audit_readers import read_label_csv  # noqa: E402
 from addenda.config import load_config  # noqa: E402
 from addenda.small_cells import suppress  # noqa: E402
 
@@ -29,9 +30,7 @@ SHEET_COLUMNS = ["item_no", "label", "also_A", "comment", "pending"]   # comment
 
 
 def read_sheet(path: Path) -> pd.DataFrame:
-    raw = pd.read_csv(path, usecols=lambda column: column in SHEET_COLUMNS, dtype=str, encoding="utf-8-sig",
-                      keep_default_na=False)
-    return normalise_sheet(raw)
+    return normalise_sheet(read_label_csv(path, SHEET_COLUMNS))
 
 
 def verify_seal(folder: Path, key: pd.DataFrame, guideline: Path) -> dict:

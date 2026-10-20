@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 
 from addenda.audit_readers import (
-    PRIMARY, SECOND, build_reader_sheet, check_complete_rows, merge_labels, other_reader, primary_reader, read_labels,
-    reader_tasks,
+    PRIMARY, SECOND, build_reader_sheet, check_complete_rows, merge_labels, other_reader, primary_reader, read_label_csv,
+    read_labels, reader_tasks,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -232,3 +232,23 @@ def test_only_the_exact_comment_pending_leaves_the_computer_as_a_tick(tmp_path, 
     exported = pd.read_csv(folder / split.EXPORT_FILE.format(reader="A"), dtype=str, keep_default_na=False)
     assert list(exported["pending"].iloc[:4]) == ["x", "x", "", ""]
     assert "March" not in (folder / split.EXPORT_FILE.format(reader="A")).read_text(encoding="utf-8")
+
+
+def test_a_sheet_saved_with_semicolons_and_another_encoding_is_still_read(tmp_path):
+    rows = ["item_no;exam_name;report_text;addendum_text;label;also_A;comment",
+            'a;"CT, chest";"text with, commas; and semicolons";"addendum";A;;',
+            "b;MR;\u00e7\u00e3o;ok;C;x;pending"]
+    rows[1] = rows[1].replace("a;", "1;", 1)
+    rows[2] = rows[2].replace("b;", "2;", 1)
+    path = tmp_path / "saved.csv"
+    path.write_bytes(("\ufeff" + "\n".join(rows)).encode("utf-8").replace("ção".encode("utf-8"), "ção".encode("latin-1")))
+    out = read_label_csv(path, ["item_no", "label", "also_A", "comment"])
+    assert out["item_no"].tolist() == ["1", "2"] and out["label"].tolist() == ["A", "C"]
+    assert out["also_A"].tolist() == ["", "x"] and out["comment"].tolist() == ["", "pending"]
+
+
+def test_a_sheet_with_commas_is_read_as_before(tmp_path):
+    path = tmp_path / "plain.csv"
+    path.write_text("item_no,label,also_A\n1,A,\n2,B,x\n", encoding="utf-8")
+    out = read_label_csv(path, ["item_no", "label", "also_A"])
+    assert out["label"].tolist() == ["A", "B"] and out["also_A"].tolist() == ["", "x"]

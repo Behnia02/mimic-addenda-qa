@@ -36,8 +36,8 @@ import audit_frame_counts as counts  # noqa: E402
 import audit_stage1_analysis as stage1  # noqa: E402
 
 from addenda.audit_readers import (  # noqa: E402
-    LABEL_COLUMNS, PRIMARY, READERS, SECOND, build_reader_sheet, check_complete_rows, merge_labels, read_labels,
-    reader_tasks, to_label_csv,
+    LABEL_COLUMNS, PRIMARY, READERS, SECOND, build_reader_sheet, check_complete_rows, merge_labels, read_label_csv,
+    read_labels, reader_tasks, to_label_csv,
 )
 from addenda.config import load_config  # noqa: E402
 
@@ -59,8 +59,7 @@ def read_text_sheet(path: Path) -> pd.DataFrame:
 
 def read_filled(path: Path) -> pd.DataFrame:
     wanted = [*LABEL_COLUMNS, "comment", "pending"]
-    raw = pd.read_csv(path, usecols=lambda column: column in wanted, dtype=str, encoding="utf-8-sig", keep_default_na=False)
-    return read_labels(raw)
+    return read_labels(read_label_csv(path, wanted))
 
 
 def cmd_sheets(args, processed: Path) -> int:

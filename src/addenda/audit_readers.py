@@ -25,6 +25,20 @@ SHEET_TEXT_COLUMNS = ["exam_name", "report_text", "addendum_text"]
 LABEL_COLUMNS = ["task", "item_no", "label", "also_A"]      # "comment" is read too, only to find the comments equal to "pending"
 
 
+def read_label_csv(path, wanted) -> pd.DataFrame:
+    """Read the label columns of a sheet that a reader filled in and saved with a spreadsheet program.
+
+    Spreadsheet programs with a Portuguese or other European setting save a CSV with ``;`` instead of ``,``; the
+    separator is taken from the header line. Only the columns in ``wanted`` are read, and bytes that cannot be decoded in the
+    report text columns (a different encoding) are replaced, because those columns are never used.
+    """
+    with open(path, "rb") as handle:
+        header = handle.readline().decode("utf-8-sig", errors="replace")
+    separator = ";" if header.count(";") > header.count(",") else ","
+    return pd.read_csv(path, sep=separator, usecols=lambda column: column in wanted, dtype=str, encoding="utf-8-sig",
+                       encoding_errors="replace", keep_default_na=False)
+
+
 def primary_reader(read_order: pd.Series) -> pd.Series:
     """``A`` for odd item numbers, ``B`` for even ones."""
     return pd.Series(["A" if int(n) % 2 == 1 else "B" for n in read_order], index=read_order.index)
