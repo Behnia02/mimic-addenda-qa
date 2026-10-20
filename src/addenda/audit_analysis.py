@@ -23,7 +23,12 @@ def normalise_sheet(sheet: pd.DataFrame) -> pd.DataFrame:
     missing = [c for c in ("item_no", "label", "also_A") if c not in sheet.columns]
     if missing:
         raise ValueError(f"the sheet lacks columns: {missing}")
-    out = pd.DataFrame({"item_no": pd.to_numeric(sheet["item_no"], errors="raise").astype(int)})
+    item_no = pd.to_numeric(sheet["item_no"], errors="coerce")
+    if item_no.isna().any():
+        rows = [int(i) + 2 for i in item_no.index[item_no.isna()][:5]]
+        raise ValueError(f"{int(item_no.isna().sum())} rows have no valid item number (sheet rows {rows}, counting the header "
+                         "as row 1). Delete empty rows, or fill in the item number; do not change the item_no column.")
+    out = pd.DataFrame({"item_no": item_no.astype(int)})
     label = sheet["label"].fillna("").astype(str).str.strip()
     upper = label.str.upper()
     out["label"] = np.where(upper.eq("UNCLEAR"), "unclear", upper)

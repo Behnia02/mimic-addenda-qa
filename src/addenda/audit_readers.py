@@ -14,6 +14,9 @@ reading and writing of the local files.
 """
 from __future__ import annotations
 
+import io
+from pathlib import Path
+
 import pandas as pd
 
 from addenda.audit_analysis import normalise_sheet
@@ -31,12 +34,25 @@ def read_label_csv(path, wanted) -> pd.DataFrame:
     Spreadsheet programs with a Portuguese or other European setting save a CSV with ``;`` instead of ``,``; the
     separator is taken from the header line. Only the columns in ``wanted`` are read, and bytes that cannot be decoded in the
     report text columns (a different encoding) are replaced, because those columns are never used.
+
+    Three things that spreadsheet programs do are handled: a workbook saved under the name of a CSV (a ZIP file) stops with
+    a clear message instead of an obscure parser error; a file saved as UTF-16 is decoded; and rows that are empty in every
+    wanted column (some programs write a million empty rows after the last one) are dropped. A row with an empty item
+    number but with a label or a tick is not dropped: the sheet is then not valid and ``normalise_sheet`` says so.
     """
-    with open(path, "rb") as handle:
-        header = handle.readline().decode("utf-8-sig", errors="replace")
+    raw = Path(path).read_bytes()
+    if raw[:2] == b"PK":
+        raise ValueError(f"{Path(path).name} is an Excel workbook (a ZIP file), not a CSV. Save it again as CSV UTF-8 "
+                         "(Save As, format 'CSV UTF-8 (comma delimited)').")
+    encoding = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    text = raw.decode(encoding, errors="replace")
+    lines = text.splitlines()
+    header = lines[0] if lines else ""
     separator = ";" if header.count(";") > header.count(",") else ","
-    return pd.read_csv(path, sep=separator, usecols=lambda column: column in wanted, dtype=str, encoding="utf-8-sig",
-                       encoding_errors="replace", keep_default_na=False)
+    frame = pd.read_csv(io.StringIO(text, newline=""), sep=separator, usecols=lambda column: column in wanted, dtype=str,
+                        keep_default_na=False)
+    blank = frame.apply(lambda column: column.str.strip().eq("")).all(axis=1)
+    return frame.loc[~blank].reset_index(drop=True)
 
 
 def primary_reader(read_order: pd.Series) -> pd.Series:
