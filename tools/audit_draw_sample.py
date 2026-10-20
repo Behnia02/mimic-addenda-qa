@@ -53,7 +53,8 @@ SHEET_NAMES = {1: "audit_reading_sheet_reader1.csv", 2: "audit_reading_sheet_rea
 
 
 def file_sha256(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def draw_all(processed: Path, guideline_sha256: str) -> dict:
@@ -109,6 +110,8 @@ def read_texts(build, processed: Path, sample: pd.DataFrame) -> tuple[pd.Series,
                           filters=[("note_id", "in", ids)])
     data = table.to_pandas().set_index("note_id")
     valid = counts.read_links(build)
+    if valid.loc[valid["parent_id"].isin(ids), "parent_id"].duplicated().any():
+        raise RuntimeError("a sampled report has more than one addendum; the frame assumes one addendum per report.")
     to_addendum = dict(zip(valid["parent_id"], valid["addendum_id"]))
     wanted = {to_addendum[i] for i in ids}
     texts: dict[str, str] = {}

@@ -116,10 +116,10 @@ def test_plan_gives_half_per_period_and_moves_the_shortfall():
     assert result["plan"][("unflagged_biopsy", "early")] == 20 and result["plan"][("unflagged_biopsy", "late")] == 30
 
 
-def test_draw_has_the_planned_sizes_and_one_item_per_patient():
+def test_draw_has_the_planned_sizes_and_one_item_per_patient_and_cell():
     staged, plan, report, sample = drawn()
     main = sample.loc[~sample["stratum"].eq(CENSUS)]
-    assert main["subject_id"].is_unique
+    assert not main.duplicated(["stratum", "period", "subject_id"]).any()
     for cell, wanted in plan.items():
         got = ((main["stratum"] == cell[0]) & (main["period"] == cell[1])).sum()
         assert got == wanted == report[cell]["drawn"]
@@ -127,14 +127,41 @@ def test_draw_has_the_planned_sizes_and_one_item_per_patient():
     assert main["note_id"].is_unique and sample["note_id"].is_unique
 
 
-def test_weights_add_up_to_the_frame_of_every_cell():
+def test_weights_are_the_inverse_inclusion_probabilities():
     staged, plan, report, sample = drawn()
     for stratum in STRATA:
         for period in PERIODS:
+            in_cell = staged.loc[staged["stratum"].eq(stratum) & staged["period"].eq(period)]
             cell = sample.loc[sample["stratum"].eq(stratum) & sample["period"].eq(period)]
-            frame_items = ((staged["stratum"] == stratum) & (staged["period"] == period)).sum()
-            assert cell["weight"].sum() == pytest.approx(frame_items)
+            items = in_cell.groupby("subject_id").size()
+            expected = in_cell["subject_id"].nunique() / len(cell) * items.loc[cell["subject_id"]].to_numpy()
+            assert cell["weight"].to_numpy() == pytest.approx(expected)
     assert (sample.loc[sample["stratum"].eq(CENSUS), "weight"] == 1).all()
+
+
+def test_weighted_estimates_are_unbiased_for_patients_with_several_items():
+    frame, census = make_frame(400, 200, 1200, 10, seed=11)
+    staged = assign_strata(frame, census)
+    multi = staged.groupby("subject_id")["note_id"].transform("size").gt(1)
+    truth = {s: multi[staged["stratum"].eq(s)].mean() for s in STRATA}
+    counts = frame_counts(staged)["patients"]
+    plan = plan_allocation({(s, p): int(counts.loc[s, p]) for s in STRATA for p in PERIODS})["plan"]
+    lookup = pd.Series(multi.to_numpy(), index=staged["note_id"])
+    estimates = {s: [] for s in STRATA}
+    for run in range(300):
+        sample, _ = draw_sample(staged, plan, seed=run)
+        for s in STRATA:
+            cell = sample.loc[sample["stratum"].eq(s)]
+            estimates[s].append(np.sum(cell["weight"] * lookup.loc[cell["note_id"]].to_numpy()) / cell["weight"].sum())
+    for s in STRATA:
+        assert abs(np.mean(estimates[s]) - truth[s]) < 0.01, s
+
+
+def test_the_draw_does_not_depend_on_the_row_order_of_the_frame():
+    frame, census = make_frame()
+    a = drawn(frame, census)[3]
+    b = drawn(frame.sample(frac=1, random_state=5).reset_index(drop=True), census)[3]
+    pd.testing.assert_frame_equal(a, b)
 
 
 def test_the_draw_is_reproducible_and_depends_on_the_seed():

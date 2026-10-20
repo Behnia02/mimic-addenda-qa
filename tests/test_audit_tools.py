@@ -119,7 +119,8 @@ def test_draw_all_is_deterministic_and_the_seal_depends_on_the_guideline(tmp_pat
     assert a["seal"] == b["seal"] != draw.draw_all(tmp_path, "g2")["seal"]
     sample = a["sample"]
     main = sample.loc[~sample["stratum"].eq("census")]
-    assert main["subject_id"].is_unique and len(sample) == 450 + 25 and int(sample["second_reader"].sum()) == 60
+    assert not main.duplicated(["stratum", "period", "subject_id"]).any()
+    assert len(sample) == 450 + 25 and int(sample["second_reader"].sum()) == 60
 
 
 def test_draw_all_needs_the_census_file_and_stops_if_a_target_cannot_be_reached(tmp_path):
@@ -239,3 +240,27 @@ def test_a_sampled_item_without_addendum_text_stops_the_run(tmp_path):
     result = draw.draw_all(tmp_path, "g")
     with pytest.raises(RuntimeError, match="no report or no addendum"):
         draw.read_texts(build, tmp_path, result["sample"])
+
+
+def test_a_sampled_report_with_two_addenda_stops_the_run(tmp_path):
+    census = write_processed(tmp_path)
+    frame = counts.load_train_frame(tmp_path)
+    build = fake_build(tmp_path, frame, set(census))
+    result = draw.draw_all(tmp_path, "g")
+    first = result["sample"]["note_id"].iloc[0]
+    links = pd.DataFrame({"parent_id": [*frame["note_id"], first],
+                          "addendum_id": [*("a" + frame["note_id"]), "a-extra"]})
+    build.validate_links = lambda pairs: (links, None, None)
+    with pytest.raises(RuntimeError, match="more than one addendum"):
+        draw.read_texts(build, tmp_path, result["sample"])
+
+
+def test_the_guideline_hash_ignores_windows_line_endings(tmp_path):
+    unix = tmp_path / "unix.md"
+    windows = tmp_path / "windows.md"
+    other = tmp_path / "other.md"
+    unix.write_bytes(b"line one\nline two\n")
+    windows.write_bytes(b"line one\r\nline two\r\n")
+    other.write_bytes(b"line one\nline 2\n")
+    assert draw.file_sha256(unix) == draw.file_sha256(windows)
+    assert draw.file_sha256(other) != draw.file_sha256(unix)

@@ -17,12 +17,14 @@ Rules (all fixed here, before any draw)
 - Periods: ``early`` = approximate exam period up to 2013, ``late`` = 2014 onwards (``addenda.periods``).
 - Allocation: the targets of C7 section 8.1 (150 / 100 / 200), half in each period; a cell that has fewer patients
   than its half gives all of them and the difference goes to the other period of the same stratum.
-- At most one item per patient in the whole sample (the census does not use up patients). Cells are drawn from the
-  smallest to the largest, so that the scarce cells are not emptied by the large ones.
+- Two stages in every cell: a simple random sample of the cell's patients, then one of the patient's items in the
+  cell at random. So at most one item per patient and cell; the cells are drawn independently, so a patient can
+  appear in more than one cell (the census does not use up patients either).
 - Reading order: every initial part of the order is itself a stratified random sample (items are interleaved in
   proportion to the cell sizes); the census items are placed at random positions.
 - Second reader: a simple random sample of 60 items of the main sample (not the census).
-- Weights: frame items of the cell divided by the drawn items of the cell. Overall estimates use them.
+- Weights: the inverse of the exact inclusion probability, that is patients of the cell divided by drawn patients,
+  times the patient's items in the cell. Overall estimates use them as ratio (Hajek) estimates.
 - Seed: ``AUDIT_SEED``, a project constant (not the per-person ``seed`` of ``config.yaml``).
 
 Nothing here sees report text. The functions take and return pandas objects with note ids; those stay local.
@@ -39,7 +41,7 @@ import pandas as pd
 
 from addenda.periods import exam_period
 
-AUDIT_FRAME_VERSION = "audit-frame-v1"
+AUDIT_FRAME_VERSION = "audit-frame-v2"
 AUDIT_SEED = 20261019
 
 STRATA = ("flagged", "unflagged_biopsy", "unflagged_other")
@@ -134,7 +136,7 @@ def plan_allocation(available: dict[tuple[str, str], int], targets: dict[str, in
 
 
 def draw_sample(frame: pd.DataFrame, plan: dict[tuple[str, str], int], seed: int = AUDIT_SEED) -> tuple[pd.DataFrame, dict]:
-    """Draw the sample: census in full, then the cells of the plan with at most one item per patient.
+    """Draw the sample: census in full, then in every cell of the plan a random sample of patients and one random item each.
 
     Returns ``(sample, report)``. ``sample`` has ``note_id``, ``subject_id``, ``stratum``, ``period``, ``weight``,
     ``cell_rank`` (position within the cell, in the order drawn). ``report`` has the planned and the drawn size
@@ -142,28 +144,30 @@ def draw_sample(frame: pd.DataFrame, plan: dict[tuple[str, str], int], seed: int
     """
     rng = np.random.default_rng(seed)
     parts = []
-    census = frame.loc[frame["stratum"].eq(CENSUS)].copy()
+    census = frame.loc[frame["stratum"].eq(CENSUS)].sort_values("note_id").copy()
     census["weight"] = 1.0
     census["cell_rank"] = np.arange(len(census))
     parts.append(census)
 
-    cells = [(s, p) for s in STRATA for p in PERIODS]
-    size = {c: frame.loc[frame["stratum"].eq(c[0]) & frame["period"].eq(c[1]), "subject_id"].nunique() for c in cells}
-    used: set = set()
     report: dict[tuple[str, str], dict] = {}
-    for cell in sorted(cells, key=lambda c: (size[c], c)):
+    for cell in [(s, p) for s in STRATA for p in PERIODS]:
         stratum, period = cell
-        in_cell = frame.loc[frame["stratum"].eq(stratum) & frame["period"].eq(period)]
+        in_cell = frame.loc[frame["stratum"].eq(stratum) & frame["period"].eq(period)].sort_values("note_id")
         wanted = int(plan.get(cell, 0))
-        candidates = in_cell.loc[~in_cell["subject_id"].isin(used)]
-        shuffled = candidates.iloc[rng.permutation(len(candidates))]
-        one_per_patient = shuffled.drop_duplicates("subject_id", keep="first")
-        chosen = one_per_patient.iloc[:wanted].copy()
-        chosen["weight"] = len(in_cell) / len(chosen) if len(chosen) else np.nan
+        patients = np.sort(in_cell["subject_id"].unique())
+        picked = patients[rng.permutation(len(patients))[:wanted]]
+        shuffled = in_cell.iloc[rng.permutation(len(in_cell))]
+        one_per_patient = shuffled.drop_duplicates("subject_id", keep="first").set_index("subject_id")
+        chosen = one_per_patient.loc[picked].reset_index()
+        items_per_patient = in_cell.groupby("subject_id").size()
+        if len(chosen):
+            chosen["weight"] = len(patients) / len(chosen) * items_per_patient.loc[chosen["subject_id"]].to_numpy()
+        else:
+            chosen["weight"] = np.nan
         chosen["cell_rank"] = np.arange(len(chosen))
-        used.update(chosen["subject_id"])
         parts.append(chosen)
-        report[cell] = {"planned": wanted, "drawn": int(len(chosen)), "frame_items": int(len(in_cell))}
+        report[cell] = {"planned": wanted, "drawn": int(len(chosen)), "frame_items": int(len(in_cell)),
+                        "frame_patients": int(len(patients))}
     sample = pd.concat(parts, ignore_index=True)[["note_id", "subject_id", "stratum", "period", "weight", "cell_rank"]]
     return sample, report
 
