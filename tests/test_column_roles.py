@@ -1,7 +1,9 @@
 """Every column of the built dataset has exactly one role, and the build summary agrees with the code."""
 
 import ast
+import importlib.util
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,3 +59,35 @@ def test_data_dictionary_lists_every_column_with_its_role():
             listed[cells[0].strip("`")] = cells[2]
     assert set(listed) == set(values["OUTPUT_COLUMNS"]), sorted(set(listed) ^ set(values["OUTPUT_COLUMNS"]))
     assert listed == role_of
+
+
+FEATURE_SCRIPTS = ("08_text_features.py", "09_time_features.py", "10_c3_outcome.py")
+PROVENANCE_COLUMNS = {"note_id", "text_rule", "rules_version", "sections_version", "text_features_version",
+                      "relative_length_version", "provisional", "features_version", "outcomes_version",
+                      "c3_outcome_version"}
+
+
+def script_output_columns(name):
+    spec = importlib.util.spec_from_file_location(f"feature_script_{name[:2]}", ROOT / "scripts" / name)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if hasattr(module, "OUTPUT_COLUMNS"):
+        return list(module.OUTPUT_COLUMNS)
+    return list(module.OUTPUT_SCHEMA.names)
+
+
+def columns_listed_in_part_two():
+    text = (ROOT / "docs" / "data_dictionary.md").read_text(encoding="utf-8")
+    part_two = text.split("## 2.")[1].split("## 3.")[0]
+    listed = set()
+    for line in part_two.splitlines():
+        if line.startswith("| `"):
+            listed.update(re.findall(r"`([^`]+)`", line.strip().strip("|").split("|")[0]))
+    return listed
+
+
+def test_data_dictionary_lists_every_column_of_the_feature_files():
+    listed = columns_listed_in_part_two()
+    for name in FEATURE_SCRIPTS:
+        missing = set(script_output_columns(name)) - PROVENANCE_COLUMNS - listed
+        assert not missing, (name, sorted(missing))

@@ -3,7 +3,8 @@
 Columns of the analytical dataset and of the feature files. All files stay in the local processed folder; none of them is in
 the repository. The column list, the types and the roles in the first part are taken from `scripts/01_build_dataset.py`
 (`OUTPUT_COLUMNS`, the type lists and `COLUMN_ROLES`); `tests/test_column_roles.py` checks that this document lists every
-column with the role used in the code.
+column with the role used in the code, and that section 2 lists every column of the feature files written by
+`08_text_features.py`, `09_time_features.py` and `10_c3_outcome.py` (except `note_id` and the provenance columns).
 
 Roles (analysis specification, section 3): **key**, **outcome**, **outcome (sensitivity)**, **feature** (may enter a model),
 **sensitivity only**, **fairness only**, **descriptive only** and **excluded** (never a model input).
@@ -109,8 +110,9 @@ column means; their definitions are in the modules named below.
 
 ### Text features (`text_features_R1.parquet`, `text_features_R2.parquet`; script `08_text_features.py`, modules `addenda.text_features`, `addenda.sections`, `addenda.relative_length`)
 
-All columns are provisional until the cleaning rule and decision C3 are final (`provisional`). They carry `text_rule`,
-`rules_version`, `sections_version`, `text_features_version` and `relative_length_version`.
+Final since 2026-10-20 (`F2-F5-v2`, `provisional` = 0; decision log, decision A). They carry `text_rule`,
+`rules_version`, `sections_version`, `text_features_version`, `relative_length_version` and `provisional`. The models
+choose among them by the rules of the analysis specification, section 3.
 
 | Column | Meaning |
 |---|---|
@@ -121,7 +123,7 @@ All columns are provisional until the cleaning rule and decision C3 are final (`
 | `comparison_category` | Category of the comparison section: `no_section`, `empty_section`, `pending`, `outside`, `none` or `prior_referenced`. |
 | `lang_recommendation`, `lang_preliminary_read`, `lang_hedging`, `lang_technical_limitation`, `lang_clinical_correlation`, `lang_communication` | 1 if a pattern of the language family occurs in the cleaned text. Fixed patterns; negation is not handled. |
 | `n_language_families` | Number of language families present. |
-| `marker_announced`, `marker_comparison_pending`, `marker_birads0`, `marker_prior_retrieval`, `marker_any` | Planned-marker flags: announced addendum, comparison pending, BI-RADS 0 or incomplete, prior-film retrieval, and any of them. Descriptive and sensitivity variables; they define outcome c3 in part, so they are never predictors under c3. |
+| `marker_announced`, `marker_comparison_pending`, `marker_birads0`, `marker_prior_retrieval`, `marker_any` | Planned-marker flags (F5): announced addendum, comparison pending, BI-RADS 0 or incomplete, prior-film retrieval, and any of them. The "ADDENDUM AT ATTENDING REVIEW" header that rule R1 keeps is not an announcement (`F2-F5-v2`). They define outcome c3, so they are never predictors under c3; under `has_addendum` and c1 they enter a model only with an ablation (analysis specification, section 3.1; decision log, decision E). |
 | `rel_log_length` | log(1 + words of the cleaned text) minus the train median for the same main exam and exam-line group (fallback: modality group, then overall). The lookup is fitted on the training split only. |
 | `rel_length_source` | Level of the median used: `exam_lines`, `modality` or `overall`. |
 
@@ -131,7 +133,17 @@ All columns are provisional until the cleaning rule and decision C3 are final (`
 |---|---|
 | `features_version` | Version of the rules. |
 | `time_block` | Block of `exam_hour`: `late_night` (23 to 2), `early_morning` (3 to 6), `day` (7 to 15) or `evening` (16 to 22). |
-| `n_prior_reports` | Number of reports of the same patient with a strictly earlier `charttime`. Optional candidate feature. |
+| `n_prior_reports` | F7: number of reports of the same patient with a strictly earlier `charttime` (ties are simultaneous; first report = 0). History before MIMIC or outside this hospital is unknown (left truncation). Candidate feature, encoded as the five fixed groups of `prior_report_group()` (0 / 1-3 / 4-10 / 11-25 / > 25); it enters a model only by the entry rule of the analysis specification, section 3.1 (ablation in grouped cross-validation on the training split). |
+
+### Outcome c3 (`outcome_c3_R1.parquet`, `outcome_c3_R2.parquet`; script `10_c3_outcome.py`, module `addenda.outcomes`)
+
+One row per report. Provenance columns `text_rule`, `rules_version`, `text_features_version`, `outcomes_version` and
+`c3_outcome_version`. The R1 file is the c3 outcome of the analysis; the R2 file is for the sensitivity analysis of the
+cleaning rule.
+
+| Column | Meaning |
+|---|---|
+| `has_unannounced_unplanned_addendum` | Outcome c3: 1 if `has_unplanned_addendum` (c1) = 1 and `marker_any` = 0 in the cleaned text of the same rule, else 0. Exploratory, reported alongside the reference outcome (decision record C7). Train, rule R1: 12,846 positives (0.801 %), EDA 12,850. Never a predictor. |
 
 ## 3. Redundant columns (data-quality log G8, BCR-9)
 

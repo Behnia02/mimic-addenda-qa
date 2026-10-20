@@ -80,6 +80,8 @@ Confirmed on 2026-10-19. Sections 10.2 to 10.4 were written while this section w
 
 The text-feature files stay `provisional`: the final cleaning rule (decision record C1, section 11) is not final yet (data-quality log H5). This decision does not change that flag.
 
+*Update 2026-10-20:* the cleaning rule C1-v2.3 is taken as final for the features (decision log, decision A), so the flag is removed: `provisional` = 0 in every text-feature file (`F2-F5-v2`). The parser and its version `C3-v1` are unchanged.
+
 ## 9. Implementation (added 2026-10-18, data cleaning team; the decision in section 8 was taken on 2026-10-19)
 
 Code: `src/addenda/sections.py`, `SECTIONS_VERSION = "C3-v1"`; features F1 to F5 are computed by `scripts/08_text_features.py` (see `data_preparation_handover.md` section 2b). The module follows section 4 and fixes the points that the text leaves open:
@@ -90,7 +92,7 @@ Code: `src/addenda/sections.py`, `SECTIONS_VERSION = "C3-v1"`; features F1 to F5
 4. **Empty section.** A header without text counts as present (`n_core_sections`, `impression_missing`) but is not usable as model input: the input falls back from IMPRESSION to FINDINGS to the full text. The source used is stored per report (`section_input_source`).
 5. **Comparison category (F3).** Only the first COMPARISON header is used; its text is cut at 300 characters; priority pending, then outside, then none, then prior referenced; an empty section and a missing section are separate categories.
 6. **Pattern engine.** The EDA ran the language-family and marker patterns (F4, F5) with the Arrow (RE2) engine, where `\b`, `\w`, `\d` and `\s` are ASCII only, and the comparison patterns (F3) with Python `re`. The module uses `re.ASCII | re.IGNORECASE` for F4 and F5 and plain `re.IGNORECASE` for F3, so each pattern has the meaning it had in the EDA (differences could only occur next to non-ASCII letters). Patterns are copied verbatim from the EDA.
-7. **Provisional.** All text-derived features carry `provisional = 1`, the text rule (R1 main, R2 sensitivity) and the rules version. They stay provisional until the team accepts the final cleaning rule and this decision.
+7. **Provisional.** All text-derived features carry `provisional = 1`, the text rule (R1 main, R2 sensitivity) and the rules version. They stay provisional until the team accepts the final cleaning rule and this decision. *Since 2026-10-20 (decision log, decision A): `provisional = 0`, features `F2-F5-v2`.*
 8. **Known limits, not corrected on purpose** (the values stay identical to the EDA; the size of each limit is measured in the run): a phrase split by a hard line break, "follow up" written as two words, and truncation at sub-headings. See data-quality log H1 to H3.
 9. **Effect of item 1, measured.** The EDA patterns accept a single space inside a label only. In the first full run (R1, train) the pipeline finds 148 core sections (a section of a report) that the EDA patterns miss, all because of repeated spaces inside the label; the EDA patterns find none that the pipeline misses. This moves 11 reports from at most one core section to two or more, which is the whole difference in `weak_struct` (65,444 against 65,455; data-quality log H6; `tools/c3_weak_struct_check.py`). The rule of item 1 is kept: a label with a doubled space is still that label. The team can reverse it with the decision in section 8.
 
