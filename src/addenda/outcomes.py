@@ -7,6 +7,9 @@ Implements the fixed type-A rule of C7 section 5.1:
   see C7 record 5.1; or "patholog..." followed within 10 words by a result term).
 - ``has_unplanned_addendum`` (c1) = 1 if the report has a linked addendum and that
   addendum is not flagged as type A.
+- ``has_unannounced_unplanned_addendum`` (c3) = 1 if c1 = 1 and the original report has no
+  planned marker (``marker_any`` of the text features F5: announcement, comparison pending,
+  BI-RADS 0, prior-film retrieval; C7 section 5.1). Computed by ``scripts/10_c3_outcome.py``.
 
 Status of these columns
 -----------------------
@@ -35,6 +38,7 @@ import re
 import pandas as pd
 
 OUTCOMES_VERSION = "C7-v1"
+C3_OUTCOME_VERSION = "C7-c3-v1"
 
 # Frozen pattern, C7 section 5.1 (case-insensitive).
 PATHOLOGY_CORRELATION_PATTERN = (
@@ -59,4 +63,9 @@ def pathology_correlation(addendum_text: pd.Series) -> pd.Series:
 def unplanned_addendum(has_addendum: pd.Series, type_a: pd.Series) -> pd.Series:
     """c1: 1 if the report has an addendum and that addendum is not type A, else 0."""
     result = has_addendum.astype("int8").eq(1) & type_a.astype("int8").eq(0)
+    return result.astype("int8")
+
+
+def unannounced_unplanned_addendum(has_unplanned_addendum: pd.Series, marker_any: pd.Series) -> pd.Series:
+    result = has_unplanned_addendum.astype("int8").eq(1) & marker_any.astype("int8").eq(0)
     return result.astype("int8")

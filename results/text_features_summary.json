@@ -104,15 +104,15 @@
       }
     },
     "marker_announced": {
-      "difference": 50,
-      "observed": 2640,
+      "difference": 25,
+      "observed": 2615,
       "reference_eda": 2590,
       "tolerance_reports": 642,
       "within_tolerance": true
     },
     "marker_any": {
-      "difference": 45,
-      "observed": 9977,
+      "difference": 20,
+      "observed": 9952,
       "reference_eda": 9932,
       "tolerance_reports": 642,
       "within_tolerance": true
@@ -279,12 +279,12 @@
   },
   "markers": {
     "marker_announced": {
-      "pct": 0.165,
-      "reports": 2640
+      "pct": 0.163,
+      "reports": 2615
     },
     "marker_any": {
-      "pct": 0.622,
-      "reports": 9977
+      "pct": 0.62,
+      "reports": 9952
     },
     "marker_birads0": {
       "pct": 0.245,
@@ -303,7 +303,7 @@
   "n_rows": 2295635,
   "n_train_reports": 1604680,
   "output_file": "text_features_R1.parquet",
-  "provisional": true,
+  "provisional": false,
   "relative_length": {
     "groups": {
       "counts": {
@@ -338,7 +338,7 @@
   "rules_version": "C1-v2.3",
   "run_mode": "full",
   "scope": "train split, addendum-only reports excluded (as in the EDA); validation and test are not counted",
-  "script_version": "0.1.0",
+  "script_version": "0.2.0",
   "section_diagnostics": {
     "canonical_section_with_several_headers": {
       "pct": 0.383,
@@ -376,6 +376,6 @@
       "reports": 65444
     }
   },
-  "text_features_version": "F2-F5-v1",
+  "text_features_version": "F2-F5-v2",
   "text_rule": "R1"
 }

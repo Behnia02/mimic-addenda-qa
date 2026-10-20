@@ -13,15 +13,15 @@ F1 (relative length) needs a train-only lookup and lives in ``addenda.relative_l
 
 Status of the features
 ----------------------
-They are computed from ``text_clean`` (rule C1-v2.3, R1 main, R2 for the sensitivity analysis) and are
-PROVISIONAL until the team accepts the final cleaning rule and decision C3. Every output
+They are computed from ``text_clean`` (rule C1-v2.3, R1 main, R2 for the sensitivity analysis). The cleaning
+rule C1-v2.3 and decision C3 are final, so the features are final (``provisional`` = 0). Every output
 carries ``text_rule``, ``rules_version`` and the ``provisional`` flag.
 
 Roles of the F5 flags
 -----------------------------------
-They are descriptive and sensitivity variables. They may be predictors only under the reference
-outcome ``has_addendum`` and with an ablation; under the exploratory outcome c3 they partly define the
-label and must never be used as predictors.
+They are descriptive and sensitivity variables. They may be predictors under the reference outcome
+``has_addendum`` and under the exploratory outcome c1, always with an ablation; under the exploratory
+outcome c3 they partly define the label and must never be used as predictors.
 
 Pattern engine
 --------------
@@ -47,12 +47,12 @@ from __future__ import annotations
 import re
 
 from addenda.sections import SECTIONS_VERSION, profile_sections
-from addenda.text import FUTURE_CONDITIONAL_RE
+from addenda.text import ADDENDUM_COLON_HEADER_RE, FUTURE_CONDITIONAL_RE
 
-TEXT_FEATURES_VERSION = "F2-F5-v1"
+TEXT_FEATURES_VERSION = "F2-F5-v2"
 
-# Set to False only after the team accepts the final cleaning rule (rule v2) and decision C3.
-PROVISIONAL = True
+# Set to False after the team accepted the final cleaning rule (C1-v2.3) and decision C3 (2026-10-19).
+PROVISIONAL = False
 
 # F4 and F5 patterns were run by the EDA with the Arrow (RE2) engine, where \b, \w, \d and \s are ASCII only;
 # re.ASCII gives the same meaning. The F3 patterns were run with Python's own engine (Unicode semantics), so
@@ -169,6 +169,12 @@ def paragraphs(text: str) -> list[str]:
     ]
 
 
+def _blank_attending_header(match: re.Match) -> str:
+    if "ATTENDING" in (match.group(1) or "").upper():
+        return " " * len(match.group(0))
+    return match.group(0)
+
+
 def addendum_announced(text: str) -> bool:
     """F5: a sentence that mentions an addendum and uses future or conditional wording (C7 section 5.1).
 
@@ -176,8 +182,13 @@ def addendum_announced(text: str) -> bool:
     The future / conditional pattern is the one of decision C1 (``addenda.text.FUTURE_CONDITIONAL_RE``).
     Sentences that refer to an addendum that already exists were removed by the cleaning rule, so what
     is left here was written at signing (an announcement), not added later.
+    The header of an attending-review block that rule R1 keeps ("addendum" + a label with "attending" +
+    colon, the exception of ``addenda.text``) names the block and announces nothing, so it is blanked first.
     """
     if "addend" not in text.lower():     # fast path: the stem is a necessary condition
+        return False
+    text = ADDENDUM_COLON_HEADER_RE.sub(_blank_attending_header, text)
+    if "addend" not in text.lower():
         return False
     for paragraph in paragraphs(text):
         for sentence in _SENTENCE_SPLIT_RE.split(paragraph):

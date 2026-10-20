@@ -1,0 +1,28 @@
+{
+  "acceptance_vs_eda": {
+    "difference": "<10",
+    "note": "reference: EDA 7.3c, C7 record section 9; tolerance fixed before the first run",
+    "observed": 12846,
+    "reference_eda": 12850,
+    "tolerance_positives": 100,
+    "within_tolerance": true
+  },
+  "c3_outcome_version": "C7-c3-v1",
+  "c3_positives": 12846,
+  "c3_prevalence_pct": 0.801,
+  "checks": {
+    "c1_at_most_has_addendum": true,
+    "c3_at_most_c1": true,
+    "c3_equals_c1_where_no_planned_marker_is_found": true,
+    "c3_is_zero_where_a_planned_marker_is_found": true
+  },
+  "definition": "c3 = c1 and no planned marker (marker_any = 0) in the cleaned report text",
+  "n_reports_in_scope": 1604666,
+  "n_rows": 2295635,
+  "outcomes_version": "C7-v1",
+  "rules_version": "C1-v2.3",
+  "scope": "train split, addendum-only reports excluded; validation and test are not counted",
+  "script_version": "0.1.0",
+  "text_features_version": "F2-F5-v2",
+  "text_rule": "R1"
+}

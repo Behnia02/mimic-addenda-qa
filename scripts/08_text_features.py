@@ -3,7 +3,7 @@
 
 Stage: after ``03_clean_text.py`` (cleaned text) and ``02_audit_and_split.py`` (split). The features are
 computed from the cleaned text of ONE rule (R1 main, R2 for the sensitivity analysis) and carry that rule
-as provenance. They are PROVISIONAL until the team accepts the final cleaning rule and decision C3
+as provenance. The cleaning rule C1-v2.3 and decision C3 are final, so the features are final
 (see the decision log).
 
 Inputs (local / restricted, all under <processed>/)
@@ -17,7 +17,8 @@ Outputs
     <processed>/relative_length_lookup_R1.json    F1 lookup (train only), local
     results/text_features_summary.json            aggregates only (R2: text_features_summary_R2.json,
                                                    provenance and checks, no feature counts)
-    results/text_features_r1_vs_r2.json           with --compare: rows that differ between R1 and R2
+    results/text_features_r1_vs_r2.json           with --compare: rows that differ between R1 and R2, out of the
+                                                   train reports whose cleaned text differs between the two rules
 
 Rules
 - The input files are checked first (identifiers and labels only, no text is read), so a wrong or incomplete
@@ -70,7 +71,7 @@ from addenda.sections import INPUT_SOURCES, SECTIONS_VERSION
 from addenda.small_cells import SUPPRESSED, flag_count, is_small, pool_small_cells
 from addenda.text import RULES_VERSION, VALID_RULES
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 SIDECAR_COLUMNS = [
@@ -83,12 +84,10 @@ DATASET_COLUMNS = ["note_id", "subject_id", "main_exam_name", "modality_group", 
 #    0.005 % of the reports in scope (about 80 reports) or 0.06 percentage points for shares rounded to 0.1;
 #  - announcement-based references: the EDA classified mentions in the original text with the priority
 #    header > reference > announcement, decision C7 5.1 uses the cleaned text without priority; reports with
-#    an attending-review block or a removed reference can differ, so 0.04 % (about 640 reports);
-#  - R1 versus R2: 0.02 % of the reports in scope (decision log).
+#    an attending-review block or a removed reference can differ, so 0.04 % (about 640 reports).
 EXACT_TOLERANCE_FRACTION = 0.00005
 SHARE_TOLERANCE_POINTS = 0.06
 ANNOUNCEMENT_TOLERANCE_FRACTION = 0.0004
-R1_R2_TOLERANCE_FRACTION = 0.0002
 RELATIVE_LENGTH_MATERIAL_CHANGE = 0.05      # log units (about 5 % of the length)
 
 # EDA reference values (train, 14 addendum-only reports excluded, 1,604,666 reports, rule R1):
@@ -747,7 +746,12 @@ def run(
 
 
 def compare_rules(processed: Path, results_dir: Path, overwrite: bool = False, log=print) -> dict:
-    """Rows of the train scope whose feature values differ between the R1 and the R2 text."""
+    """Rows of the train scope whose feature values differ between the R1 and the R2 text.
+
+    R2 cuts more text than R1 and nothing else, so a feature can only differ in a report whose cleaned text
+    differs (its word count is lower under R2). That number is the denominator of every count here, and a
+    change outside those reports stops the run.
+    """
     first, second = (processed / f"text_features_{r}.parquet" for r in ("R1", "R2"))
     for path in (first, second):
         if not path.is_file():
@@ -765,23 +769,33 @@ def compare_rules(processed: Path, results_dir: Path, overwrite: bool = False, l
 
     info = read_metadata(processed, a["note_id"], complete=True)
     flags = {}
+    words = {}
     for rule, name in (("R1", "text_clean.parquet"), ("R2", "text_clean_R2.parquet")):
         sidecar_path = processed / name
         if not sidecar_path.is_file():
             raise CheckFailed(f"{name} not found in {processed}")
-        sidecar = pq.read_table(sidecar_path, columns=["note_id", "addendum_only_report"]).to_pandas()
-        flags[rule] = sidecar.set_index("note_id").loc[a["note_id"]]["addendum_only_report"].to_numpy()
+        sidecar = pq.read_table(
+            sidecar_path, columns=["note_id", "addendum_only_report", "text_n_words_clean"]).to_pandas()
+        sidecar = sidecar.set_index("note_id").loc[a["note_id"]]
+        flags[rule] = sidecar["addendum_only_report"].to_numpy()
+        words[rule] = sidecar["text_n_words_clean"].to_numpy()
     same_flags = bool((flags["R1"] == flags["R2"]).all())
     # the scope is defined by the main rule R1; a report that is addendum-only under one rule only is reported
     scope = ((info["split"] == "train").to_numpy()) & (flags["R1"] == 0)
     n_scope = int(scope.sum())
-    tolerance = int(round(R1_R2_TOLERANCE_FRACTION * n_scope))
+    text_differs = words["R1"] != words["R2"]
+    n_text_differs = int((scope & text_differs).sum())
 
     changed = {}
+    outside = 0
     for column in COMPARE_COLUMNS:
-        changed[column] = int((a.loc[scope, column].to_numpy() != b.loc[scope, column].to_numpy()).sum())
+        differs = a[column].to_numpy() != b[column].to_numpy()
+        changed[column] = int((scope & differs).sum())
+        outside += int((scope & differs & ~text_differs).sum())
     rel_difference = np.abs(a.loc[scope, "rel_log_length"].to_numpy() - b.loc[scope, "rel_log_length"].to_numpy())
     changed["rel_log_length_by_more_than_threshold"] = int((rel_difference > RELATIVE_LENGTH_MATERIAL_CHANGE).sum())
+    if outside:
+        raise CheckFailed("A feature differs between R1 and R2 in a report whose cleaned text is the same.")
 
     summary = {
         "script_version": SCRIPT_VERSION,
@@ -791,17 +805,18 @@ def compare_rules(processed: Path, results_dir: Path, overwrite: bool = False, l
         "scope": "train split, addendum-only reports excluded; validation and test are not counted",
         "n_reports_in_scope": n_scope,
         "addendum_only_flags_identical_in_R1_and_R2": same_flags,
-        "tolerance_reports": tolerance,
-        "tolerance_note": "tolerance fixed in advance: about 0.02 % of the train reports; a feature above it needs an explanation",
+        "reports_whose_cleaned_text_differs": 0 if n_text_differs == 0 else difference_shown(n_text_differs),
+        "changes_only_where_the_cleaned_text_differs": True,
+        "note": "a feature can differ only in the reports whose cleaned text differs; counts are out of that number",
         "relative_length_material_change_log_units": RELATIVE_LENGTH_MATERIAL_CHANGE,
         "rows_that_differ_between_R1_and_R2": {
             name: (0 if count == 0 else difference_shown(count)) for name, count in changed.items()
         },
-        "all_within_tolerance": all(count <= tolerance for count in changed.values()),
         "max_abs_relative_length_difference": round(float(rel_difference.max()), 4) if n_scope else 0.0,
     }
     write_json_atomic(summary, results_dir / "text_features_r1_vs_r2.json", overwrite)
-    log(f"Wrote {results_dir / 'text_features_r1_vs_r2.json'}; within tolerance: {summary['all_within_tolerance']}")
+    log(f"Wrote {results_dir / 'text_features_r1_vs_r2.json'}; train reports whose cleaned text differs: "
+        f"{summary['reports_whose_cleaned_text_differs']}")
     return summary
 
 

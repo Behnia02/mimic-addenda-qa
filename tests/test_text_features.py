@@ -210,6 +210,40 @@ def test_stem_is_a_word_prefix_not_a_substring():
 
 @pytest.mark.parametrize(
     "text",
+    [
+        h("ADDENDUM AT ATTENDING REVIEW", "The nodule may represent scar."),
+        h("addendum at attending review", "If symptoms persist, consider MRI."),
+        "Findings unchanged.\n\n" + h("ADDENDUM AT ATTENDING\nREVIEW", "Could be benign."),
+        h("ADDENDUM AT ATTENDING REVIEW", "Agree.") + " The lesion will be followed.",
+    ],
+)
+def test_attending_review_header_is_not_an_announcement(text):
+    assert not T.addendum_announced(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        h("ADDENDUM AT ATTENDING REVIEW", "Agree.") + " An addendum will follow when the priors arrive.",
+        "An addendum will be issued when prior images arrive.\n\n" + h("ADDENDUM AT ATTENDING REVIEW", "Agree."),
+        "The attending will issue an addendum.",
+    ],
+)
+def test_real_announcement_next_to_an_attending_header_is_found(text):
+    assert T.addendum_announced(text)
+
+
+def test_attending_header_is_blanked_with_the_same_rule_as_the_cleaning():
+    from addenda.text import find_addendum_cut_position
+
+    text = h("ADDENDUM AT ATTENDING REVIEW", "May represent scar.")
+    assert find_addendum_cut_position(text, rule="R1") is None
+    assert find_addendum_cut_position(text, rule="R2") == 0
+    assert not T.addendum_announced(text)
+
+
+@pytest.mark.parametrize(
+    "text",
     ["BI-RADS 0", "BIRADS: incomplete", "BI-RADS category 0.", "bi-rads assessment incomplete", "BI-RADS 0: need imaging"],
 )
 def test_birads0_found(text):
@@ -313,5 +347,5 @@ def test_structure_features_follow_the_sections():
 
 
 def test_provisional_flag_and_versions_are_set():
-    assert T.PROVISIONAL is True            # change only when the team accepts the final cleaning rule and C3
-    assert T.TEXT_FEATURES_VERSION and T.SECTIONS_VERSION
+    assert T.PROVISIONAL is False
+    assert T.TEXT_FEATURES_VERSION == "F2-F5-v2" and T.SECTIONS_VERSION

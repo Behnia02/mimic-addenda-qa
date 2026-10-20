@@ -197,9 +197,9 @@ def test_provenance_columns_and_file_metadata(processed, results):
     assert set(frame["sections_version"]) == {T.SECTIONS_VERSION}
     assert set(frame["text_features_version"]) == {T.TEXT_FEATURES_VERSION}
     assert set(frame["relative_length_version"]) == {R.RELATIVE_LENGTH_VERSION}
-    assert set(frame["provisional"]) == {1}
+    assert set(frame["provisional"]) == {0}
     metadata = pq.read_schema(path).metadata
-    assert metadata[b"text_rule"] == b"R1" and metadata[b"provisional"] == b"1"
+    assert metadata[b"text_rule"] == b"R1" and metadata[b"provisional"] == b"0"
 
 
 def test_values_equal_the_module_functions_report_by_report(processed, results, corpus):
@@ -507,7 +507,7 @@ def test_helper_difference_to_a_public_reference_is_hidden_when_the_number_is_hi
 
 def test_r2_summary_has_provenance_and_checks_but_no_feature_counts(processed, results):
     summary = run(processed, results, rule="R2")
-    assert summary["text_rule"] == "R2" and summary["rules_version"] == RULES_VERSION and summary["provisional"] is True
+    assert summary["text_rule"] == "R2" and summary["rules_version"] == RULES_VERSION and summary["provisional"] is False
     assert "feature_counts" in summary
     for name in ("structure", "language", "markers", "comparison", "relative_length", "acceptance_vs_eda"):
         assert name not in summary
@@ -776,7 +776,10 @@ def test_compare_identical_rules_gives_zero_everywhere(tmp_path, corpus):
     folder, results = make_pair(tmp_path, corpus, 0)
     summary = S.compare_rules(folder, results, log=QUIET)
     assert set(summary["rows_that_differ_between_R1_and_R2"].values()) == {0}
-    assert summary["all_within_tolerance"] is True and summary["addendum_only_flags_identical_in_R1_and_R2"] is True
+    assert summary["reports_whose_cleaned_text_differs"] == 0
+    assert summary["changes_only_where_the_cleaned_text_differs"] is True
+    assert summary["addendum_only_flags_identical_in_R1_and_R2"] is True
+    assert "all_within_tolerance" not in summary and "tolerance_reports" not in summary
     assert summary["max_abs_relative_length_difference"] == pytest.approx(0.0, abs=1e-12)
 
 
@@ -786,7 +789,7 @@ def test_compare_counts_changed_rows_and_shows_them_when_at_least_ten(tmp_path, 
     changed = summary["rows_that_differ_between_R1_and_R2"]
     assert changed["lang_communication"] == 25
     assert changed["lang_hedging"] == 0 and changed["comparison_category"] == 0
-    assert summary["all_within_tolerance"] is False
+    assert summary["reports_whose_cleaned_text_differs"] == 25
     assert summary["n_reports_in_scope"] == int(((corpus["split"] == "train") & (corpus["addendum_only"] == 0)).sum())
 
 
@@ -794,6 +797,7 @@ def test_compare_hides_a_changed_count_below_ten(tmp_path, corpus):
     folder, results = make_pair(tmp_path, corpus, 4)
     summary = S.compare_rules(folder, results, log=QUIET)
     assert summary["rows_that_differ_between_R1_and_R2"]["lang_communication"] == "<10"
+    assert summary["reports_whose_cleaned_text_differs"] == "<10"
     assert shown_small_integers(summary) == []
     assert json.loads((results / "text_features_r1_vs_r2.json").read_text(encoding="utf-8")) == summary
 
@@ -809,6 +813,20 @@ def test_compare_counts_only_train_reports(tmp_path, corpus):
     run(folder, tmp_path / "results", rule="R2")
     summary = S.compare_rules(folder, tmp_path / "results", log=QUIET)
     assert set(summary["rows_that_differ_between_R1_and_R2"].values()) <= {0}
+    assert summary["reports_whose_cleaned_text_differs"] == 0
+
+
+def test_compare_refuses_a_feature_change_where_the_text_is_the_same(tmp_path, corpus):
+    folder, results = make_pair(tmp_path, corpus, 0)
+    path = folder / "text_features_R2.parquet"
+    frame = pq.read_table(path).to_pandas()
+    train = (corpus.set_index("note_id").loc[frame["note_id"], "split"] == "train").to_numpy()
+    first = int(np.flatnonzero(train)[0])
+    frame.loc[first, "lang_hedging"] = 1 - frame.loc[first, "lang_hedging"]
+    pq.write_table(pa.Table.from_pandas(frame, schema=S.OUTPUT_SCHEMA, preserve_index=False), path)
+    with pytest.raises(S.CheckFailed, match="cleaned text is the same"):
+        S.compare_rules(folder, results, log=QUIET)
+    assert not (results / "text_features_r1_vs_r2.json").exists()
 
 
 def test_compare_needs_both_files(tmp_path, corpus, processed, results):

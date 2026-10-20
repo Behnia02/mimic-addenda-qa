@@ -1,0 +1,19 @@
+{
+  "c3_outcome_version": "C7-c3-v1",
+  "checks": {
+    "c1_at_most_has_addendum": true,
+    "c3_at_most_c1": true,
+    "c3_equals_c1_where_no_planned_marker_is_found": true,
+    "c3_is_zero_where_a_planned_marker_is_found": true
+  },
+  "counts": "not published for R2: together with the R1 counts they could reveal a small difference",
+  "definition": "c3 = c1 and no planned marker (marker_any = 0) in the cleaned report text",
+  "n_reports_in_scope": 1604666,
+  "n_rows": 2295635,
+  "outcomes_version": "C7-v1",
+  "rules_version": "C1-v2.3",
+  "scope": "train split, addendum-only reports excluded; validation and test are not counted",
+  "script_version": "0.1.0",
+  "text_features_version": "F2-F5-v2",
+  "text_rule": "R2"
+}

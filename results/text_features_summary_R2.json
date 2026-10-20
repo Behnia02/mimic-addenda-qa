@@ -24,16 +24,16 @@
   "n_rows": 2295635,
   "n_train_reports": 1604680,
   "output_file": "text_features_R2.parquet",
-  "provisional": true,
+  "provisional": false,
   "relative_length_version": "F1-v1",
   "rules_version": "C1-v2.3",
   "run_mode": "full",
   "scope": "train split, addendum-only reports excluded (as in the EDA); validation and test are not counted",
-  "script_version": "0.1.0",
+  "script_version": "0.2.0",
   "sections_version": "C3-v1",
   "soft_checks": {
     "relative_length_median_within_0.05_of_zero_on_train": true
   },
-  "text_features_version": "F2-F5-v1",
+  "text_features_version": "F2-F5-v2",
   "text_rule": "R2"
 }
