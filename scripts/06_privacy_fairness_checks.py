@@ -5,6 +5,8 @@ IMPORTANT: Part A is an analysis of residual identifier-like patterns. A match d
 identifier was found, and no match is NOT a certification of anonymisation.
 
 Output: results/privacy_fairness_checks.json   (aggregates only, train split only)
+        <processed>/fairness_groups.parquet   (local only: the fairness groups of every report, all splits,
+                                               decision M4, definitions in src/addenda/fairness_groups.py)
 
 Integrity (stops the script if it fails)
   - same row count in dataset and text_clean
@@ -35,10 +37,12 @@ Output rules
   - This script never modifies any input file.
 
 Inputs (under <processed>/): dataset.parquet, text_clean.parquet, subject_split.parquet
-Plus MIMIC-IV hosp admissions.csv.gz (--admissions), for the patient-level definitions.
+Plus MIMIC-IV hosp admissions (--admissions; default: the file under mimic_iv of config.yaml), for the
+patient-level definitions.
 
 Usage (inside the activated .venv):
-    python scripts/06_privacy_fairness_checks.py --admissions PATH [--out FILE] [--overwrite]
+    python scripts/06_privacy_fairness_checks.py [--admissions PATH] [--out FILE] [--overwrite]
+    python scripts/06_privacy_fairness_checks.py --groups-only [--overwrite]   (only fairness_groups.parquet, no text read)
 """
 from __future__ import annotations
 
@@ -49,9 +53,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from addenda.config import load_config
+from addenda.fairness_groups import (
+    AGE_EDGES, DATASET_COLUMNS as GROUP_DATASET_COLUMNS, FAIRNESS_GROUPS_VERSION, GROUP_COLUMNS, NOT_RECORDED, RENAME,
+    UNINFORMATIVE_PATTERN, age_group, build_groups, learn_mapping, patient_values, stay_value,
+)
 from addenda.text import RULES_VERSION
 
 MIN_CELL = 10
@@ -61,8 +70,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCOPE_TEXT = "train only; aggregates only; part A is a residual-pattern check, not a certification"
 METHOD_TEXT = "Cramer's V: 0 none, 1 perfect. Numbers in 5 quantile bins. Race on informative reports only."
 PLACEHOLDER = "_" * 3  # built in code so the leak guard does not see a literal placeholder
-UNKNOWN = "not_recorded"  # one label for "no value" (no admission, or recorded as unknown / ?)
-RENAME = {"unknown": UNKNOWN}  # the build calls it "unknown"
+UNKNOWN = NOT_RECORDED  # one label for "no value" (no admission, or recorded as unknown / ?)
+GROUPS_NAME = "fairness_groups.parquet"
 
 PATTERNS = {
     "email_like": r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -245,35 +254,46 @@ def strength(v: float) -> str:
     return "strong (>= 0.3)" if v >= 0.3 else "moderate (0.1 to 0.3)" if v >= 0.1 else "weak (< 0.1)"
 
 
-# ---- race / language definitions ---------------------------------------------------------------
+def default_admissions() -> Path:
+    base = load_config().mimic_iv
+    if base is None:
+        raise SystemExit("ERROR: set paths.mimic_iv in config.yaml or pass --admissions.")
+    base = Path(base)
+    for candidate in (base / "hosp" / "admissions.csv", base / "hosp" / "admissions.csv.gz",
+                      base / "admissions.csv", base / "admissions.csv.gz"):
+        if candidate.is_file():
+            return candidate
+    raise SystemExit(f"ERROR: admissions.csv(.gz) not found under {base}; pass --admissions.")
 
 
-def learn_mapping(pairs: pd.DataFrame, raw: str, group: str) -> dict:
-    pairs = pairs.dropna(subset=[raw]).drop_duplicates()
-    if (pairs.groupby(raw)[group].nunique() > 1).any():
-        raise SystemExit(f"ERROR: some {raw} values map to more than one {group}; cannot learn a mapping.")
-    return {k: RENAME.get(v, v) for k, v in zip(pairs[raw], pairs[group])}
+def read_admissions(path: Path) -> pd.DataFrame:
+    adm = pd.read_csv(path, usecols=["subject_id", "admittime", "race", "language"])
+    adm["subject_id"] = adm["subject_id"].astype(str)
+    adm["admittime"] = pd.to_datetime(adm["admittime"])
+    return adm
 
 
-def patient_values(adm: pd.DataFrame, mapping: dict, informative: re.Pattern):
-    a = adm.dropna(subset=["raw"]).copy()
-    counts = a.groupby(["subject_id", "raw"]).size().reset_index(name="n")
-    counts = counts.sort_values(["subject_id", "n", "raw"], ascending=[True, False, True])
-    patient_a = counts.drop_duplicates("subject_id").set_index("subject_id")["raw"].map(mapping).fillna(UNKNOWN)
-
-    a["group"] = a["raw"].map(mapping)
-    a = a[a["group"].notna() & ~a["group"].astype(str).str.contains(informative)]
-    g = a.groupby(["subject_id", "group"]).agg(n=("raw", "size"), last=("admittime", "max")).reset_index()
-    g = g.sort_values(["subject_id", "n", "last"], ascending=[True, False, False])
-    fallback = g.drop_duplicates("subject_id").set_index("subject_id")["group"]
-    per_patient = g.groupby("subject_id")["n"].agg(["size", lambda s: int((s == s.max()).sum())])
-    per_patient.columns = ["distinct", "n_top"]
-    stats = {
-        "patients_with_informative_values": int(len(per_patient)),
-        "patients_with_more_than_one_informative_value": int((per_patient["distinct"] > 1).sum()),
-        "patients_with_a_tie_for_most_frequent_informative_value": int((per_patient["n_top"] > 1).sum()),
-    }
-    return patient_a, fallback, stats
+def write_groups(data_path: Path, adm: pd.DataFrame, out: Path, uninformative) -> int:
+    need(data_path, GROUP_DATASET_COLUMNS)
+    data = pq.read_table(data_path, columns=GROUP_DATASET_COLUMNS).to_pandas()
+    try:
+        groups = build_groups(data, adm, uninformative)
+    except ValueError as error:
+        raise SystemExit(f"ERROR: {error}") from error
+    if len(groups) != len(data) or not groups["note_id"].is_unique:
+        raise SystemExit("ERROR: the fairness groups do not have one row per report; nothing was written.")
+    table = pa.Table.from_pandas(groups[GROUP_COLUMNS], preserve_index=False)
+    table = table.replace_schema_metadata({b"fairness_groups_version": FAIRNESS_GROUPS_VERSION.encode()})
+    partial = out.with_name(out.name + ".partial")
+    try:
+        pq.write_table(table, partial, compression="zstd")
+        if pq.read_metadata(partial).num_rows != len(groups):
+            raise SystemExit("ERROR: written row count differs; nothing was written.")
+        partial.replace(out)
+    finally:
+        if partial.exists():
+            partial.unlink()
+    return len(groups)
 
 
 # ---- main ------------------------------------------------------------------------------------
@@ -281,12 +301,12 @@ def patient_values(adm: pd.DataFrame, mapping: dict, informative: re.Pattern):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--admissions", type=Path, required=True, help="MIMIC-IV hosp admissions.csv.gz")
+    ap.add_argument("--admissions", type=Path, default=None, help="MIMIC-IV hosp admissions.csv(.gz); default: from config.yaml")
+    ap.add_argument("--groups-only", action="store_true", help="write only fairness_groups.parquet (no text is read, no JSON)")
     ap.add_argument("--rule", default="R1", choices=["R1", "R2"], help="cleaning rule the sidecar must have (default R1)")
     ap.add_argument("--clean-file", default="text_clean.parquet")
     ap.add_argument("--definition", default="c", choices=["a", "b", "c"], help="race/language definition for part B3 and B4")
-    ap.add_argument("--age-bins", default="17,30,45,60,70,80", help="lower edges of the EDA age groups")
-    ap.add_argument("--uninformative", default=r"unknown|not_recorded|unable|declin|no_admission|^\?$|^$")
+    ap.add_argument("--uninformative", default=UNINFORMATIVE_PATTERN)
     ap.add_argument("--split-key", default=None)
     ap.add_argument("--split-col", default="split")
     ap.add_argument("--train-value", default="train")
@@ -299,8 +319,16 @@ def main() -> None:
     processed = Path(load_config().processed)
     data_path, clean_path, split_path = processed / "dataset.parquet", processed / a.clean_file, processed / "subject_split.parquet"
     out_path = (a.out.expanduser() if a.out else REPO_ROOT / "results" / "privacy_fairness_checks.json")
-    if out_path.exists() and not a.overwrite:
-        raise SystemExit(f"ERROR: {out_path} already exists. Use --overwrite after checking it.")
+    groups_path = processed / GROUPS_NAME
+    for path in ([groups_path] if a.groups_only else [groups_path, out_path]):
+        if path.exists() and not a.overwrite:
+            raise SystemExit(f"ERROR: {path} already exists. Use --overwrite after checking it.")
+    admissions_path = a.admissions.expanduser() if a.admissions else default_admissions()
+    adm = read_admissions(admissions_path)
+    n_groups = write_groups(data_path, adm, groups_path, informative)
+    print(f"Wrote {groups_path} ({n_groups:,} reports, all splits, {FAIRNESS_GROUPS_VERSION}). Local only.")
+    if a.groups_only:
+        return
 
     # 1. Train notes.
     split_cols = pq.ParquetFile(split_path).schema_arrow.names if split_path.is_file() else []
@@ -387,12 +415,12 @@ def main() -> None:
     }
 
     # B1: race and language under three definitions.
-    adm = pd.read_csv(a.admissions, usecols=["subject_id", "admittime", "race", "language"])
-    adm["subject_id"] = adm["subject_id"].astype(str)
-    adm["admittime"] = pd.to_datetime(adm["admittime"])
     b1 = {}
     for name, group_col in (("race", "race_group"), ("language", "language_group")):
-        mapping = learn_mapping(train[[name, group_col]], name, group_col)
+        try:
+            mapping = learn_mapping(train[[name, group_col]], name, group_col)
+        except ValueError as error:
+            raise SystemExit(f"ERROR: {error}") from error
         sub = adm[["subject_id", "admittime", name]].rename(columns={name: "raw"})
         unmapped = int((sub["raw"].notna() & ~sub["raw"].isin(mapping)).sum())
         patient_a, fallback, stats = patient_values(sub, mapping, informative)
@@ -420,14 +448,12 @@ def main() -> None:
     result["part_b1_race_language_definitions"] = b1
 
     # B2 and B3: age and one table per group.
-    edges = [int(x) for x in a.age_bins.split(",")]
-    labels = [f"{lo}-{hi - 1}" for lo, hi in zip(edges, edges[1:])] + [f"{edges[-1]}+"]
     age = pd.to_numeric(train["age_at_report"], errors="coerce")
-    train["age_eda"] = pd.cut(age, edges + [200], right=False, labels=labels).astype(str).replace("nan", "Missing")
+    train["age_eda"] = age_group(train["age_at_report"])
     train["age_coarse"] = pd.cut(age, [-1, 39, 64, 200], labels=["<40", "40-64", "65+"]).astype(str).replace("nan", "Missing")
     frame_age = train[["has_addendum", "age_eda", "age_coarse"]]
     result["part_b2_age"] = {
-        "bins_used": a.age_bins,
+        "bins_used": ",".join(str(edge) for edge in AGE_EDGES),
         "eda_groups": levels_table(frame_age, "age_eda"),
         "coarse_groups": levels_table(frame_age, "age_coarse"),
     }
@@ -435,7 +461,7 @@ def main() -> None:
     train["gender"] = train["gender"].fillna(UNKNOWN)
     subgroup_columns = {"gender": "gender", "age_eda": "age_eda", "race": "race_def", "language": "language_def"}
     for col in optional:
-        train[col] = train[col].astype(str).replace({"nan": "Missing", "None": "Missing"}).replace(RENAME)
+        train[col] = stay_value(train[col])
         subgroup_columns[col] = col
     result["part_b3_subgroups"] = {
         "race_language_definition": a.definition,

@@ -1,6 +1,6 @@
 # Text cleaning rules (decision C1)
 
-Status: ready for review. R1 is the main rule and R2 the sensitivity analysis (decided on a rule fixed before the review; final once the second reviewer's agreement is known). Rules version: C1-v2.3. The decision records C1, C2 and C7 are still PROPOSED; C3 was accepted on 2026-10-19 (decision record C3, section 8). C2 and C3 are not covered here; C2 is treated as final only when formally approved.
+Status: decided. R1 is the main rule and R2 the sensitivity analysis (decided on a rule fixed before the review; the second review confirmed it on 2026-10-21). Rules version: C1-v2.3. Decision records: C1 decided, C2 decided (2026-10-21), C3 accepted (2026-10-19), C7 decided except the scope of the outcome, which waits for the audit (`docs/decision_records/decision_log.md`). C2 and C3 are not covered here.
 All examples are invented. No real MIMIC text appears in this document, only aggregate numbers.
 In the examples, `<KEYWORD>` stands for the word that marks an addendum.
 
@@ -66,7 +66,7 @@ that requires zero mentions would be wrong.
 
 The two rules differ only in "addendum at attending review" blocks (149 training reports in the recognised forms). R1 keeps them, R2 cuts them.
 
-The timing of these blocks is not observed in the data, so the question was decided on content. All 149 training reports where the rules differ were read locally by the first reviewer, with a decision rule fixed before the labelling. Every block had been written at the attending review, which happens before the final signature, and none showed a sign of later timing. A sample of the other mentions of "attending review" (those without the keyword) also showed no post-signing content, so the rule is not extended to them. Under the pre-agreed rule this makes R1 the main rule. The result is final once a second reviewer's agreement on a subset is known.
+The timing of these blocks is not observed in the data, so the question was decided on content. All 149 training reports where the rules differ were read locally by the first reviewer, with a decision rule fixed before the labelling. Every block had been written at the attending review, which happens before the final signature, and none showed a sign of later timing. A sample of the other mentions of "attending review" (those without the keyword) also showed no post-signing content, so the rule is not extended to them. Under the pre-agreed rule this makes R1 the main rule. A second reviewer read part of the sample independently and reached the same result (2026-10-21), so the decision is final; no formal agreement statistic was computed.
 
 Trade-off: the keyword stays in the attending header, so the word still appears in about 7.6% of the positive reports under R1. This is not leakage, because the header exists at signing, but it could be a shortcut for a model. R2 is kept as a sensitivity analysis to test whether these blocks drive model performance. The strong association of these blocks with the outcome in the EDA is more likely a workflow association (cases with attending revisions also receive addenda more often). This is a reading of the labels, not a tested claim.
 
@@ -75,8 +75,8 @@ Files: `text_clean.parquet` = R1, `text_clean_R2.parquet` = R2. The rule descrip
 ## 6. addendum_only_report
 
 If the cleaning removes addendum-related content from a report and fewer than 20 words are left, the report has no useful text from the time
-of signing, and `addendum_only_report = 1`. The current proposal is to exclude these reports from the modelling
-cohort. A normal short report that the rule did not change is not flagged.
+of signing, and `addendum_only_report = 1`. These reports are excluded from the modelling
+cohort (decided with C1). A normal short report that the rule did not change is not flagged.
 
 ## 7. How the rule was chosen and applied
 
@@ -134,7 +134,7 @@ cleaning. A model may use length as a signal, and this should be kept in mind wh
 | Item | Value |
 |---|---|
 | Rules version in the sidecar | `C1-v2.3` |
-| Decided on / by | R1 as main rule: decided by the team on the pre-agreed rule, final after the second reviewer. The decision record is still PROPOSED. |
+| Decided on / by | R1 as main rule: decided by the team on the pre-agreed rule; confirmed by the second reviewer on 2026-10-21. Decision record C1: DECIDED. |
 
 ## 11. Privacy and de-identification
 
@@ -155,7 +155,7 @@ We scanned the cleaned text (R1, version C1-v2.3) of the 1,604,680 training repo
 
 Placeholders: 1,456,719 reports (90.8%) contain at least one de-identification placeholder, with a median of 2 per report. No other placeholder format was found. The cleaning did not change placeholders in any report where it removed no words (0 differences).
 
-Open point: 9,463 reports (0.6%) contain a run of underscores whose length is not a multiple of three. The count is the same with R1 and R2, so it comes from the original text and not from the cleaning. We have not explained it yet. It may be formatting rather than placeholders, and it will be reviewed locally, without copying any text. Owner and date: to be confirmed by the team.
+Open point: 9,463 reports (0.6%) contain a run of underscores whose length is not a multiple of three. The count is the same with R1 and R2, so it comes from the original text and not from the cleaning. We have not explained it yet. It may be formatting rather than placeholders, and it will be reviewed locally, without copying any text. Closed on 2026-10-22 as a documented limitation (decision log): the runs are in the original text, identical under R1 and R2, and the cleaning leaves all placeholders unchanged, so they do not affect the cleaning or the features.
 
 Conclusion: apart from the open point, these patterns give no sign that additional cleaning is needed.
 
@@ -181,7 +181,7 @@ The cleaning rule is fixed and applied in the same way to every report. It never
 
 ### What we checked
 
-On the training split (1,604,680 reports, 17,887 with a linked addendum, 1.11%) we looked at gender, age at report, race, language, insurance and marital status, their interactions, and which columns could act as proxies for gender, race or age.    Gender, race, language, insurance and marital status are used for evaluation stage. Age at report is a candidate feature in the build (role `feature`), so whether it enters a model is a decision for the team; it is also an evaluation group. Age at report comes from the build (`age_at_report`) and is grouped as in the EDA (17-29, 30-44, 45-59, 60-69, 70-79, 80+). Small cells are hidden and complemented, and rates are shown only when their counts are visible. The script is `scripts/06_privacy_fairness_checks.py`; it stops if the cleaned text is not R1 with the expected rules version.
+On the training split (1,604,680 reports, 17,887 with a linked addendum, 1.11%) we looked at gender, age at report, race, language, insurance and marital status, their interactions, and which columns could act as proxies for gender, race or age.    Gender, race, language, insurance and marital status are used only in the evaluation. Age at report is a candidate feature in the build (role `feature`), so whether it enters a model is a decision for the team; it is also an evaluation group. Age at report comes from the build (`age_at_report`) and is grouped as in the EDA (17-29, 30-44, 45-59, 60-69, 70-79, 80+). Small cells are hidden and complemented, and rates are shown only when their counts are visible. The script is `scripts/06_privacy_fairness_checks.py`; it stops if the cleaned text is not R1 with the expected rules version. The group definitions are implemented once in `src/addenda/fairness_groups.py` (`M4-v1`); the script writes the groups of every report of all splits to the local file `fairness_groups.parquet` (`--groups-only` does only this and reads no text), which the fairness evaluation reads.
 
 **How race and language are assigned.** Insurance, marital status, race and language are recorded per hospital stay. A report only has the value of its own stay, and about half of the reports (50.5%) have no linked stay. Three definitions were compared: patient level (the patient's most frequent value), report level (the value of the report's own stay) and hybrid (the report's own value if informative, otherwise the patient's most frequent informative value). The hybrid definition and the patient-level one give almost the same group rates and cover 87.1% of the reports for race and 81.2% for language, against 46.3% and 43.9% at report level. Between the patient-level and the hybrid definitions, 20,702 reports (1.3%) get a different race group: 12,162 (0.8%) move from one recorded group to another, and 8,540 (0.5%) have no recorded race at patient level but get one from the fallback. Decision (M4, 21 October 2026): race uses the hybrid definition; language is descriptive only and is not a fairness group; age uses the EDA groups from `age_at_report`, which stays a candidate feature; gender is as recorded; insurance and marital status are the value of the report's own stay, and reports without a stay form their own group. Results are always shown for all reports and for reports with a linked stay only. The hybrid fallback also uses admissions after the report, which is acceptable because the groups are used for evaluation only. The numbers below use this definition.
 
@@ -216,12 +216,12 @@ Women have a higher rate than men. The EDA explains a large part of this gap: br
 
 **4. Proxies.** We measured the association (Cramér's V, 0 = none, 1 = perfect) between candidate columns and gender, race and age. No column that could be a model input is a strong proxy for gender or age. The highest are moderate: marital status (0.23), exam name (0.20) and modality (0.20) with gender, and insurance (0.23) and marital status (0.19) with age; insurance and marital status are not model inputs. The only strong association is language with race (0.46), and language is not a model input either. Exam type is linked to gender as expected, because of breast imaging. Text length is a weak proxy for all three (0.05 or less). This finds single columns only: a combination of columns, or the report text itself, can still predict a group, and a text-based test is still to be done.
 
-### Evaluation plan (proposal, pending the team's decision)
+### Evaluation plan (decided with M4, 2026-10-21)
 
 - **Selection:** one global ranking by predicted risk, and the top 3%, 5% and 10% of the evaluation split are selected for review. No group-specific thresholds.
 - **Metrics per group:** selection rate, recall and precision, each compared with random selection at the same budget. The main fairness gap is recall, because an addendum should have the same chance of being flagged in every group. Selection-rate gaps are reported but are not treated as unfair on their own, since base rates differ.
 - **Reference group:** the largest group among those with an informative value (for example white for race), never the care-setting group. Each group is also compared with the overall rate, and the largest gap between groups is reported.
-- **Minimum group size:** it is the number of positives in the evaluation split that counts, because recall is computed over them. Proposal: below 100 positives a group is not reported on its own; from 100 to 299 it is reported as indicative only; from 300 it is interpreted.
+- **Minimum group size:** it is the number of positives in the evaluation split that counts, because recall is computed over them. Below 100 positives a group is not reported on its own; from 100 to 299 it is reported as indicative only; from 300 it is interpreted.
 - **Uncertainty:** 95% intervals by bootstrap over patients, not reports. The test split is used once, at the end.
 
 ### Risks that remain

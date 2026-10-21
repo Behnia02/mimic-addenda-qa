@@ -83,10 +83,10 @@ Source: the admissions table, joined by `hadm_id`. Reports without `hadm_id` get
 | `admission_location` | string | sensitivity only | Admission location as recorded; `unknown` if not available; `no_admission` without an admission. |
 | `insurance` | string | fairness only | Insurance as recorded; `unknown` if missing; `no_admission` without an admission. |
 | `language` | string | excluded | Language as recorded. Excluded: the grouped version is used. |
-| `language_group` | string | fairness only | `english`, `non_english`, `unknown` (recorded as `?`), `missing`, or `no_admission`. |
+| `language_group` | string | fairness only | `english`, `unknown` (recorded as `?`; since build v1.1.5, BCR-1) or `no_admission`. MIMIC-IV v2.2 records no other language, so language is descriptive only, not a fairness group (decision M4). |
 | `marital_status` | string | fairness only | Marital status as recorded; `unknown` if missing; `no_admission` without an admission. |
 | `race` | string | excluded | Race as recorded. Excluded: the grouped version is used. |
-| `race_group` | string | fairness only | Race grouped as white, black, hispanic, asian, other or unknown; `no_admission` without an admission. The grouping is a draft. |
+| `race_group` | string | fairness only | Race of the report's own stay, grouped as white, black, hispanic, asian, other or unknown; `no_admission` without an admission. The fairness evaluation uses the hybrid definition built from it (`race_group_def` of `fairness_groups.parquet`, section 2; decision M4). |
 
 ### Raw text length
 
@@ -144,6 +144,21 @@ cleaning rule.
 | Column | Meaning |
 |---|---|
 | `has_unannounced_unplanned_addendum` | Outcome c3: 1 if `has_unplanned_addendum` (c1) = 1 and `marker_any` = 0 in the cleaned text of the same rule, else 0. Exploratory, reported alongside the reference outcome (decision record C7). Train, rule R1: 12,846 positives (0.801 %), EDA 12,850. Never a predictor. |
+
+### Fairness groups (`fairness_groups.parquet`; script `06_privacy_fairness_checks.py`, module `addenda.fairness_groups`)
+
+One row per report of all splits, local only. Version column `fairness_groups_version` (`M4-v1`). Decision M4 (decision log,
+2026-10-21). **Fairness only: never joined into a model input.** Written by `python scripts/06_privacy_fairness_checks.py
+--groups-only` (no text is read) and by every full run of the script.
+
+| Column | Meaning |
+|---|---|
+| `race_group_def` | Hybrid race group: the report's own stay if informative, else the patient's most frequent informative value over all admissions (ties: latest admission), else `not_recorded`. The fallback also uses admissions after the report, which is acceptable for evaluation only. |
+| `language_group_def` | Same hybrid rule for language (`english` or `not_recorded`); descriptive only. |
+| `age_group` | EDA age groups of `age_at_report`: 17-29, 30-44, 45-59, 60-69, 70-79, 80+. |
+| `gender` | As recorded; `not_recorded` if missing. |
+| `insurance`, `marital_status` | Value of the report's own stay; `no_admission` without a stay; `not_recorded` for the build value `unknown`. |
+| `has_linked_stay` | 1 if the report is linked to a hospital stay (`has_hadm_id`). Results are shown for all reports and for reports with a linked stay only. |
 
 ## 3. Redundant columns (data-quality log G8, BCR-9)
 

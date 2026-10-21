@@ -1,6 +1,6 @@
 # Analysis Specification — MIMIC-IV Radiology Addenda
 
-**Status:** **v0.4** (2026-10-21). Decided: C1 (R1 main rule, R2 sensitivity analysis, C1-v2.3), C2 (keep + flag), C3 (accepted), the reference outcome `has_addendum` and the rule for changing the scope of the outcome (section 2), the entry rule for F5 and F7 (section 3.1). Open: the scope of the outcome, decided only after the manual audit (section 2), and the fairness group definitions (section 10, review item M4). Everything that enters a model is frozen as git tag `data-v1.0` (2026-10-21). See the change log.
+**Status:** **v0.4** (2026-10-21). Decided: C1 (R1 main rule, R2 sensitivity analysis, C1-v2.3), C2 (keep + flag), C3 (accepted), the reference outcome `has_addendum` and the rule for changing the scope of the outcome (section 2), the entry rule for F5 and F7 (section 3.1). Open: the scope of the outcome, decided only after the manual audit (section 2). The fairness groups are decided and implemented (section 10, review item M4). Everything that enters a model is frozen as git tag `data-v1.0` (2026-10-21). See the change log.
 **Purpose:** one page of frozen decisions that `01_build_dataset.py`, `02_audit_and_split.py`, data preparation and the models all follow.
 Every decision references the Data Understanding (DU, `00_Data_Understanding.ipynb`) or EDA (`03_eda.ipynb`) finding it is based on.
 Changes after approval are dated and explained at the bottom.
@@ -99,9 +99,9 @@ All joins are **left joins from the RR**; the build asserts exactly one row per 
 ## 10. Fairness check [updated after EDA 8]
 
 - Test set, reference outcome `has_addendum` with c1 and c3 alongside; selection rate, precision and recall at 3 / 5 / 10 %, AUROC / AUPRC per group; main comparison recall at 3 %; patient-level bootstrap CIs.
-- Groups: sex, age group (all reports); race (white / black / unknown, and the remaining groups either separate or merged as Asian–Hispanic–other: the merge is an option to discuss, not decided), insurance, language (linked subset only). Marital status and small race groups descriptive only (< 100 expected test positives).
+- Groups (decision M4, 2026-10-21; `src/addenda/fairness_groups.py`, local file `fairness_groups.parquet`): sex as recorded; age in the EDA groups 17-29 / 30-44 / 45-59 / 60-69 / 70-79 / 80+; race by the hybrid definition (own stay if informative, else the patient's most frequent informative value over all admissions, else `not_recorded`); insurance and marital status of the report's own stay, with `no_admission` as its own group. Language is descriptive only (MIMIC-IV v2.2 records only English or unknown). Results are shown for all reports and for reports with a linked stay only, because the care setting moves the rate more than any group.
+- Evaluation plan (`docs/text_cleaning_rules.md`, section 12): one global ranking, no group-specific thresholds; recall gap as the main fairness measure; a group is judged by its number of positives in the evaluation split (below 100 not reported on its own, 100 to 299 indicative, 300 or more interpreted); reference group = the largest informative group; patient-level bootstrap.
 - Interpretation against the exam-standardised O/E of EDA 8.2 (e.g. higher selection of young patients reflects a real higher addendum risk); under `has_addendum` the sex difference is workflow-driven (EDA 8.3), so c1 and c3 are shown next to it.
-- **To be revised with review item M4 (open).** The analysis in `docs/text_cleaning_rules.md`, section 12, compared report-level, patient-level and hybrid definitions: the report level mixes race with the care setting (50.5 % of the reports have no linked stay, with a much higher addendum rate), and language has only English and unknown in MIMIC-IV v2.2, so it cannot be a fairness group. Proposal to confirm: race by the hybrid definition, language descriptive only, insurance and marital status shown for all reports and for reports with a linked stay, and the evaluation plan of that section (one global ranking, recall gap as the main measure, group size judged by the number of positives). The groups listed above are not final until this decision.
 
 ## 11. Reporting rules
 
@@ -118,7 +118,7 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 - [x] C2: keep + flag short reports; `short_report` descriptive only (decided 2026-10-21, decision record C2).
 - [x] Split proportions 70/15/15: kept (in use since build v1.1, unchanged by every rebuild; frozen with `data-v1.0`).
 - [x] MIMIC-IV-ED is not added (default kept; the data are frozen with `data-v1.0`) (DU 6.4).
-- [ ] Fairness group definitions (review item M4, section 10).
+- [x] Fairness group definitions (review item M4, section 10; decided and implemented 2026-10-21).
 
 ## Change log
 
@@ -166,3 +166,4 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 | 2026-10-21 | **C2 decided:** keep + flag; `short_report` descriptive only (row "Optional" of section 3 changed). **Second review of C1 closed:** same result, the rule is confirmed, no agreement statistic computed (section 4 and the open list) | decision records C1 and C2; decision log |
 | 2026-10-21 | **Data frozen as git tag `data-v1.0`:** everything that enters a model (dataset, split, cleaned text R1 and R2, F1 to F7, outcomes c1 and c3). Later changes that touch no model input (documentation, the fairness groups of M4) get `data-v1.1`; a change of a model input is a new data version and the models are re-run. New tool `tools/check_local_data.py` checks the local data files of each team member against the code and the committed summaries | decision log; README |
 | 2026-10-21 | **v0.4:** status line rewritten; the [proposed] marks of C1 and of section 2 removed; open list closed except the scope of the outcome and the fairness groups (new item); section 7 names build / audit v1.1.7; section 10 states that the fairness groups wait for review item M4; `docs/README.md` renamed to `docs/document_map.md`. Documentation only; no number or rule changed | repository review of 2026-10-21 |
+| 2026-10-21 | **Fairness groups decided and implemented (M4):** definitions of section 10, implemented once in `src/addenda/fairness_groups.py` (`M4-v1`); `scripts/06_privacy_fairness_checks.py` writes `fairness_groups.parquet` for every report of all splits (local, fairness only); its result JSON is unchanged. Section 10 rewritten; open item closed | decision log; `docs/text_cleaning_rules.md` section 12; data dictionary |

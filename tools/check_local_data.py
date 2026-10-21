@@ -14,6 +14,7 @@ import pyarrow.parquet as pq
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from addenda.fairness_groups import FAIRNESS_GROUPS_VERSION  # noqa: E402
 from addenda.features import FEATURES_VERSION  # noqa: E402
 from addenda.outcomes import C3_OUTCOME_VERSION, OUTCOMES_VERSION  # noqa: E402
 from addenda.relative_length import RELATIVE_LENGTH_VERSION  # noqa: E402
@@ -36,6 +37,7 @@ STEPS = {
     "09": ("time features", ["python scripts/09_time_features.py --overwrite"], ["02"]),
     "10R1": ("c3 outcome R1", ["python scripts/10_c3_outcome.py --overwrite"], ["02", "03R1", "08R1"]),
     "10R2": ("c3 outcome R2", ["python scripts/10_c3_outcome.py --text-rule R2 --overwrite"], ["02", "03R2", "08R2"]),
+    "06g": ("fairness groups", ["python scripts/06_privacy_fairness_checks.py --groups-only --overwrite"], ["01"]),
 }
 
 
@@ -160,6 +162,7 @@ ORDER_RULES = [
     ("09", "time_features.parquet", ["dataset.parquet", "subject_split.parquet"]),
     ("10R1", "outcome_c3_R1.parquet", ["text_features_R1.parquet", "text_clean.parquet", "subject_split.parquet"]),
     ("10R2", "outcome_c3_R2.parquet", ["text_features_R2.parquet", "text_clean_R2.parquet", "subject_split.parquet"]),
+    ("06g", "fairness_groups.parquet", ["dataset.parquet"]),
 ]
 
 
@@ -193,6 +196,8 @@ def collect(processed: Path, repo_results: Path) -> list:
         results.append(check_parquet(f"10{rule}", processed / f"outcome_c3_{rule}.parquet", {
             "text_rule": rule, "rules_version": RULES_VERSION, "text_features_version": TEXT_FEATURES_VERSION,
             "outcomes_version": OUTCOMES_VERSION, "c3_outcome_version": C3_OUTCOME_VERSION}, n))
+    results.append(check_parquet("06g", processed / "fairness_groups.parquet",
+                                 {"fairness_groups_version": FAIRNESS_GROUPS_VERSION}, n))
     results += check_order(processed)
     return results
 

@@ -8,6 +8,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from addenda.fairness_groups import FAIRNESS_GROUPS_VERSION
 from addenda.features import FEATURES_VERSION
 from addenda.outcomes import C3_OUTCOME_VERSION, OUTCOMES_VERSION
 from addenda.relative_length import RELATIVE_LENGTH_VERSION
@@ -72,10 +73,11 @@ def make_world(tmp_path: Path):
             "text_features_version": TEXT_FEATURES_VERSION, "outcomes_version": OUTCOMES_VERSION,
             "c3_outcome_version": C3_OUTCOME_VERSION}))
     write(processed / "time_features.parquet", pd.DataFrame({"note_id": ids, "features_version": FEATURES_VERSION}))
+    write(processed / "fairness_groups.parquet", pd.DataFrame({"note_id": ids, "fairness_groups_version": FAIRNESS_GROUPS_VERSION}))
     base = 1_700_000_000
     order = ["dataset.parquet", "subject_split.parquet", "text_clean.parquet", "text_clean_R2.parquet",
              "text_features_R1.parquet", "text_features_R2.parquet", "time_features.parquet",
-             "outcome_c3_R1.parquet", "outcome_c3_R2.parquet"]
+             "outcome_c3_R1.parquet", "outcome_c3_R2.parquet", "fairness_groups.parquet"]
     for i, name in enumerate(order):
         os.utime(processed / name, (base + 100 * i, base + 100 * i))
     return processed, results
@@ -152,3 +154,10 @@ def test_main_returns_the_status_and_prints_the_plan(tmp_path, capsys, monkeypat
     assert tool.main(["--processed", str(processed)]) == 1
     out = capsys.readouterr().out
     assert "03_clean_text.py" in out and "git --no-pager diff --stat results/" in out
+
+
+def test_missing_fairness_groups_need_only_the_groups_step(tmp_path):
+    processed, results = make_world(tmp_path)
+    (processed / "fairness_groups.parquet").unlink()
+    found = tool.collect(processed, results)
+    assert tool.plan(found) == ["06g"]

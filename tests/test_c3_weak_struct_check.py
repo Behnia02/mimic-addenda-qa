@@ -285,8 +285,9 @@ def test_main_prints_only_aggregates_and_writes_the_exact_numbers_locally(tmp_pa
     shared = json.loads(block)
     # the two totals of this tiny synthetic dataset are small numbers; real totals are large
     assert [p for p in small_integers(shared) if p not in ("/reports_in_scope", "/weak_struct_pipeline_C3_v1")] == []
+    visible = printed.replace(str(tmp_path), "<tmp>")
     for secret in ("n0", "n7", FILL, "CLINICAL", "HISTORY", "subject"):
-        assert secret not in printed
+        assert secret not in visible
     local = json.loads((tmp_path / "c3_weak_struct_check_R1_exact_local_only.json").read_text(encoding="utf-8"))
     assert local["exact_local_only"]["weak_only_eda"] == 2
     assert local["exact_local_only"]["found_only_by_pipeline"] == {"repeated_spaces_in_label": 2, "other": 0}

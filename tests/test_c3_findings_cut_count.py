@@ -562,8 +562,9 @@ def test_main_prints_only_aggregates_and_writes_the_exact_numbers_locally(tmp_pa
     assert C.main([]) == 0
     printed = capsys.readouterr().out
     shared = shared_block(printed)
+    visible = printed.replace(str(tmp_path), "<tmp>")
     for secret in ("n0", "n7", FILL, "SUBHEAD", "SIGNED", "subject", "V001"):
-        assert secret not in printed
+        assert secret not in visible
     local = json.loads((tmp_path / LOCAL_NAME).read_text(encoding="utf-8"))
     assert local["all_reports_with_findings_text"]["categories"] == {"cut_inside": 2, "cut_trailing": 1, "not_cut": 1}
     assert local["all_reports_with_findings_text"]["labels_cut_inside"] == {"SUBHEAD": 2}

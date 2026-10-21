@@ -98,7 +98,7 @@ The data used by the models are frozen as the git tag `data-v1.0` (decision log)
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rules (outcomes.py), features F6/F7 (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py); audit stage 1 (audit_frame.py, audit_analysis.py, audit_readers.py, audit_pilot.py) and stage 2 (audit_markers.py)
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rules (outcomes.py), features F6/F7 (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py), fairness groups of decision M4 (fairness_groups.py); audit stage 1 (audit_frame.py, audit_analysis.py, audit_readers.py, audit_pilot.py) and stage 2 (audit_markers.py)
 ├── scripts/                 # pipeline: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 04_clean_qa.py, 06_privacy_fairness_checks.py, 07_c1_evidence_counts.py, 08_text_features.py, 09_time_features.py, 10_c3_outcome.py
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/
