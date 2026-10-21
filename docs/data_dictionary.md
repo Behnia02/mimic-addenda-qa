@@ -96,7 +96,7 @@ Computed on the raw text, before cleaning. They are recalculated on the cleaned 
 |---|---|---|---|
 | `text_n_chars` | int32 | descriptive only | Number of characters of `text`. |
 | `text_n_words` | int32 | descriptive only | Number of whitespace-separated words of `text`. |
-| `short_report` | int8 | descriptive only | 1 if `text_n_words` is below 20, else 0. |
+| `short_report` | int8 | descriptive only | 1 if `text_n_words` is below 20, else 0. Kept in the cohort (decision C2, option b). Short breast-ultrasound reports usually refer to a combined mammography report, where the findings are written; short X-ray reports are mostly genuine one-sentence reports. Computed on the raw text; the count on the cleaned text is the same except for the 14 addendum-only reports, which are excluded (4,334 = 4,320 + 14 on train). Used for subgroup reporting and the sensitivity analysis without short reports, not as a model input (it overlaps with the relative length F1). |
 
 ## 2. Feature files (one row per report, no text, no split, no outcome)
 

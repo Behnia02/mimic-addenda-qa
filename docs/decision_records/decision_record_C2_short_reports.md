@@ -4,9 +4,9 @@
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
-**Status:** PROPOSED by the EDA team — for team approval
+**Status:** DECIDED 2026-10-21 — option (b) keep + flag; `short_report` descriptive only (section 6)
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapter 6.1–6.3b)
-**Related:** data-quality log B1, G3 · decision record C1 · handover protocol `data_preparation_handover.md`
+**Related:** data-quality log B1, G3 · decision record C1 · handover protocol `data_preparation_handover.md` · data-prep review M7
 **Data basis:** training split only, provisional cleaned text (C1 rule R1 as used in the EDA; the alternative rule R2 additionally removes attending-review blocks and does not change the number of short reports), 14 addendum-only reports excluded (1,604,666 reports). Validation and test were not inspected.
 
 ---
@@ -35,25 +35,27 @@ Reports with fewer than 20 words (DU 7.1: 6,217 on full data) could be fragments
 
 | option | pros | cons |
 |---|---|---|
-| (a) exclude short reports | removes potential noise | no noise found; removes reports with above-expected unplanned rate that also occur in deployment; biased cohort |
-| **(b) keep + flag (recommended)** | cohort matches deployment; flag lets models / analyses treat them separately | referral reports carry little text signal |
-| (c) keep, no flag | simplest | loses the information that the text is short by design |
+| (a) exclude short reports | removes potential noise | no noise found; removes reports with above-expected unplanned rate that also occur in deployment (an extra queue rule would be needed for them; results would only hold for reports of 20 words or more); shifts the sex composition, since half of them are breast ultrasounds |
+| **(b) keep + flag (decided)** | cohort matches deployment; flag lets analyses treat them separately | referral reports carry little text signal |
+| (c) keep, no flag | simplest | the same as (b) without the flag, so it only loses documentation |
 
-## 4. Proposed decision
+## 4. Decision
 
 **Option (b):** keep all short reports; keep the existing build flag `short_report` = (`text_n_words` < 20, raw text). No change to the cohort. Addendum-only reports are handled separately by C1 (`addendum_only_report`, excluded).
 
 - **Applies to:** all splits — no data change needed (flag already exists in the build).
-- **Implementation:** none beyond the existing build flag; document in the data dictionary that short breast-ultrasound reports usually refer to a combined mammography report.
+- **Implementation:** none beyond the existing build flag; the data dictionary notes that short breast-ultrasound reports usually refer to a combined mammography report.
+- **Raw vs cleaned text:** the flag is computed on the raw text. On the cleaned text (C1-v2.3) the count is the same except for the 14 addendum-only reports, which are excluded (4,334 = 4,320 + 14 on train, checked by `04_clean_qa.py`), so no separate cleaned-text flag is needed.
 - **Acceptance checks:** row count unchanged; `short_report` = (`text_n_words` < 20) for every report (already verified on train, G3).
-- **Modelling note:** text models receive little signal from referral reports → report text-model performance for short reports separately if feasible (small n); `short_report` may be used as a metadata feature (decision in Chapter 9).
-- **Sensitivity analysis:** none required; optional — performance excluding short reports.
+- **Role of `short_report`:** descriptive only (subgroup reporting, data dictionary, sensitivity analysis). It is not a model input: it overlaps with the relative length F1 (collinearity in linear models), the 20-word threshold is arbitrary, and it adds nothing for text models. A model without a length variable may use it only after a recorded decision (role change in `COLUMN_ROLES` of `01_build_dataset.py` and in the data dictionary) and through the feature entry rule (analysis specification, section 3.1).
+- **Reporting:** results for the short-report group on validation and test may have few positives; they are reported pooled or suppressed under the small-cell rule and the minimum group sizes of the evaluation plan.
+- **Sensitivity analysis:** optional — performance excluding short reports (modelling outline, S6).
 
-## 5. Open questions for the team
+## 5. Questions for the team (answered 2026-10-21)
 
-- [ ] 1. Approve keep + flag?
-- [ ] 2. Use `short_report` as a model feature (Chapter 9) or descriptive only?
+- [x] 1. Approve keep + flag? — **Yes**, option (b).
+- [x] 2. Use `short_report` as a model feature or descriptive only? — **Descriptive only** (section 4, "Role of `short_report`").
 
 ## 6. Decided on / by
 
-_pending._
+2026-10-21, by the team on João's M7 proposal (data-prep review, item M7). No data change; the data dictionary entry of `short_report` was updated the same day.
