@@ -1,5 +1,7 @@
 # How to review the EDA hand-over documents
 
+> **Historical (2026-10-01).** This page guided the hand-over meeting of 1 October. The decisions it asks for have been taken since then (`docs/decision_records/decision_log.md`); the status changes it describes are done. For the current state start with `docs/document_map.md`.
+
 **What this is:** the documents produced by the EDA (training split only) for the team, the data quality / cleaning team and later modelling. Nothing here contains MIMIC text or row-level data — aggregates only.
 
 **Time needed:** about 60–90 minutes for everything; 20 minutes for the essentials (steps 1–3).

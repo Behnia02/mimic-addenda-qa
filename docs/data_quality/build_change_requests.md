@@ -1,6 +1,6 @@
 # Build change requests — `scripts/01_build_dataset.py` (after EDA)
 
-**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed); BCR-3 and BCR-6 **implemented in v1.1.6-B-reviewed** — all verified by local rebuilds on 2026-10-14 (see the "Closing check" sections at the end); BCR-5 is covered by F7 in `src/addenda/features.py`, written to a file by `scripts/09_time_features.py` (no build change; closing check for F6 / F7 at the end); BCR-10 (small cells in the link statistics) **implemented in v1.1.7-B-reviewed**; the period bins of BCR-6 are defined once in `src/addenda/periods.py` (2026-10-18, no new build version); BCR-4, BCR-7 … BCR-9 still PROPOSED. Collected during the EDA (training split only), for the build owner.
+**Status:** BCR-1 and BCR-2 **implemented in code** (build / audit v1.1.5-B-reviewed); BCR-3 and BCR-6 **implemented in v1.1.6-B-reviewed** — all verified by local rebuilds on 2026-10-14 (see the "Closing check" sections at the end); BCR-5 is covered by F7 in `src/addenda/features.py`, written to a file by `scripts/09_time_features.py` (no build change; closing check for F6 / F7 at the end); BCR-10 (small cells in the link statistics) **implemented in v1.1.7-B-reviewed**; the period bins of BCR-6 are defined once in `src/addenda/periods.py` (2026-10-18, no new build version); BCR-9 done (data dictionary, section 3); BCR-4, BCR-7 and BCR-8 not done and closed as documented limitations on 2026-10-21 (the build is frozen in the git tag `data-v1.0`; decision log). Collected during the EDA (training split only), for the build owner.
 **Base version:** build v1.1.4-B-reviewed. **Source:** data-quality log (sections C–G), decision records C1 / C3 / C7.
 **Rule:** each change → new build version (and, where noted, a matching change in `02_audit_and_split.py`), change-log entry in the analysis specification, re-run of the reproducibility check, PR with review. Cleaning rules (C1, C3) and feature construction (F1–F7) belong to **data preparation**, not to the build (see `data_preparation_handover.md`).
 
@@ -12,12 +12,12 @@
 |---|---|---|---|---|
 | BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented and verified v1.1.5 (2026-10-14) | — |
 | BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented and verified v1.1.5 (dropped, 2026-10-14) | — |
-| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high** — type A and c1 implemented and verified in v1.1.6 (2026-10-14); c3 columns later | C7 decision (reference outcome stays `has_addendum`) |
-| BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low | — |
+| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high** — type A and c1 implemented and verified in v1.1.6 (2026-10-14); c3 is not a build column: it is written in data preparation by `scripts/10_c3_outcome.py` (2026-10-20) | C7 decision (reference outcome stays `has_addendum`) |
+| BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low — not done; limitation (2026-10-21) | — |
 | BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low — implemented as F7 `previous_report_count()` in `src/addenda/features.py` (no build change) | — |
 | BCR-6 | `approx_exam_year` at window midpoint | systematically ≈ 1 year too early | low — implemented and verified in v1.1.6 (2026-10-14); period bins unified in `addenda.periods` (2026-10-18) | — |
-| BCR-7 | billing modifier without leading "-" | 17 reports misclassified | optional | — |
-| BCR-8 | recover exam names via `exam_code` | ≈ 5.7 % of de-identified names recoverable | optional | — |
+| BCR-7 | billing modifier without leading "-" | 17 reports misclassified | optional — not done; limitation (2026-10-21) | — |
+| BCR-8 | recover exam names via `exam_code` | ≈ 5.7 % of de-identified names recoverable | optional — not done; limitation (2026-10-21) | — |
 | BCR-9 | document redundant columns | perfect collinearity in linear models | documentation — done in `docs/data_dictionary.md`, section 3 (2026-10-19) | — |
 | BCR-10 | link statistics without small cells | two per-reason counts below 10 were published, and two more published numbers made them derivable; small-cell rule and acceptance of the implementation | **high** — implemented in v1.1.7 (2026-10-18) | — |
 

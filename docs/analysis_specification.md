@@ -1,8 +1,8 @@
 # Analysis Specification — MIMIC-IV Radiology Addenda
 
-**Status:** DRAFT **v0.3 (proposed)** — updated after the EDA; sections marked **[proposed]** depend on team decisions C1 and C7 (C3 was accepted on 2026-10-19; the text-derived features are final since 2026-10-20; see change log).
+**Status:** **v0.4** (2026-10-21). Decided: C1 (R1 main rule, R2 sensitivity analysis, C1-v2.3), C2 (keep + flag), C3 (accepted), the reference outcome `has_addendum` and the rule for changing the scope of the outcome (section 2), the entry rule for F5 and F7 (section 3.1). Open: the scope of the outcome, decided only after the manual audit (section 2), and the fairness group definitions (section 10, review item M4). Everything that enters a model is frozen as git tag `data-v1.0` (2026-10-21). See the change log.
 **Purpose:** one page of frozen decisions that `01_build_dataset.py`, `02_audit_and_split.py`, data preparation and the models all follow.
-Every decision references the Data Understanding (DU, `00_data_understanding.ipynb`) or EDA (`03_eda.ipynb`) finding it is based on.
+Every decision references the Data Understanding (DU, `00_Data_Understanding.ipynb`) or EDA (`03_eda.ipynb`) finding it is based on.
 Changes after approval are dated and explained at the bottom.
 Decisions taken after the approval of this document are listed in the decision log (`docs/decision_records/decision_log.md`).
 
@@ -12,9 +12,9 @@ Decisions taken after the approval of this document are listed in the decision l
 
 - **Unit:** one original radiology report (RR). **Population:** all 2,295,635 RRs in `radiology.csv` (MIMIC-IV-Note v2.2). (DU 2.3)
 - Addenda (AR) are never rows of the analytical dataset; their text is used only (i) by one frozen rule to derive the exploratory outcome variants (C7) and (ii) in the manual audit; it is never a model input and is never stored. (DU 4)
-- **Exclusion [proposed]:** addendum-only "original" reports (`addendum_only_report`, ≈ 20 on full data; no report-time text) (C1, EDA 5.5). Very short reports and reports without exam type stay in, with flags (C2). (DU 7.1, 3.2)
+- **Exclusion:** addendum-only "original" reports (`addendum_only_report`, 14 on train, ≈ 20 on full data; no report-time text) (C1, EDA 5.5; decided with C1, decision record C1, section 10, question 2). Very short reports and reports without exam type stay in, with flags (C2). (DU 7.1, 3.2)
 
-## 2. Outcome [proposed — decision record C7]
+## 2. Outcome [decision record C7; the scope stays open until the audit]
 
 - `has_addendum` = 1 if the RR is the parent in a valid link (both notes present, RR → AR, same patient, one-to-one); else 0. 25,600 positives (1.115 %). (DU 4.2–4.5)
 - **c1** `has_unplanned_addendum` = `has_addendum` and the AR text is not a radiology–pathology correlation (frozen type-A regex; 20.7 % of positives on train). (EDA 2.2)
@@ -32,8 +32,8 @@ Decisions taken after the approval of this document are listed in the decision l
 | Exam | main exam (one-hot with rare names merged + regularisation, or out-of-fold target encoding), exam lines (1 / 2 / ≥ 3 / unknown) (EDA 2.3, 9.4) |
 | Patient | age (group or spline; capped at 91) (DU 5.3, EDA 8.2) |
 | Time | time block from hour of day (late night / early morning / day / evening) (EDA 3.2) |
-| Structure / language [proposed; candidates to test, K5] | relative length (train lookup), weak structure / number of core sections, comparison category, six language-family flags (feature tasks F1–F4; EDA 6–7, 9.4); the planned-marker flags (F5) are descriptive and part of the definition of c3, so they are not automatic predictors: only under `has_addendum` and c1, each with the ablation of §3.1, never under c3 (K5; change-log entries of 2026-10-18 and 2026-10-20) |
-| Optional | `short_report` (C2); number of previous reports as five fixed groups, kept only if the ablation of §3.1 supports it (G16) |
+| Structure / language [candidates to test, K5] | relative length (train lookup), weak structure / number of core sections, comparison category, six language-family flags (feature tasks F1–F4; EDA 6–7, 9.4); the planned-marker flags (F5) are descriptive and part of the definition of c3, so they are not automatic predictors: only under `has_addendum` and c1, each with the ablation of §3.1, never under c3 (K5; change-log entries of 2026-10-18 and 2026-10-20) |
+| Optional | number of previous reports as five fixed groups, kept only if the ablation of §3.1 supports it (G16). `short_report` is descriptive only (decision C2, 2026-10-21): it becomes a model input only after a recorded change of its role and the ablation of §3.1 |
 
 **Not on top of the main-exam encoding (redundant, G8):** `modality_group`, `interventional`, `main_exam_unknown`, `combined_exam`.
 
@@ -45,7 +45,7 @@ billing modifiers, sedation lines, `cpt_code`, `dod`, `dischtime`, `discharge_lo
 
 **Sensitivity only:** all admission / ED-derived variables (explained by exam type, EDA 4; exam precedes admission for ≈ 27 % of linked reports). (DU 6.3)
 
-**Fairness only, not features:** `gender`, `race` (grouped), `insurance`, `language` (with "?" → unknown, G7), `marital_status`. (DU 5.2, 6.2)
+**Fairness only, not features:** `gender`, `race` (grouped), `insurance`, `language` (with "?" → unknown, G7), `marital_status`. (DU 5.2, 6.2) The group definitions used in the evaluation are decided under review item M4 (section 10).
 
 ### 3.1 Number of previous reports (F7) and planned-marker flags (F5): how they enter and when they stay [decided on 2026-10-19; entry rule changed on 2026-10-20]
 
@@ -56,11 +56,11 @@ billing modifiers, sedation lines, `cpt_code`, `dod`, `dischtime`, `discharge_lo
 - **Not a criterion:** the shape of the rate by group (it is described under `has_addendum` and under c1, data-quality log G16) and significance on the training split (change log K5).
 - **Reason:** the shape differs between outcomes because of the planned (type A) part of `has_addendum`; a rule on the shape would depend on the outcome definition and, chosen after the training rates were seen, would be tailored to them. The ablation measures the question of the thesis directly: whether the feature improves the prioritisation at a fixed review capacity.
 
-## 4. Text cleaning and sections [C1 proposed; C3 accepted on 2026-10-19]
+## 4. Text cleaning and sections [C1 decided; C3 accepted on 2026-10-19]
 
 Chosen on the training split only and applied identically to all splits in one step (handover protocol `data_preparation_handover.md`).
 
-- **C1 rule R1 (main), R2 (sensitivity analysis):** normalise Unicode whitespace; truncate at the first plain addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 keeps the attending-review blocks; R2 also truncates at attending-review headers. Main rule recorded in the decision summary of 2026-10-17 (decision record C1, section 11). Version C1-v2.3 is taken as final for the features since 2026-10-20 (decision log, decision A); if the second reviewer asks for a change, it becomes a new rules version and every text feature is recomputed.
+- **C1 rule R1 (main), R2 (sensitivity analysis):** normalise Unicode whitespace; truncate at the first plain addendum header (wrapping-safe patterns); remove sentences referring to an existing addendum; keep announcements; flag `addendum_only_report`. R1 keeps the attending-review blocks; R2 also truncates at attending-review headers. Main rule recorded in the decision summary of 2026-10-17 (decision record C1, section 11). Version C1-v2.3 is taken as final for the features since 2026-10-20 (decision log, decision A). The second review confirmed the rule (closed 2026-10-21, decision log); the cleaned text is part of `data-v1.0`.
 - **C3:** upper-case label + colon at line start, fixed variant list; IMPRESSION with fallback FINDINGS / full text; core-section count. Implemented in `src/addenda/sections.py` (`C3-v1`, record section 9). Accepted on 2026-10-19 as implemented, parser unchanged (decision record C3, section 8); the text-derived features are final since 2026-10-20 (`F2-F5-v2`, `provisional` = 0).
 
 ## 5. Exam processing
@@ -75,7 +75,7 @@ All joins are **left joins from the RR**; the build asserts exactly one row per 
 
 ## 7. Split
 
-- **Patient-level** split by `subject_id`: 70 % train / 15 % validation / 15 % test via a deterministic SHA-256 hash bucket of `salt|subject_id` (salt `mimic-radiology-addenda-v1`, 1,000,000 buckets; `02_audit_and_split.py` v1.1.6-B-reviewed). **Not stratified** — prevalence balance is checked as a diagnostic (`split_summary.json`); a stability check guarantees unchanged assignments across re-runs.
+- **Patient-level** split by `subject_id`: 70 % train / 15 % validation / 15 % test via a deterministic SHA-256 hash bucket of `salt|subject_id` (salt `mimic-radiology-addenda-v1`, 1,000,000 buckets; `02_audit_and_split.py` v1.1.7-B-reviewed). **Not stratified** — prevalence balance is checked as a diagnostic (`split_summary.json`); a stability check guarantees unchanged assignments across re-runs.
 - Audit checks per partition: report count, positives, prevalence, modality mix, period shares (already in the script); positives / prevalence for type A and c1 are reported per partition (build / audit v1.1.6, BCR-3); c3 exists since 2026-10-20 (`scripts/10_c3_outcome.py`; train count in `results/c3_outcome_summary.json`).
 - Test set is used **once**, for the locked final pipeline.
 
@@ -101,6 +101,7 @@ All joins are **left joins from the RR**; the build asserts exactly one row per 
 - Test set, reference outcome `has_addendum` with c1 and c3 alongside; selection rate, precision and recall at 3 / 5 / 10 %, AUROC / AUPRC per group; main comparison recall at 3 %; patient-level bootstrap CIs.
 - Groups: sex, age group (all reports); race (white / black / unknown, and the remaining groups either separate or merged as Asian–Hispanic–other: the merge is an option to discuss, not decided), insurance, language (linked subset only). Marital status and small race groups descriptive only (< 100 expected test positives).
 - Interpretation against the exam-standardised O/E of EDA 8.2 (e.g. higher selection of young patients reflects a real higher addendum risk); under `has_addendum` the sex difference is workflow-driven (EDA 8.3), so c1 and c3 are shown next to it.
+- **To be revised with review item M4 (open).** The analysis in `docs/text_cleaning_rules.md`, section 12, compared report-level, patient-level and hybrid definitions: the report level mixes race with the care setting (50.5 % of the reports have no linked stay, with a much higher addendum rate), and language has only English and unknown in MIMIC-IV v2.2, so it cannot be a fairness group. Proposal to confirm: race by the hybrid definition, language descriptive only, insurance and marital status shown for all reports and for reports with a linked stay, and the evaluation plan of that section (one global ranking, recall gap as the main measure, group size judged by the number of positives). The groups listed above are not final until this decision.
 
 ## 11. Reporting rules
 
@@ -111,12 +112,13 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 ## Open for team decision
 
 - [x] Weekday dropped (not preserved by date shifting); hour of day kept as time block.
-- [ ] C7: scope of the outcome, decided only after the manual audit by the rule in section 2 (reference outcome `has_addendum` since the change log of 2026-10-11; rule for changing it: section 2; audit design: decision record C7, section 8.1; named readers: open). (Type B and the "discordan" gap of the type-A rule were decided on 2026-10-19: decision record C7, sections 5.1 and 12.)
-- [ ] C1: main rule R1 with R2 as sensitivity analysis (recorded in the decision summary of 2026-10-17; decision record C1, section 11); C1-v2.3 taken as final for the features on 2026-10-20 (decision A); the second reviewer's agreement is still open; exclusion of addendum-only reports.
+- [ ] C7: scope of the outcome, decided only after the manual audit by the rule in section 2 (reference outcome `has_addendum` since the change log of 2026-10-11; rule for changing it: section 2; audit design: decision record C7, section 8.1; readers named in the decision log, 2026-10-20 and 2026-10-21). (Type B and the "discordan" gap of the type-A rule were decided on 2026-10-19: decision record C7, sections 5.1 and 12.)
+- [x] C1: main rule R1 with R2 as sensitivity analysis (decision summary of 2026-10-17; decision record C1, section 11); C1-v2.3 final for the features (decision A, 2026-10-20); second review done and the rule confirmed (2026-10-21); addendum-only reports excluded.
 - [x] C3: header rule and section-based input (accepted on 2026-10-19, decision record C3, section 8).
-- [ ] C2: keep + flag short reports.
-- [ ] Split proportions 70/15/15 OK?
-- [ ] Add MIMIC-IV-ED to separate outpatients from ED patients without admission? (default: no) (DU 6.4)
+- [x] C2: keep + flag short reports; `short_report` descriptive only (decided 2026-10-21, decision record C2).
+- [x] Split proportions 70/15/15: kept (in use since build v1.1, unchanged by every rebuild; frozen with `data-v1.0`).
+- [x] MIMIC-IV-ED is not added (default kept; the data are frozen with `data-v1.0`) (DU 6.4).
+- [ ] Fairness group definitions (review item M4, section 10).
 
 ## Change log
 
@@ -159,3 +161,8 @@ Only aggregates leave the local machine; cells < 10 are suppressed (positives an
 | 2026-10-20 | **Audit tools: draw version 2 and stage-1 analysis.** `audit-frame-v2`: two stages per cell (random patients, then one of the patient's addenda), cells drawn independently, weights = inverse exact inclusion probabilities; replaces version 1, whose weights were biased (simulation on the training frame, 1,000 draws: up to 1.69 points with v1, at most 0.43 with v2; `tools/audit_weight_check.py`). The guideline hash ignores line endings; the draw stops if a sampled report has two addenda. Stage-1 analysis (`tools/audit_stage1_analysis.py`, `src/addenda/audit_analysis.py`) written and committed before any label is read: it checks the guideline hash, the seal and the weights, and computes the targets of the C7 record, section 8.1 with the interval methods (Wilson with effective sample size for precision, posterior intervals for recall and type-B shares as in the next row, bootstrap for kappa) and the kappa threshold 0.6. Nothing was drawn yet | decision record C7, section 8.1; decision log |
 | 2026-10-20 | **Audit analysis v2, shared reading and "pending" sensitivity (before any draw).** The recall, the recall within biopsy exams and the type-B shares get Jeffreys posterior intervals with a finite-population draw instead of a percentile bootstrap (`audit-stage1-analysis-v2`): the bootstrap gives an interval of width zero when no type-A addendum is missed. The first reading can be shared by two readers (`src/addenda/audit_readers.py`, `tools/audit_split_readers.py`); the sample, the seal and the targets are unchanged. Items with a pending pathology result are labelled C and counted once as type A in a sensitivity analysis. | decision record C7, section 8.1; decision log |
 | 2026-10-20 | **Pilot of the guideline and robust reading of the sheets.** Pilot of 20 training items outside the sample read by both readers: 17 of 20 equal, 18 of 20 for A versus not A, kappa 0.79 (indicative only); the guideline was clarified (test for label A, rules 3, 6 and 9) and the frozen copy is committed as `docs/audit_reading_guideline_v1.0.md`. `read_label_csv` ignores rows that are empty in every read column, refuses a workbook saved under the name of a CSV with a clear message, reads UTF-16, and `normalise_sheet` names the rows without an item number | decision record C7, section 8.1; decision log |
+| 2026-10-21 | **Stage-1 audit drawn and sealed; second reader changed.** The stage-1 sample (475 items, seed 20261019) was drawn and sealed before any item was read (`results/audit_seal.json`, commit `12ec609`); each reader reproduces the seal on his own computer. Before any label was read, the second reading of the random 60 was given to a third reader instead of the crosswise design | decision record C7, section 8.1; decision log |
+| 2026-10-21 | **Stage-2 audit design decided, tools written before any stage-2 draw.** Strata 80 / 40 / 30 / 30 (announced, mention not announced, comparison pending with c1, BI-RADS 0 or prior retrieval with c1), two questions per report, own seed, seal and pilot; `tools/audit_stage2.py`, `tools/audit_stage2_pilot.py`, functions in `src/addenda/audit_markers.py` | decision record C7, section 8.1; decision log |
+| 2026-10-21 | **C2 decided:** keep + flag; `short_report` descriptive only (row "Optional" of section 3 changed). **Second review of C1 closed:** same result, the rule is confirmed, no agreement statistic computed (section 4 and the open list) | decision records C1 and C2; decision log |
+| 2026-10-21 | **Data frozen as git tag `data-v1.0`:** everything that enters a model (dataset, split, cleaned text R1 and R2, F1 to F7, outcomes c1 and c3). Later changes that touch no model input (documentation, the fairness groups of M4) get `data-v1.1`; a change of a model input is a new data version and the models are re-run. New tool `tools/check_local_data.py` checks the local data files of each team member against the code and the committed summaries | decision log; README |
+| 2026-10-21 | **v0.4:** status line rewritten; the [proposed] marks of C1 and of section 2 removed; open list closed except the scope of the outcome and the fairness groups (new item); section 7 names build / audit v1.1.7; section 10 states that the fairness groups wait for review item M4; `docs/README.md` renamed to `docs/document_map.md`. Documentation only; no number or rule changed | repository review of 2026-10-21 |
