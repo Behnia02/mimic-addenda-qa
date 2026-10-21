@@ -183,7 +183,7 @@ The cleaning rule is fixed and applied in the same way to every report. It never
 
 On the training split (1,604,680 reports, 17,887 with a linked addendum, 1.11%) we looked at gender, age at report, race, language, insurance and marital status, their interactions, and which columns could act as proxies for gender, race or age.    Gender, race, language, insurance and marital status are used for evaluation stage. Age at report is a candidate feature in the build (role `feature`), so whether it enters a model is a decision for the team; it is also an evaluation group. Age at report comes from the build (`age_at_report`) and is grouped as in the EDA (17-29, 30-44, 45-59, 60-69, 70-79, 80+). Small cells are hidden and complemented, and rates are shown only when their counts are visible. The script is `scripts/06_privacy_fairness_checks.py`; it stops if the cleaned text is not R1 with the expected rules version.
 
-**How race and language are assigned.** Insurance, marital status, race and language are recorded per hospital stay. A report only has the value of its own stay, and about half of the reports (50.5%) have no linked stay. Three definitions were compared: patient level (the patient's most frequent value), report level (the value of the report's own stay) and hybrid (the report's own value if informative, otherwise the patient's most frequent informative value). The hybrid definition and the patient-level one give almost the same group rates and cover 87.1% of the reports for race and 81.2% for language, against 46.3% and 43.9% at report level. About 0.8% of the reports change race group between the patient-level and the hybrid definitions. The team will fix one definition before the evaluation stage; the numbers below use the hybrid one.
+**How race and language are assigned.** Insurance, marital status, race and language are recorded per hospital stay. A report only has the value of its own stay, and about half of the reports (50.5%) have no linked stay. Three definitions were compared: patient level (the patient's most frequent value), report level (the value of the report's own stay) and hybrid (the report's own value if informative, otherwise the patient's most frequent informative value). The hybrid definition and the patient-level one give almost the same group rates and cover 87.1% of the reports for race and 81.2% for language, against 46.3% and 43.9% at report level. Between the patient-level and the hybrid definitions, 20,702 reports (1.3%) get a different race group: 12,162 (0.8%) move from one recorded group to another, and 8,540 (0.5%) have no recorded race at patient level but get one from the fallback. Decision (M4, 21 October 2026): race uses the hybrid definition; language is descriptive only and is not a fairness group; age uses the EDA groups from `age_at_report`, which stays a candidate feature; gender is as recorded; insurance and marital status are the value of the report's own stay, and reports without a stay form their own group. Results are always shown for all reports and for reports with a linked stay only. The hybrid fallback also uses admissions after the report, which is acceptable because the groups are used for evaluation only. The numbers below use this definition.
 
 ### Findings
 
@@ -204,15 +204,15 @@ On the training split (1,604,680 reports, 17,887 with a linked addendum, 1.11%) 
 | | Hispanic/Latino | 1.12% |
 | | Asian | 1.30% |
 | | Other | 1.13% |
-| | Unknown | 1.24% |
+| | not_recorded | 1.24% |
 | Language | English | 1.09% |
-| | Unknown | 1.24% |
+| | not_recorded | 1.24% |
 
 Women have a higher rate than men. The EDA explains a large part of this gap: breast procedures concentrate planned pathology-correlation addenda (type A) in female patients (decision record C7, §3 point 4). Exam type is not controlled here, so the difference is a workflow effect rather than a sign of report quality; it will be checked again under the outcome variants without type A (c1 / c3).
 
 **2. Care setting moves the rate more than any demographic group.** Reports without a linked stay (50.5% of the reports) have an addendum rate of 1.43%, against 0.73% to 0.86% inside stays, in every race and language group. Within each insurance type the race differences are small. Medicare has the lowest rate in every race group (0.60% to 0.73%), probably partly because of age, which has not been tested. Part of the race differences at patient level may therefore come from the mix of care settings. This is a reading of the numbers, not a tested claim, so fairness results are always shown with and without a linked stay.
 
-**3. Language cannot be used as a fairness group.** After the recoding of the unknown value, language only has English and unknown, so patients who do not speak English cannot be evaluated.
+**3. Language cannot be used as a fairness group.** After the recoding of the unknown value, language only has English and not_recorded, so patients who do not speak English cannot be evaluated.
 
 **4. Proxies.** We measured the association (Cramér's V, 0 = none, 1 = perfect) between candidate columns and gender, race and age. No column that could be a model input is a strong proxy for gender or age. The highest are moderate: marital status (0.23), exam name (0.20) and modality (0.20) with gender, and insurance (0.23) and marital status (0.19) with age; insurance and marital status are not model inputs. The only strong association is language with race (0.46), and language is not a model input either. Exam type is linked to gender as expected, because of breast imaging. Text length is a weak proxy for all three (0.05 or less). This finds single columns only: a combination of columns, or the report text itself, can still predict a group, and a text-based test is still to be done.
 
@@ -230,7 +230,7 @@ Women have a higher rate than men. The EDA explains a large part of this gap: br
 - **Length shortcut.** Positive reports are about twice as long as negative ones in the raw text (median 237 words against 113), and the cleaning does not change this.
 - **The report text.** Text can encode gender and age. The proxy check covered columns only.
 - **Small groups.** Some groups and most intersections will have few positives in validation and test, so their results will be noisy.
-- **Missing group information.** About half of the reports have no linked stay, and race is unknown for 12.9% of the reports even with the hybrid definition. Race is recorded administratively.
+- **Missing group information.** About half of the reports have no linked stay, and race is not recorded for 12.9% of the reports even with the hybrid definition. Race is recorded administratively.
 - **Single centre.** All data come from one hospital and one reporting style, so results may not generalise.
 
 The team wants to address these points in the modelling and evaluation stage.

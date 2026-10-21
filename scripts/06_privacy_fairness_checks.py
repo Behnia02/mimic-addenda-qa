@@ -61,7 +61,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCOPE_TEXT = "train only; aggregates only; part A is a residual-pattern check, not a certification"
 METHOD_TEXT = "Cramer's V: 0 none, 1 perfect. Numbers in 5 quantile bins. Race on informative reports only."
 PLACEHOLDER = "_" * 3  # built in code so the leak guard does not see a literal placeholder
-UNKNOWN = "Unknown"
+UNKNOWN = "not_recorded"  # one label for "no value" (no admission, or recorded as unknown / ?)
+RENAME = {"unknown": UNKNOWN}  # the build calls it "unknown"
 
 PATTERNS = {
     "email_like": r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -251,7 +252,7 @@ def learn_mapping(pairs: pd.DataFrame, raw: str, group: str) -> dict:
     pairs = pairs.dropna(subset=[raw]).drop_duplicates()
     if (pairs.groupby(raw)[group].nunique() > 1).any():
         raise SystemExit(f"ERROR: some {raw} values map to more than one {group}; cannot learn a mapping.")
-    return dict(zip(pairs[raw], pairs[group]))
+    return {k: RENAME.get(v, v) for k, v in zip(pairs[raw], pairs[group])}
 
 
 def patient_values(adm: pd.DataFrame, mapping: dict, informative: re.Pattern):
@@ -285,7 +286,7 @@ def main() -> None:
     ap.add_argument("--clean-file", default="text_clean.parquet")
     ap.add_argument("--definition", default="c", choices=["a", "b", "c"], help="race/language definition for part B3 and B4")
     ap.add_argument("--age-bins", default="17,30,45,60,70,80", help="lower edges of the EDA age groups")
-    ap.add_argument("--uninformative", default=r"unknown|unable|declin|no_admission|^\?$|^$")
+    ap.add_argument("--uninformative", default=r"unknown|not_recorded|unable|declin|no_admission|^\?$|^$")
     ap.add_argument("--split-key", default=None)
     ap.add_argument("--split-col", default="split")
     ap.add_argument("--train-value", default="train")
@@ -395,7 +396,7 @@ def main() -> None:
         sub = adm[["subject_id", "admittime", name]].rename(columns={name: "raw"})
         unmapped = int((sub["raw"].notna() & ~sub["raw"].isin(mapping)).sum())
         patient_a, fallback, stats = patient_values(sub, mapping, informative)
-        frame = pd.DataFrame({"has_addendum": train["has_addendum"], "b": train[group_col].astype(str)})
+        frame = pd.DataFrame({"has_addendum": train["has_addendum"], "b": train[group_col].astype(str).replace(RENAME)})
         frame["a"] = train["subject_id"].map(patient_a).fillna(UNKNOWN)
         own_informative = ~frame["b"].str.contains(informative)
         frame["c"] = frame["b"].where(own_informative, train["subject_id"].map(fallback)).fillna(UNKNOWN)
@@ -434,7 +435,7 @@ def main() -> None:
     train["gender"] = train["gender"].fillna(UNKNOWN)
     subgroup_columns = {"gender": "gender", "age_eda": "age_eda", "race": "race_def", "language": "language_def"}
     for col in optional:
-        train[col] = train[col].astype(str).replace({"nan": "Missing", "None": "Missing"})
+        train[col] = train[col].astype(str).replace({"nan": "Missing", "None": "Missing"}).replace(RENAME)
         subgroup_columns[col] = col
     result["part_b3_subgroups"] = {
         "race_language_definition": a.definition,
