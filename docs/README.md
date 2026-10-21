@@ -1,41 +1,120 @@
-# Documents: what says what, and which one wins
+# MIMIC-IV Radiology Addenda — AI-Assisted Prioritization for Quality Review
 
-All documents contain aggregates only: no report text, no identifiers.
+Master's thesis (Nova SBE, AI in Healthcare). Research question: can the language and exam context of an
+original MIMIC-IV radiology report prioritize reports for quality review better than random selection
+under a fixed review budget, using linked addenda as the outcome?
 
-## Which one wins
+> **Data rule:** MIMIC data never leaves your laptop. GitHub holds code and aggregate results only.
+> This is required by the PhysioNet Data Use Agreement.
 
-1. `00_eda_change_log_post_handover.md` is binding until the documents it affects are revised. Where it disagrees with another document, it wins.
-2. `analysis_specification.md` holds the frozen analysis decisions. Its change log (last section) dates every change to it.
-3. `decision_records/decision_log.md` is the one list of the decisions taken, with status and the document in which each takes effect. The decision records hold the reasoning.
-4. Everything else describes how something is done or what was found.
+---
 
-## The documents
+## Setup (once per person)
 
-| Document | What it is |
+**Prerequisites:** your own PhysioNet credentialed access to MIMIC-IV-Note v2.2, plus Git and Python ≥ 3.10.
+
+```bash
+git clone <repo-url>
+cd mimic-addenda-qa
+python -m venv .venv
+# Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
+# or with conda:  conda create -n mimic-thesis python=3.11  then  conda activate mimic-thesis
+python tools/setup_dev.py
+```
+
+Then open `config.yaml` (created for you, never committed) and set your local paths.
+**Data must live outside the repo folder**; the config loader refuses paths inside it.
+
+`setup_dev.py` does four things:
+
+1. installs the project and dev tools
+2. registers the **nbstripout** git filter
+3. installs the **pre-commit leak guard**
+4. creates `config.yaml`
+
+If you skip it, the guard will block your first notebook commit and tell you to run it.
+
+---
+
+## How the protection works
+
+| Layer | What it does |
 |---|---|
-| `00_eda_change_log_post_handover.md` | Changes of interpretation and status after the EDA hand-over (2026-10-01 to 2026-10-11). Binding. |
-| `analysis_specification.md` | Frozen analysis decisions: data, outcomes, features, split, evaluation, sensitivity analyses, open items, change log. |
-| `data_preparation_handover.md` | Ground rules for every cleaning step (decide on train, apply to all) and the feature tasks F1 to F7. |
-| `data_dictionary.md` | Every column of the dataset and of the feature files: type, role, meaning. Checked by `tests/test_column_roles.py`. |
-| `decision_records/decision_log.md` | All decisions taken, with status. Open points at the end. |
-| `decision_records/decision_record_C1_inline_addenda.md` | Cleaning of addendum content inside the original report (R1 main rule, R2 sensitivity). |
-| `decision_records/decision_record_C2_short_reports.md` | Short reports: keep and flag. |
-| `decision_records/decision_record_C3_section_extraction.md` | Section extraction and its manual validation. |
-| `decision_records/decision_record_C7_outcome_definition.md` | Outcome definition, the type-A rule, and the design of the manual audit (section 8.1). |
-| `text_cleaning_rules.md` | The cleaning rules as implemented, with invented examples. |
-| `modality_mapping_rules.md` | How exam names are mapped to modality groups. |
-| `data_quality/data_quality_log.md` | Findings on data quality, section by section. |
-| `data_quality/data_quality_outline.md` | One-page overview of the findings and what to do about each (state at the end of the EDA). |
-| `data_quality/build_change_requests.md` | Changes to the build script (BCR-1 to BCR-10) and their closing checks. |
-| `eda/eda_findings.md` | The EDA, chapter by chapter. |
-| `eda/00_README_how_to_review.md` | Reading order for the EDA documents. |
+| Data outside the repo | Raw and processed MIMIC files are in folders git never sees (`config.yaml`) |
+| `.gitignore` | Ignores data/model formats and folders, in case something lands inside the repo |
+| nbstripout filter | Removes notebook outputs **from what git stores**. **Your local notebook keeps its outputs.** |
+| Leak guard (`tools/guard.py`, pre-commit) | Checks the staged version of every file and blocks the commit on: data/model files, files > 1 MB, notebooks with outputs, report section headers, MIMIC de-id placeholders (`Dr. ___`), note IDs, long free-text cells in `results/` |
+| GitHub Action | Re-runs the guard on every push/PR as a safety net |
 
-## Names that appear in older documents
+**False positive?** For example, a parser that has to contain a section header string: add `guard:allow`
+on that line (or in that notebook cell) and say why in the commit message.
 
-- The change log and the first versions of the records use hyphens (`analysis-specification.md`, `eda-change-log-post-handover.md`, `decision-record-C7-outcome-definition.md`, ...). They are the files with underscores listed above. `eda-sync-2026-10-10.md` was absorbed into the change log.
-- `03_eda.ipynb` is the EDA notebook. The reviewed version is `notebooks/exploration/03_eda_Combination.ipynb` (change log, header).
-- `data_understanding_findings.md` is `data_quality/data_quality_log.md`.
+**Never** use `git commit --no-verify`. If the guard blocks something you think is fine, ask the team first.
 
-## The manual audit of the type-A rule
+---
 
-Design and targets: decision record C7, section 8.1. Before the guideline is frozen, a pilot reading of 20 items outside the sample: `tools/audit_pilot.py` (sheet, export, compare). Tools, in this order: `tools/audit_frame_counts.py` (frame count and checks; finds the census), `tools/audit_draw_sample.py --dry-run`, then the draw (draw version 2, seal), and after the reading `tools/audit_stage1_analysis.py` (checks guideline, seal and weights; estimates, intervals and targets). If two readers share the first reading, `tools/audit_split_readers.py` writes the sheet of each reader, takes the labels out of a filled sheet (no text) and merges the labels of both for the analysis. `tools/audit_weight_check.py` checks the weights of the draw by simulation (aggregates only). The reading sheets, the consensus file and the labels stay in the local audit folder and are never committed. Committed are the frozen reading guideline (made-up examples only) as `docs/audit_reading_guideline_v1.0.md`, `results/audit_seal.json` (hashes, seed, sizes; the guideline hash in it is the hash of that file) and `results/audit_stage1_summary.json` (aggregates, counts of 1 to 9 hidden). Sheets are read from CSV UTF-8 files: empty rows are ignored, and a workbook saved under the name of a CSV is refused with a message.
+## Working rules
+
+1. **Notebooks:** explore freely with full outputs locally. Teammates see the same outputs by pulling and
+   re-running, because the pipeline is deterministic.
+2. **Sharing results:** write them to `results/` (metrics JSON, aggregate CSV tables, figures) and commit those.
+   Aggregates only; never text, never row-level data.
+3. **Figures:** no plots that render report text (e.g. word clouds from raw snippets, text examples in plots).
+4. **Discussing a case:** share the `note_id` in chat or a PR comment (not in a committed file). Everyone looks
+   it up in their own local copy.
+5. **AI tools:** never paste MIMIC text into ChatGPT, Claude, or other online LLM services (PhysioNet
+   responsible-use policy). Be careful with coding assistants while notebook outputs with report text are visible.
+6. **Models:** trained models/vectorizers stay local (`models/` is ignored); they can memorize report text.
+7. **Small counts:** avoid reporting very small cell counts in tables.
+
+### If something leaks anyway
+
+Stop, don't push more commits, and tell the team immediately. A pushed file stays in git history; removing it
+requires a history rewrite (`git filter-repo`) and every clone must be re-cloned.
+
+---
+
+## Rebuild and check your local data
+
+Everyone has their own processed folder (`config.yaml`). Its files are only as current as your last run of the pipeline.
+After every `git pull` that touches `scripts/` or `src/addenda/`, run:
+
+```bash
+python tools/check_local_data.py
+```
+
+It reads only version columns, row counts and file dates (never report text), compares your files with the code and
+the committed summaries in `results/`, marks each file OK / OUTDATED / MISSING and prints the scripts to re-run, in order.
+The pipeline order is 01 → 02 → 03 (R1, then R2) → 04 → 08 (R1, R2, `--compare`) → 09 → 10 (R1, R2).
+Afterwards copy `build_summary.json` and `split_summary.json` from the processed folder to `results/`;
+`git diff --stat results/` must then be empty, which proves that your data equal the committed ones.
+
+The data used by the models are frozen as the git tag `data-v1.0` (decision log).
+
+---
+
+## Repository layout
+
+```
+mimic-addenda-qa/
+├── config.example.yaml      # template; your config.yaml is gitignored
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rules (outcomes.py), features F6/F7 (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py); audit stage 1 (audit_frame.py, audit_analysis.py, audit_readers.py, audit_pilot.py) and stage 2 (audit_markers.py)
+├── scripts/                 # pipeline: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 04_clean_qa.py, 06_privacy_fairness_checks.py, 07_c1_evidence_counts.py, 08_text_features.py, 09_time_features.py, 10_c3_outcome.py
+├── notebooks/exploration/   # outputs stripped on commit, kept locally
+├── results/
+│   ├── metrics/             # JSON metrics per experiment
+│   ├── tables/              # aggregate CSV tables only
+│   └── figures/             # PNG/SVG figures
+├── tests/                   # tests on synthetic data only
+├── tools/                   # setup_dev.py, guard.py; local checks (check_local_data.py, verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py); manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py, c3_weak_struct_check.py); audit stage 1 (audit_frame_counts.py, audit_draw_sample.py, audit_weight_check.py, audit_pilot.py, audit_split_readers.py, audit_stage1_analysis.py) and stage 2 (audit_stage2.py, audit_stage2_pilot.py)
+├── config/                  # modality_map.json (reviewed exam-name mapping)
+└── docs/                    # start with docs/document_map.md: which document says what and which one wins
+```
+
+Loading paths in code:
+
+```python
+from addenda.config import load_config
+cfg = load_config()
+radiology = cfg.mimic_note / "note" / "radiology.csv.gz"
+```
