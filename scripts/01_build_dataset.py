@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Build the canonical local dataset for the MIMIC-IV radiology addenda thesis.
 
+Version 1.1.7-B-reviewed — BCR-10 (small-cell rule): no small cell, shown or derivable, in the link
+statistics of the build summary. The reasons why candidate links are excluded are pooled
+(`pool_small_cells`). `orphan_addenda` and `requested_link_note_ids_found` stay out of the summary,
+and `addenda_without_valid_parent` (all addenda minus valid pairs) replaces the orphan count.
+No data column and no row changes.
+
 Version 1.1.6-B-reviewed — BCR-6: `approx_exam_year` uses the midpoint of the 3-year anchor
 window instead of its start year (≈ 1 year too early before; data-quality log G11).
 BCR-3 (decision record C7): adds the outcome columns
@@ -75,7 +81,7 @@ from addenda.config import load_config
 from addenda.outcomes import OUTCOMES_VERSION, pathology_correlation, unplanned_addendum
 
 
-SCRIPT_VERSION = "1.1.6-B-reviewed"
+SCRIPT_VERSION = "1.1.7-B-reviewed"
 
 # ---------------------------------------------------------------------------
 # Paths (team config) and runtime options
@@ -192,6 +198,7 @@ COLUMN_ROLES = {
         "n_addenda",                 # outcome
         "addendum_pathology_correlation",  # type A: derived from the addendum text; descriptive / audit only, never a model input
         "exam_name_line1", "exam_names_all", "exam_code_line1", "exam_codes_all",
+        "main_exam_code",            # catalogue code of the main exam; main_exam_name is the feature
         "n_exam_lines", "n_exam_codes_unique",
         "has_billing_modifier", "has_sedation_line",
         "cpt_code_primary", "cpt_codes_all", "n_cpt_code_rows", "has_cpt",
@@ -306,6 +313,36 @@ def pool_small_cells(counts: dict) -> tuple[dict, list]:
     pooled_sum = sum(values[k] for k in pooled)
     published[POOLED_LABEL] = str(pooled_sum) if pooled_sum >= MIN_CELL else f"<{MIN_CELL}"
     return dict(sorted(published.items())), sorted(pooled)
+
+
+# Link statistics that are computed but never written to the build summary (BCR-10). Each one,
+# combined with numbers that are published, would reveal a count below MIN_CELL:
+#   addenda in radiology - valid pairs - orphan_addenda  = addenda whose parent is missing;
+#   (requested - found note IDs) together with the number of excluded links gives the sum of
+#   the two smallest exclusion reasons.
+PRIVATE_LINK_STATS = ("orphan_addenda", "requested_link_note_ids_found")
+
+
+def publish_link_stats(link_stats: dict) -> dict:
+    """Link statistics for the build summary, without the private ones (BCR-10)."""
+    return {key: value for key, value in link_stats.items() if key not in PRIVATE_LINK_STATS}
+
+
+def publish_excluded_reasons(reasons: dict) -> dict:
+    """Why candidate links were excluded, for the build summary, without derivable small cells (BCR-10).
+
+    The summary also publishes the number of candidate links and of valid pairs, so anyone can
+    compute the total number of excluded links. Reasons with cases are therefore pooled with
+    `pool_small_cells`, and reasons without a single case are listed by name. The pooled cell
+    equals that total, so it adds nothing; the other link statistics that would narrow it down
+    are kept out of the summary by `publish_link_stats`.
+    """
+    counts, pooled = pool_small_cells(reasons)
+    return {
+        "excluded_reason_counts": counts,
+        "excluded_reason_pooled_categories": pooled,
+        "excluded_reason_zero_categories": sorted(k for k, v in reasons.items() if int(v) == 0),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -655,12 +692,16 @@ def validate_links(pairs: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
         "parents_with_multiple_addenda": parents_with_multiple,
         "addenda_with_multiple_parents": addenda_with_multiple,
         # DU 4.3: addenda in radiology that no link refers to
-        "orphan_addenda": int(len(ar_ids - linked_ids)),
+        "orphan_addenda": int(len(ar_ids - linked_ids)),   # private, see PRIVATE_LINK_STATS
+        # BCR-10: all addenda that cannot be linked to a valid original report (orphans and
+        # addenda whose parent is missing); published instead of the split between the two
+        "addenda_without_valid_parent": int(len(ar_ids - set(valid["addendum_id"]))),
         # DU 4.4: an addendum inherits its parent's note_seq
         "valid_pairs_with_same_note_seq": int(
             valid_checked["parent_note_seq"].eq(valid_checked["addendum_note_seq"]).sum()),
     }
-    log(f"  {len(valid):,} valid RR -> AR same-subject pairs; {stats['orphan_addenda']:,} orphan addenda.")
+    log(f"  {len(valid):,} valid RR -> AR same-subject pairs; "
+        f"{stats['addenda_without_valid_parent']:,} addenda without a valid original report.")
     return valid, stats, reasons
 
 
@@ -1151,7 +1192,7 @@ def main() -> int:
         "source_files": {"radiology": RADIOLOGY.name, "radiology_detail": DETAIL.name,
                          "patients": PATIENTS.name, "admissions": ADMISSIONS.name},
         "detail": detail_stats,
-        "links": {**link_stats, "excluded_reason_counts": excluded_reasons},
+        "links": {**publish_link_stats(link_stats), **publish_excluded_reasons(excluded_reasons)},  # BCR-10
         "outcomes": {"outcomes_version": OUTCOMES_VERSION, **outcome_stats},
         "context_tables": context_info,
         "dataset": {**dataset_stats,

@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Audit the canonical dataset and create patient-level data partitions.
 
+2026-10-18, BCR-6: the period bins of `approx_exam_period_share_by_split` now come from
+`addenda.periods` (the EDA notebooks use the same definition). The bins and the output are
+identical to v1.1.7, so the version number is unchanged (checked by comparing split_summary.json).
+
+Version 1.1.7-B-reviewed — BCR-10: the reference checks use the total number of excluded links and
+the number of addenda without a valid original report (the build summary no longer publishes the
+small per-reason counts or the orphan count). New checks: the published exclusion reasons add up
+and show no cell below the minimum, and the private link statistics are not in the summary.
+
 Version 1.1.5-B-reviewed — audit schema updated for BCR-2.
 The four obsolete inline-addendum indicators are no longer required.
 Text cleaning remains a separate data-preparation step.
@@ -49,9 +58,10 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from addenda.config import load_config
+from addenda.periods import exam_period
 
 
-SCRIPT_VERSION = "1.1.6-B-reviewed"
+SCRIPT_VERSION = "1.1.7-B-reviewed"
 
 PROCESSED_DIR = Path(load_config().processed)
 REFERENCE_STRICT = os.environ.get("AUDIT_REFERENCE_STRICT", "1") != "0"
@@ -104,15 +114,16 @@ REQUIRED_COLUMNS = [
     "anchor_year_group",
 ]
 
+MIN_CELL = 10   # counts below this are never published (same threshold as the build)
+PRIVATE_LINK_STATS = ("orphan_addenda", "requested_link_note_ids_found")   # same list as in 01
+
 # Reference numbers established in the Data Understanding notebook (DU 4.1–4.5).
 # The build must reproduce them exactly on the full MIMIC-IV-Note v2.2 data.
 REFERENCE = {
     "candidate_links_unique": 25_735,
     "valid_pairs": 25_600,
-    "both_missing_in_radiology": 129,
-    "only_parent_missing": 3,
-    "only_addendum_missing": 3,
-    "orphan_addenda": 117,
+    "excluded_links_total": 135,
+    "addenda_without_valid_parent": 120,
     "eligible_rows": 2_295_635,
 }
 
@@ -244,19 +255,28 @@ def run_audit(frame: pd.DataFrame, expected: dict) -> dict[str, bool]:
 def reference_checks(build: dict) -> dict[str, bool]:
     """Compare the build summary with the Data Understanding reference numbers."""
     links = build["links"]
+    excluded_total = build["detail"]["candidate_links_unique"] - links["valid_pairs"]
     observed = {
         "candidate_links_unique": build["detail"]["candidate_links_unique"],
         "valid_pairs": links["valid_pairs"],
-        "both_missing_in_radiology": links["excluded_reason_counts"]["both_missing_in_radiology"],
-        "only_parent_missing": links["excluded_reason_counts"]["only_parent_missing"],
-        "only_addendum_missing": links["excluded_reason_counts"]["only_addendum_missing"],
-        "orphan_addenda": links["orphan_addenda"],
+        "excluded_links_total": excluded_total,
+        "addenda_without_valid_parent": links["addenda_without_valid_parent"],
         "eligible_rows": build["dataset"]["eligible_rows"],
     }
     checks = {f"reference_{key}": int(observed[key]) == value for key, value in REFERENCE.items()}
     checks["reference_all_valid_pairs_share_note_seq"] = (
         links["valid_pairs_with_same_note_seq"] == links["valid_pairs"]
     )
+    # BCR-10 (small-cell rule): no small cell, shown or derivable, in the link statistics.
+    published = links["excluded_reason_counts"]
+    shown = [int(v) for v in published.values() if not str(v).startswith("<")]
+    hidden = len(shown) < len(published)
+    checks["excluded_reasons_add_up"] = (sum(shown) <= excluded_total) if hidden else (sum(shown) == excluded_total)
+    checks["excluded_reasons_no_small_cell"] = all(n >= MIN_CELL for n in shown)
+    checks["addenda_without_valid_parent_matches_counts"] = (
+        links["addenda_without_valid_parent"] == links["note_type_counts"]["AR"] - links["valid_pairs"]
+    )
+    checks["private_link_stats_not_published"] = not set(PRIVATE_LINK_STATS) & set(links)
     return checks
 
 
@@ -450,11 +470,7 @@ def main() -> int:
         else None
     )
 
-    frame["exam_period"] = pd.cut(
-        frame["approx_exam_year"].astype("float"),
-        bins=[0, 2010, 2013, 2016, 2019, 3000],
-        labels=["<=2010", "2011-2013", "2014-2016", "2017-2019", ">=2020"],
-    )
+    frame["exam_period"] = exam_period(frame["approx_exam_year"])   # one definition: addenda.periods
 
     summary = {
         "note": "Aggregate counts only; no report text or identifiers.",

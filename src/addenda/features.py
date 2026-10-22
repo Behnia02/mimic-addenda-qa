@@ -69,3 +69,19 @@ def previous_report_count(subject_id: pd.Series, charttime: pd.Series) -> pd.Ser
     time = pd.to_datetime(charttime, errors="raise")
     rank = time.groupby(subject_id).rank(method="min")   # 1 = earliest (ties share the lowest rank)
     return (rank - 1).astype("Int32")
+
+
+# F7 groups (EDA 3.4b, data-quality log G16). They describe the feature in the summary written by
+# scripts/09_time_features.py and in tools/verify_f6_f7.py and, by the decision of 2026-10-19 (analysis
+# specification 3.1), they are also how F7 enters the models. Defined here once, so these uses cannot drift apart.
+PRIOR_REPORT_BINS = (-1, 0, 3, 10, 25, float("inf"))
+PRIOR_REPORT_LABELS = ("0 (first)", "1-3", "4-10", "11-25", ">25")
+
+
+def prior_report_group(n_prior_reports: pd.Series) -> pd.Series:
+    """Group of the number of previous reports: 0 (first), 1-3, 4-10, 11-25, > 25 (ordered categories).
+
+    A missing value stays missing. These fixed groups are the model encoding of F7 (decision of 2026-10-19); the
+    raw number stays in the file as ``n_prior_reports``.
+    """
+    return pd.cut(n_prior_reports, bins=list(PRIOR_REPORT_BINS), labels=list(PRIOR_REPORT_LABELS))

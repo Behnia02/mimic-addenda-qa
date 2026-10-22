@@ -18,6 +18,7 @@ git clone <repo-url>
 cd mimic-addenda-qa
 python -m venv .venv
 # Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
+# or with conda:  conda create -n mimic-thesis python=3.11  then  conda activate mimic-thesis
 python tools/setup_dev.py
 ```
 
@@ -73,22 +74,41 @@ requires a history rewrite (`git filter-repo`) and every clone must be re-cloned
 
 ---
 
+## Rebuild and check your local data
+
+Everyone has their own processed folder (`config.yaml`). Its files are only as current as your last run of the pipeline.
+After every `git pull` that touches `scripts/` or `src/addenda/`, run:
+
+```bash
+python tools/check_local_data.py
+```
+
+It reads only version columns, row counts and file dates (never report text), compares your files with the code and
+the committed summaries in `results/`, marks each file OK / OUTDATED / MISSING and prints the scripts to re-run, in order.
+The pipeline order is 01 → 02 → 03 (R1, then R2) → 04 → 08 (R1, R2, `--compare`) → 09 → 10 (R1, R2).
+Afterwards copy `build_summary.json` and `split_summary.json` from the processed folder to `results/`;
+`git diff --stat results/` must then be empty, which proves that your data equal the committed ones.
+
+The data used by the models are frozen as the git tag `data-v1.0` (decision log).
+
+---
+
 ## Repository layout
 
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rule (outcomes.py), features (features.py)
-├── scripts/                 # pipeline entry points: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, ...
+├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rules (outcomes.py), features F6/F7 (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py), fairness groups of decision M4 (fairness_groups.py); audit stage 1 (audit_frame.py, audit_analysis.py, audit_readers.py, audit_pilot.py) and stage 2 (audit_markers.py)
+├── scripts/                 # pipeline: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 04_clean_qa.py, 06_privacy_fairness_checks.py, 07_c1_evidence_counts.py, 08_text_features.py, 09_time_features.py, 10_c3_outcome.py
 ├── notebooks/exploration/   # outputs stripped on commit, kept locally
 ├── results/
 │   ├── metrics/             # JSON metrics per experiment
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py, local checks (verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py)
+├── tools/                   # setup_dev.py, guard.py; local checks (check_local_data.py, verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py); manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py, c3_weak_struct_check.py); audit stage 1 (audit_frame_counts.py, audit_draw_sample.py, audit_weight_check.py, audit_pilot.py, audit_split_readers.py, audit_stage1_analysis.py) and stage 2 (audit_stage2.py, audit_stage2_pilot.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
-└── docs/                    # specification, decision records, data-quality log, change requests
+└── docs/                    # start with docs/document_map.md: which document says what and which one wins
 ```
 
 Loading paths in code:

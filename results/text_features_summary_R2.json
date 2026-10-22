@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "categories_are_in_the_fixed_lists": true,
+    "impression_input_only_if_impression_present": true,
+    "lookup_fitted_on_train_reports_only": true,
+    "marker_any_is_the_union": true,
+    "n_language_families_is_the_sum": true,
+    "no_missing_relative_length": true,
+    "note_id_unique": true,
+    "pending_marker_equals_pending_category": true,
+    "row_count_matches_sidecar": true,
+    "sidecar_cleaning_rule_is_expected": true,
+    "sidecar_rules_version_is_expected": true,
+    "weak_struct_equals_at_most_one_core_section": true
+  },
+  "complete_run": true,
+  "feature_counts": "not published for R2: together with the R1 counts they would reveal small differences; see text_features_r1_vs_r2.json (run with --compare)",
+  "input_files": {
+    "dataset": "dataset.parquet",
+    "sidecar": "text_clean_R2.parquet",
+    "split": "subject_split.parquet"
+  },
+  "n_reports_in_scope": 1604666,
+  "n_rows": 2295635,
+  "n_train_reports": 1604680,
+  "output_file": "text_features_R2.parquet",
+  "provisional": false,
+  "relative_length_version": "F1-v1",
+  "rules_version": "C1-v2.3",
+  "run_mode": "full",
+  "scope": "train split, addendum-only reports excluded (as in the EDA); validation and test are not counted",
+  "script_version": "0.2.0",
+  "sections_version": "C3-v1",
+  "soft_checks": {
+    "relative_length_median_within_0.05_of_zero_on_train": true
+  },
+  "text_features_version": "F2-F5-v2",
+  "text_rule": "R2"
+}

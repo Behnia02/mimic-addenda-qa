@@ -1,0 +1,21 @@
+{
+  "audit_frame_version": "audit-frame-v2",
+  "guideline_sha256": "333fc048c8a6e637882213d89ffa71933809a1fef655180f92044284989478ad",
+  "items_in_sample": 475,
+  "items_per_stratum": {
+    "census": 25,
+    "flagged": 150,
+    "unflagged_biopsy": 100,
+    "unflagged_other": 200
+  },
+  "note": "The sample (ids, strata, periods, order) and the reading guideline were fixed before any item was read. Ids and report text stay in the local folder.",
+  "periods_version": "periods-v1",
+  "sample_sha256": "8f1482c94a10db1ce588ad92b3d11108ea411bcfff01c2860a29413c663d0a8f",
+  "second_reader_items": 60,
+  "seed": 20261019,
+  "targets": {
+    "flagged": 150,
+    "unflagged_biopsy": 100,
+    "unflagged_other": 200
+  }
+}

@@ -1,6 +1,6 @@
 {
   "note": "Aggregate counts only; no report text or identifiers.",
-  "script_version": "1.1.6-B-reviewed",
+  "script_version": "1.1.7-B-reviewed",
   "runtime": {
     "python": "3.13.5",
     "pandas": "3.0.6",
@@ -45,24 +45,28 @@
       "AR": 25720
     },
     "requested_link_note_ids": 51470,
-    "requested_link_note_ids_found": 51206,
     "valid_pairs": 25600,
     "unique_valid_parents": 25600,
     "unique_valid_addenda": 25600,
     "duplicate_rows_among_linked_note_ids": 0,
     "parents_with_multiple_addenda": 0,
     "addenda_with_multiple_parents": 0,
-    "orphan_addenda": 117,
+    "addenda_without_valid_parent": 120,
     "valid_pairs_with_same_note_seq": 25600,
     "excluded_reason_counts": {
-      "self_link": 0,
-      "both_missing_in_radiology": 129,
-      "only_parent_missing": 3,
-      "only_addendum_missing": 3,
-      "parent_not_RR": 0,
-      "addendum_not_AR": 0,
-      "subject_mismatch": 0
-    }
+      "pooled_small_cells": "135"
+    },
+    "excluded_reason_pooled_categories": [
+      "both_missing_in_radiology",
+      "only_addendum_missing",
+      "only_parent_missing"
+    ],
+    "excluded_reason_zero_categories": [
+      "addendum_not_AR",
+      "parent_not_RR",
+      "self_link",
+      "subject_mismatch"
+    ]
   },
   "outcomes": {
     "outcomes_version": "C7-v1",
@@ -231,6 +235,7 @@
       "exam_names_all",
       "exam_code_line1",
       "exam_codes_all",
+      "main_exam_code",
       "n_exam_lines",
       "n_exam_codes_unique",
       "has_billing_modifier",

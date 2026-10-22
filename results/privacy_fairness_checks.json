@@ -1,6 +1,7 @@
 {
+  "cleaning_rule": "R1",
   "integrity": {
-    "cleaning_rule_is_expected": true,
+    "cleaning_rule_is_R1": true,
     "row_count_matches_dataset": true,
     "rules_version_is_expected": true,
     "train_notes_match_between_files": true
@@ -21,37 +22,308 @@
     "reports_with_placeholder": 1456719,
     "reports_with_underscore_run_not_multiple_of_3": 9463
   },
-  "part_b_subgroups": {
-    "age_group": {
-      "levels": {
-        "40-64": {
-          "changed_by_cleaning_pct": 0.027,
-          "changed_reports": 180,
-          "median_words_after_cleaning": 114.0,
-          "outcome_rate_pct": 1.244,
-          "positives": 8324,
-          "reports": 669160
+  "part_b1_race_language_definitions": {
+    "language": {
+      "admission_values_not_in_build_mapping": 0,
+      "definitions": {
+        "a_patient_level": {
+          "english": {
+            "outcome_rate_pct": 1.09,
+            "positives": 13957,
+            "reports": 1280879
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 1.214,
+            "positives": 3930,
+            "reports": 323801
+          }
         },
-        "65+": {
-          "changed_by_cleaning_pct": 0.024,
-          "changed_reports": 170,
-          "median_words_after_cleaning": 115.0,
-          "outcome_rate_pct": 0.963,
-          "positives": 6698,
-          "reports": 695247
+        "b_report_level": {
+          "english": {
+            "outcome_rate_pct": 0.795,
+            "positives": 5599,
+            "reports": 704419
+          },
+          "no_admission": {
+            "outcome_rate_pct": 1.435,
+            "positives": 11638,
+            "reports": 810993
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 0.728,
+            "positives": 650,
+            "reports": 89268
+          }
         },
-        "<40": {
-          "changed_by_cleaning_pct": 0.024,
-          "changed_reports": 57,
-          "median_words_after_cleaning": 107.0,
-          "outcome_rate_pct": 1.192,
-          "positives": 2865,
-          "reports": 240273
+        "c_hybrid": {
+          "english": {
+            "outcome_rate_pct": 1.086,
+            "positives": 14156,
+            "reports": 1303020
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 1.237,
+            "positives": 3731,
+            "reports": 301660
+          }
         }
+      },
+      "groups_found_in_build": [
+        "english",
+        "not_recorded"
+      ],
+      "informative_reports": {
+        "a": 1280879,
+        "b": 704419,
+        "c": 1303020
+      },
+      "patient_level_stability": {
+        "patients_with_a_tie_for_most_frequent_informative_value": 0,
+        "patients_with_informative_values": 164583,
+        "patients_with_more_than_one_informative_value": 0
+      },
+      "reports_whose_group_differs": {
+        "a_vs_b": 818778,
+        "a_vs_c": 22141,
+        "b_vs_c": 823877
       }
     },
-    "gender": {
-      "levels": {
+    "race": {
+      "admission_values_not_in_build_mapping": 0,
+      "definitions": {
+        "a_patient_level": {
+          "asian": {
+            "outcome_rate_pct": 1.3,
+            "positives": 669,
+            "reports": 51443
+          },
+          "black": {
+            "outcome_rate_pct": 1.181,
+            "positives": 2703,
+            "reports": 228829
+          },
+          "hispanic": {
+            "outcome_rate_pct": 1.122,
+            "positives": 1026,
+            "reports": 91413
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 1.231,
+            "positives": 2647,
+            "reports": 214948
+          },
+          "other": {
+            "outcome_rate_pct": 1.185,
+            "positives": 680,
+            "reports": 57383
+          },
+          "white": {
+            "outcome_rate_pct": 1.058,
+            "positives": 10162,
+            "reports": 960664
+          }
+        },
+        "b_report_level": {
+          "asian": {
+            "outcome_rate_pct": 0.757,
+            "positives": 188,
+            "reports": 24826
+          },
+          "black": {
+            "outcome_rate_pct": 0.79,
+            "positives": 810,
+            "reports": 102565
+          },
+          "hispanic": {
+            "outcome_rate_pct": 0.796,
+            "positives": 305,
+            "reports": 38338
+          },
+          "no_admission": {
+            "outcome_rate_pct": 1.435,
+            "positives": 11638,
+            "reports": 810993
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 0.793,
+            "positives": 407,
+            "reports": 51338
+          },
+          "other": {
+            "outcome_rate_pct": 0.863,
+            "positives": 277,
+            "reports": 32112
+          },
+          "white": {
+            "outcome_rate_pct": 0.783,
+            "positives": 4262,
+            "reports": 544508
+          }
+        },
+        "c_hybrid": {
+          "asian": {
+            "outcome_rate_pct": 1.303,
+            "positives": 670,
+            "reports": 51407
+          },
+          "black": {
+            "outcome_rate_pct": 1.183,
+            "positives": 2688,
+            "reports": 227161
+          },
+          "hispanic": {
+            "outcome_rate_pct": 1.117,
+            "positives": 1012,
+            "reports": 90636
+          },
+          "not_recorded": {
+            "outcome_rate_pct": 1.244,
+            "positives": 2567,
+            "reports": 206408
+          },
+          "other": {
+            "outcome_rate_pct": 1.127,
+            "positives": 652,
+            "reports": 57847
+          },
+          "white": {
+            "outcome_rate_pct": 1.06,
+            "positives": 10298,
+            "reports": 971221
+          }
+        }
+      },
+      "groups_found_in_build": [
+        "asian",
+        "black",
+        "hispanic",
+        "not_recorded",
+        "other",
+        "white"
+      ],
+      "informative_reports": {
+        "a": 1389732,
+        "b": 742349,
+        "c": 1398272
+      },
+      "patient_level_stability": {
+        "patients_with_a_tie_for_most_frequent_informative_value": 1062,
+        "patients_with_informative_values": 171591,
+        "patients_with_more_than_one_informative_value": 3509
+      },
+      "reports_whose_group_differs": {
+        "a_vs_b": 825579,
+        "a_vs_c": 20702,
+        "b_vs_c": 818036
+      }
+    }
+  },
+  "part_b2_age": {
+    "bins_used": "17,30,45,60,70,80",
+    "coarse_groups": {
+      "40-64": {
+        "outcome_rate_pct": 1.244,
+        "positives": 8324,
+        "reports": 669160
+      },
+      "65+": {
+        "outcome_rate_pct": 0.963,
+        "positives": 6698,
+        "reports": 695247
+      },
+      "<40": {
+        "outcome_rate_pct": 1.192,
+        "positives": 2865,
+        "reports": 240273
+      }
+    },
+    "eda_groups": {
+      "17-29": {
+        "outcome_rate_pct": 1.165,
+        "positives": 1302,
+        "reports": 111805
+      },
+      "30-44": {
+        "outcome_rate_pct": 1.274,
+        "positives": 2649,
+        "reports": 207910
+      },
+      "45-59": {
+        "outcome_rate_pct": 1.251,
+        "positives": 5145,
+        "reports": 411268
+      },
+      "60-69": {
+        "outcome_rate_pct": 1.14,
+        "positives": 4005,
+        "reports": 351290
+      },
+      "70-79": {
+        "outcome_rate_pct": 0.993,
+        "positives": 2777,
+        "reports": 279623
+      },
+      "80+": {
+        "outcome_rate_pct": 0.827,
+        "positives": 2009,
+        "reports": 242784
+      }
+    }
+  },
+  "part_b3_subgroups": {
+    "race_language_definition": "c",
+    "tables": {
+      "age_eda": {
+        "17-29": {
+          "changed_by_cleaning_pct": 0.024,
+          "changed_reports": 27,
+          "median_words_after_cleaning": 102.0,
+          "outcome_rate_pct": 1.165,
+          "positives": 1302,
+          "reports": 111805
+        },
+        "30-44": {
+          "changed_by_cleaning_pct": 0.025,
+          "changed_reports": 51,
+          "median_words_after_cleaning": 113.0,
+          "outcome_rate_pct": 1.274,
+          "positives": 2649,
+          "reports": 207910
+        },
+        "45-59": {
+          "changed_by_cleaning_pct": 0.028,
+          "changed_reports": 114,
+          "median_words_after_cleaning": 114.0,
+          "outcome_rate_pct": 1.251,
+          "positives": 5145,
+          "reports": 411268
+        },
+        "60-69": {
+          "changed_by_cleaning_pct": 0.022,
+          "changed_reports": 76,
+          "median_words_after_cleaning": 117.0,
+          "outcome_rate_pct": 1.14,
+          "positives": 4005,
+          "reports": 351290
+        },
+        "70-79": {
+          "changed_by_cleaning_pct": 0.024,
+          "changed_reports": 66,
+          "median_words_after_cleaning": 116.0,
+          "outcome_rate_pct": 0.993,
+          "positives": 2777,
+          "reports": 279623
+        },
+        "80+": {
+          "changed_by_cleaning_pct": 0.03,
+          "changed_reports": 73,
+          "median_words_after_cleaning": 112.0,
+          "outcome_rate_pct": 0.827,
+          "positives": 2009,
+          "reports": 242784
+        }
+      },
+      "gender": {
         "F": {
           "changed_by_cleaning_pct": 0.027,
           "changed_reports": 233,
@@ -68,88 +340,1008 @@
           "positives": 6039,
           "reports": 730613
         }
-      }
-    },
-    "language_group": {
-      "levels": {
-        "English": {
-          "changed_by_cleaning_pct": 0.026,
-          "changed_reports": 328,
-          "median_words_after_cleaning": 115.0,
-          "outcome_rate_pct": 1.09,
-          "positives": 13957,
-          "reports": 1280879
+      },
+      "insurance": {
+        "Medicaid": {
+          "changed_by_cleaning_pct": 0.028,
+          "changed_reports": 18,
+          "median_words_after_cleaning": 105.0,
+          "outcome_rate_pct": 0.835,
+          "positives": 536,
+          "reports": 64215
         },
-        "Unknown": {
-          "changed_by_cleaning_pct": 0.024,
-          "changed_reports": 79,
+        "Medicare": {
+          "changed_by_cleaning_pct": 0.029,
+          "changed_reports": 98,
+          "median_words_after_cleaning": 106.0,
+          "outcome_rate_pct": 0.718,
+          "positives": 2459,
+          "reports": 342381
+        },
+        "Other": {
+          "changed_by_cleaning_pct": 0.028,
+          "changed_reports": 107,
           "median_words_after_cleaning": 108.0,
-          "outcome_rate_pct": 1.214,
-          "positives": 3930,
-          "reports": 323801
+          "outcome_rate_pct": 0.841,
+          "positives": 3254,
+          "reports": 387091
+        },
+        "no_admission": {
+          "changed_by_cleaning_pct": 0.023,
+          "changed_reports": 184,
+          "median_words_after_cleaning": 121.0,
+          "outcome_rate_pct": 1.435,
+          "positives": 11638,
+          "reports": 810993
         }
-      }
-    },
-    "race_group": {
-      "levels": {
-        "Asian": {
+      },
+      "language": {
+        "english": {
+          "changed_by_cleaning_pct": 0.026,
+          "changed_reports": 335,
+          "median_words_after_cleaning": 115.0,
+          "outcome_rate_pct": 1.086,
+          "positives": 14156,
+          "reports": 1303020
+        },
+        "not_recorded": {
+          "changed_by_cleaning_pct": 0.024,
+          "changed_reports": 72,
+          "median_words_after_cleaning": 108.0,
+          "outcome_rate_pct": 1.237,
+          "positives": 3731,
+          "reports": 301660
+        }
+      },
+      "marital_status": {
+        "DIVORCED": {
+          "changed_by_cleaning_pct": "<10",
+          "changed_reports": "<10",
+          "median_words_after_cleaning": 108.0,
+          "outcome_rate_pct": 0.74,
+          "positives": 459,
+          "reports": 61991
+        },
+        "MARRIED": {
+          "changed_by_cleaning_pct": 0.03,
+          "changed_reports": 105,
+          "median_words_after_cleaning": 107.0,
+          "outcome_rate_pct": 0.776,
+          "positives": 2674,
+          "reports": 344480
+        },
+        "SINGLE": {
+          "changed_by_cleaning_pct": 0.03,
+          "changed_reports": 76,
+          "median_words_after_cleaning": 108.0,
+          "outcome_rate_pct": 0.821,
+          "positives": 2078,
+          "reports": 253178
+        },
+        "WIDOWED": {
+          "changed_by_cleaning_pct": 0.023,
+          "changed_reports": 22,
+          "median_words_after_cleaning": 107.0,
+          "outcome_rate_pct": 0.739,
+          "positives": 722,
+          "reports": 97731
+        },
+        "no_admission": {
+          "changed_by_cleaning_pct": 0.023,
+          "changed_reports": 184,
+          "median_words_after_cleaning": 121.0,
+          "outcome_rate_pct": 1.435,
+          "positives": 11638,
+          "reports": 810993
+        },
+        "not_recorded": {
+          "changed_by_cleaning_pct": "<10",
+          "changed_reports": "<10",
+          "median_words_after_cleaning": 106.0,
+          "outcome_rate_pct": 0.87,
+          "positives": 316,
+          "reports": 36307
+        }
+      },
+      "race": {
+        "asian": {
           "changed_by_cleaning_pct": 0.031,
           "changed_reports": 16,
           "median_words_after_cleaning": 130.0,
-          "outcome_rate_pct": 1.3,
-          "positives": 669,
-          "reports": 51443
+          "outcome_rate_pct": 1.303,
+          "positives": 670,
+          "reports": 51407
         },
-        "Black": {
+        "black": {
           "changed_by_cleaning_pct": 0.019,
           "changed_reports": 43,
           "median_words_after_cleaning": 113.0,
-          "outcome_rate_pct": 1.181,
-          "positives": 2703,
-          "reports": 228829
+          "outcome_rate_pct": 1.183,
+          "positives": 2688,
+          "reports": 227161
         },
-        "Hispanic/Latino": {
+        "hispanic": {
           "changed_by_cleaning_pct": 0.021,
           "changed_reports": 19,
-          "median_words_after_cleaning": 113.0,
-          "outcome_rate_pct": 1.13,
-          "positives": 1009,
-          "reports": 89273
+          "median_words_after_cleaning": 114.0,
+          "outcome_rate_pct": 1.117,
+          "positives": 1012,
+          "reports": 90636
         },
-        "Other": {
-          "changed_by_cleaning_pct": 0.027,
-          "changed_reports": 16,
-          "median_words_after_cleaning": 119.0,
-          "outcome_rate_pct": 1.171,
-          "positives": 697,
-          "reports": 59523
-        },
-        "Unknown": {
-          "changed_by_cleaning_pct": 0.017,
-          "changed_reports": 26,
-          "median_words_after_cleaning": 100.0,
-          "outcome_rate_pct": 1.384,
-          "positives": 2140,
-          "reports": 154657
-        },
-        "Unknown/Declined": {
+        "not_recorded": {
           "changed_by_cleaning_pct": 0.018,
-          "changed_reports": 11,
-          "median_words_after_cleaning": 106.0,
-          "outcome_rate_pct": 0.841,
-          "positives": 507,
-          "reports": 60291
+          "changed_reports": 37,
+          "median_words_after_cleaning": 101.0,
+          "outcome_rate_pct": 1.244,
+          "positives": 2567,
+          "reports": 206408
         },
-        "White": {
+        "other": {
+          "changed_by_cleaning_pct": 0.026,
+          "changed_reports": 15,
+          "median_words_after_cleaning": 118.0,
+          "outcome_rate_pct": 1.127,
+          "positives": 652,
+          "reports": 57847
+        },
+        "white": {
           "changed_by_cleaning_pct": 0.029,
-          "changed_reports": 276,
+          "changed_reports": 277,
           "median_words_after_cleaning": 115.0,
-          "outcome_rate_pct": 1.058,
-          "positives": 10162,
-          "reports": 960664
+          "outcome_rate_pct": 1.06,
+          "positives": 10298,
+          "reports": 971221
         }
       }
     }
   },
-  "scope": "train split only. Residual-pattern check: a match is not proof of a real identifier, and no match is not a certification of anonymisation."
+  "part_b4_intersections": {
+    "gender_x_age": {
+      "F": {
+        "17-29": {
+          "outcome_rate_pct": 1.246,
+          "positives": 782,
+          "reports": 62752
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.545,
+          "positives": 1916,
+          "reports": 123976
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.66,
+          "positives": 3594,
+          "reports": 216496
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.41,
+          "positives": 2538,
+          "reports": 180026
+        },
+        "70-79": {
+          "outcome_rate_pct": 1.162,
+          "positives": 1710,
+          "reports": 147140
+        },
+        "80+": {
+          "outcome_rate_pct": 0.91,
+          "positives": 1308,
+          "reports": 143677
+        }
+      },
+      "M": {
+        "17-29": {
+          "outcome_rate_pct": 1.06,
+          "positives": 520,
+          "reports": 49053
+        },
+        "30-44": {
+          "outcome_rate_pct": 0.873,
+          "positives": 733,
+          "reports": 83934
+        },
+        "45-59": {
+          "outcome_rate_pct": 0.796,
+          "positives": 1551,
+          "reports": 194772
+        },
+        "60-69": {
+          "outcome_rate_pct": 0.857,
+          "positives": 1467,
+          "reports": 171264
+        },
+        "70-79": {
+          "outcome_rate_pct": 0.805,
+          "positives": 1067,
+          "reports": 132483
+        },
+        "80+": {
+          "outcome_rate_pct": 0.707,
+          "positives": 701,
+          "reports": 99107
+        }
+      }
+    },
+    "gender_x_insurance": {
+      "F": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.963,
+          "positives": 266,
+          "reports": 27634
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.756,
+          "positives": 1281,
+          "reports": 169420
+        },
+        "Other": {
+          "outcome_rate_pct": 0.873,
+          "positives": 1521,
+          "reports": 174150
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.746,
+          "positives": 8780,
+          "reports": 502863
+        }
+      },
+      "M": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.738,
+          "positives": 270,
+          "reports": 36581
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.681,
+          "positives": 1178,
+          "reports": 172961
+        },
+        "Other": {
+          "outcome_rate_pct": 0.814,
+          "positives": 1733,
+          "reports": 212941
+        },
+        "no_admission": {
+          "outcome_rate_pct": 0.928,
+          "positives": 2858,
+          "reports": 308130
+        }
+      }
+    },
+    "gender_x_marital_status": {
+      "F": {
+        "DIVORCED": {
+          "outcome_rate_pct": 0.782,
+          "positives": 265,
+          "reports": 33895
+        },
+        "MARRIED": {
+          "outcome_rate_pct": 0.837,
+          "positives": 1087,
+          "reports": 129921
+        },
+        "SINGLE": {
+          "outcome_rate_pct": 0.855,
+          "positives": 1017,
+          "reports": 118970
+        },
+        "WIDOWED": {
+          "outcome_rate_pct": 0.753,
+          "positives": 556,
+          "reports": 73830
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.746,
+          "positives": 8780,
+          "reports": 502863
+        },
+        "not_recorded": {
+          "outcome_rate_pct": 0.98,
+          "positives": 143,
+          "reports": 14588
+        }
+      },
+      "M": {
+        "DIVORCED": {
+          "outcome_rate_pct": 0.69,
+          "positives": 194,
+          "reports": 28096
+        },
+        "MARRIED": {
+          "outcome_rate_pct": 0.74,
+          "positives": 1587,
+          "reports": 214559
+        },
+        "SINGLE": {
+          "outcome_rate_pct": 0.791,
+          "positives": 1061,
+          "reports": 134208
+        },
+        "WIDOWED": {
+          "outcome_rate_pct": 0.695,
+          "positives": 166,
+          "reports": 23901
+        },
+        "no_admission": {
+          "outcome_rate_pct": 0.928,
+          "positives": 2858,
+          "reports": 308130
+        },
+        "not_recorded": {
+          "outcome_rate_pct": 0.797,
+          "positives": 173,
+          "reports": 21719
+        }
+      }
+    },
+    "gender_x_race": {
+      "F": {
+        "asian": {
+          "outcome_rate_pct": 1.68,
+          "positives": 464,
+          "reports": 27614
+        },
+        "black": {
+          "outcome_rate_pct": 1.4,
+          "positives": 2079,
+          "reports": 148552
+        },
+        "hispanic": {
+          "outcome_rate_pct": 1.384,
+          "positives": 740,
+          "reports": 53478
+        },
+        "not_recorded": {
+          "outcome_rate_pct": 1.531,
+          "positives": 1768,
+          "reports": 115494
+        },
+        "other": {
+          "outcome_rate_pct": 1.349,
+          "positives": 410,
+          "reports": 30393
+        },
+        "white": {
+          "outcome_rate_pct": 1.281,
+          "positives": 6387,
+          "reports": 498536
+        }
+      },
+      "M": {
+        "asian": {
+          "outcome_rate_pct": 0.866,
+          "positives": 206,
+          "reports": 23793
+        },
+        "black": {
+          "outcome_rate_pct": 0.775,
+          "positives": 609,
+          "reports": 78609
+        },
+        "hispanic": {
+          "outcome_rate_pct": 0.732,
+          "positives": 272,
+          "reports": 37158
+        },
+        "not_recorded": {
+          "outcome_rate_pct": 0.879,
+          "positives": 799,
+          "reports": 90914
+        },
+        "other": {
+          "outcome_rate_pct": 0.881,
+          "positives": 242,
+          "reports": 27454
+        },
+        "white": {
+          "outcome_rate_pct": 0.827,
+          "positives": 3911,
+          "reports": 472685
+        }
+      }
+    },
+    "race_x_age": {
+      "asian": {
+        "17-29": {
+          "outcome_rate_pct": 1.023,
+          "positives": 39,
+          "reports": 3814
+        },
+        "30-44": {
+          "outcome_rate_pct": 2.036,
+          "positives": 147,
+          "reports": 7220
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.594,
+          "positives": 195,
+          "reports": 12233
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.351,
+          "positives": 148,
+          "reports": 10956
+        },
+        "70-79": {
+          "outcome_rate_pct": 0.94,
+          "positives": 91,
+          "reports": 9682
+        },
+        "80+": {
+          "outcome_rate_pct": 0.666,
+          "positives": 50,
+          "reports": 7502
+        }
+      },
+      "black": {
+        "17-29": {
+          "outcome_rate_pct": 1.212,
+          "positives": 169,
+          "reports": 13942
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.249,
+          "positives": 419,
+          "reports": 33538
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.364,
+          "positives": 966,
+          "reports": 70829
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.159,
+          "positives": 583,
+          "reports": 50300
+        },
+        "70-79": {
+          "outcome_rate_pct": 1.058,
+          "positives": 375,
+          "reports": 35446
+        },
+        "80+": {
+          "outcome_rate_pct": 0.762,
+          "positives": 176,
+          "reports": 23106
+        }
+      },
+      "hispanic": {
+        "17-29": {
+          "outcome_rate_pct": 1.068,
+          "positives": 84,
+          "reports": 7863
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.167,
+          "positives": 228,
+          "reports": 19543
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.244,
+          "positives": 367,
+          "reports": 29500
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.075,
+          "positives": 176,
+          "reports": 16372
+        },
+        "70-79": {
+          "outcome_rate_pct": 1.073,
+          "positives": 117,
+          "reports": 10908
+        },
+        "80+": {
+          "outcome_rate_pct": 0.62,
+          "positives": 40,
+          "reports": 6450
+        }
+      },
+      "not_recorded": {
+        "17-29": {
+          "outcome_rate_pct": 1.239,
+          "positives": 527,
+          "reports": 42520
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.288,
+          "positives": 559,
+          "reports": 43392
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.411,
+          "positives": 780,
+          "reports": 55292
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.156,
+          "positives": 369,
+          "reports": 31919
+        },
+        "70-79": {
+          "outcome_rate_pct": 1.08,
+          "positives": 214,
+          "reports": 19813
+        },
+        "80+": {
+          "outcome_rate_pct": 0.876,
+          "positives": 118,
+          "reports": 13472
+        }
+      },
+      "other": {
+        "17-29": {
+          "outcome_rate_pct": 1.218,
+          "positives": 59,
+          "reports": 4845
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.229,
+          "positives": 117,
+          "reports": 9520
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.233,
+          "positives": 192,
+          "reports": 15566
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.209,
+          "positives": 138,
+          "reports": 11410
+        },
+        "70-79": {
+          "outcome_rate_pct": 0.882,
+          "positives": 87,
+          "reports": 9863
+        },
+        "80+": {
+          "outcome_rate_pct": 0.888,
+          "positives": 59,
+          "reports": 6643
+        }
+      },
+      "white": {
+        "17-29": {
+          "outcome_rate_pct": 1.092,
+          "positives": 424,
+          "reports": 38821
+        },
+        "30-44": {
+          "outcome_rate_pct": 1.245,
+          "positives": 1179,
+          "reports": 94697
+        },
+        "45-59": {
+          "outcome_rate_pct": 1.161,
+          "positives": 2645,
+          "reports": 227848
+        },
+        "60-69": {
+          "outcome_rate_pct": 1.125,
+          "positives": 2591,
+          "reports": 230333
+        },
+        "70-79": {
+          "outcome_rate_pct": 0.976,
+          "positives": 1893,
+          "reports": 193911
+        },
+        "80+": {
+          "outcome_rate_pct": 0.844,
+          "positives": 1566,
+          "reports": 185611
+        }
+      }
+    },
+    "race_x_insurance": {
+      "asian": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.813,
+          "positives": 38,
+          "reports": 4675
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.595,
+          "positives": 34,
+          "reports": 5715
+        },
+        "Other": {
+          "outcome_rate_pct": 0.793,
+          "positives": 117,
+          "reports": 14757
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.832,
+          "positives": 481,
+          "reports": 26260
+        }
+      },
+      "black": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.907,
+          "positives": 121,
+          "reports": 13337
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.714,
+          "positives": 277,
+          "reports": 38778
+        },
+        "Other": {
+          "outcome_rate_pct": 0.813,
+          "positives": 415,
+          "reports": 51015
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.512,
+          "positives": 1875,
+          "reports": 124031
+        }
+      },
+      "hispanic": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.826,
+          "positives": 69,
+          "reports": 8355
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.646,
+          "positives": 73,
+          "reports": 11295
+        },
+        "Other": {
+          "outcome_rate_pct": 0.869,
+          "positives": 168,
+          "reports": 19322
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.359,
+          "positives": 702,
+          "reports": 51664
+        }
+      },
+      "not_recorded": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.9,
+          "positives": 34,
+          "reports": 3777
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.711,
+          "positives": 119,
+          "reports": 16731
+        },
+        "Other": {
+          "outcome_rate_pct": 0.824,
+          "positives": 196,
+          "reports": 23787
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.368,
+          "positives": 2218,
+          "reports": 162113
+        }
+      },
+      "other": {
+        "Medicaid": {
+          "outcome_rate_pct": 1.053,
+          "positives": 38,
+          "reports": 3610
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.628,
+          "positives": 64,
+          "reports": 10191
+        },
+        "Other": {
+          "outcome_rate_pct": 0.948,
+          "positives": 178,
+          "reports": 18772
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.472,
+          "positives": 372,
+          "reports": 25274
+        }
+      },
+      "white": {
+        "Medicaid": {
+          "outcome_rate_pct": 0.775,
+          "positives": 236,
+          "reports": 30461
+        },
+        "Medicare": {
+          "outcome_rate_pct": 0.729,
+          "positives": 1892,
+          "reports": 259671
+        },
+        "Other": {
+          "outcome_rate_pct": 0.84,
+          "positives": 2180,
+          "reports": 259438
+        },
+        "no_admission": {
+          "outcome_rate_pct": 1.421,
+          "positives": 5990,
+          "reports": 421651
+        }
+      }
+    }
+  },
+  "part_b5_proxies": {
+    "method": "Cramer's V: 0 none, 1 perfect. Numbers in 5 quantile bins. Race on informative reports only.",
+    "sensitive_attributes": {
+      "age": {
+        "candidates": {
+          "admission_location": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.094
+          },
+          "admission_type_group": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.097
+          },
+          "approx_exam_year": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.05
+          },
+          "combined_exam": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.082
+          },
+          "exam_during_stay": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.144
+          },
+          "exam_hour": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.037
+          },
+          "exam_in_ed": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.101
+          },
+          "has_hadm_id": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.179
+          },
+          "insurance": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.229
+          },
+          "interventional": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.048
+          },
+          "language_def": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.155
+          },
+          "main_exam_name": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.106
+          },
+          "main_exam_unknown": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.016
+          },
+          "marital_status": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.189
+          },
+          "modality_group": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.076
+          },
+          "n_regular_exam_lines": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.082
+          },
+          "short_report": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.022
+          },
+          "text_length_words": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.046
+          }
+        },
+        "reports_used": 1604680,
+        "top_10_by_association": [
+          "insurance",
+          "marital_status",
+          "has_hadm_id",
+          "language_def",
+          "exam_during_stay",
+          "main_exam_name",
+          "exam_in_ed",
+          "admission_type_group",
+          "admission_location",
+          "n_regular_exam_lines"
+        ]
+      },
+      "gender": {
+        "candidates": {
+          "admission_location": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.156
+          },
+          "admission_type_group": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.155
+          },
+          "approx_exam_year": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.013
+          },
+          "combined_exam": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.067
+          },
+          "exam_during_stay": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.14
+          },
+          "exam_hour": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.048
+          },
+          "exam_in_ed": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.028
+          },
+          "has_hadm_id": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.153
+          },
+          "insurance": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.157
+          },
+          "interventional": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.014
+          },
+          "language_def": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.046
+          },
+          "main_exam_name": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.203
+          },
+          "main_exam_unknown": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.001
+          },
+          "marital_status": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.228
+          },
+          "modality_group": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.195
+          },
+          "n_regular_exam_lines": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.067
+          },
+          "short_report": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.028
+          },
+          "text_length_words": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.029
+          }
+        },
+        "reports_used": 1604680,
+        "top_10_by_association": [
+          "marital_status",
+          "main_exam_name",
+          "modality_group",
+          "insurance",
+          "admission_location",
+          "admission_type_group",
+          "has_hadm_id",
+          "exam_during_stay",
+          "n_regular_exam_lines",
+          "combined_exam"
+        ]
+      },
+      "race": {
+        "candidates": {
+          "admission_location": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.065
+          },
+          "admission_type_group": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.063
+          },
+          "approx_exam_year": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.038
+          },
+          "combined_exam": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.017
+          },
+          "exam_during_stay": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.108
+          },
+          "exam_hour": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.01
+          },
+          "exam_in_ed": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.015
+          },
+          "has_hadm_id": {
+            "association": "moderate (0.1 to 0.3)",
+            "cramers_v": 0.101
+          },
+          "insurance": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.099
+          },
+          "interventional": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.014
+          },
+          "language_def": {
+            "association": "strong (>= 0.3)",
+            "cramers_v": 0.457
+          },
+          "main_exam_name": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.058
+          },
+          "main_exam_unknown": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.003
+          },
+          "marital_status": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.085
+          },
+          "modality_group": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.045
+          },
+          "n_regular_exam_lines": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.017
+          },
+          "short_report": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.012
+          },
+          "text_length_words": {
+            "association": "weak (< 0.1)",
+            "cramers_v": 0.019
+          }
+        },
+        "reports_used": 1398272,
+        "top_10_by_association": [
+          "language_def",
+          "exam_during_stay",
+          "has_hadm_id",
+          "insurance",
+          "marital_status",
+          "admission_location",
+          "admission_type_group",
+          "main_exam_name",
+          "modality_group",
+          "approx_exam_year"
+        ]
+      }
+    }
+  },
+  "positives": 17887,
+  "rules_version": "C1-v2.3",
+  "scope": "train only; aggregates only; part A is a residual-pattern check, not a certification"
 }

@@ -1,0 +1,185 @@
+{
+  "acceptance_rule": {
+    "group": "random",
+    "lower_end_of_95pct_wilson_interval_at_least": 0.9,
+    "questions": [
+      "headers_ok",
+      "impression_ok"
+    ],
+    "reader": "reader1",
+    "status": "fixed on 2026-10-18, before the sample was drawn and before any rating was read"
+  },
+  "design": {
+    "n_per_targeted_stratum_requested": 5,
+    "n_random_requested": 150,
+    "sampling": "random: uniform without replacement from the eligible train reports (smallest sha256 keys); targeted: smallest keys within the stratum, reports already in the random sample skipped",
+    "strata_with_fewer_reports_than_requested": [],
+    "targeted_strata": [
+      "impression_stops_at_other_header",
+      "impression_empty",
+      "several_headers_same_section",
+      "weak_struct",
+      "no_header"
+    ]
+  },
+  "draw_id": "b0f36641fe",
+  "groups": {
+    "random": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "ci95_pct": [
+          73.8,
+          87.6
+        ],
+        "counts_shown": true,
+        "no": 22,
+        "not_applicable": 30,
+        "yes": 98,
+        "yes_pct_of_rated": 81.7
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "lower_bound_at_least_0.90": true,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "lower_bound_at_least_0.90": true,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": 150
+    },
+    "targeted:impression_empty": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": "<10"
+    },
+    "targeted:impression_stops_at_other_header": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": "<10"
+    },
+    "targeted:no_header": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": "<10"
+    },
+    "targeted:several_headers_same_section": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": "<10"
+    },
+    "targeted:weak_struct": {
+      "comparison_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": "<10"
+    },
+    "targeted_all": {
+      "comparison_ok": {
+        "ci95_pct": [
+          86.7,
+          100.0
+        ],
+        "counts_shown": true,
+        "no": 0,
+        "not_applicable": 0,
+        "yes": 25,
+        "yes_pct_of_rated": 100.0
+      },
+      "findings_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "headers_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "impression_ok": {
+        "counts_shown": false,
+        "reason": "a yes / no / not-applicable cell is between 1 and 9"
+      },
+      "n_reports": 25
+    }
+  },
+  "interpretation": "The random group estimates the share of train reports for which the parser is right. The targeted groups are enriched on purpose and do not estimate it.",
+  "provisional": true,
+  "rules_version": "C1-v2.3",
+  "scope": "train split, addendum-only reports excluded; manual review of cleaned text (rule R1)",
+  "sections_version": "C3-v1",
+  "text_features_version": "F2-F5-v1",
+  "text_rule": "R1",
+  "tool_version": "0.1.1"
+}
