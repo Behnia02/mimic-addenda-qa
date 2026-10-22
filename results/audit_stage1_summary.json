@@ -1,0 +1,109 @@
+{
+  "audit_analysis_version": "audit-stage1-analysis-v2",
+  "audit_frame_version": "audit-frame-v2",
+  "sample_sha256": "8f1482c94a10db1ce588ad92b3d11108ea411bcfff01c2860a29413c663d0a8f",
+  "guideline_sha256": "333fc048c8a6e637882213d89ffa71933809a1fef655180f92044284989478ad",
+  "items_planned": 475,
+  "items_read": 475,
+  "reading_complete": true,
+  "unclear_items": "<10",
+  "pending_items": 0,
+  "precision": {
+    "estimate": 0.9968,
+    "ci95": [
+      0.9829,
+      0.9994
+    ],
+    "target_point": 0.95,
+    "target_lower": 0.9,
+    "met": true,
+    "by_period": {
+      "early": {
+        "estimate": 0.9885,
+        "ci95": [
+          0.9405,
+          0.9979
+        ]
+      },
+      "late": {
+        "estimate": 1.0,
+        "ci95": [
+          0.9513,
+          1.0
+        ]
+      }
+    },
+    "period_gap": 0.0115,
+    "period_gap_over_limit": false
+  },
+  "recall_overall": {
+    "estimate": 0.9134,
+    "ci95": [
+      0.8277,
+      0.9402
+    ],
+    "target_point": 0.9,
+    "met": true
+  },
+  "recall_biopsy": {
+    "estimate": 0.9556,
+    "ci95": [
+      0.9448,
+      0.9636
+    ]
+  },
+  "type_b_share": {
+    "among_unflagged": {
+      "estimate": 0.1121,
+      "ci95": [
+        0.0779,
+        0.164
+      ]
+    },
+    "among_all": {
+      "estimate": 0.089,
+      "ci95": [
+        0.0633,
+        0.1312
+      ]
+    }
+  },
+  "census": {
+    "items": 25,
+    "type_a": 22,
+    "unclear": 0
+  },
+  "sensitivity_unclear": {
+    "unclear_as_a": {
+      "precision": 0.9968,
+      "recall_overall": 0.8623
+    },
+    "unclear_as_not_a": {
+      "precision": 0.9968,
+      "recall_overall": 0.9144
+    },
+    "pending_as_a": {
+      "precision": 0.9968,
+      "recall_overall": 0.9134
+    }
+  },
+  "agreement": {
+    "items": 58,
+    "kappa_a_vs_not_a": 0.8951,
+    "kappa_a_vs_not_a_ci95": [
+      0.7569,
+      1.0
+    ],
+    "percent_agreement_a_vs_not_a": 0.9483,
+    "kappa_three_class": 0.9384,
+    "clearly_poor_threshold": 0.6,
+    "clearly_poor": false
+  },
+  "targets_met": true,
+  "interval_methods": {
+    "precision": "Wilson 95 % with effective sample size (linearised Hajek variance, finite-population correction)",
+    "ratios_and_shares": "Jeffreys posterior draws within the six cells with finite-population draw of the unread items, census fixed, percentile 95 % (2,000 draws)",
+    "kappa": "bootstrap over the double-read items, percentile 95 %"
+  },
+  "reading_design": "two readers share the first reading; second readings cross over"
+}
