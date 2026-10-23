@@ -85,12 +85,28 @@ def study(tmp_path, monkeypatch):
     return tmp_path, guideline, seal
 
 
-def fill(path: Path, answer_q1="yes", answer_q2="yes", stop=None):
-    sheet = pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+def read_sheet(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+
+
+def two_part(monkeypatch, folder, guideline, role, answer_q1="yes"):
+    """The two-part reading of one reader: part 1 (no addendum), all q1 answers, part 2. Returns the part-2 sheet."""
+    assert run(monkeypatch, folder, "sheets", "--role", role, "--guideline", str(guideline), "--part", "q1") == 0
+    q1_path = folder / tool.FOLDER / tool.SHEET_Q1_FILE.format(role=role)
+    sheet = read_sheet(q1_path)
+    assert "addendum_text" not in sheet.columns and "q2_planned" not in sheet.columns
+    sheet["q1_announced"] = answer_q1
+    sheet.to_csv(q1_path, index=False, encoding="utf-8-sig")
+    assert run(monkeypatch, folder, "sheets", "--role", role, "--guideline", str(guideline), "--part", "q2") == 0
+    return folder / tool.FOLDER / tool.SHEET_FILE.format(role=role)
+
+
+def fill(path: Path, answer_q2="yes", stop=None):
+    """q2 only: the q1 answers are already in the part-2 sheet and are not touched."""
+    sheet = read_sheet(path)
     for i in sheet.index:
         if stop is not None and i >= stop:
             break
-        sheet.loc[i, "q1_announced"] = answer_q1
         if sheet.loc[i, "addendum_text"] != NO_ADDENDUM:
             sheet.loc[i, "q2_planned"] = answer_q2
     sheet.to_csv(path, index=False, encoding="utf-8-sig")
@@ -122,10 +138,9 @@ def test_dry_run_reproduces_the_seal_and_a_second_draw_is_refused(study, monkeyp
 
 def test_full_round_with_three_readers(study, monkeypatch, capsys):
     folder, guideline, seal = study
-    for role in ("P", "A", "B"):
-        assert run(monkeypatch, folder, "sheets", "--role", role, "--guideline", str(guideline)) == 0
-    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline)) == 1
-    sheets = {r: folder / tool.FOLDER / tool.SHEET_FILE.format(role=r) for r in ("P", "A", "B")}
+    sheets = {r: two_part(monkeypatch, folder, guideline, r) for r in ("P", "A", "B")}
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q1") == 1
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q2") == 1
     for path in sheets.values():
         fill(path)
     for role, path in sheets.items():
@@ -161,20 +176,19 @@ def test_a_changed_guideline_or_key_is_refused(study, monkeypatch, capsys):
     folder, guideline, seal = study
     other = folder / "other.md"
     other.write_text("changed\n", encoding="utf-8")
-    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(other)) == 1
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(other), "--part", "q1") == 1
     assert "differs from the sealed" in capsys.readouterr().out
     key_path = folder / tool.FOLDER / tool.KEY_NAME
     key = pd.read_parquet(key_path)
     key.loc[0, "read_order"], key.loc[1, "read_order"] = key.loc[1, "read_order"], key.loc[0, "read_order"]
     key.to_parquet(key_path, index=False)
-    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline)) == 1
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q1") == 1
     assert "differs from the sealed sample" in capsys.readouterr().out
 
 
 def test_an_unfinished_primary_reading_needs_allow_partial(study, monkeypatch, capsys):
     folder, guideline, seal = study
-    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline)) == 0
-    sheet = folder / tool.FOLDER / tool.SHEET_FILE.format(role="P")
+    sheet = two_part(monkeypatch, folder, guideline, "P")
     fill(sheet, stop=90)
     assert run(monkeypatch, folder, "export", "--role", "P", "--sheet", str(sheet)) == 0
     exported = folder / tool.FOLDER / tool.EXPORT_FILE.format(role="P")
@@ -185,16 +199,65 @@ def test_an_unfinished_primary_reading_needs_allow_partial(study, monkeypatch, c
     assert run(monkeypatch, folder, "analyse", "--guideline", str(guideline), "--primary", str(exported), "--reps", "0",
                "--allow-partial", "--repo-summary", str(summary)) == 0
     data = json.loads(summary.read_text(encoding="utf-8"))
-    assert data["items_read"] == 90 and data["reading_complete"] is False
+    assert 0 < data["items_read"] < 180 and data["reading_complete"] is False
 
 
 def test_the_sheet_shows_the_cleaned_text_and_marks_missing_addenda(study, monkeypatch):
     folder, guideline, seal = study
-    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline)) == 0
-    sheet = pd.read_csv(folder / tool.FOLDER / tool.SHEET_FILE.format(role="P"), dtype=str, encoding="utf-8-sig",
-                        keep_default_na=False)
+    sheet = read_sheet(two_part(monkeypatch, folder, guideline, "P"))
     assert set(sheet["report_text"]) <= set(TEXTS.values())
     key = pd.read_parquet(folder / tool.FOLDER / tool.KEY_NAME).sort_values("read_order")
     without = key["has_addendum"].eq(0).to_numpy()
     assert (sheet.loc[without, "addendum_text"] == "(no linked addendum)").all()
     assert not sheet.columns.isin(["stratum", "note_id", "subject_id"]).any()
+
+
+def test_part_1_has_no_addendum_and_part_2_needs_every_q1_answer(study, monkeypatch, capsys):
+    folder, guideline, seal = study
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q2") == 1
+    assert "write part 1 first" in capsys.readouterr().out
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q1") == 0
+    q1_path = folder / tool.FOLDER / tool.SHEET_Q1_FILE.format(role="P")
+    sheet = read_sheet(q1_path)
+    assert list(sheet.columns) == ["task", "item_no", "exam_name", "report_text", "q1_announced", "comment"]
+    assert set(sheet["report_text"]) <= set(TEXTS.values())
+    addenda = {"Comparison with the outside films: stable.", NO_ADDENDUM}
+    assert not any(a in q1_path.read_text(encoding="utf-8-sig") for a in addenda)
+    sheet["q1_announced"] = "yes"
+    sheet.loc[3, "q1_announced"] = ""
+    sheet.to_csv(q1_path, index=False, encoding="utf-8-sig")
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q2") == 1
+    assert "no q1 answer yet" in capsys.readouterr().out
+    assert not (folder / tool.FOLDER / tool.SHEET_FILE.format(role="P")).exists()
+    sheet.loc[3, "q1_announced"] = "maybe"
+    sheet.to_csv(q1_path, index=False, encoding="utf-8-sig")
+    assert run(monkeypatch, folder, "sheets", "--role", "P", "--guideline", str(guideline), "--part", "q2") == 1
+    assert "unknown answers" in capsys.readouterr().out
+
+
+def test_q1_cannot_change_once_the_addendum_was_shown(study, monkeypatch, capsys):
+    folder, guideline, seal = study
+    sheet_path = two_part(monkeypatch, folder, guideline, "P", answer_q1="no")
+    q1_path = folder / tool.FOLDER / tool.SHEET_Q1_FILE.format(role="P")
+    assert (q1_path.stat().st_mode & 0o222) == 0
+    fill(sheet_path)
+    sheet = read_sheet(sheet_path)
+    assert (sheet["q1_announced"] == "no").all()
+    sheet.loc[0, "q1_announced"] = "yes"
+    sheet.to_csv(sheet_path, index=False, encoding="utf-8-sig")
+    capsys.readouterr()
+    assert run(monkeypatch, folder, "export", "--role", "P", "--sheet", str(sheet_path)) == 1
+    assert "changed after the addendum was shown" in capsys.readouterr().out
+    assert not (folder / tool.FOLDER / tool.EXPORT_FILE.format(role="P")).exists()
+
+
+def test_a_sheet_without_the_part_1_record_is_not_exported(study, monkeypatch, capsys):
+    folder, guideline, seal = study
+    sheet_path = two_part(monkeypatch, folder, guideline, "P")
+    fill(sheet_path)
+    q1_path = folder / tool.FOLDER / tool.SHEET_Q1_FILE.format(role="P")
+    q1_path.chmod(0o644)
+    q1_path.unlink()
+    capsys.readouterr()
+    assert run(monkeypatch, folder, "export", "--role", "P", "--sheet", str(sheet_path)) == 1
+    assert "no record of the q1 answers" in capsys.readouterr().out

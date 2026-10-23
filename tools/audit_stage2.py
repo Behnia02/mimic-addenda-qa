@@ -12,7 +12,9 @@ Steps, in this order:
   draw      --guideline PATH [--dry-run]: the sample, the reading order, the second readings and the seal; without
             --dry-run it also reads the texts of the 180 items into the local folder. The seal of the repository must be
             reproduced on every machine (git diff of results/audit_stage2_seal.json must be empty)
-  sheets    --role P|A|B --guideline PATH: the sheet of one reader
+  sheets    --role P|A|B --guideline PATH --part q1|q2: the sheet of one reader, in two parts. Part q1 has the report
+            only (the first question is answered without the addendum); part q2 is written only when every q1 answer
+            is saved, it has the addendum and the q1 answers, which can no longer be changed
   export    --role P|A|B --sheet PATH: the answers only (task, item number, q1, q2), no text, no comment
   analyse   --guideline PATH --primary PATH [--second-a PATH] [--second-b PATH] [--allow-partial]: estimates and targets
 
@@ -37,8 +39,9 @@ import audit_frame_counts as counts  # noqa: E402
 from addenda.audit_readers import read_label_csv  # noqa: E402
 from addenda.audit_markers import (  # noqa: E402
     KEY2_COLUMNS, REPS2, ROLES, STAGE2_SEED, STAGE2_VERSION, STRATA2, TARGETS2, addendum_mentioned, analyse2,
-    assign_strata2, check_answers, design2, draw_stage2, final_answers, normalise_answers, order_stage2, reading_sheet2,
-    role_rows, seal2, second_readings, stage2_counts,
+    assign_strata2, check_answers, check_q1_complete, check_q1_locked, design2, draw_stage2, final_answers,
+    normalise_answers, normalise_q1, order_stage2, q1_sheet, reading_sheet2, role_rows, seal2, second_readings,
+    stage2_counts, unblind_sheet,
 )
 from addenda.config import load_config  # noqa: E402
 from addenda.small_cells import suppress  # noqa: E402
@@ -52,6 +55,7 @@ SEAL_NAME = "audit_stage2_seal.json"
 KEY_NAME = "audit_stage2_key.parquet"
 TEXT_NAME = "audit_stage2_texts.parquet"
 SHEET_FILE = "audit_stage2_sheet_{role}.csv"
+SHEET_Q1_FILE = "audit_stage2_sheet_{role}_q1.csv"
 EXPORT_FILE = "audit_stage2_answers_{role}.csv"
 CONSENSUS_NAME = "audit_stage2_consensus.csv"
 LOCAL_RESULT_NAME = "audit_stage2_results_local.json"
@@ -289,15 +293,33 @@ def cmd_sheets(args, processed: Path) -> int:
     folder = stage2_dir(processed)
     key = load_key2(folder)
     verify_seal2(folder, key, args.guideline)
-    target = folder / SHEET_FILE.format(role=args.role)
-    if target.exists():
-        print(f"ERROR: {target} exists. It may hold answers already; it is never overwritten. Nothing was done.")
-        return 1
+    q1_path = folder / SHEET_Q1_FILE.format(role=args.role)
+    full_path = folder / SHEET_FILE.format(role=args.role)
     texts = pd.read_parquet(folder / TEXT_NAME).set_index("note_id")
-    sheet = reading_sheet2(key, args.role, texts["exam_name"], texts["report_text"], texts["addendum_text"])
-    sheet.to_csv(target, index=False, encoding="utf-8-sig")
-    print(f"sheet of reader {args.role}: {target}   items: {len(sheet)}")
-    print("Answer only the rows of this sheet. It contains report text: keep it in this folder.")
+    full = reading_sheet2(key, args.role, texts["exam_name"], texts["report_text"], texts["addendum_text"])
+    if args.part == "q1":
+        for target in (q1_path, full_path):
+            if target.exists():
+                print(f"ERROR: {target} exists. It may hold answers already; it is never overwritten. Nothing was done.")
+                return 1
+        q1_sheet(full).to_csv(q1_path, index=False, encoding="utf-8-sig")
+        print(f"part 1 of the sheet of reader {args.role}: {q1_path}   items: {len(full)}")
+        print("Answer q1_announced for EVERY row from the report alone. The addendum texts are not in this file; "
+              "they come in part 2 (the command with --part q2), after all q1 answers are saved as CSV UTF-8.")
+        return 0
+    if not q1_path.is_file():
+        print(f"ERROR: {q1_path} not found: write part 1 first (--part q1). Nothing was done.")
+        return 1
+    if full_path.exists():
+        print(f"ERROR: {full_path} exists. It may hold answers already; it is never overwritten. Nothing was done.")
+        return 1
+    q1 = normalise_q1(read_label_csv(q1_path, ["item_no", "q1_announced", "comment"]))
+    check_q1_complete(q1, role_rows(key, args.role)["read_order"])
+    unblind_sheet(full, q1).to_csv(full_path, index=False, encoding="utf-8-sig")
+    q1_path.chmod(0o444)
+    print(f"part 2 of the sheet of reader {args.role}: {full_path}   items: {len(full)}")
+    print("The q1 answers are written in and are not changed any more. Answer q2_planned for the rows that have an addendum. "
+          "The sheet contains report text: keep it in this folder.")
     return 0
 
 
@@ -307,6 +329,10 @@ def cmd_export(args, processed: Path) -> int:
     raw = read_label_csv(args.sheet, [*ANSWER_COLUMNS, "comment"])
     answers = normalise_answers(raw)
     check_answers(answers, key, args.role)
+    q1_path = folder / SHEET_Q1_FILE.format(role=args.role)
+    if not q1_path.is_file():
+        raise RuntimeError(f"no record of the q1 answers at {q1_path}: the sheet has to come from the two-part reading.")
+    check_q1_locked(answers, normalise_q1(read_label_csv(q1_path, ["item_no", "q1_announced", "comment"])))
     out = folder / EXPORT_FILE.format(role=args.role)
     pd.DataFrame({"task": raw["task"].to_numpy(), "item_no": answers["item_no"], "q1_announced": answers["q1_announced"],
                   "q2_planned": answers["q2_planned"]}).to_csv(out, index=False, encoding="utf-8")
@@ -360,9 +386,10 @@ def main() -> int:
     p.add_argument("--guideline", required=True, type=Path)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--repo-seal", type=Path, default=REPO_ROOT / "results" / SEAL_NAME)
-    p = sub.add_parser("sheets", help="the sheet of one reader")
+    p = sub.add_parser("sheets", help="the sheet of one reader, in two parts (q1 without the addendum, then q2)")
     p.add_argument("--role", required=True, choices=ROLES)
     p.add_argument("--guideline", required=True, type=Path)
+    p.add_argument("--part", required=True, choices=("q1", "q2"))
     p = sub.add_parser("export", help="answers only, no text")
     p.add_argument("--role", required=True, choices=ROLES)
     p.add_argument("--sheet", required=True, type=Path)
