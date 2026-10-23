@@ -11,6 +11,7 @@ scripts/01_build_dataset.py and tests/test_excluded_reasons.py.
 """
 
 import json
+import re
 from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -22,6 +23,25 @@ ALLOWED: dict[str, str] = {
         "section 10); a design parameter, not a result cell"
     ),
 }
+
+ALLOWED_FIELDS: dict[str, str] = {
+    "capacity_%": "review capacity in percent of all reports (3, 5 or 10), a design parameter of the modelling protocol (P3), not a result cell",
+    "n_folds": "number of cross-validation folds (5), a design parameter of the modelling protocol (P6)",
+    "b3_min_df": "minimum document frequency of the TF-IDF vocabulary (5), a model setting fixed in the protocol",
+    "fold": "index of a cross-validation fold (0 to 4), not a count",
+    "config": "index of a GBM configuration in the list drawn before fitting, not a count",
+    "subsample_freq": "LightGBM setting fixed in the protocol, not a count",
+    "max_cat_to_onehot": "LightGBM setting fixed in the protocol, not a count",
+    "folds_AUPRC_up": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
+    "folds_prec@3_not_lower": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
+    "folds_prec@5_not_lower": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
+    "folds_prec@10_not_lower": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
+    "folds_recall@3_not_below_B1": "number of the five cross-validation folds meeting the entry rule (0 to 5); counts folds, not patients, reports or addenda",
+}
+
+
+def field_name(path):
+    return re.sub(r"\[\d+\]$", "", path.rsplit(".", 1)[-1])
 
 
 def small_integers(node, path=""):
@@ -45,6 +65,6 @@ def test_no_result_json_shows_a_count_between_1_and_9():
         data = json.loads(file.read_text(encoding="utf-8"))
         for path in small_integers(data):
             key = f"{file.name}:{path}"
-            if key not in ALLOWED:
+            if key not in ALLOWED and field_name(path) not in ALLOWED_FIELDS:
                 found.append(key)
     assert not found, "integers between 1 and 9 in committed results (hide or pool them): " + "; ".join(found)
