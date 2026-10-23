@@ -1,0 +1,791 @@
+{
+  "provenance": {
+    "protocol_version": "1.2",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "6e5df13cac8e73f59cb26c2e15c645412a2d3b66",
+    "branch": "modelling",
+    "clean_tree": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-23T00:11:45+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "text_variant": "R1",
+    "b3_vectoriser": "vocabulary word 1-2-grams + char_wb 3-5-grams, sublinear TF-IDF",
+    "b3_training_sample": "all reference positives + random reference negatives, inverse-probability weights",
+    "b3_neg_frac": 0.1
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "models": [
+    "B1 exam-name",
+    "B2 selected",
+    "B3 TF-IDF LR"
+  ],
+  "pairs": [
+    [
+      "B2 selected",
+      "B1 exam-name"
+    ],
+    [
+      "B3 TF-IDF LR",
+      "B1 exam-name"
+    ],
+    [
+      "B3 TF-IDF LR",
+      "B2 selected"
+    ]
+  ],
+  "format": "(estimate, ci_low, ci_high), percent",
+  "rows": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "B2 selected": [
+        13.23,
+        12.85,
+        13.62
+      ],
+      "B3 TF-IDF LR": [
+        16.2,
+        15.78,
+        16.64
+      ],
+      "B2 selected - B1 exam-name": [
+        1.71,
+        1.52,
+        1.92
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        4.69,
+        4.46,
+        4.91
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        2.97,
+        2.77,
+        3.15
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "B2 selected": [
+        8.96,
+        8.72,
+        9.22
+      ],
+      "B3 TF-IDF LR": [
+        10.97,
+        10.7,
+        11.25
+      ],
+      "B2 selected - B1 exam-name": [
+        1.14,
+        1.01,
+        1.27
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        3.15,
+        2.99,
+        3.29
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        2.01,
+        1.86,
+        2.13
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "B2 selected": [
+        5.48,
+        5.34,
+        5.61
+      ],
+      "B3 TF-IDF LR": [
+        6.53,
+        6.39,
+        6.69
+      ],
+      "B2 selected - B1 exam-name": [
+        0.5,
+        0.43,
+        0.56
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        1.55,
+        1.47,
+        1.63
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        1.06,
+        0.99,
+        1.13
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "B2 selected": [
+        35.61,
+        34.8,
+        36.35
+      ],
+      "B3 TF-IDF LR": [
+        43.62,
+        42.82,
+        44.34
+      ],
+      "B2 selected - B1 exam-name": [
+        4.61,
+        4.1,
+        5.16
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        12.62,
+        12.03,
+        13.18
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        8.01,
+        7.47,
+        8.46
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "B2 selected": [
+        40.22,
+        39.41,
+        40.97
+      ],
+      "B3 TF-IDF LR": [
+        49.24,
+        48.43,
+        50.0
+      ],
+      "B2 selected - B1 exam-name": [
+        5.11,
+        4.51,
+        5.67
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        14.13,
+        13.46,
+        14.72
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        9.02,
+        8.37,
+        9.55
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "B2 selected": [
+        49.13,
+        48.34,
+        49.9
+      ],
+      "B3 TF-IDF LR": [
+        58.62,
+        57.87,
+        59.32
+      ],
+      "B2 selected - B1 exam-name": [
+        4.46,
+        3.89,
+        4.98
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        13.95,
+        13.27,
+        14.61
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        9.49,
+        8.85,
+        10.11
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "B2 selected": [
+        6.0,
+        5.79,
+        6.25
+      ],
+      "B3 TF-IDF LR": [
+        8.66,
+        8.41,
+        8.92
+      ],
+      "B2 selected - B1 exam-name": [
+        1.61,
+        1.42,
+        1.81
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        4.27,
+        4.05,
+        4.47
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        2.65,
+        2.47,
+        2.85
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "B2 selected": [
+        4.57,
+        4.41,
+        4.73
+      ],
+      "B3 TF-IDF LR": [
+        6.43,
+        6.26,
+        6.61
+      ],
+      "B2 selected - B1 exam-name": [
+        1.03,
+        0.91,
+        1.17
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        2.9,
+        2.76,
+        3.04
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        1.87,
+        1.73,
+        1.99
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "B2 selected": [
+        3.22,
+        3.13,
+        3.32
+      ],
+      "B3 TF-IDF LR": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "B2 selected - B1 exam-name": [
+        0.46,
+        0.39,
+        0.53
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        1.48,
+        1.41,
+        1.56
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        1.02,
+        0.95,
+        1.1
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "B2 selected": [
+        20.37,
+        19.71,
+        21.05
+      ],
+      "B3 TF-IDF LR": [
+        29.38,
+        28.68,
+        30.1
+      ],
+      "B2 selected - B1 exam-name": [
+        5.48,
+        4.83,
+        6.16
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        14.48,
+        13.76,
+        15.14
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        9.01,
+        8.36,
+        9.66
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "B2 selected": [
+        25.82,
+        25.08,
+        26.53
+      ],
+      "B3 TF-IDF LR": [
+        36.38,
+        35.57,
+        37.11
+      ],
+      "B2 selected - B1 exam-name": [
+        5.84,
+        5.15,
+        6.56
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        16.39,
+        15.63,
+        17.13
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        10.56,
+        9.77,
+        11.27
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "B2 selected": [
+        36.43,
+        35.61,
+        37.25
+      ],
+      "B3 TF-IDF LR": [
+        48.01,
+        47.21,
+        48.8
+      ],
+      "B2 selected - B1 exam-name": [
+        5.18,
+        4.4,
+        5.92
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        16.76,
+        15.92,
+        17.58
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        11.58,
+        10.78,
+        12.42
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "B2 selected": [
+        3.73,
+        3.56,
+        3.9
+      ],
+      "B3 TF-IDF LR": [
+        6.42,
+        6.21,
+        6.63
+      ],
+      "B2 selected - B1 exam-name": [
+        -0.1,
+        -0.27,
+        0.08
+      ],
+      "B2 selected - B1 exam-name excludes 0": false,
+      "B3 TF-IDF LR - B1 exam-name": [
+        2.59,
+        2.39,
+        2.8
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        2.69,
+        2.48,
+        2.89
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "B2 selected": [
+        3.11,
+        2.99,
+        3.24
+      ],
+      "B3 TF-IDF LR": [
+        5.0,
+        4.84,
+        5.15
+      ],
+      "B2 selected - B1 exam-name": [
+        0.05,
+        -0.06,
+        0.17
+      ],
+      "B2 selected - B1 exam-name excludes 0": false,
+      "B3 TF-IDF LR - B1 exam-name": [
+        1.94,
+        1.8,
+        2.07
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        1.89,
+        1.75,
+        2.02
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "B2 selected": [
+        2.5,
+        2.42,
+        2.58
+      ],
+      "B3 TF-IDF LR": [
+        3.48,
+        3.4,
+        3.57
+      ],
+      "B2 selected - B1 exam-name": [
+        0.14,
+        0.08,
+        0.21
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        1.13,
+        1.05,
+        1.21
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        0.99,
+        0.92,
+        1.06
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "B2 selected": [
+        13.98,
+        13.39,
+        14.61
+      ],
+      "B3 TF-IDF LR": [
+        24.06,
+        23.33,
+        24.77
+      ],
+      "B2 selected - B1 exam-name": [
+        -0.39,
+        -1.02,
+        0.32
+      ],
+      "B2 selected - B1 exam-name excludes 0": false,
+      "B3 TF-IDF LR - B1 exam-name": [
+        9.69,
+        8.98,
+        10.45
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        10.08,
+        9.29,
+        10.8
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "B2 selected": [
+        19.4,
+        18.76,
+        20.13
+      ],
+      "B3 TF-IDF LR": [
+        31.21,
+        30.42,
+        31.96
+      ],
+      "B2 selected - B1 exam-name": [
+        0.31,
+        -0.37,
+        1.04
+      ],
+      "B2 selected - B1 exam-name excludes 0": false,
+      "B3 TF-IDF LR - B1 exam-name": [
+        12.12,
+        11.3,
+        12.9
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        11.81,
+        10.85,
+        12.66
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "B2 selected": [
+        31.17,
+        30.38,
+        32.04
+      ],
+      "B3 TF-IDF LR": [
+        43.53,
+        42.64,
+        44.3
+      ],
+      "B2 selected - B1 exam-name": [
+        1.78,
+        0.94,
+        2.63
+      ],
+      "B2 selected - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B1 exam-name": [
+        14.14,
+        13.14,
+        15.08
+      ],
+      "B3 TF-IDF LR - B1 exam-name excludes 0": true,
+      "B3 TF-IDF LR - B2 selected": [
+        12.36,
+        11.48,
+        13.23
+      ],
+      "B3 TF-IDF LR - B2 selected excludes 0": true
+    }
+  ]
+}
