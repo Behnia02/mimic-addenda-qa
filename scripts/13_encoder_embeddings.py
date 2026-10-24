@@ -50,7 +50,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.1.1"
 EMBEDDINGS_VERSION = "ENC-emb-v1"
 RULE = "R1"
 DEFAULT_MODEL = "emilyalsentzer/Bio_ClinicalBERT"
@@ -120,6 +120,17 @@ def cohort(processed: Path, split: str, debug_frac: float | None) -> tuple[np.nd
     return mask, meta["note_id"].astype(str).to_numpy()[mask]
 
 
+def model_revision(model_name: str, config) -> str | None:
+    """Commit hash of the hub snapshot that was loaded (folder name in the local cache); None for a local folder."""
+    if Path(model_name).is_dir():
+        return None
+    try:
+        from huggingface_hub import snapshot_download
+        return Path(snapshot_download(model_name, local_files_only=True)).name
+    except Exception:
+        return getattr(config, "_commit_hash", None)
+
+
 def truncate_head_tail(ids: list[int], max_length: int) -> list[int]:
     budget = max_length - 2
     if len(ids) <= budget:
@@ -142,7 +153,7 @@ class Encoder:
         self.dim = int(self.model.config.hidden_size)
         if self.max_length > int(getattr(self.model.config, "max_position_embeddings", self.max_length)):
             sys.exit("--max-length is above the model's max_position_embeddings.")
-        self.revision = getattr(self.model.config, "_commit_hash", None)
+        self.revision = model_revision(model_name, self.model.config)
 
     def token_ids(self, texts: list[str]) -> list[list[int]]:
         raw = self.tokenizer(texts, add_special_tokens=False, truncation=False)["input_ids"]
