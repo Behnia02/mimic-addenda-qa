@@ -1,0 +1,689 @@
+{
+  "provenance": {
+    "protocol_version": "1.4",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "d3706a7f5c211b6daffbfb7cf9d9fb8ee24c268f",
+    "branch": "modelling",
+    "clean_tree": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-23T23:03:07+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "age_cap": 91,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "models": [
+    "B1 exam-name",
+    "B2 selected",
+    "GBM additive",
+    "GBM full",
+    "B3 TF-IDF LR"
+  ],
+  "pairs": [
+    [
+      "GBM additive",
+      "B2 selected"
+    ],
+    [
+      "GBM full",
+      "GBM additive"
+    ],
+    [
+      "GBM full",
+      "B1 exam-name"
+    ],
+    [
+      "GBM full",
+      "B2 selected"
+    ],
+    [
+      "B3 TF-IDF LR",
+      "GBM full"
+    ]
+  ],
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "rows": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.2,
+        0.06,
+        0.31
+      ],
+      "GBM full - GBM additive": [
+        0.72,
+        0.59,
+        0.87
+      ],
+      "GBM full - B1 exam-name": [
+        2.63,
+        2.44,
+        2.84
+      ],
+      "GBM full - B2 selected": [
+        0.92,
+        0.77,
+        1.08
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        2.06,
+        1.85,
+        2.24
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.06,
+        -0.01,
+        0.14
+      ],
+      "GBM full - GBM additive": [
+        0.49,
+        0.39,
+        0.59
+      ],
+      "GBM full - B1 exam-name": [
+        1.7,
+        1.56,
+        1.83
+      ],
+      "GBM full - B2 selected": [
+        0.56,
+        0.45,
+        0.66
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        1.45,
+        1.32,
+        1.58
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.05,
+        0.0,
+        0.09
+      ],
+      "GBM full - GBM additive": [
+        0.26,
+        0.21,
+        0.32
+      ],
+      "GBM full - B1 exam-name": [
+        0.81,
+        0.74,
+        0.88
+      ],
+      "GBM full - B2 selected": [
+        0.31,
+        0.25,
+        0.37
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        0.75,
+        0.68,
+        0.81
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        0.53,
+        0.17,
+        0.84
+      ],
+      "GBM full - GBM additive": [
+        1.94,
+        1.58,
+        2.35
+      ],
+      "GBM full - B1 exam-name": [
+        7.08,
+        6.58,
+        7.62
+      ],
+      "GBM full - B2 selected": [
+        2.47,
+        2.06,
+        2.9
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        5.54,
+        4.97,
+        6.0
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        0.29,
+        -0.06,
+        0.64
+      ],
+      "GBM full - GBM additive": [
+        2.21,
+        1.76,
+        2.63
+      ],
+      "GBM full - B1 exam-name": [
+        7.6,
+        7.0,
+        8.2
+      ],
+      "GBM full - B2 selected": [
+        2.5,
+        2.01,
+        2.97
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        6.52,
+        5.95,
+        7.06
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        0.42,
+        0.03,
+        0.77
+      ],
+      "GBM full - GBM additive": [
+        2.35,
+        1.9,
+        2.88
+      ],
+      "GBM full - B1 exam-name": [
+        7.22,
+        6.66,
+        7.84
+      ],
+      "GBM full - B2 selected": [
+        2.77,
+        2.23,
+        3.28
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        6.72,
+        6.08,
+        7.27
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.43,
+        0.29,
+        0.57
+      ],
+      "GBM full - GBM additive": [
+        0.51,
+        0.38,
+        0.65
+      ],
+      "GBM full - B1 exam-name": [
+        2.56,
+        2.37,
+        2.74
+      ],
+      "GBM full - B2 selected": [
+        0.94,
+        0.78,
+        1.12
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        1.71,
+        1.53,
+        1.89
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.21,
+        0.12,
+        0.3
+      ],
+      "GBM full - GBM additive": [
+        0.44,
+        0.35,
+        0.53
+      ],
+      "GBM full - B1 exam-name": [
+        1.68,
+        1.55,
+        1.8
+      ],
+      "GBM full - B2 selected": [
+        0.65,
+        0.53,
+        0.76
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        1.22,
+        1.1,
+        1.34
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.13,
+        0.07,
+        0.18
+      ],
+      "GBM full - GBM additive": [
+        0.23,
+        0.18,
+        0.29
+      ],
+      "GBM full - B1 exam-name": [
+        0.82,
+        0.74,
+        0.89
+      ],
+      "GBM full - B2 selected": [
+        0.36,
+        0.3,
+        0.42
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        0.66,
+        0.6,
+        0.74
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.47,
+        0.99,
+        1.94
+      ],
+      "GBM full - GBM additive": [
+        1.73,
+        1.28,
+        2.22
+      ],
+      "GBM full - B1 exam-name": [
+        8.68,
+        8.05,
+        9.31
+      ],
+      "GBM full - B2 selected": [
+        3.2,
+        2.66,
+        3.8
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        5.81,
+        5.17,
+        6.39
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.18,
+        0.66,
+        1.7
+      ],
+      "GBM full - GBM additive": [
+        2.47,
+        1.97,
+        2.98
+      ],
+      "GBM full - B1 exam-name": [
+        9.49,
+        8.79,
+        10.15
+      ],
+      "GBM full - B2 selected": [
+        3.65,
+        3.03,
+        4.3
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        6.91,
+        6.21,
+        7.59
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.42,
+        0.81,
+        2.01
+      ],
+      "GBM full - GBM additive": [
+        2.64,
+        2.04,
+        3.24
+      ],
+      "GBM full - B1 exam-name": [
+        9.24,
+        8.42,
+        10.04
+      ],
+      "GBM full - B2 selected": [
+        4.06,
+        3.43,
+        4.7
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        7.52,
+        6.76,
+        8.31
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.49,
+        0.35,
+        0.63
+      ],
+      "GBM full - GBM additive": [
+        0.33,
+        0.21,
+        0.46
+      ],
+      "GBM full - B1 exam-name": [
+        0.72,
+        0.57,
+        0.88
+      ],
+      "GBM full - B2 selected": [
+        0.82,
+        0.65,
+        0.98
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        1.87,
+        1.68,
+        2.05
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.23,
+        0.13,
+        0.32
+      ],
+      "GBM full - GBM additive": [
+        0.33,
+        0.23,
+        0.42
+      ],
+      "GBM full - B1 exam-name": [
+        0.61,
+        0.49,
+        0.71
+      ],
+      "GBM full - B2 selected": [
+        0.56,
+        0.44,
+        0.67
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        1.33,
+        1.21,
+        1.46
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "GBM additive - B2 selected": [
+        0.12,
+        0.06,
+        0.17
+      ],
+      "GBM full - GBM additive": [
+        0.15,
+        0.1,
+        0.2
+      ],
+      "GBM full - B1 exam-name": [
+        0.4,
+        0.34,
+        0.47
+      ],
+      "GBM full - B2 selected": [
+        0.26,
+        0.2,
+        0.32
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        0.73,
+        0.66,
+        0.79
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.83,
+        1.29,
+        2.35
+      ],
+      "GBM full - GBM additive": [
+        1.25,
+        0.79,
+        1.71
+      ],
+      "GBM full - B1 exam-name": [
+        2.68,
+        2.15,
+        3.28
+      ],
+      "GBM full - B2 selected": [
+        3.07,
+        2.42,
+        3.7
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        7.01,
+        6.32,
+        7.67
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.41,
+        0.79,
+        1.99
+      ],
+      "GBM full - GBM additive": [
+        2.07,
+        1.46,
+        2.62
+      ],
+      "GBM full - B1 exam-name": [
+        3.79,
+        3.1,
+        4.46
+      ],
+      "GBM full - B2 selected": [
+        3.48,
+        2.77,
+        4.17
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        8.33,
+        7.59,
+        9.07
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "GBM additive - B2 selected": [
+        1.44,
+        0.75,
+        2.1
+      ],
+      "GBM full - GBM additive": [
+        1.83,
+        1.2,
+        2.5
+      ],
+      "GBM full - B1 exam-name": [
+        5.05,
+        4.2,
+        5.83
+      ],
+      "GBM full - B2 selected": [
+        3.27,
+        2.55,
+        3.97
+      ],
+      "B3 TF-IDF LR - GBM full": [
+        9.09,
+        8.24,
+        9.87
+      ]
+    }
+  ]
+}

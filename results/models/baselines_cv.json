@@ -3,11 +3,11 @@
     "protocol_version": "1.2",
     "data_tag": "data-v1.1",
     "data_tag_is_ancestor": true,
-    "code_commit": "6e5df13cac8e73f59cb26c2e15c645412a2d3b66",
+    "code_commit": "d3706a7f5c211b6daffbfb7cf9d9fb8ee24c268f",
     "branch": "modelling",
     "clean_tree": true,
     "check_local_data_returncode": 0,
-    "run_started_utc": "2026-10-23T00:11:45+00:00",
+    "run_started_utc": "2026-10-23T15:22:52+00:00",
     "python": "3.11.16"
   },
   "settings": {
@@ -35,7 +35,8 @@
     "text_variant": "R1",
     "b3_vectoriser": "vocabulary word 1-2-grams + char_wb 3-5-grams, sublinear TF-IDF",
     "b3_training_sample": "all reference positives + random reference negatives, inverse-probability weights",
-    "b3_neg_frac": 0.1
+    "b3_neg_frac": 0.1,
+    "b2_rate": "post-hoc variant: exam as logit of the smoothed exam rate (m = SMOOTHING_M), nested out-of-fold on training rows, from all training folds on held-out rows; same selected features as B2"
   },
   "data_versions": {
     "clean.rules_version": [
@@ -532,6 +533,96 @@
       "lift": 4.35,
       "ceiling_precision_%": 8.0,
       "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 13.95,
+      "recall_%": 37.56,
+      "lift": 12.52,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2764
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 9.26,
+      "recall_%": 41.55,
+      "lift": 8.31,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2764
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.48,
+      "recall_%": 49.21,
+      "lift": 4.92,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2764
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.53,
+      "recall_%": 22.17,
+      "lift": 7.39,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0827
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 4.85,
+      "recall_%": 27.4,
+      "lift": 5.48,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0827
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.26,
+      "recall_%": 36.9,
+      "lift": 3.69,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0827
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 4.23,
+      "recall_%": 15.85,
+      "lift": 5.28,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0366
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.37,
+      "recall_%": 21.03,
+      "lift": 4.21,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0366
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.53,
+      "recall_%": 31.65,
+      "lift": 3.17,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0366
     }
   ],
   "entry_rule_vs_B1": [
@@ -562,6 +653,21 @@
     },
     {
       "model": "B2 selected",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B2-rate",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B2-rate",
       "outcome": "reference",
       "folds_recall@3_not_below_B1": 5
     },
@@ -600,6 +706,7 @@
     "B2 f5=True f7=True": 0,
     "B2 f5=True f7=False": 0,
     "B2 f5=False f7=True": 0,
-    "B3": 0
+    "B3 15% negatives": 0,
+    "B2-rate": 0
   }
 }
