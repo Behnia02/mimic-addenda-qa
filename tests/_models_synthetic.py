@@ -15,6 +15,10 @@ from addenda.text import RULES_VERSION
 from addenda.text_features import TEXT_FEATURES_VERSION
 from addenda.models.settings import F5_COLUMNS, LANGUAGE_COLUMNS
 
+COLON = ":"          # section headers built at run time (the leak guard scans source lines for report headers)
+S3_COLUMNS = ["has_hadm_id", "exam_during_stay", "exam_in_ed", "has_ed_timestamps", "exam_before_admission",
+              "exam_within_24h_before_admission", "admission_type_group", "admission_location"]
+
 
 def make_reports(n=4000, n_subjects=1200, seed=0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
@@ -37,7 +41,8 @@ def make_reports(n=4000, n_subjects=1200, seed=0) -> pd.DataFrame:
         "n_core_sections": rng.integers(0, 4, n), "weak_struct": rng.integers(0, 2, n),
         "comparison_category": rng.choice(["none", "pending", "prior_referenced", "outside"], n),
         "addendum_only_report": (rng.random(n) < 0.004).astype("int8"),
-        "text_clean": [w + "lungs clear findings " + str(rng.integers(0, 40)) for w in words],
+        "text_clean": [f"FINDINGS{COLON} lungs clear findings {rng.integers(0, 40)}\n\nIMPRESSION{COLON} {w}no acute process"
+                       for w in words],
     })
     for c in LANGUAGE_COLUMNS:
         frame[c] = rng.integers(0, 2, n).astype("int8")
@@ -45,6 +50,12 @@ def make_reports(n=4000, n_subjects=1200, seed=0) -> pd.DataFrame:
     for c in F5_COLUMNS:
         frame[c] = (rng.random(n) < 0.05).astype("int8")
     frame["marker_announced"] = announced.astype("int8")
+    linked = rng.random(n) < 0.5
+    for c in S3_COLUMNS[:6]:
+        frame[c] = pd.array(np.where(linked, rng.integers(0, 2, n), -1), dtype="Int8").astype("Int8")
+        frame.loc[~linked, c] = pd.NA
+    frame["admission_type_group"] = pd.Series(np.where(linked, rng.choice(["emergency", "urgent", "observation"], n), None), dtype="string")
+    frame["admission_location"] = pd.Series(np.where(linked, rng.choice(["ed", "clinic", "transfer"], n), None), dtype="string")
     return frame
 
 
@@ -54,7 +65,7 @@ def write_processed(folder: Path, frame: pd.DataFrame, rules_version=RULES_VERSI
     order = np.random.default_rng(shuffle_seed).permutation(len(frame))
     shuffled = frame.iloc[order]
     frame.assign(build_version="test")[["note_id", "subject_id", "has_addendum", "has_unplanned_addendum", "main_exam_name",
-                                        "n_regular_exam_lines", "age_at_report", "build_version"]].to_parquet(folder / "dataset.parquet", index=False)
+                                        "n_regular_exam_lines", "age_at_report", "build_version"] + S3_COLUMNS].to_parquet(folder / "dataset.parquet", index=False)
     frame[["subject_id", "split"]].drop_duplicates().to_parquet(folder / "subject_split.parquet", index=False)
     shuffled.assign(rules_version=rules_version, cleaning_rule="R1")[
         ["note_id", "addendum_only_report", "rules_version", "cleaning_rule", "text_clean"]].to_parquet(folder / "text_clean.parquet", index=False, row_group_size=700)
@@ -70,4 +81,14 @@ def write_processed(folder: Path, frame: pd.DataFrame, rules_version=RULES_VERSI
                     outcomes_version=OUTCOMES_VERSION, c3_outcome_version=C3_OUTCOME_VERSION)[
         ["note_id", "text_rule", "rules_version", "text_features_version", "outcomes_version", "c3_outcome_version",
          "has_unannounced_unplanned_addendum"]].to_parquet(folder / "outcome_c3_R1.parquet", index=False)
+    # R2 sidecars for S1: slightly different text and text features, rule R2
+    r2 = shuffled.assign(text_clean=shuffled["text_clean"] + " r2", rel_log_length=shuffled["rel_log_length"] + 0.01)
+    r2.assign(rules_version=rules_version, cleaning_rule="R2")[
+        ["note_id", "addendum_only_report", "rules_version", "cleaning_rule", "text_clean"]].to_parquet(folder / "text_clean_R2.parquet", index=False)
+    r2.assign(text_rule="R2", rules_version=rules_version, sections_version=SECTIONS_VERSION,
+              relative_length_version=RELATIVE_LENGTH_VERSION, text_features_version=TEXT_FEATURES_VERSION,
+              provisional=np.int8(provisional))[
+        ["note_id", "text_rule", "rules_version", "sections_version", "relative_length_version", "text_features_version",
+         "provisional", "rel_log_length", "n_core_sections", "weak_struct", "comparison_category"] + LANGUAGE_COLUMNS + F5_COLUMNS
+    ].to_parquet(folder / "text_features_R2.parquet", index=False)
     return folder

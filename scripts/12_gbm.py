@@ -17,6 +17,10 @@ Stages (expensive stages are checkpointed locally under processed/model_runs/, s
                                                              -> results/models/gbm_input_groups.json
                                                                 (text: gbm_text_input_groups.json)
 
+Sensitivity S3 (protocol section 6f): --variant structured --sensitivity S3 refits GBM full with the admission /
+care-setting columns added (same configurations, nested selection, folds) and compares it with GBM full of the
+structured run (loaded from its checkpoints) -> results/models/sensitivity_S3_gbm.json.
+
 Run scripts/11_baselines.py first (same --debug-frac), and the structured variant before the text variant.
 A full run needs a clean working tree and writes only with --overwrite if the files exist; before writing it compares
 its table with the existing (development) file and reports every difference. Debug runs (--debug-frac) write nothing.
@@ -41,12 +45,13 @@ from addenda.models import folds as F
 from addenda.models import gbm as G
 from addenda.models import metrics as M
 from addenda.models import results as R
+from addenda.models import sensitivity as SN
 from addenda.models import settings as S
 from addenda.models import text as T
 from addenda.models.baselines import CONVERGENCE, run_cv, score_b1
-from addenda.models.cohort import prepare
+from addenda.models.cohort import load_selected, prepare
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SHAP_SAMPLE = 20_000
 
@@ -70,16 +75,6 @@ VARIANTS = {
         "group_note": "GBM+text configuration per outcome and fold; trees by early stopping on the inner fold",
     },
 }
-
-
-def load_selected(results_dir: Path, fhash: str) -> dict:
-    path = results_dir / "ablation_b2.json"
-    if not path.is_file():
-        raise D.CheckFailed("results/ablation_b2.json not found: run scripts/11_baselines.py first")
-    saved = json.loads(path.read_text(encoding="utf-8"))
-    if saved["fold_assignment_sha256"] != fhash:
-        raise D.CheckFailed("ablation_b2.json was computed on other folds")
-    return {o: saved["selected_b2"][label] for o, label in S.OUTCOMES.items()}
 
 
 def gbm_settings(selected: dict, configs: list) -> dict:
@@ -220,7 +215,7 @@ def run(processed: Path, results_dir: Path, repo: Path, variant: str = "structur
     log(table.to_string(index=False))
     log(pd.DataFrame(entry).to_string(index=False))
     differences = [] if debug else R.compare_with_existing(out_files["cv"], table)
-    log("comparison with the existing results file: " + ("identical" if not differences else f"{len(differences)} differences"))
+    log("comparison with the existing results file: " + ("skipped (debug run)" if debug else "identical" if not differences else f"{len(differences)} differences"))
     for line in differences:
         log("  " + line)
     cv_payload = {"summary": table.to_dict("records"), "entry_rule_vs_B1": entry, "configs": configs, "choices": choices,
@@ -307,6 +302,86 @@ def run(processed: Path, results_dir: Path, repo: Path, variant: str = "structur
     return {**result, "groups": group_rows, "shap": shap_table}
 
 
+def run_sensitivity_s3(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None,
+                       overwrite: bool = False, n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """S3: GBM full with the admission / care-setting columns against GBM full of the structured run."""
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "sensitivity_S3_gbm.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/12_gbm.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    selected = load_selected(results_dir, fhash)
+    configs = G.draw_configs()
+    levels = G.category_levels(df)
+    structured = CK.run_dir(processed, "gbm_structured", fhash, ohash, gbm_settings(selected, configs), debug)
+    oof = {}
+    run_cv(df, folds, "B1 exam-name", score_b1, S.OUTCOMES, S.SEED, oof)
+    for outcome, label in S.OUTCOMES.items():
+        parts = [CK.load(structured / f"{label}_fold{k}.npz") for k in range(S.N_FOLDS)]
+        if any(p is None for p in parts):
+            raise D.CheckFailed("GBM full checkpoints not found: run scripts/12_gbm.py --variant structured first")
+        score = np.full(len(df), np.nan)
+        for k in range(S.N_FOLDS):
+            score[folds == k] = parts[k]["full"]
+        oof[("GBM full", outcome)] = score
+    dfv = SN.add_s3_columns(df, processed)
+    s3_levels = SN.s3_levels(dfv)
+    sens_settings = SN.sensitivity_settings("S3")
+    settings = {**gbm_settings(selected, configs), **sens_settings, "variant": "structured"}
+    cache = CK.run_dir(processed, "gbm_structured_S3", fhash, ohash, settings, debug)
+    name, base_cache, choices = "GBM full [S3]", {}, []
+    for outcome, label in S.OUTCOMES.items():
+        oof[(name, outcome)] = np.full(len(df), np.nan)
+        y_all = dfv[outcome].to_numpy()
+        for fold in range(S.N_FOLDS):
+            path, meta = cache / f"{label}_fold{fold}.npz", cache / f"{label}_fold{fold}.json"
+            saved = CK.load(path)
+            if saved is not None and meta.is_file():
+                choice = json.loads(meta.read_text(encoding="utf-8"))
+                log(f"{label} fold {fold}: loaded from checkpoint")
+            else:
+                tf = time.time()
+                use_f5 = selected[outcome]["use_f5"]
+                if use_f5 not in base_cache:
+                    base_cache[use_f5] = SN.add_s3_gbm(G.design_gbm(dfv, use_f5, levels), dfv, s3_levels)
+                scores, choice, _ = G.nested_fold(base_cache[use_f5], y_all, folds, fold, configs, None, None, label)
+                choice["minutes"] = round((time.time() - tf) / 60, 1)
+                saved = {"full": scores["full"]}
+                CK.save(path, saved)
+                meta.write_text(json.dumps(choice), encoding="utf-8")
+                log(f"{label} fold {fold}: config {choice['config']}, {choice['trees_full']} trees, {choice['minutes']} min")
+            oof[(name, outcome)][folds == fold] = saved["full"]
+            choices.append(choice)
+    rows = []
+    for m in ("B1 exam-name", "GBM full", name):
+        for outcome in S.OUTCOMES:
+            rows += M.fold_rows(m, S.OUTCOMES[outcome], df[outcome], oof[(m, outcome)], folds, S.SEED)
+    table = M.summarise(rows)
+    entry = M.entry_rule(rows, models=[name])
+    log(table.to_string(index=False))
+    codes, n_subjects = BT.subject_codes(df["subject_id"])
+    models, pairs = ["B1 exam-name", "GBM full", name], [(name, "GBM full"), (name, "B1 exam-name")]
+    boot_rows = []
+    for outcome, olabel in S.OUTCOMES.items():
+        boot_rows += BT.paired_table({m: oof[(m, outcome)] for m in models}, df[outcome], folds, codes, n_subjects,
+                                     olabel, models, pairs, n_boot, S.SEED)
+    recall3 = pd.DataFrame([r for r in boot_rows if r["capacity_%"] == 3 and r["metric"] == "recall_%"])
+    log(recall3[["outcome"] + [f"{a} - {b}" for a, b in pairs]].to_string(index=False))
+    R.write_results(out_file, {"sensitivity": sens_settings, "reference_model": "GBM full", "summary": table.to_dict("records"),
+                               "entry_rule_vs_B1": entry, "configs": configs, "choices": choices, "pairs": pairs,
+                               "n_boot": n_boot, "format": "(estimate, ci_low, ci_high), percentage points",
+                               "bootstrap": boot_rows},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return {"table": table, "entry": entry, "bootstrap": boot_rows, "oof": oof}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="GBM in nested grouped CV (official runs of notebooks 06 and 07).")
     parser.add_argument("--variant", choices=sorted(VARIANTS), required=True)
@@ -314,13 +389,21 @@ def main(argv=None) -> int:
     parser.add_argument("--n-boot", type=int, default=S.N_BOOT)
     parser.add_argument("--no-groups", action="store_true", help="skip SHAP and the input-group refits")
     parser.add_argument("--overwrite", action="store_true", help="replace existing results files (after checking them)")
+    parser.add_argument("--sensitivity", choices=["S3"], default=None,
+                        help="S3 sensitivity (with --variant structured); the structured run must exist")
     args = parser.parse_args(argv)
+    if args.sensitivity and args.variant != "structured":
+        parser.error("--sensitivity S3 requires --variant structured")
 
     from addenda.config import load_config
 
     try:
-        run(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.variant, args.debug_frac, args.overwrite,
-            args.n_boot, not args.no_groups)
+        if args.sensitivity:
+            run_sensitivity_s3(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac,
+                               args.overwrite, args.n_boot)
+        else:
+            run(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.variant, args.debug_frac,
+                args.overwrite, args.n_boot, not args.no_groups)
     except (D.CheckFailed, F.FoldFileMismatch, R.RefusedToWrite, FileExistsError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

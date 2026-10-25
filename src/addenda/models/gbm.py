@@ -89,8 +89,11 @@ def text_separate_constraints(X: pd.DataFrame) -> list:
     return [[b3], [i for i in range(X.shape[1]) if i != b3]]
 
 
-def nested_fold(X_all: pd.DataFrame, y_all, folds, fold: int, configs: list, second: str, constraints_of, label: str):
-    """Nested selection for one outer fold. Returns ({"full": scores, second: scores}, choice, fitted full model)."""
+def nested_fold(X_all: pd.DataFrame, y_all, folds, fold: int, configs: list, second, constraints_of, label: str):
+    """Nested selection for one outer fold. Returns ({"full": scores, second: scores}, choice, fitted full model).
+
+    ``second=None`` fits the full variant only (used by the S3 sensitivity run).
+    """
     inner = (fold + 1) % N_FOLDS
     is_test, is_inner = folds == fold, folds == inner
     is_inner_train, is_train = ~is_test & ~is_inner, ~is_test
@@ -104,15 +107,18 @@ def nested_fold(X_all: pd.DataFrame, y_all, folds, fold: int, configs: list, sec
                        "inner_auprc": float(average_precision_score(y_iv, score))})
     best = max(trials, key=lambda t: (t["inner_recall@3"], t["inner_auprc"]))
     params = configs[best["config"]]
-    constraints = constraints_of(X_all)
-    second_inner = fit_gbm(X_it, y_it, X_iv, y_iv, params, constraints=constraints)
     n_full = max(1, int(round(best["best_iteration"] * 4 / 3)))
-    n_second = max(1, int(round(second_inner.best_iteration_ * 4 / 3)))
     full = fit_gbm(X_all[is_train], y_all[is_train], None, None, params, n_estimators=n_full)
-    other = fit_gbm(X_all[is_train], y_all[is_train], None, None, params, constraints=constraints, n_estimators=n_second)
-    scores = {"full": full.predict_proba(X_all[is_test])[:, 1], second: other.predict_proba(X_all[is_test])[:, 1]}
-    choice = {"outcome": label, "fold": int(fold), "config": best["config"], **params, "trees_full": n_full,
-              f"trees_{second.replace(' ', '_')}": n_second, "inner_recall@3_best": round(100 * best["inner_recall@3"], 2)}
+    scores = {"full": full.predict_proba(X_all[is_test])[:, 1]}
+    choice = {"outcome": label, "fold": int(fold), "config": best["config"], **params, "trees_full": n_full}
+    if second is not None:                                   # second variant: same configuration, constrained
+        constraints = constraints_of(X_all)
+        second_inner = fit_gbm(X_it, y_it, X_iv, y_iv, params, constraints=constraints)
+        n_second = max(1, int(round(second_inner.best_iteration_ * 4 / 3)))
+        other = fit_gbm(X_all[is_train], y_all[is_train], None, None, params, constraints=constraints, n_estimators=n_second)
+        scores[second] = other.predict_proba(X_all[is_test])[:, 1]
+        choice[f"trees_{second.replace(' ', '_')}"] = n_second
+    choice["inner_recall@3_best"] = round(100 * best["inner_recall@3"], 2)
     return scores, choice, full
 
 

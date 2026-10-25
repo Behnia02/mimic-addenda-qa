@@ -32,3 +32,16 @@ def prepare(processed: Path, debug_frac: float | None, log=print):
         log(f"DEBUG run on {debug_frac:.0%} of the train patients")
     log(f"train reports: {show(len(df))} | fold hash {fhash[:16]}")
     return df, versions, fhash, F.order_hash(df["note_id"])
+
+
+def load_selected(results_dir: Path, fhash: str) -> dict:
+    """Selected B2 set per outcome from results/ablation_b2.json (written by scripts/11_baselines.py), same folds only."""
+    import json
+
+    path = results_dir / "ablation_b2.json"
+    if not path.is_file():
+        raise D.CheckFailed("results/ablation_b2.json not found: run scripts/11_baselines.py first")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if saved["fold_assignment_sha256"] != fhash:
+        raise D.CheckFailed("ablation_b2.json was computed on other folds")
+    return {o: saved["selected_b2"][label] for o, label in S.OUTCOMES.items()}
