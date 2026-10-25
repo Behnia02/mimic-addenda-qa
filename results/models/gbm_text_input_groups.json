@@ -1,0 +1,382 @@
+{
+  "provenance": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "a6157900f54f40315ce4842ae695b96488fd1cc3",
+    "branch": "modelling",
+    "clean_tree": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-25T00:11:24+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "age_cap": 91,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0",
+    "b3_neg_frac": 0.1,
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "text_inputs": "out-of-fold B3 score (logit) and exam rate (logit), cross-fitted",
+    "b3_C": {
+      "reference": 1.0,
+      "c1": 1.0,
+      "c3": 1.0
+    }
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "groups": {
+    "B3 score": [
+      "b3_logit"
+    ],
+    "exam rate": [
+      "exam_rate_logit"
+    ],
+    "exam (category)": [
+      "main_exam_name"
+    ],
+    "all structured inputs (B2 set)": "all except the two scores",
+    "planned markers (F5)": [
+      "marker_announced",
+      "marker_birads0",
+      "marker_prior_retrieval",
+      "marker_comparison_pending"
+    ],
+    "length and structure (F1, F2)": [
+      "rel_log_length",
+      "n_core_sections",
+      "weak_struct"
+    ],
+    "language flags (F4)": [
+      "lang_recommendation",
+      "lang_preliminary_read",
+      "lang_hedging",
+      "lang_technical_limitation",
+      "lang_clinical_correlation",
+      "lang_communication"
+    ]
+  },
+  "rows": [
+    {
+      "outcome": "reference",
+      "group": "B3 score",
+      "recall@3 alone": 43.53,
+      "recall@3 lost without [95% CI]": [
+        5.18,
+        4.74,
+        5.64
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "reference",
+      "group": "exam rate",
+      "recall@3 alone": 30.74,
+      "recall@3 lost without [95% CI]": [
+        0.18,
+        -0.03,
+        0.44
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "reference",
+      "group": "exam (category)",
+      "recall@3 alone": 29.53,
+      "recall@3 lost without [95% CI]": [
+        -0.01,
+        -0.26,
+        0.27
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "reference",
+      "group": "all structured inputs (B2 set)",
+      "recall@3 alone": 37.69,
+      "recall@3 lost without [95% CI]": [
+        0.34,
+        0.04,
+        0.59
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "reference",
+      "group": "planned markers (F5)",
+      "recall@3 alone": 11.3,
+      "recall@3 lost without [95% CI]": [
+        0.13,
+        -0.06,
+        0.32
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "reference",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 8.2,
+      "recall@3 lost without [95% CI]": [
+        0.27,
+        0.05,
+        0.54
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "reference",
+      "group": "language flags (F4)",
+      "recall@3 alone": 12.07,
+      "recall@3 lost without [95% CI]": [
+        0.01,
+        -0.21,
+        0.21
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c1",
+      "group": "B3 score",
+      "recall@3 alone": 29.42,
+      "recall@3 lost without [95% CI]": [
+        6.75,
+        6.13,
+        7.36
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "c1",
+      "group": "exam rate",
+      "recall@3 alone": 14.5,
+      "recall@3 lost without [95% CI]": [
+        0.35,
+        0.04,
+        0.67
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "c1",
+      "group": "exam (category)",
+      "recall@3 alone": 14.14,
+      "recall@3 lost without [95% CI]": [
+        0.33,
+        -0.0,
+        0.71
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c1",
+      "group": "all structured inputs (B2 set)",
+      "recall@3 alone": 22.89,
+      "recall@3 lost without [95% CI]": [
+        0.54,
+        0.24,
+        0.96
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "c1",
+      "group": "planned markers (F5)",
+      "recall@3 alone": 11.21,
+      "recall@3 lost without [95% CI]": [
+        0.02,
+        -0.22,
+        0.28
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c1",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 7.75,
+      "recall@3 lost without [95% CI]": [
+        0.41,
+        0.11,
+        0.73
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "c1",
+      "group": "language flags (F4)",
+      "recall@3 alone": 9.28,
+      "recall@3 lost without [95% CI]": [
+        0.06,
+        -0.19,
+        0.36
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c3",
+      "group": "B3 score",
+      "recall@3 alone": 24.09,
+      "recall@3 lost without [95% CI]": [
+        6.52,
+        5.9,
+        7.22
+      ],
+      "unique information": true
+    },
+    {
+      "outcome": "c3",
+      "group": "exam rate",
+      "recall@3 alone": 14.3,
+      "recall@3 lost without [95% CI]": [
+        -0.05,
+        -0.29,
+        0.25
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c3",
+      "group": "exam (category)",
+      "recall@3 alone": 13.27,
+      "recall@3 lost without [95% CI]": [
+        -0.3,
+        -0.58,
+        0.08
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c3",
+      "group": "all structured inputs (B2 set)",
+      "recall@3 alone": 17.22,
+      "recall@3 lost without [95% CI]": [
+        -0.15,
+        -0.46,
+        0.24
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c3",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 6.73,
+      "recall@3 lost without [95% CI]": [
+        -0.09,
+        -0.38,
+        0.25
+      ],
+      "unique information": false
+    },
+    {
+      "outcome": "c3",
+      "group": "language flags (F4)",
+      "recall@3 alone": 7.39,
+      "recall@3 lost without [95% CI]": [
+        -0.21,
+        -0.45,
+        0.08
+      ],
+      "unique information": false
+    }
+  ],
+  "format": "(estimate, ci_low, ci_high), percentage points of recall at 3 %",
+  "note": "GBM+text configuration per outcome and fold; trees by early stopping on the inner fold"
+}
