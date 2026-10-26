@@ -1,0 +1,63 @@
+{
+  "note": "Aggregates only; shares in percent, token counts without [CLS] and [SEP]; no group counts.",
+  "tool_version": "0.1.0",
+  "scope": "train split, rule R1, addendum-only reports excluded",
+  "n_reports": 1604666,
+  "rules_version": "C1-v2.3",
+  "model": "emilyalsentzer/Bio_ClinicalBERT",
+  "model_revision": "d5892b39a4adaed74b92212a44081509db72f87b",
+  "max_length": 512,
+  "token_budget": 510,
+  "truncation": "first 128 + last 382 tokens",
+  "groups": {
+    "all": {
+      "share_cut_%": 15.2,
+      "tokens_q25": 122,
+      "tokens_q50": 187,
+      "tokens_q75": 356,
+      "tokens_q90": 644
+    },
+    "reference_positive": {
+      "share_cut_%": 34.1,
+      "tokens_q25": 189,
+      "tokens_q50": 380,
+      "tokens_q75": 607,
+      "tokens_q90": 896
+    },
+    "reference_negative": {
+      "share_cut_%": 15.0,
+      "tokens_q25": 122,
+      "tokens_q50": 186,
+      "tokens_q75": 352,
+      "tokens_q90": 640
+    },
+    "c1_positive": {
+      "share_cut_%": 32.6,
+      "tokens_q25": 162,
+      "tokens_q50": 321,
+      "tokens_q75": 625,
+      "tokens_q90": 954
+    },
+    "c1_negative": {
+      "share_cut_%": 15.1,
+      "tokens_q25": 122,
+      "tokens_q50": 187,
+      "tokens_q75": 354,
+      "tokens_q90": 641
+    },
+    "c3_positive": {
+      "share_cut_%": 33.9,
+      "tokens_q25": 163,
+      "tokens_q50": 337,
+      "tokens_q75": 644,
+      "tokens_q90": 972
+    },
+    "c3_negative": {
+      "share_cut_%": 15.1,
+      "tokens_q25": 122,
+      "tokens_q50": 187,
+      "tokens_q75": 354,
+      "tokens_q90": 641
+    }
+  }
+}
