@@ -1,24 +1,30 @@
 {
   "provenance": {
-    "protocol_version": "1.2",
+    "script": "scripts/11_baselines.py",
+    "script_version": "1.1.0",
+    "protocol_version": "1.6",
     "data_tag": "data-v1.1",
     "data_tag_is_ancestor": true,
-    "code_commit": "6e5df13cac8e73f59cb26c2e15c645412a2d3b66",
+    "code_commit": "b348f0ddcb0e364c2b0308ce64d9853375278a4f",
     "branch": "modelling",
     "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
     "check_local_data_returncode": 0,
-    "run_started_utc": "2026-10-23T00:11:45+00:00",
-    "python": "3.11.16"
+    "run_started_utc": "2026-10-26T20:59:29+00:00",
+    "python": "3.13.7"
   },
   "settings": {
-    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
     "seed": 20261021,
     "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
     "capacities": [
       0.03,
       0.05,
       0.1
     ],
+    "n_boot": 1000,
     "smoothing_m": 20,
     "rare_exam_min": 100,
     "age_cap": 91,
@@ -30,8 +36,50 @@
     "b3_char_max": 200000,
     "b3_use_char": true,
     "b3_C": 1.0,
-    "n_boot": 1000,
-    "debug_frac": null,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
     "text_variant": "R1"
   },
   "data_versions": {
@@ -146,9 +194,9 @@
     }
   },
   "convergence_warnings": {
-    "B2 f5=False f7=False": 0,
-    "B2 f5=True f7=True": 0,
-    "B2 f5=True f7=False": 0,
-    "B2 f5=False f7=True": 0
+    "B2 f5=False f7=False": "0",
+    "B2 f5=True f7=True": "0",
+    "B2 f5=True f7=False": "0",
+    "B2 f5=False f7=True": "0"
   }
 }
