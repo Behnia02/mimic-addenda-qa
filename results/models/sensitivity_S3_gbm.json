@@ -1,0 +1,1463 @@
+{
+  "provenance": {
+    "script": "scripts/12_gbm.py",
+    "script_version": "1.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "1aafe0cbe8cc6a81ca2744a07d76523a10dfb80f",
+    "branch": "modelling",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-27T20:50:39+00:00",
+    "python": "3.13.7"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "selected_b2": {
+      "has_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unplanned_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unannounced_unplanned_addendum": {
+        "use_f5": false,
+        "use_f7": false
+      }
+    },
+    "gbm_configs": [
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 2000,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 2000,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 10
+      }
+    ],
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0",
+    "sensitivity": "S3",
+    "sensitivity_version": "S-v1",
+    "description": "admission / care-setting columns (role sensitivity_only) added as categorical inputs",
+    "s3_columns": [
+      "has_hadm_id",
+      "exam_during_stay",
+      "exam_in_ed",
+      "has_ed_timestamps",
+      "exam_before_admission",
+      "exam_within_24h_before_admission",
+      "admission_type_group",
+      "admission_location"
+    ],
+    "variant": "structured"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "sensitivity": {
+    "sensitivity": "S3",
+    "sensitivity_version": "S-v1",
+    "description": "admission / care-setting columns (role sensitivity_only) added as categorical inputs",
+    "s3_columns": [
+      "has_hadm_id",
+      "exam_during_stay",
+      "exam_in_ed",
+      "has_ed_timestamps",
+      "exam_before_admission",
+      "exam_within_24h_before_admission",
+      "admission_type_group",
+      "admission_location"
+    ]
+  },
+  "reference_model": "GBM full",
+  "summary": [
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "GBM full",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 14.15,
+      "recall_%": 38.08,
+      "lift": 12.69,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2965
+    },
+    {
+      "model": "GBM full",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 9.52,
+      "recall_%": 42.72,
+      "lift": 8.54,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2965
+    },
+    {
+      "model": "GBM full",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.78,
+      "recall_%": 51.9,
+      "lift": 5.19,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2965
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.95,
+      "recall_%": 23.57,
+      "lift": 7.86,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0975
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 5.21,
+      "recall_%": 29.47,
+      "lift": 5.89,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0975
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.58,
+      "recall_%": 40.49,
+      "lift": 4.05,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0975
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 4.55,
+      "recall_%": 17.06,
+      "lift": 5.69,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.041
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.66,
+      "recall_%": 22.88,
+      "lift": 4.58,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.041
+    },
+    {
+      "model": "GBM full",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 34.44,
+      "lift": 3.44,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.041
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 14.32,
+      "recall_%": 38.54,
+      "lift": 12.85,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2991
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 9.64,
+      "recall_%": 43.26,
+      "lift": 8.65,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2991
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.82,
+      "recall_%": 52.23,
+      "lift": 5.22,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2991
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.99,
+      "recall_%": 23.71,
+      "lift": 7.9,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0977
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 5.24,
+      "recall_%": 29.64,
+      "lift": 5.93,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0977
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.59,
+      "recall_%": 40.61,
+      "lift": 4.06,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0977
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 4.59,
+      "recall_%": 17.21,
+      "lift": 5.74,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0414
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.66,
+      "recall_%": 22.88,
+      "lift": 4.58,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0414
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.81,
+      "recall_%": 35.13,
+      "lift": 3.51,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0414
+    }
+  ],
+  "entry_rule_vs_B1": [
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "GBM full [S3]",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    }
+  ],
+  "configs": [
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 63,
+      "min_child_samples": 2000,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 2000,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 10
+    }
+  ],
+  "choices": [
+    {
+      "outcome": "reference",
+      "fold": 0,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 92,
+      "inner_recall@3_best": 37.99,
+      "minutes": 0.7
+    },
+    {
+      "outcome": "reference",
+      "fold": 1,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 136,
+      "inner_recall@3_best": 37.71,
+      "minutes": 0.7
+    },
+    {
+      "outcome": "reference",
+      "fold": 2,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 125,
+      "inner_recall@3_best": 38.67,
+      "minutes": 0.6
+    },
+    {
+      "outcome": "reference",
+      "fold": 3,
+      "config": 11,
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 10,
+      "trees_full": 76,
+      "inner_recall@3_best": 39.47,
+      "minutes": 0.6
+    },
+    {
+      "outcome": "reference",
+      "fold": 4,
+      "config": 11,
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 10,
+      "trees_full": 75,
+      "inner_recall@3_best": 37.78,
+      "minutes": 0.6
+    },
+    {
+      "outcome": "c1",
+      "fold": 0,
+      "config": 8,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 276,
+      "inner_recall@3_best": 23.73,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 1,
+      "config": 0,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 164,
+      "inner_recall@3_best": 23.49,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 2,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 115,
+      "inner_recall@3_best": 24.11,
+      "minutes": 0.5
+    },
+    {
+      "outcome": "c1",
+      "fold": 3,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 103,
+      "inner_recall@3_best": 24.26,
+      "minutes": 0.5
+    },
+    {
+      "outcome": "c1",
+      "fold": 4,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 79,
+      "inner_recall@3_best": 22.93,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c3",
+      "fold": 0,
+      "config": 2,
+      "num_leaves": 63,
+      "min_child_samples": 2000,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 40,
+      "inner_recall@3_best": 16.98,
+      "minutes": 0.3
+    },
+    {
+      "outcome": "c3",
+      "fold": 1,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 79,
+      "inner_recall@3_best": 18.07,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c3",
+      "fold": 2,
+      "config": 1,
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50,
+      "trees_full": 93,
+      "inner_recall@3_best": 17.59,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c3",
+      "fold": 3,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 99,
+      "inner_recall@3_best": 17.01,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c3",
+      "fold": 4,
+      "config": 8,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 197,
+      "inner_recall@3_best": 16.59,
+      "minutes": 0.3
+    }
+  ],
+  "pairs": [
+    [
+      "GBM full [S3]",
+      "GBM full"
+    ],
+    [
+      "GBM full [S3]",
+      "B1 exam-name"
+    ]
+  ],
+  "n_boot": 1000,
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "bootstrap": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "GBM full": [
+        14.15,
+        13.75,
+        14.55
+      ],
+      "GBM full [S3]": [
+        14.32,
+        13.92,
+        14.72
+      ],
+      "GBM full [S3] - GBM full": [
+        0.17,
+        0.04,
+        0.28
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        2.8,
+        2.6,
+        3.01
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "GBM full": [
+        9.52,
+        9.27,
+        9.78
+      ],
+      "GBM full [S3]": [
+        9.64,
+        9.38,
+        9.9
+      ],
+      "GBM full [S3] - GBM full": [
+        0.12,
+        0.04,
+        0.2
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        1.82,
+        1.68,
+        1.95
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "GBM full": [
+        5.78,
+        5.65,
+        5.93
+      ],
+      "GBM full [S3]": [
+        5.82,
+        5.68,
+        5.97
+      ],
+      "GBM full [S3] - GBM full": [
+        0.04,
+        -0.01,
+        0.09
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        0.84,
+        0.78,
+        0.92
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "GBM full": [
+        38.08,
+        37.31,
+        38.83
+      ],
+      "GBM full [S3]": [
+        38.54,
+        37.73,
+        39.33
+      ],
+      "GBM full [S3] - GBM full": [
+        0.46,
+        0.11,
+        0.75
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        7.54,
+        7.03,
+        8.08
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "GBM full": [
+        42.72,
+        41.92,
+        43.56
+      ],
+      "GBM full [S3]": [
+        43.26,
+        42.46,
+        44.06
+      ],
+      "GBM full [S3] - GBM full": [
+        0.55,
+        0.17,
+        0.88
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        8.15,
+        7.57,
+        8.74
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "GBM full": [
+        51.9,
+        51.1,
+        52.7
+      ],
+      "GBM full [S3]": [
+        52.23,
+        51.45,
+        53.04
+      ],
+      "GBM full [S3] - GBM full": [
+        0.33,
+        -0.06,
+        0.76
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        7.55,
+        7.0,
+        8.21
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "GBM full": [
+        6.95,
+        6.73,
+        7.2
+      ],
+      "GBM full [S3]": [
+        6.99,
+        6.76,
+        7.23
+      ],
+      "GBM full [S3] - GBM full": [
+        0.04,
+        -0.05,
+        0.14
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        2.6,
+        2.41,
+        2.79
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "GBM full": [
+        5.21,
+        5.05,
+        5.37
+      ],
+      "GBM full [S3]": [
+        5.24,
+        5.08,
+        5.39
+      ],
+      "GBM full [S3] - GBM full": [
+        0.03,
+        -0.04,
+        0.09
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        1.71,
+        1.58,
+        1.83
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "GBM full": [
+        3.58,
+        3.48,
+        3.68
+      ],
+      "GBM full [S3]": [
+        3.59,
+        3.5,
+        3.68
+      ],
+      "GBM full [S3] - GBM full": [
+        0.01,
+        -0.03,
+        0.05
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        0.83,
+        0.76,
+        0.9
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "GBM full": [
+        23.57,
+        22.9,
+        24.26
+      ],
+      "GBM full [S3]": [
+        23.71,
+        23.03,
+        24.42
+      ],
+      "GBM full [S3] - GBM full": [
+        0.14,
+        -0.18,
+        0.47
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        8.82,
+        8.2,
+        9.45
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "GBM full": [
+        29.47,
+        28.69,
+        30.24
+      ],
+      "GBM full [S3]": [
+        29.64,
+        28.84,
+        30.36
+      ],
+      "GBM full [S3] - GBM full": [
+        0.17,
+        -0.2,
+        0.51
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        9.66,
+        8.95,
+        10.32
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "GBM full": [
+        40.49,
+        39.65,
+        41.38
+      ],
+      "GBM full [S3]": [
+        40.61,
+        39.76,
+        41.41
+      ],
+      "GBM full [S3] - GBM full": [
+        0.12,
+        -0.33,
+        0.51
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        9.36,
+        8.57,
+        10.12
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "GBM full": [
+        4.55,
+        4.36,
+        4.75
+      ],
+      "GBM full [S3]": [
+        4.59,
+        4.4,
+        4.79
+      ],
+      "GBM full [S3] - GBM full": [
+        0.04,
+        -0.06,
+        0.14
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        0.76,
+        0.61,
+        0.92
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "GBM full": [
+        3.66,
+        3.53,
+        3.8
+      ],
+      "GBM full [S3]": [
+        3.66,
+        3.53,
+        3.8
+      ],
+      "GBM full [S3] - GBM full": [
+        0.0,
+        -0.08,
+        0.07
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        0.61,
+        0.5,
+        0.72
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "GBM full": [
+        2.76,
+        2.68,
+        2.84
+      ],
+      "GBM full [S3]": [
+        2.81,
+        2.73,
+        2.89
+      ],
+      "GBM full [S3] - GBM full": [
+        0.06,
+        0.01,
+        0.09
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        0.46,
+        0.39,
+        0.52
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "GBM full": [
+        17.06,
+        16.41,
+        17.69
+      ],
+      "GBM full [S3]": [
+        17.21,
+        16.56,
+        17.84
+      ],
+      "GBM full [S3] - GBM full": [
+        0.16,
+        -0.24,
+        0.51
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        2.84,
+        2.31,
+        3.44
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "GBM full": [
+        22.88,
+        22.14,
+        23.59
+      ],
+      "GBM full [S3]": [
+        22.88,
+        22.18,
+        23.59
+      ],
+      "GBM full [S3] - GBM full": [
+        0.0,
+        -0.47,
+        0.45
+      ],
+      "GBM full [S3] - GBM full excludes 0": false,
+      "GBM full [S3] - B1 exam-name": [
+        3.79,
+        3.1,
+        4.46
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "GBM full": [
+        34.44,
+        33.63,
+        35.25
+      ],
+      "GBM full [S3]": [
+        35.13,
+        34.32,
+        35.94
+      ],
+      "GBM full [S3] - GBM full": [
+        0.69,
+        0.17,
+        1.16
+      ],
+      "GBM full [S3] - GBM full excludes 0": true,
+      "GBM full [S3] - B1 exam-name": [
+        5.74,
+        4.83,
+        6.51
+      ],
+      "GBM full [S3] - B1 exam-name excludes 0": true
+    }
+  ]
+}
