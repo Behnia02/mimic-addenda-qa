@@ -44,7 +44,7 @@ from addenda.audit_markers import (  # noqa: E402
     stage2_counts, unblind_sheet,
 )
 from addenda.config import load_config  # noqa: E402
-from addenda.small_cells import suppress  # noqa: E402
+from addenda.small_cells import MIN_CELL, suppress  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 from addenda.text_features import TEXT_FEATURES_VERSION  # noqa: E402
 
@@ -218,6 +218,14 @@ def clean(value):
     return value
 
 
+def planned_entry(share: dict) -> dict:
+    """A planned share for the repository: no estimate when fewer than 10 reports with an addendum stand behind it (small-cell rule)."""
+    items = int(share["n"])
+    if 0 < items < MIN_CELL:
+        return {"items": suppress(items), "estimate": None, "ci95": None}
+    return {"items": items, "estimate": share["estimate"], "ci95": share["ci95"]}
+
+
 def repo_summary2(result: dict, info: dict, sealed: dict) -> dict:
     agreement = result["agreement"]
     return clean({
@@ -229,7 +237,7 @@ def repo_summary2(result: dict, info: dict, sealed: dict) -> dict:
         "reading_complete": info["complete"],
         "announcement_precision": {k: result["announcement_precision"][k] for k in ("estimate", "ci95", "target_lower", "met")},
         "announcement_recall": result["announcement_recall"],
-        "planned_share": {s: {"estimate": v["estimate"], "ci95": v["ci95"]} for s, v in result["planned_share"].items()},
+        "planned_share": {s: planned_entry(v) for s, v in result["planned_share"].items()},
         "unclear_q1": suppress(result["unclear_q1"]),
         "unclear_q2": suppress(result["unclear_q2"]),
         "sensitivity_unclear": result["sensitivity_unclear"],

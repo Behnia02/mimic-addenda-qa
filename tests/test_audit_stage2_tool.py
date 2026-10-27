@@ -261,3 +261,11 @@ def test_a_sheet_without_the_part_1_record_is_not_exported(study, monkeypatch, c
     capsys.readouterr()
     assert run(monkeypatch, folder, "export", "--role", "P", "--sheet", str(sheet_path)) == 1
     assert "no record of the q1 answers" in capsys.readouterr().out
+
+
+def test_a_planned_share_with_fewer_than_ten_items_is_not_published():
+    small = tool.planned_entry({"estimate": 1.0, "ci95": [0.2, 1.0], "n": 4})
+    assert small == {"items": "<10", "estimate": None, "ci95": None}
+    large = tool.planned_entry({"estimate": 0.8, "ci95": [0.6, 0.9], "n": 31})
+    assert large == {"items": 31, "estimate": 0.8, "ci95": [0.6, 0.9]}
+    assert tool.planned_entry({"estimate": float("nan"), "ci95": [float("nan")] * 2, "n": 0})["items"] == 0
