@@ -144,6 +144,7 @@ All splits (train, validation, test) — always, in one step over the whole data
 1. **R1:** keep "ADDENDUM AT ATTENDING REVIEW" blocks (149 reports on train) — shows how much model performance depends on these blocks; a large difference indicates leakage.
 2. **Label sensitivity (with C7):** reports with a plain header and no linked addendum (≈ 375 on train) relabelled as positive — tests the effect of label noise (A6).
 3. Raw text (R0) only as a reference to show the size of the cleaning effect (never as a reported model).
+4. **Residual inline blocks (added 2026-10-27).** The stage-2 audit reading found inline addendum blocks that C1-v2.3 does not cut, because the header is "Addendum" in mixed case without a colon ("Addendum -", or "Addendum" alone at a line start). Counted on train with `tools/leak_check_c1.py`: "Addendum" + dash 29 reports, 0 positives; "Addendum" at a line start without colon or future word 203 reports, 60 / 60 / 45 positives (reference / c1 / c3; at most 0.42 % of the positives). Removing these reports changes the B3 − B1 lead in recall at 3 % by at most 0.21 points, and masking the word family "addend…" (S8) costs 0.21 points. Decision (decision log of 2026-10-27; modelling protocol, section 6g): documented limitation, no new rules version. The 29 reports with "Addendum" + dash were supplemented inline but count as negatives; they are added to the label-noise sensitivity analysis (S7, item 2 above).
 
 ## 9. Interactions with other decisions
 

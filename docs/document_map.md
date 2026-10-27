@@ -22,6 +22,7 @@ All documents contain aggregates only: no report text, no identifiers.
 | `decision_records/decision_record_C2_short_reports.md` | Short reports: keep and flag. |
 | `decision_records/decision_record_C3_section_extraction.md` | Section extraction and its manual validation. |
 | `decision_records/decision_record_C7_outcome_definition.md` | Outcome definition, the type-A rule, and the design of the manual audit, both stages (section 8.1). |
+| `modelling_protocol.md` | Modelling rules fixed before each run (folds, metrics, model settings, sensitivity analyses, leak check), with a dated change log. |
 | `audit_reading_guideline_v1.0.md` | Frozen reading guideline of audit stage 1 (made-up examples only); its hash is in `results/audit_seal.json`. Never edited. |
 | `text_cleaning_rules.md` | The cleaning rules as implemented, with invented examples. |
 | `modality_mapping_rules.md` | How exam names are mapped to modality groups. |

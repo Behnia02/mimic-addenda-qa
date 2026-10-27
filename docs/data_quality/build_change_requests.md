@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | BCR-1 | `language` "?" → `unknown` | mislabelled as `non_english` (89,268 train reports) | **high** — implemented and verified v1.1.5 (2026-10-14) | — |
 | BCR-2 | fix or drop `inline_addendum_section` / `possible_inline_addendum` | inflated by hard line wrapping (only 34 % true headers) | **high** — implemented and verified v1.1.5 (dropped, 2026-10-14) | — |
-| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high** — type A and c1 implemented and verified in v1.1.6 (2026-10-14); c3 is not a build column: it is written in data preparation by `scripts/10_c3_outcome.py` (2026-10-20) | C7 decision (reference outcome stays `has_addendum`) |
+| BCR-3 | outcome columns for C7 | planned addenda (type A, planned markers) | **high** — type A and c1 implemented and verified in v1.1.6 (2026-10-14); c3 is not a build column: it is written in data preparation by `scripts/10_c3_outcome.py` (2026-10-20); acceptance conditions 1 (BCR-10) and 2 (clean-checkout re-run, accepted 2026-10-27) met, closed | C7 decision (reference outcome stays `has_addendum`) |
 | BCR-4 | rename `no_admission` / `has_hadm_id` | misleading label | low — not done; limitation (2026-10-21) | — |
 | BCR-5 | `n_prior_reports` | first-report effect largely explained by missing comparison | optional / low — implemented as F7 `previous_report_count()` in `src/addenda/features.py` (no build change) | — |
 | BCR-6 | `approx_exam_year` at window midpoint | systematically ≈ 1 year too early | low — implemented and verified in v1.1.6 (2026-10-14); period bins unified in `addenda.periods` (2026-10-18) | — |
