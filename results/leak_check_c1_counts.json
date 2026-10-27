@@ -5,12 +5,12 @@
     "protocol_version": "1.6",
     "data_tag": "data-v1.1",
     "data_tag_is_ancestor": true,
-    "code_commit": "09bfd69ebe04b22d739aab9af439bc57ce97d4bf",
+    "code_commit": "28e15958d460e192f972b4823600fedc154d6b1d",
     "branch": "modelling",
     "clean_tree": true,
     "files_changed_outside_notebooks_results": 0,
     "check_local_data_returncode": 0,
-    "run_started_utc": "2026-10-27T12:24:40+00:00",
+    "run_started_utc": "2026-10-27T13:56:35+00:00",
     "python": "3.11.16"
   },
   "settings": {
