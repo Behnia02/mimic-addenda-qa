@@ -1,4 +1,4 @@
-# Modelling protocol (v1.7d)
+# Modelling protocol (v1.8b)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -11,7 +11,7 @@
 | # | item | decision |
 |---|---|---|
 | P1 | research question, hypothesis | as outline v0.3 §1: the best text model beats B1 on recall at 3 % capacity, patient-level paired-bootstrap 95 % CI of the difference excludes zero |
-| P2 | reference outcome | `has_addendum`; c1 and c3 always alongside. Scope change only by C7 §13, before the test evaluation |
+| P2 | reference outcome | `has_addendum`; c1 and c3 always alongside. Scope change only by C7 §13, before the test evaluation. *Decided 2026-10-27 after audit stage 2: scope unchanged (§6h)* |
 | P3 | capacity (D4) | top share of **all** reports of the evaluation set at 3 / 5 / 10 %; per modality and per period as sensitivity. No normative sampling rate exists; 3 % matches the reported review rate of Harvey et al. 2016, 5 % the upper end of reported practice (grey literature), 10 % is our expanded-programme scenario. The capacity curve (0–20 %) covers all other budgets. Sources: `claude/literature-review-notes.md`, claim L1 |
 | P4 | selection metric (D3) | recall at 3 % primary; AUPRC secondary; feature ablations use the spec §3.1 rule |
 | P5 | top-k definition | reports sorted by score descending, ties broken by a seeded random key, never by row order. k = capacity × n, not rounded; the report at the boundary counts with its fractional share. The same definition is used for point estimates and bootstrap draws |
@@ -28,7 +28,7 @@
 
 - **Train, grouped CV:** tuning, feature ablations, all development comparisons.
 - **Validation:** once per model family, for the final choice inside the family and for the choice of the final candidate across families. Never for features, hyperparameters or thresholds beyond that single selection.
-- **Test:** once, locked pipeline, after the stage-2 summary, the outcome-scope decision (C7 §13) and BCR-3 condition 2.
+- **Test:** once, locked pipeline, after the stage-2 summary, the outcome-scope decision (C7 §13) and BCR-3 condition 2. *All three are done (2026-10-27): stage-2 summary committed, scope unchanged (§6h), BCR-3 condition 2 accepted and closed.*
 - Debug runs on a subsample of train patients never write results files.
 
 ## 3. Model families and names
@@ -45,6 +45,7 @@ Data-preparation work items are called M1–M10 and features F1–F7; model fami
 | ENC | fine-tuned clinical transformer encoder | `13_transformer.py` |
 | LLM | local generative LLM (optional, see §4) | `13_transformer.py` |
 | FUS | stacking of out-of-fold scores + metadata | `14_evaluate.py` |
+| BM | marker-only queue: logistic regression on the four F5 flags (reference queue only, §6h) | `11_baselines.py` |
 
 Stopping rules: a family enters validation only if its CV recall at 3 % is not lower than B1's in ≥ 4 of 5 folds. Tie between families (paired-bootstrap CI of the difference includes zero): the simpler family wins (B3 < GBM < ENC < LLM < FUS). FUS is kept only if it beats its best component under the same rule.
 
@@ -143,6 +144,7 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 | S7 | label noise: inline-supplemented negatives relabelled (C1 record §8) | final candidate | train CV (optional preview), test | after the validation selection; final on test |
 | S8 | workflow keywords masked in the text (mask list fixed in the implementation commit before the run; at least the word family "addend…" and the attending-review header phrase) | B3 | train CV | now |
 | S9 | type B as negative | all | train CV, test | only if a validated type-B rule exists (C7 audit); otherwise reported as not done |
+| S11 | c3 without the BI-RADS 0 and prior-retrieval markers (post-hoc, defined after audit stage 2; §6h) | B1, B3, GBM with text; final candidate | train CV (existing OOF scores, no refit); test (final candidate, descriptive) | B1 / B3 now; GBM with text after its official run; test after the single test run |
 | S10 | decision-curve analysis: net benefit = (TP − w × FP) / n at each capacity 0–20 %, for a range of weights w (cost of one unnecessary review relative to one missed addendum), against random review and B1 | final candidate, B1, B0 | test (CV as preview) | after the single test run |
 
 - **Text vs language signal (S1, S4, S8):** the thesis speaks of a *language* signal only if B3 under S8 and S4 keeps a lead over B1 whose paired-bootstrap 95 % CI of recall at 3 % excludes zero under all three outcomes; otherwise it speaks of a *text* signal and reports what carries it.
@@ -164,6 +166,18 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
   2. **T1 is also label noise:** all 29 reports were supplemented inline but count as negatives (same mechanism as C1 record §8); they are added to S7.
   3. **E3 is decisive only under c3** (empirical check of point 1); under reference and c1, E3 is reported as the share of the lead coming from announcements. E1 and E2 are reported under all outcomes.
 - **Effect result (2026-10-27, `results/leak_check_c1_effect.json`, B3 − B1 recall at 3 %):** all reports +12.63 / +14.49 / +9.71; E1 (without T1) +12.65 / +14.46 / +9.88; E2 (without T1 + T2) +12.47 / +14.28 / +9.52; E3 (without every "addend…") +10.37 / +11.80 / +9.57. Under c3 the E3 lead changes by −0.14 points (within 0.5), and E2 changes the lead by at most −0.21 points under any outcome, in line with the count-based bound → **decision under v1.7c: documented limitation, no new C1 version.** Under reference and c1, E3 lowers the lead by 2.26 / 2.69 points: the share of B3's lead that comes from reports mentioning an addendum, mostly announcements (planned positives, already separated by c3). The `decision` field written by the tool still applies the pre-amendment rule (E3 under all outcomes) and reads "new C1 rule version needed"; the binding decision is the one under v1.7c recorded here.
+
+## 6h. Outcome scope after audit stage 2, and two additions (2026-10-28)
+
+- **Stage-2 result** (`results/audit_stage2_summary.json`): announcement rule precision 0.989 [0.941; 0.998] (target met), recall 0.9975 (upper bound); κ q1 1.0, q2 0.669 [0.197; 1.0]; planned share of the addenda after a marker: announced 0.930, comparison pending 0.781, BI-RADS 0 / prior-film retrieval 0.594 (lower bounds, `mixed` counts as not planned). Primary reader Ben (planned: João), second readings by one other reader.
+- **Scope (decided 2026-10-27, C7 §13):** unchanged. `has_addendum` stays the reference outcome; c1 and c3 stay in every main table; no outcome becomes the headline. Reasons in the decision log (row "Outcome scope after stage 2"): c3 over-removes after BI-RADS 0 / retrieval (about 4 in 10 removed addenda unplanned), q2 had no pre-set target, and c3 is defined by markers that text models also read.
+- **Addition 1, S11 (post-hoc, exploratory): c3 without the BI-RADS 0 and prior-retrieval markers** (`c3b` = c1 and `marker_announced` = 0 and `marker_comparison_pending` = 0). Defined **after** the stage-2 result was known, so it is never pre-specified, never used for model selection, and reported as a post-hoc sensitivity analysis. Derived in the modelling code from the frozen c1 column and F5 flags (no new data version). First step without refit: the out-of-fold scores of the main runs under c1 and under c3 (B1, B3, GBM with text; later the final candidate) are evaluated against the c3b labels on the same folds (recall at 3 / 5 / 10 %, AUPRC, paired bootstrap of B3 − B1). A refit under c3b is not planned. F5 flags are never predictors under c3b either.
+- **Addition 2, BM: marker-only baseline.** Logistic regression on the four planned-marker flags (F5: announced, comparison pending, BI-RADS 0, prior-film retrieval), L2, C = 1, same folds and settings style as B2, no tuning. Run under `has_addendum`, c1 and c3b (under c3 the markers are zero for every positive by definition, so BM is not run there). Purpose: how much of the text models' lead over B1 is planned-marker detection; comparisons BM − B1 and B3 − BM by paired bootstrap. BM is a reference queue only: it is not subject to the entry rule (§3) and never a selection candidate.
+- **Timing:** (1) **BM** now, on train CV (only folds and F5 flags; minutes). (2) **S11 for B1 and B3** now, on their existing out-of-fold scores. (3) **S11 for GBM with text** after its official run (plan T4). (4) **S11 for the final candidate** on the test set, after the single test run, descriptive only (plan T21). Neither addition is used for the validation selection, so neither has to wait for it or may influence it. Results `results/models/s11_c3b.json`, `results/models/bm_marker_baseline.json`.
+- **Implementation (2026-10-28):** `scripts/11_baselines.py` v1.2.0, options `--bm` and `--s11`; `src/addenda/models/markers.py` (`BM-S11-v1`). Under c3b, BM and B1 are refitted on the c3b labels (both cheap, no text); B3 and GBM with text are never refitted: in the BM file B3 is the model trained under c3, in the S11 file each model appears twice, trained under c1 and under c3.
+- **Results (2026-10-28, official runs, commit 3ab3136, clean tree; recall at 3 %, reference / c1 / c3b):** c3b has 13,124 training positives (c3 12,846, c1 14,188); nesting checks 0 (c3 ⊆ c3b ⊆ c1).
+  - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
+  - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
 
 ## 7. Provenance in every results JSON
 
@@ -202,3 +216,6 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.7b | 2026-10-27 | §6g residual addendum blocks (stage-2 finding): tiers T1–T3, evaluation sets E1–E3, decision on E3 with a 0.5-point margin (documented limitation vs new C1 version); fixed before any count |
 | 1.7c | 2026-10-27 | §6g amendment after the counts, before any effect result: T1 / T2 = leakage, decided by the count-based bound (≤ 0.42 points) → documented limitation; T1 also label noise → S7; E3 decisive only under c3 (under reference / c1 it measures announcements) |
 | 1.7d | 2026-10-27 | §6g effect result recorded: E3 under c3 −0.14 points, E2 ≤ −0.21 under all outcomes → documented limitation under v1.7c; tool decision field reflects the pre-amendment rule |
+| 1.8 | 2026-10-28 | §6h: stage-2 result and scope decision (unchanged) recorded; S11 (c3 without BI-RADS 0 / retrieval markers, post-hoc, evaluation of existing scores) and BM (marker-only baseline) added; §2 test gates stage-2 summary, scope and BCR-3 condition 2 marked done |
+| 1.8a | 2026-10-28 | BM added to the model table (§3, reference queue only) and S11 to the sensitivity table (§6f); timing of both fixed in §6h |
+| 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
