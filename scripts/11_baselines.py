@@ -15,6 +15,11 @@ input or masked keywords; --sensitivity S3 refits B2 selected with the admission
 B2 selected and B3 of the main run from its checkpoints, change only that one thing (same folds, seeds, negative
 samples, selected B2 set) and write results/models/sensitivity_<S>_<model>.json.
 
+Additions of protocol section 6h (after the main run, minutes, no text): --bm fits the marker-only baseline BM (logistic
+regression on the four F5 flags) under reference, c1 and c3b and compares it with B1 and B3
+(results/models/bm_marker_baseline.json); --s11 evaluates the existing out-of-fold scores of B1, B3 and GBM with text
+(trained under c1 and under c3) against the post-hoc labels c3b, without refitting (results/models/s11_c3b.json).
+
 A full run needs a clean working tree and writes only with --overwrite if the files exist; before writing it compares
 its numbers with the existing (development) files and reports every difference. Debug runs (--debug-frac) write nothing.
 """
@@ -32,6 +37,7 @@ import pandas as pd
 
 from addenda.models import bootstrap as BT
 from addenda.models import checkpoints as CK
+from addenda.models import markers as MK
 from addenda.models import sensitivity as SN
 from addenda.models.cohort import load_selected, prepare
 from addenda.models import data as D
@@ -42,7 +48,7 @@ from addenda.models import settings as S
 from addenda.models import text as T
 from addenda.models.baselines import CONVERGENCE, ablation, make_b2, make_b2_rate, run_cv, score_b0, score_b1, selected_b2
 
-SCRIPT_VERSION = "1.1.0"
+SCRIPT_VERSION = "1.2.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BOOT_MODELS = ["B1 exam-name", "B2 selected", "B2-rate", "B3 TF-IDF LR"]
 BOOT_PAIRS = [("B2 selected", "B1 exam-name"), ("B2-rate", "B1 exam-name"), ("B2-rate", "B2 selected"),
@@ -260,13 +266,176 @@ def run_sensitivity(processed: Path, results_dir: Path, repo: Path, name: str, d
     return {"table": table, "entry": entry, "bootstrap": boot_rows, "oof": oof}
 
 
+def main_run_scores(processed: Path, df, folds, fhash: str, ohash: str, debug: bool) -> dict:
+    """B3 out-of-fold scores of the main run per outcome (from its checkpoints)."""
+    main = CK.run_dir(processed, "baselines", fhash, ohash, S.settings_dict(), debug)
+    parts = [CK.load(main / f"b3_fold{k}.npz") for k in range(S.N_FOLDS)]
+    if any(p is None for p in parts):
+        raise D.CheckFailed("main-run B3 checkpoints not found: run scripts/11_baselines.py first (same --debug-frac)")
+    b3 = {}
+    for outcome in S.OUTCOMES:
+        b3[outcome] = np.full(len(df), np.nan)
+        for k in range(S.N_FOLDS):
+            b3[outcome][folds == k] = parts[k][outcome]
+    return b3
+
+
+def oof_scores(df, folds, scorer, label_column: str, seed: int) -> np.ndarray:
+    scores = np.full(len(df), np.nan)
+    for fold in range(S.N_FOLDS):
+        test = folds == fold
+        scores[test] = scorer(df[~test], df[test], label_column, seed + fold)
+    return scores
+
+
+def evaluate(models: dict, labels: dict, df, folds, pairs: dict, n_boot: int, log=print) -> tuple:
+    """Pooled table and paired bootstrap; ``models`` maps outcome label -> {model name: scores}."""
+    rows, boot_rows = [], []
+    codes, n_subjects = BT.subject_codes(df["subject_id"])
+    for olabel, scores in models.items():
+        y = labels[olabel]
+        if int(y.sum()) < 10:
+            raise D.CheckFailed(f"{olabel}: fewer than 10 positives, no bootstrap")
+        for name, score in scores.items():
+            rows += M.fold_rows(name, olabel, y, score, folds, S.SEED)
+        boot_rows += BT.paired_table(scores, y, folds, codes, n_subjects, olabel, list(scores), pairs[olabel], n_boot, S.SEED)
+    table = M.summarise(rows)
+    log(table.to_string(index=False))
+    for olabel in models:
+        r3 = [r for r in boot_rows if r["outcome"] == olabel and r["capacity_%"] == 3 and r["metric"] == "recall_%"][0]
+        log(olabel + ": " + "; ".join(f"{a} - {b} {r3[f'{a} - {b}']}" for a, b in pairs[olabel]))
+    return table, boot_rows
+
+
+def run_bm(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None, overwrite: bool = False,
+           n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """Marker-only baseline BM against B1 and B3 under reference, c1 and c3b (protocol section 6h)."""
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "bm_marker_baseline.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/11_baselines.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    b3 = main_run_scores(processed, df, folds, fhash, ohash, debug)
+    df[MK.C3B] = MK.c3b_labels(df)
+    checks = MK.nesting(df, df[MK.C3B].to_numpy())
+    b3_for = {"has_addendum": "has_addendum", "has_unplanned_addendum": "has_unplanned_addendum",
+              MK.C3B: "has_unannounced_unplanned_addendum"}
+    models, labels, pairs, coefficients = {}, {}, {}, {}
+    for column, olabel in MK.BM_OUTCOMES.items():
+        labels[olabel] = df[column].to_numpy()
+        models[olabel] = {"B1 exam-name": oof_scores(df, folds, score_b1, column, S.SEED),
+                          "BM markers": oof_scores(df, folds, MK.score_bm, column, S.SEED),
+                          "B3 TF-IDF LR": b3[b3_for[column]]}
+        pairs[olabel] = [("BM markers", "B1 exam-name"), ("B3 TF-IDF LR", "BM markers"), ("B3 TF-IDF LR", "B1 exam-name")]
+        coefficients[olabel] = MK.bm_coefficients(df, column)
+    table, boot_rows = evaluate(models, labels, df, folds, pairs, n_boot, log)
+    settings = {**S.settings_dict(), "markers_version": MK.MARKERS_VERSION, "bm_inputs": S.F5_COLUMNS,
+                "bm_model": "logistic regression, L2, C = 1, lbfgs, max_iter 1,000, no tuning",
+                "c3b_definition": MK.C3B_DEFINITION,
+                "b3_scores": "main run; under c3b the B3 model trained under c3 (no refit)"}
+    R.write_results(out_file, {"summary": table.to_dict("records"), "pairs": pairs, "n_boot": n_boot,
+                               "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
+                               "bm_coefficients_all_train": coefficients,
+                               "positives": {o: M.show(labels[o].sum()) for o in labels},
+                               "nesting_checks": {k: M.show(v) for k, v in checks.items()},
+                               "convergence_warnings": {k: M.show(v) for k, v in CONVERGENCE.items()}},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return {"table": table, "bootstrap": boot_rows, "checks": checks, "models": models}
+
+
+def gbm_text_scores(processed: Path, results_dir: Path, df, folds, fhash: str, ohash: str, debug: bool, log=print):
+    """GBM with text out-of-fold scores per outcome from the checkpoints of scripts/12_gbm.py --variant text."""
+    import lightgbm as lgb
+
+    from addenda.models import gbm as G
+
+    selected = load_selected(results_dir, fhash)
+    settings = {**S.settings_dict(), "selected_b2": selected, "gbm_configs": G.draw_configs(),
+                "gbm_inner_fold": "(k + 1) mod 5", "lightgbm_version": lgb.__version__}
+    folder = MK.find_run_dir(processed, "gbm_text", fhash, ohash, settings, debug)
+    if folder is None:
+        return None, None
+    scores = {}
+    for outcome, label in S.OUTCOMES.items():
+        parts = [CK.load(folder / f"{label}_fold{k}.npz") for k in range(S.N_FOLDS)]
+        if any(p is None for p in parts):
+            return None, folder.name
+        scores[outcome] = np.full(len(df), np.nan)
+        for k in range(S.N_FOLDS):
+            scores[outcome][folds == k] = parts[k]["full"]
+    log(f"GBM+text scores loaded from {folder.name}")
+    return scores, folder.name
+
+
+def run_s11(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None, overwrite: bool = False,
+            n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """S11: existing out-of-fold scores (trained under c1 and c3) evaluated against c3b, no refit (protocol 6h)."""
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "s11_c3b.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/11_baselines.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    b3 = main_run_scores(processed, df, folds, fhash, ohash, debug)
+    gbm, gbm_folder = gbm_text_scores(processed, results_dir, df, folds, fhash, ohash, debug, log)
+    if gbm is None:
+        message = ("GBM+text checkpoints not found" + (f" (incomplete folder {gbm_folder})" if gbm_folder else "")
+                   + ": run scripts/12_gbm.py --variant text first or copy its model_runs folder")
+        if not debug:
+            raise D.CheckFailed(message)
+        log(f"DEBUG: {message}; GBM+text skipped")
+    y = MK.c3b_labels(df)
+    checks = MK.nesting(df, y)
+    if checks["c3b_not_in_c1"]:
+        raise D.CheckFailed("c3b positives outside c1")
+    scores = {}
+    for outcome, tag in (("has_unplanned_addendum", "c1"), ("has_unannounced_unplanned_addendum", "c3")):
+        scores[f"B1 exam-name [{tag}]"] = oof_scores(df, folds, score_b1, outcome, S.SEED)
+        scores[f"B3 TF-IDF LR [{tag}]"] = b3[outcome]
+        if gbm is not None:
+            scores[f"GBM+text [{tag}]"] = gbm[outcome]
+    pairs = [("B3 TF-IDF LR [c3]", "B1 exam-name [c3]"), ("B3 TF-IDF LR [c1]", "B1 exam-name [c1]"),
+             ("B3 TF-IDF LR [c3]", "B3 TF-IDF LR [c1]")]
+    if gbm is not None:
+        pairs += [("GBM+text [c3]", "B3 TF-IDF LR [c3]"), ("GBM+text [c1]", "B3 TF-IDF LR [c1]"),
+                  ("GBM+text [c3]", "B1 exam-name [c3]")]
+    table, boot_rows = evaluate({MK.C3B: scores}, {MK.C3B: y}, df, folds, {MK.C3B: pairs}, n_boot, log)
+    settings = {**S.settings_dict(), "markers_version": MK.MARKERS_VERSION, "c3b_definition": MK.C3B_DEFINITION,
+                "scores": "out-of-fold scores of the main runs; [c1] / [c3] = outcome the model was trained on; no refit",
+                "gbm_text_run": gbm_folder}
+    R.write_results(out_file, {"summary": table.to_dict("records"), "pairs": pairs, "n_boot": n_boot,
+                               "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
+                               "positives": {"c1": M.show(df["has_unplanned_addendum"].sum()), MK.C3B: M.show(y.sum()),
+                                             "c3": M.show(df["has_unannounced_unplanned_addendum"].sum())},
+                               "nesting_checks": {k: M.show(v) for k, v in checks.items()}, "post_hoc": True,
+                               "note": "defined after the stage-2 audit result; never used for model selection"},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return {"table": table, "bootstrap": boot_rows, "checks": checks, "scores": scores}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Baselines B0-B3 and B2-rate in grouped CV (official run of notebook 05).")
     parser.add_argument("--debug-frac", type=float, default=None, help="quick test on this share of train patients; writes nothing")
     parser.add_argument("--n-boot", type=int, default=S.N_BOOT)
     parser.add_argument("--overwrite", action="store_true", help="replace existing results files (after checking them)")
-    parser.add_argument("--sensitivity", choices=["S1", "S3", "S4", "S8"], default=None,
-                        help="sensitivity analysis against the main run (protocol 6f); the main run must exist")
+    extra = parser.add_mutually_exclusive_group()
+    extra.add_argument("--sensitivity", choices=["S1", "S3", "S4", "S8"], default=None,
+                       help="sensitivity analysis against the main run (protocol 6f); the main run must exist")
+    extra.add_argument("--bm", action="store_true", help="marker-only baseline BM (protocol 6h); the main run must exist")
+    extra.add_argument("--s11", action="store_true", help="S11: scores evaluated against c3b (protocol 6h), no refit")
     args = parser.parse_args(argv)
 
     from addenda.config import load_config
@@ -275,6 +444,10 @@ def main(argv=None) -> int:
         if args.sensitivity:
             run_sensitivity(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.sensitivity,
                             args.debug_frac, args.overwrite, args.n_boot)
+        elif args.bm:
+            run_bm(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
+        elif args.s11:
+            run_s11(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
         else:
             run(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
     except (D.CheckFailed, F.FoldFileMismatch, R.RefusedToWrite, FileExistsError) as error:
