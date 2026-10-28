@@ -70,3 +70,6 @@ Thumbs.db
 !results/models/
 results/models/*
 !results/models/*.json
+
+# model code (not model files): src/addenda/models is source code
+!src/addenda/models/

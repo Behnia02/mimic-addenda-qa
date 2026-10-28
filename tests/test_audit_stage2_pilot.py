@@ -156,34 +156,79 @@ def run(monkeypatch, folder, *argv):
     return pilot_tool.main()
 
 
-def fill(path: Path, q1="yes"):
-    sheet = pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+def read_sheet(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+
+
+def fill_q1(folder: Path, q1="yes") -> Path:
+    path = folder / pilot_tool.SHEET_Q1_NAME
+    sheet = read_sheet(path)
     sheet["q1_announced"] = q1
+    sheet.to_csv(path, index=False, encoding="utf-8-sig")
+    return path
+
+
+def fill(path: Path):
+    sheet = read_sheet(path)
     sheet["q2_planned"] = np.where(sheet["addendum_text"].eq(NO_ADDENDUM), "", "yes")
     sheet.to_csv(path, index=False, encoding="utf-8-sig")
 
 
 def test_pilot_tool_round(tmp_path, monkeypatch, capsys):
     write_processed(tmp_path)
-    assert run(monkeypatch, tmp_path, "sheet") == 0
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q1") == 0
     out = capsys.readouterr().out
     assert "pilot hash" in out
-    assert run(monkeypatch, tmp_path, "sheet") == 1
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q1") == 1
     folder = tmp_path / "audit_stage2" / "pilot"
+    q1_sheet = read_sheet(folder / pilot_tool.SHEET_Q1_NAME)
+    assert list(q1_sheet.columns) == ["task", "item_no", "exam_name", "report_text", "q1_announced", "comment"]
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q2") == 1
+    assert "no q1 answer yet" in capsys.readouterr().out
+    fill_q1(folder)
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q2") == 0
     sheet = folder / pilot_tool.SHEET_NAME
-    second = tmp_path / "second_copy.csv"
-    second.write_bytes(sheet.read_bytes())
+    assert (read_sheet(sheet)["q1_announced"] == "yes").all()
     fill(sheet)
-    fill(second, q1="no")
     assert run(monkeypatch, tmp_path, "export", "--reader", "joao", "--sheet", str(sheet)) == 0
-    assert run(monkeypatch, tmp_path, "export", "--reader", "ben", "--sheet", str(second)) == 0
-    exported = {r: folder / pilot_tool.EXPORT_FILE.format(reader=r) for r in ("joao", "ben")}
-    assert list(pd.read_csv(exported["ben"]).columns) == ["item_no", "q1_announced", "q2_planned"]
+    exported_first = folder / pilot_tool.EXPORT_FILE.format(reader="joao")
+    # the second reader works on another computer: the same two parts with other answers
+    other = tmp_path / "other"
+    other.mkdir()
+    for name in ("dataset.parquet", "subject_split.parquet", "text_features_R1.parquet", "text_clean.parquet", "radiology.csv",
+                 "links.parquet"):
+        (other / name).write_bytes((tmp_path / name).read_bytes())
+    assert run(monkeypatch, other, "sheet", "--part", "q1") == 0
+    other_folder = other / "audit_stage2" / "pilot"
+    fill_q1(other_folder, q1="no")
+    assert run(monkeypatch, other, "sheet", "--part", "q2") == 0
+    second = other_folder / pilot_tool.SHEET_NAME
+    fill(second)
+    assert run(monkeypatch, other, "export", "--reader", "ben", "--sheet", str(second)) == 0
+    exported_second = other_folder / pilot_tool.EXPORT_FILE.format(reader="ben")
+    assert list(pd.read_csv(exported_second).columns) == ["item_no", "q1_announced", "q2_planned"]
     capsys.readouterr()
-    assert run(monkeypatch, tmp_path, "compare", "--first", str(exported["joao"]), "--second", str(exported["ben"])) == 0
+    assert run(monkeypatch, tmp_path, "compare", "--first", str(exported_first), "--second", str(exported_second)) == 0
     out = capsys.readouterr().out
     assert "q1_announced: same answer 0 of 20" in out
     result = json.loads((folder / pilot_tool.RESULT_NAME).read_text(encoding="utf-8"))
     assert len(result["disagreements"]) == 20
     items = pd.read_parquet(folder / pilot_tool.SELECTION_NAME)
     assert not any(n in out for n in items["note_id"])
+
+
+def test_pilot_q1_cannot_change_once_the_addendum_was_shown(tmp_path, monkeypatch, capsys):
+    write_processed(tmp_path)
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q1") == 0
+    folder = tmp_path / "audit_stage2" / "pilot"
+    q1_path = fill_q1(folder, q1="no")
+    assert run(monkeypatch, tmp_path, "sheet", "--part", "q2") == 0
+    assert (q1_path.stat().st_mode & 0o222) == 0
+    sheet = folder / pilot_tool.SHEET_NAME
+    fill(sheet)
+    changed = read_sheet(sheet)
+    changed.loc[0, "q1_announced"] = "yes"
+    changed.to_csv(sheet, index=False, encoding="utf-8-sig")
+    capsys.readouterr()
+    assert run(monkeypatch, tmp_path, "export", "--reader", "joao", "--sheet", str(sheet)) == 1
+    assert "changed after the addendum was shown" in capsys.readouterr().out

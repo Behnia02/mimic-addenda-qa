@@ -1,0 +1,1581 @@
+{
+  "provenance": {
+    "protocol_version": "1.3c",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "a6157900f54f40315ce4842ae695b96488fd1cc3",
+    "branch": "b3-sampling",
+    "clean_tree": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-25T11:38:14+00:00",
+    "python": "3.13.5"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "text_variant": "R1",
+    "b3_neg_fracs": [
+      0.1,
+      0.15
+    ],
+    "b3_vectoriser": "vocabulary word 1-2-grams + char_wb 3-5-grams, sublinear TF-IDF",
+    "b3_training_sample": "all reference positives + random reference negatives, inverse-probability weights"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "decision_rule": "paired patient-level bootstrap 95% CI of pooled recall@3 (15% - 10%) within +/-1 point under all outcomes -> keep 10%",
+  "decision": "keep 10%",
+  "rule": [
+    {
+      "outcome": "reference",
+      "recall@3 10% / 15%": [
+        43.62,
+        43.73
+      ],
+      "difference 15% - 10% [95% CI]": [
+        0.11,
+        -0.1,
+        0.35
+      ],
+      "CI within +/-1 point": true
+    },
+    {
+      "outcome": "c1",
+      "recall@3 10% / 15%": [
+        29.38,
+        29.6
+      ],
+      "difference 15% - 10% [95% CI]": [
+        0.22,
+        -0.06,
+        0.48
+      ],
+      "CI within +/-1 point": true
+    },
+    {
+      "outcome": "c3",
+      "recall@3 10% / 15%": [
+        24.06,
+        24.25
+      ],
+      "difference 15% - 10% [95% CI]": [
+        0.19,
+        -0.06,
+        0.46
+      ],
+      "CI within +/-1 point": true
+    }
+  ],
+  "summary": [
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 13.23,
+      "recall_%": 35.61,
+      "lift": 11.87,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2603
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 8.96,
+      "recall_%": 40.22,
+      "lift": 8.04,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2603
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.48,
+      "recall_%": 49.13,
+      "lift": 4.91,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2603
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.0,
+      "recall_%": 20.37,
+      "lift": 6.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0762
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 4.57,
+      "recall_%": 25.82,
+      "lift": 5.16,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0762
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.22,
+      "recall_%": 36.43,
+      "lift": 3.64,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0762
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.73,
+      "recall_%": 13.98,
+      "lift": 4.66,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0309
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.11,
+      "recall_%": 19.4,
+      "lift": 3.88,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0309
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.5,
+      "recall_%": 31.17,
+      "lift": 3.12,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0309
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.2,
+      "recall_%": 43.62,
+      "lift": 14.54,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.21,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.6,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.66,
+      "recall_%": 29.38,
+      "lift": 9.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.43,
+      "recall_%": 36.38,
+      "lift": 7.28,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.25,
+      "recall_%": 48.05,
+      "lift": 4.81,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.42,
+      "recall_%": 24.06,
+      "lift": 8.02,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 4.99,
+      "recall_%": 31.18,
+      "lift": 6.24,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.52,
+      "lift": 4.35,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.24,
+      "recall_%": 43.73,
+      "lift": 14.58,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3399
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.22,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3399
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.55,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3399
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.72,
+      "recall_%": 29.6,
+      "lift": 9.87,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1199
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.45,
+      "recall_%": 36.49,
+      "lift": 7.3,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1199
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.28,
+      "recall_%": 48.36,
+      "lift": 4.84,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1199
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.47,
+      "recall_%": 24.25,
+      "lift": 8.08,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.058
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.02,
+      "recall_%": 31.33,
+      "lift": 6.27,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.058
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.51,
+      "recall_%": 43.87,
+      "lift": 4.39,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.058
+    }
+  ],
+  "entry_rule_vs_B1": [
+    {
+      "model": "B2 selected",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 1
+    },
+    {
+      "model": "B2 selected",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 10% negatives",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3 15% negatives",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    }
+  ],
+  "models": [
+    "B1 exam-name",
+    "B2 selected",
+    "B3 10% negatives",
+    "B3 15% negatives"
+  ],
+  "pairs": [
+    [
+      "B3 15% negatives",
+      "B3 10% negatives"
+    ],
+    [
+      "B3 10% negatives",
+      "B1 exam-name"
+    ],
+    [
+      "B3 15% negatives",
+      "B1 exam-name"
+    ],
+    [
+      "B3 10% negatives",
+      "B2 selected"
+    ],
+    [
+      "B3 15% negatives",
+      "B2 selected"
+    ]
+  ],
+  "format": "(estimate, ci_low, ci_high), percent",
+  "bootstrap": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "B2 selected": [
+        13.23,
+        12.85,
+        13.62
+      ],
+      "B3 10% negatives": [
+        16.2,
+        15.78,
+        16.64
+      ],
+      "B3 15% negatives": [
+        16.24,
+        15.82,
+        16.67
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.04,
+        -0.04,
+        0.13
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        4.69,
+        4.46,
+        4.91
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        4.73,
+        4.51,
+        4.95
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        2.97,
+        2.77,
+        3.15
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        3.01,
+        2.8,
+        3.19
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "B2 selected": [
+        8.96,
+        8.72,
+        9.22
+      ],
+      "B3 10% negatives": [
+        10.97,
+        10.7,
+        11.25
+      ],
+      "B3 15% negatives": [
+        10.97,
+        10.7,
+        11.25
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.0,
+        -0.05,
+        0.05
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        3.14,
+        2.99,
+        3.29
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        3.14,
+        2.99,
+        3.29
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        2.0,
+        1.86,
+        2.14
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        2.01,
+        1.87,
+        2.14
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "B2 selected": [
+        5.48,
+        5.34,
+        5.61
+      ],
+      "B3 10% negatives": [
+        6.53,
+        6.38,
+        6.69
+      ],
+      "B3 15% negatives": [
+        6.53,
+        6.38,
+        6.68
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        -0.01,
+        -0.03,
+        0.02
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        1.55,
+        1.47,
+        1.63
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        1.55,
+        1.47,
+        1.63
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        1.06,
+        0.99,
+        1.13
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        1.05,
+        0.98,
+        1.13
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "B2 selected": [
+        35.61,
+        34.8,
+        36.35
+      ],
+      "B3 10% negatives": [
+        43.62,
+        42.83,
+        44.33
+      ],
+      "B3 15% negatives": [
+        43.73,
+        42.92,
+        44.46
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.11,
+        -0.1,
+        0.35
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        12.62,
+        12.05,
+        13.16
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        12.73,
+        12.1,
+        13.28
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        8.0,
+        7.46,
+        8.45
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        8.11,
+        7.54,
+        8.59
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "B2 selected": [
+        40.22,
+        39.41,
+        40.97
+      ],
+      "B3 10% negatives": [
+        49.21,
+        48.45,
+        49.99
+      ],
+      "B3 15% negatives": [
+        49.22,
+        48.42,
+        49.98
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.01,
+        -0.22,
+        0.23
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        14.1,
+        13.46,
+        14.72
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        14.11,
+        13.44,
+        14.72
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        8.99,
+        8.37,
+        9.55
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        9.0,
+        8.37,
+        9.58
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "B2 selected": [
+        49.13,
+        48.34,
+        49.9
+      ],
+      "B3 10% negatives": [
+        58.6,
+        57.86,
+        59.33
+      ],
+      "B3 15% negatives": [
+        58.55,
+        57.81,
+        59.31
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        -0.05,
+        -0.29,
+        0.18
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        13.93,
+        13.27,
+        14.6
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        13.88,
+        13.23,
+        14.56
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        9.47,
+        8.83,
+        10.11
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        9.42,
+        8.82,
+        10.1
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "B2 selected": [
+        6.0,
+        5.79,
+        6.25
+      ],
+      "B3 10% negatives": [
+        8.66,
+        8.41,
+        8.92
+      ],
+      "B3 15% negatives": [
+        8.72,
+        8.48,
+        8.98
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.06,
+        -0.02,
+        0.14
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        4.27,
+        4.05,
+        4.46
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        4.33,
+        4.1,
+        4.54
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        2.65,
+        2.47,
+        2.85
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        2.72,
+        2.52,
+        2.92
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "B2 selected": [
+        4.57,
+        4.41,
+        4.73
+      ],
+      "B3 10% negatives": [
+        6.43,
+        6.26,
+        6.6
+      ],
+      "B3 15% negatives": [
+        6.45,
+        6.28,
+        6.62
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.02,
+        -0.03,
+        0.07
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        2.9,
+        2.76,
+        3.04
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        2.92,
+        2.77,
+        3.06
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        1.87,
+        1.72,
+        1.99
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        1.89,
+        1.73,
+        2.02
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "B2 selected": [
+        3.22,
+        3.13,
+        3.32
+      ],
+      "B3 10% negatives": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "B3 15% negatives": [
+        4.28,
+        4.18,
+        4.38
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.03,
+        -0.0,
+        0.05
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        1.49,
+        1.41,
+        1.56
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        1.51,
+        1.43,
+        1.59
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        1.03,
+        0.95,
+        1.1
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        1.06,
+        0.98,
+        1.13
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "B2 selected": [
+        20.37,
+        19.71,
+        21.05
+      ],
+      "B3 10% negatives": [
+        29.38,
+        28.71,
+        30.1
+      ],
+      "B3 15% negatives": [
+        29.6,
+        28.88,
+        30.27
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.22,
+        -0.06,
+        0.48
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        14.48,
+        13.77,
+        15.15
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        14.7,
+        13.94,
+        15.37
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        9.01,
+        8.36,
+        9.66
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        9.23,
+        8.51,
+        9.86
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "B2 selected": [
+        25.82,
+        25.08,
+        26.53
+      ],
+      "B3 10% negatives": [
+        36.38,
+        35.57,
+        37.1
+      ],
+      "B3 15% negatives": [
+        36.49,
+        35.64,
+        37.22
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.11,
+        -0.17,
+        0.4
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        16.4,
+        15.63,
+        17.13
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        16.51,
+        15.69,
+        17.22
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        10.57,
+        9.78,
+        11.29
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        10.67,
+        9.83,
+        11.39
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "B2 selected": [
+        36.43,
+        35.61,
+        37.25
+      ],
+      "B3 10% negatives": [
+        48.05,
+        47.26,
+        48.81
+      ],
+      "B3 15% negatives": [
+        48.36,
+        47.55,
+        49.11
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.31,
+        -0.02,
+        0.57
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        16.8,
+        15.94,
+        17.64
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        17.11,
+        16.23,
+        17.89
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        11.62,
+        10.78,
+        12.42
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        11.93,
+        11.11,
+        12.71
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "B2 selected": [
+        3.73,
+        3.56,
+        3.9
+      ],
+      "B3 10% negatives": [
+        6.42,
+        6.2,
+        6.63
+      ],
+      "B3 15% negatives": [
+        6.47,
+        6.25,
+        6.69
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.05,
+        -0.02,
+        0.12
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        2.59,
+        2.39,
+        2.79
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        2.64,
+        2.44,
+        2.84
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        2.69,
+        2.47,
+        2.89
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        2.74,
+        2.53,
+        2.94
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "B2 selected": [
+        3.11,
+        2.99,
+        3.24
+      ],
+      "B3 10% negatives": [
+        4.99,
+        4.84,
+        5.15
+      ],
+      "B3 15% negatives": [
+        5.02,
+        4.86,
+        5.17
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.02,
+        -0.02,
+        0.07
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        1.94,
+        1.8,
+        2.07
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        1.96,
+        1.82,
+        2.1
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        1.89,
+        1.74,
+        2.02
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        1.91,
+        1.77,
+        2.04
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "B2 selected": [
+        2.5,
+        2.42,
+        2.58
+      ],
+      "B3 10% negatives": [
+        3.48,
+        3.4,
+        3.58
+      ],
+      "B3 15% negatives": [
+        3.51,
+        3.43,
+        3.6
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.03,
+        0.0,
+        0.05
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        1.13,
+        1.05,
+        1.21
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        1.16,
+        1.08,
+        1.24
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        0.99,
+        0.92,
+        1.06
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        1.02,
+        0.94,
+        1.09
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "B2 selected": [
+        13.98,
+        13.39,
+        14.61
+      ],
+      "B3 10% negatives": [
+        24.06,
+        23.31,
+        24.76
+      ],
+      "B3 15% negatives": [
+        24.25,
+        23.54,
+        24.94
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.19,
+        -0.06,
+        0.46
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        9.69,
+        8.97,
+        10.43
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        9.88,
+        9.17,
+        10.62
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        10.08,
+        9.29,
+        10.8
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        10.27,
+        9.44,
+        11.0
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "B2 selected": [
+        19.4,
+        18.76,
+        20.13
+      ],
+      "B3 10% negatives": [
+        31.18,
+        30.42,
+        31.94
+      ],
+      "B3 15% negatives": [
+        31.33,
+        30.55,
+        32.07
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.15,
+        -0.16,
+        0.46
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": false,
+      "B3 10% negatives - B1 exam-name": [
+        12.09,
+        11.27,
+        12.9
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        12.24,
+        11.44,
+        13.1
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        11.79,
+        10.84,
+        12.64
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        11.93,
+        11.02,
+        12.83
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "B2 selected": [
+        31.17,
+        30.38,
+        32.04
+      ],
+      "B3 10% negatives": [
+        43.52,
+        42.66,
+        44.31
+      ],
+      "B3 15% negatives": [
+        43.87,
+        42.97,
+        44.67
+      ],
+      "B3 15% negatives - B3 10% negatives": [
+        0.35,
+        0.03,
+        0.61
+      ],
+      "B3 15% negatives - B3 10% negatives excludes 0": true,
+      "B3 10% negatives - B1 exam-name": [
+        14.14,
+        13.17,
+        15.09
+      ],
+      "B3 10% negatives - B1 exam-name excludes 0": true,
+      "B3 15% negatives - B1 exam-name": [
+        14.48,
+        13.49,
+        15.39
+      ],
+      "B3 15% negatives - B1 exam-name excludes 0": true,
+      "B3 10% negatives - B2 selected": [
+        12.35,
+        11.5,
+        13.24
+      ],
+      "B3 10% negatives - B2 selected excludes 0": true,
+      "B3 15% negatives - B2 selected": [
+        12.7,
+        11.81,
+        13.55
+      ],
+      "B3 15% negatives - B2 selected excludes 0": true
+    }
+  ],
+  "selected_b2": {
+    "reference": {
+      "use_f5": true,
+      "use_f7": false
+    },
+    "c1": {
+      "use_f5": true,
+      "use_f7": false
+    },
+    "c3": {
+      "use_f5": false,
+      "use_f7": false
+    }
+  },
+  "convergence_warnings": {
+    "B2 f5=True f7=False": "0",
+    "B2 f5=False f7=False": "0",
+    "B3 10% negatives": "0",
+    "B3 15% negatives": "0"
+  }
+}

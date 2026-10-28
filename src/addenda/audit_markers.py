@@ -60,6 +60,7 @@ FRAME2_COLUMNS = ["note_id", "subject_id", "has_addendum", "has_unplanned_addend
 KEY2_COLUMNS = ["note_id", "subject_id", "stratum", "has_addendum", "weight", "read_order", "second_reader",
                 "reader2_order", "second_role"]
 SHEET2_COLUMNS = ["task", "item_no", "exam_name", "report_text", "addendum_text", "q1_announced", "q2_planned", "comment"]
+Q1_SHEET_COLUMNS = ["task", "item_no", "exam_name", "report_text", "q1_announced", "comment"]
 
 _STEM_RE = re.compile(r"\baddend", re.IGNORECASE | re.ASCII)
 
@@ -185,6 +186,65 @@ def reading_sheet2(key: pd.DataFrame, role: str, exam_name: pd.Series, report_te
         "q2_planned": "",
         "comment": "",
     })
+
+
+def q1_sheet(full: pd.DataFrame) -> pd.DataFrame:
+    """Part 1 of the reading: the sheet without the addendum text and without the q2 column.
+
+    ``q1_announced`` has to be answered from the report alone. The addendum is therefore not in the file the reader
+    answers first; it appears only in the part-2 sheet, which is written after every q1 answer is in (``unblind_sheet``).
+    """
+    return full[Q1_SHEET_COLUMNS].copy()
+
+
+def normalise_q1(sheet: pd.DataFrame) -> pd.DataFrame:
+    """Item numbers, q1 answers and comments of a part-1 sheet, checked like ``normalise_answers``."""
+    missing = [c for c in ("item_no", "q1_announced") if c not in sheet.columns]
+    if missing:
+        raise ValueError(f"the part-1 sheet lacks columns: {missing}")
+    item_no = pd.to_numeric(sheet["item_no"], errors="coerce")
+    if item_no.isna().any():
+        raise ValueError(f"{int(item_no.isna().sum())} rows have no valid item number; do not change the item_no column.")
+    values = sheet["q1_announced"].fillna("").astype(str).str.strip().str.lower().to_numpy()
+    wrong = ~pd.Series(values).isin([*ANSWERS, ""])
+    if wrong.any():
+        raise ValueError(f"q1_announced: unknown answers at items {item_no.astype(int)[wrong.to_numpy()].tolist()[:10]}; "
+                         f"allowed: {', '.join(ANSWERS)}.")
+    comment = sheet["comment"].fillna("").astype(str) if "comment" in sheet.columns else pd.Series("", index=sheet.index)
+    out = pd.DataFrame({"item_no": item_no.astype(int).to_numpy(), "q1_announced": values, "comment": comment.to_numpy()})
+    if not out["item_no"].is_unique:
+        raise ValueError("item numbers must be unique in a sheet.")
+    return out
+
+
+def check_q1_complete(q1: pd.DataFrame, expected_items) -> None:
+    """Every item of the reader has a q1 answer: only then the addendum may be shown."""
+    expected, have = set(expected_items), set(q1["item_no"])
+    if have != expected:
+        raise ValueError("the part-1 sheet does not hold exactly the items of this reader "
+                         f"(missing: {sorted(expected - have)[:5] or 'none'}; extra: {sorted(have - expected)[:5] or 'none'}).")
+    blank = q1.loc[q1["q1_announced"].eq(""), "item_no"].tolist()
+    if blank:
+        raise ValueError(f"{len(blank)} items have no q1 answer yet (items {sorted(blank)[:10]}). "
+                         "The addendum texts are shown only after every q1 answer is saved.")
+
+
+def unblind_sheet(full: pd.DataFrame, q1: pd.DataFrame) -> pd.DataFrame:
+    """Part 2 of the reading: the full sheet with the q1 answers and comments of part 1 written in."""
+    answers = q1.set_index("item_no")
+    out = full.copy()
+    out["q1_announced"] = out["item_no"].map(answers["q1_announced"]).to_numpy()
+    out["comment"] = out["item_no"].map(answers["comment"]).fillna("").to_numpy()
+    return out
+
+
+def check_q1_locked(answers: pd.DataFrame, q1: pd.DataFrame) -> None:
+    """The q1 answers of the final sheet are those saved before the addendum was shown."""
+    saved = q1.set_index("item_no")["q1_announced"]
+    changed = answers.loc[answers["q1_announced"] != answers["item_no"].map(saved), "item_no"].tolist()
+    if changed:
+        raise ValueError(f"q1_announced was changed after the addendum was shown (items {sorted(changed)[:10]}). "
+                         "q1 answers are never changed once part 2 exists.")
 
 
 def normalise_answers(sheet: pd.DataFrame) -> pd.DataFrame:

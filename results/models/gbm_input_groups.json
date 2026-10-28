@@ -1,0 +1,619 @@
+{
+  "provenance": {
+    "script": "scripts/12_gbm.py",
+    "script_version": "1.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "1aafe0cbe8cc6a81ca2744a07d76523a10dfb80f",
+    "branch": "modelling",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-27T17:37:51+00:00",
+    "python": "3.13.7"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "selected_b2": {
+      "has_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unplanned_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unannounced_unplanned_addendum": {
+        "use_f5": false,
+        "use_f7": false
+      }
+    },
+    "gbm_configs": [
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 2000,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 2000,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 10
+      }
+    ],
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0",
+    "variant": "structured"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "groups": {
+    "exam": [
+      "main_exam_name"
+    ],
+    "exam lines": [
+      "exam_lines"
+    ],
+    "age": [
+      "age"
+    ],
+    "time block (F6)": [
+      "time_block"
+    ],
+    "length and structure (F1, F2)": [
+      "rel_log_length",
+      "n_core_sections",
+      "weak_struct"
+    ],
+    "comparison (F3)": [
+      "comparison"
+    ],
+    "language flags (F4)": [
+      "lang_recommendation",
+      "lang_preliminary_read",
+      "lang_hedging",
+      "lang_technical_limitation",
+      "lang_clinical_correlation",
+      "lang_communication"
+    ],
+    "planned markers (F5)": [
+      "marker_announced",
+      "marker_birads0",
+      "marker_prior_retrieval",
+      "marker_comparison_pending"
+    ]
+  },
+  "rows": [
+    {
+      "outcome": "reference",
+      "group": "exam",
+      "recall@3 alone": 29.18,
+      "recall@3 lost without [95% CI]": [
+        9.59,
+        9.03,
+        10.15
+      ],
+      "unique information": true,
+      "SHAP share %": 53.5
+    },
+    {
+      "outcome": "reference",
+      "group": "exam lines",
+      "recall@3 alone": 11.85,
+      "recall@3 lost without [95% CI]": [
+        0.45,
+        0.19,
+        0.78
+      ],
+      "unique information": true,
+      "SHAP share %": 4.6
+    },
+    {
+      "outcome": "reference",
+      "group": "age",
+      "recall@3 alone": 3.65,
+      "recall@3 lost without [95% CI]": [
+        -0.21,
+        -0.47,
+        0.07
+      ],
+      "unique information": false,
+      "SHAP share %": 4.7
+    },
+    {
+      "outcome": "reference",
+      "group": "time block (F6)",
+      "recall@3 alone": 3.62,
+      "recall@3 lost without [95% CI]": [
+        -0.05,
+        -0.27,
+        0.22
+      ],
+      "unique information": false,
+      "SHAP share %": 3.0
+    },
+    {
+      "outcome": "reference",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 8.24,
+      "recall@3 lost without [95% CI]": [
+        0.95,
+        0.6,
+        1.31
+      ],
+      "unique information": true,
+      "SHAP share %": 15.3
+    },
+    {
+      "outcome": "reference",
+      "group": "comparison (F3)",
+      "recall@3 alone": 4.0,
+      "recall@3 lost without [95% CI]": [
+        0.08,
+        -0.16,
+        0.36
+      ],
+      "unique information": false,
+      "SHAP share %": 5.9
+    },
+    {
+      "outcome": "reference",
+      "group": "language flags (F4)",
+      "recall@3 alone": 12.03,
+      "recall@3 lost without [95% CI]": [
+        0.25,
+        0.01,
+        0.52
+      ],
+      "unique information": true,
+      "SHAP share %": 11.4
+    },
+    {
+      "outcome": "reference",
+      "group": "planned markers (F5)",
+      "recall@3 alone": 12.32,
+      "recall@3 lost without [95% CI]": [
+        2.22,
+        1.91,
+        2.56
+      ],
+      "unique information": true,
+      "SHAP share %": 1.7
+    },
+    {
+      "outcome": "c1",
+      "group": "exam",
+      "recall@3 alone": 14.2,
+      "recall@3 lost without [95% CI]": [
+        4.39,
+        3.78,
+        4.94
+      ],
+      "unique information": true,
+      "SHAP share %": 52.7
+    },
+    {
+      "outcome": "c1",
+      "group": "exam lines",
+      "recall@3 alone": 9.62,
+      "recall@3 lost without [95% CI]": [
+        0.34,
+        -0.0,
+        0.7
+      ],
+      "unique information": false,
+      "SHAP share %": 5.9
+    },
+    {
+      "outcome": "c1",
+      "group": "age",
+      "recall@3 alone": 3.44,
+      "recall@3 lost without [95% CI]": [
+        0.13,
+        -0.21,
+        0.44
+      ],
+      "unique information": false,
+      "SHAP share %": 4.0
+    },
+    {
+      "outcome": "c1",
+      "group": "time block (F6)",
+      "recall@3 alone": 3.43,
+      "recall@3 lost without [95% CI]": [
+        0.23,
+        -0.1,
+        0.51
+      ],
+      "unique information": false,
+      "SHAP share %": 3.2
+    },
+    {
+      "outcome": "c1",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 7.82,
+      "recall@3 lost without [95% CI]": [
+        0.78,
+        0.41,
+        1.2
+      ],
+      "unique information": true,
+      "SHAP share %": 12.8
+    },
+    {
+      "outcome": "c1",
+      "group": "comparison (F3)",
+      "recall@3 alone": 4.55,
+      "recall@3 lost without [95% CI]": [
+        0.11,
+        -0.21,
+        0.46
+      ],
+      "unique information": false,
+      "SHAP share %": 7.2
+    },
+    {
+      "outcome": "c1",
+      "group": "language flags (F4)",
+      "recall@3 alone": 9.28,
+      "recall@3 lost without [95% CI]": [
+        0.2,
+        -0.13,
+        0.55
+      ],
+      "unique information": false,
+      "SHAP share %": 12.3
+    },
+    {
+      "outcome": "c1",
+      "group": "planned markers (F5)",
+      "recall@3 alone": 11.95,
+      "recall@3 lost without [95% CI]": [
+        2.55,
+        2.16,
+        3.0
+      ],
+      "unique information": true,
+      "SHAP share %": 1.9
+    },
+    {
+      "outcome": "c3",
+      "group": "exam",
+      "recall@3 alone": 13.33,
+      "recall@3 lost without [95% CI]": [
+        5.19,
+        4.55,
+        5.81
+      ],
+      "unique information": true,
+      "SHAP share %": 52.5
+    },
+    {
+      "outcome": "c3",
+      "group": "exam lines",
+      "recall@3 alone": 10.28,
+      "recall@3 lost without [95% CI]": [
+        0.79,
+        0.4,
+        1.21
+      ],
+      "unique information": true,
+      "SHAP share %": 7.0
+    },
+    {
+      "outcome": "c3",
+      "group": "age",
+      "recall@3 alone": 3.96,
+      "recall@3 lost without [95% CI]": [
+        -0.02,
+        -0.38,
+        0.4
+      ],
+      "unique information": false,
+      "SHAP share %": 4.3
+    },
+    {
+      "outcome": "c3",
+      "group": "time block (F6)",
+      "recall@3 alone": 3.72,
+      "recall@3 lost without [95% CI]": [
+        0.1,
+        -0.26,
+        0.45
+      ],
+      "unique information": false,
+      "SHAP share %": 4.1
+    },
+    {
+      "outcome": "c3",
+      "group": "length and structure (F1, F2)",
+      "recall@3 alone": 6.64,
+      "recall@3 lost without [95% CI]": [
+        0.9,
+        0.46,
+        1.36
+      ],
+      "unique information": true,
+      "SHAP share %": 12.8
+    },
+    {
+      "outcome": "c3",
+      "group": "comparison (F3)",
+      "recall@3 alone": 4.4,
+      "recall@3 lost without [95% CI]": [
+        0.38,
+        -0.01,
+        0.72
+      ],
+      "unique information": false,
+      "SHAP share %": 6.8
+    },
+    {
+      "outcome": "c3",
+      "group": "language flags (F4)",
+      "recall@3 alone": 7.4,
+      "recall@3 lost without [95% CI]": [
+        0.28,
+        -0.08,
+        0.69
+      ],
+      "unique information": false,
+      "SHAP share %": 12.4
+    }
+  ],
+  "shap_share_fold0_%": {
+    "reference": {
+      "age": 4.7,
+      "comparison": 5.9,
+      "exam_lines": 4.6,
+      "lang_clinical_correlation": 0.3,
+      "lang_communication": 1.3,
+      "lang_hedging": 3.5,
+      "lang_preliminary_read": 0.4,
+      "lang_recommendation": 4.2,
+      "lang_technical_limitation": 1.6,
+      "main_exam_name": 53.5,
+      "marker_announced": 0.8,
+      "marker_birads0": 0.7,
+      "marker_comparison_pending": 0.2,
+      "marker_prior_retrieval": 0.0,
+      "n_core_sections": 5.7,
+      "rel_log_length": 9.6,
+      "time_block": 3.0,
+      "weak_struct": 0.0
+    },
+    "c1": {
+      "age": 4.0,
+      "comparison": 7.2,
+      "exam_lines": 5.9,
+      "lang_clinical_correlation": 0.3,
+      "lang_communication": 1.2,
+      "lang_hedging": 4.0,
+      "lang_preliminary_read": 0.4,
+      "lang_recommendation": 5.5,
+      "lang_technical_limitation": 0.9,
+      "main_exam_name": 52.7,
+      "marker_announced": 0.9,
+      "marker_birads0": 0.8,
+      "marker_comparison_pending": 0.2,
+      "marker_prior_retrieval": 0.0,
+      "n_core_sections": 4.1,
+      "rel_log_length": 8.6,
+      "time_block": 3.2,
+      "weak_struct": 0.0
+    },
+    "c3": {
+      "age": 4.3,
+      "comparison": 6.8,
+      "exam_lines": 7.0,
+      "lang_clinical_correlation": 0.3,
+      "lang_communication": 0.6,
+      "lang_hedging": 4.6,
+      "lang_preliminary_read": 0.3,
+      "lang_recommendation": 6.1,
+      "lang_technical_limitation": 0.5,
+      "main_exam_name": 52.5,
+      "n_core_sections": 2.8,
+      "rel_log_length": 8.6,
+      "time_block": 4.1,
+      "weak_struct": 1.5
+    }
+  },
+  "format": "(estimate, ci_low, ci_high), percentage points of recall at 3 %; SHAP: mean |SHAP| share, fold 0",
+  "note": "chapter-4 configuration per outcome and fold; trees by early stopping on the inner fold"
+}

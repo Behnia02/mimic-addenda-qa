@@ -1,0 +1,1450 @@
+{
+  "provenance": {
+    "script": "scripts/12_gbm.py",
+    "script_version": "1.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "1aafe0cbe8cc6a81ca2744a07d76523a10dfb80f",
+    "branch": "modelling",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-27T21:00:40+00:00",
+    "python": "3.13.7"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "selected_b2": {
+      "has_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unplanned_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unannounced_unplanned_addendum": {
+        "use_f5": false,
+        "use_f7": false
+      }
+    },
+    "gbm_configs": [
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 2000,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 2000,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 10
+      }
+    ],
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0",
+    "variant": "text",
+    "text_inputs": "out-of-fold B3 score (logit) and exam rate (logit), cross-fitted"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "models": [
+    "B1 exam-name",
+    "B2 selected",
+    "GBM full",
+    "B3",
+    "GBM+text (text separate)",
+    "GBM+text"
+  ],
+  "pairs": [
+    [
+      "GBM+text",
+      "B3"
+    ],
+    [
+      "GBM+text",
+      "GBM full"
+    ],
+    [
+      "GBM+text",
+      "GBM+text (text separate)"
+    ],
+    [
+      "GBM+text (text separate)",
+      "B3"
+    ],
+    [
+      "GBM+text",
+      "B1 exam-name"
+    ]
+  ],
+  "n_boot": 1000,
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "rows": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "B2 selected": [
+        13.23,
+        12.85,
+        13.62
+      ],
+      "GBM full": [
+        14.15,
+        13.75,
+        14.55
+      ],
+      "B3": [
+        16.21,
+        15.78,
+        16.63
+      ],
+      "GBM+text (text separate)": [
+        16.13,
+        15.69,
+        16.58
+      ],
+      "GBM+text": [
+        16.33,
+        15.88,
+        16.77
+      ],
+      "GBM+text - B3": [
+        0.12,
+        0.02,
+        0.25
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        2.18,
+        1.99,
+        2.35
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.19,
+        0.1,
+        0.3
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.07,
+        -0.16,
+        0.02
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        4.81,
+        4.59,
+        5.04
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "B2 selected": [
+        8.96,
+        8.72,
+        9.22
+      ],
+      "GBM full": [
+        9.52,
+        9.27,
+        9.78
+      ],
+      "B3": [
+        10.97,
+        10.7,
+        11.25
+      ],
+      "GBM+text (text separate)": [
+        10.94,
+        10.66,
+        11.22
+      ],
+      "GBM+text": [
+        11.01,
+        10.74,
+        11.29
+      ],
+      "GBM+text - B3": [
+        0.04,
+        -0.02,
+        0.12
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        1.49,
+        1.37,
+        1.61
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.08,
+        0.01,
+        0.14
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.03,
+        -0.09,
+        0.03
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        3.19,
+        3.04,
+        3.33
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "B2 selected": [
+        5.48,
+        5.34,
+        5.61
+      ],
+      "GBM full": [
+        5.78,
+        5.65,
+        5.93
+      ],
+      "B3": [
+        6.53,
+        6.38,
+        6.69
+      ],
+      "GBM+text (text separate)": [
+        6.55,
+        6.41,
+        6.7
+      ],
+      "GBM+text": [
+        6.58,
+        6.43,
+        6.73
+      ],
+      "GBM+text - B3": [
+        0.05,
+        0.01,
+        0.09
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        0.79,
+        0.73,
+        0.86
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.03,
+        -0.0,
+        0.06
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.02,
+        -0.02,
+        0.05
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        1.6,
+        1.53,
+        1.68
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "B2 selected": [
+        35.61,
+        34.8,
+        36.35
+      ],
+      "GBM full": [
+        38.08,
+        37.31,
+        38.83
+      ],
+      "B3": [
+        43.63,
+        42.84,
+        44.35
+      ],
+      "GBM+text (text separate)": [
+        43.43,
+        42.64,
+        44.2
+      ],
+      "GBM+text": [
+        43.95,
+        43.15,
+        44.71
+      ],
+      "GBM+text - B3": [
+        0.32,
+        0.05,
+        0.66
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        5.87,
+        5.36,
+        6.33
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.52,
+        0.28,
+        0.8
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.2,
+        -0.45,
+        0.06
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        12.95,
+        12.36,
+        13.52
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "B2 selected": [
+        40.22,
+        39.41,
+        40.97
+      ],
+      "GBM full": [
+        42.72,
+        41.92,
+        43.56
+      ],
+      "B3": [
+        49.22,
+        48.42,
+        49.98
+      ],
+      "GBM+text (text separate)": [
+        49.07,
+        48.28,
+        49.83
+      ],
+      "GBM+text": [
+        49.41,
+        48.62,
+        50.13
+      ],
+      "GBM+text - B3": [
+        0.19,
+        -0.11,
+        0.52
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        6.69,
+        6.14,
+        7.18
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.34,
+        0.06,
+        0.61
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.15,
+        -0.41,
+        0.14
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        14.3,
+        13.67,
+        14.91
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "B2 selected": [
+        49.13,
+        48.34,
+        49.9
+      ],
+      "GBM full": [
+        51.9,
+        51.1,
+        52.7
+      ],
+      "B3": [
+        58.61,
+        57.87,
+        59.33
+      ],
+      "GBM+text (text separate)": [
+        58.77,
+        58.01,
+        59.51
+      ],
+      "GBM+text": [
+        59.03,
+        58.3,
+        59.8
+      ],
+      "GBM+text - B3": [
+        0.42,
+        0.08,
+        0.79
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        7.13,
+        6.54,
+        7.7
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.26,
+        -0.03,
+        0.56
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.16,
+        -0.14,
+        0.47
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        14.35,
+        13.69,
+        15.02
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "B2 selected": [
+        6.0,
+        5.79,
+        6.25
+      ],
+      "GBM full": [
+        6.95,
+        6.73,
+        7.2
+      ],
+      "B3": [
+        8.66,
+        8.41,
+        8.91
+      ],
+      "GBM+text (text separate)": [
+        8.69,
+        8.42,
+        8.93
+      ],
+      "GBM+text": [
+        8.88,
+        8.63,
+        9.14
+      ],
+      "GBM+text - B3": [
+        0.22,
+        0.11,
+        0.33
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        1.93,
+        1.75,
+        2.1
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.19,
+        0.1,
+        0.29
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        0.03,
+        -0.06,
+        0.12
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        4.49,
+        4.27,
+        4.7
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "B2 selected": [
+        4.57,
+        4.41,
+        4.73
+      ],
+      "GBM full": [
+        5.21,
+        5.05,
+        5.37
+      ],
+      "B3": [
+        6.43,
+        6.26,
+        6.61
+      ],
+      "GBM+text (text separate)": [
+        6.46,
+        6.28,
+        6.63
+      ],
+      "GBM+text": [
+        6.45,
+        6.28,
+        6.63
+      ],
+      "GBM+text - B3": [
+        0.02,
+        -0.04,
+        0.09
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        1.24,
+        1.13,
+        1.35
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        -0.01,
+        -0.06,
+        0.06
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.03,
+        -0.02,
+        0.08
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        2.92,
+        2.78,
+        3.06
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "B2 selected": [
+        3.22,
+        3.13,
+        3.32
+      ],
+      "GBM full": [
+        3.58,
+        3.48,
+        3.68
+      ],
+      "B3": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "GBM+text (text separate)": [
+        4.27,
+        4.17,
+        4.37
+      ],
+      "GBM+text": [
+        4.29,
+        4.2,
+        4.39
+      ],
+      "GBM+text - B3": [
+        0.04,
+        0.01,
+        0.08
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        0.71,
+        0.65,
+        0.77
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.02,
+        -0.01,
+        0.06
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.02,
+        -0.01,
+        0.05
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        1.53,
+        1.46,
+        1.6
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "B2 selected": [
+        20.37,
+        19.71,
+        21.05
+      ],
+      "GBM full": [
+        23.57,
+        22.9,
+        24.26
+      ],
+      "B3": [
+        29.38,
+        28.7,
+        30.1
+      ],
+      "GBM+text (text separate)": [
+        29.49,
+        28.72,
+        30.19
+      ],
+      "GBM+text": [
+        30.12,
+        29.41,
+        30.83
+      ],
+      "GBM+text - B3": [
+        0.74,
+        0.39,
+        1.13
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        6.55,
+        5.92,
+        7.12
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.63,
+        0.34,
+        0.97
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        0.11,
+        -0.2,
+        0.39
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        15.23,
+        14.5,
+        15.89
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "B2 selected": [
+        25.82,
+        25.08,
+        26.53
+      ],
+      "GBM full": [
+        29.47,
+        28.69,
+        30.24
+      ],
+      "B3": [
+        36.36,
+        35.56,
+        37.09
+      ],
+      "GBM+text (text separate)": [
+        36.54,
+        35.72,
+        37.3
+      ],
+      "GBM+text": [
+        36.5,
+        35.73,
+        37.25
+      ],
+      "GBM+text - B3": [
+        0.14,
+        -0.24,
+        0.53
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        7.03,
+        6.4,
+        7.63
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        -0.04,
+        -0.36,
+        0.32
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.18,
+        -0.13,
+        0.46
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        16.52,
+        15.76,
+        17.19
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "B2 selected": [
+        36.43,
+        35.61,
+        37.25
+      ],
+      "GBM full": [
+        40.49,
+        39.65,
+        41.38
+      ],
+      "B3": [
+        48.04,
+        47.22,
+        48.81
+      ],
+      "GBM+text (text separate)": [
+        48.27,
+        47.44,
+        49.02
+      ],
+      "GBM+text": [
+        48.54,
+        47.79,
+        49.31
+      ],
+      "GBM+text - B3": [
+        0.5,
+        0.09,
+        0.93
+      ],
+      "GBM+text - B3 excludes 0": true,
+      "GBM+text - GBM full": [
+        8.05,
+        7.31,
+        8.76
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.27,
+        -0.11,
+        0.66
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.23,
+        -0.1,
+        0.56
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        17.29,
+        16.46,
+        18.09
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "B2 selected": [
+        3.73,
+        3.56,
+        3.9
+      ],
+      "GBM full": [
+        4.55,
+        4.36,
+        4.75
+      ],
+      "B3": [
+        6.43,
+        6.2,
+        6.63
+      ],
+      "GBM+text (text separate)": [
+        6.42,
+        6.2,
+        6.64
+      ],
+      "GBM+text": [
+        6.51,
+        6.28,
+        6.72
+      ],
+      "GBM+text - B3": [
+        0.08,
+        -0.02,
+        0.18
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        1.96,
+        1.77,
+        2.13
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.09,
+        0.0,
+        0.18
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        -0.01,
+        -0.08,
+        0.07
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        2.67,
+        2.48,
+        2.86
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "B2 selected": [
+        3.11,
+        2.99,
+        3.24
+      ],
+      "GBM full": [
+        3.66,
+        3.53,
+        3.8
+      ],
+      "B3": [
+        5.0,
+        4.84,
+        5.15
+      ],
+      "GBM+text (text separate)": [
+        4.98,
+        4.82,
+        5.13
+      ],
+      "GBM+text": [
+        5.05,
+        4.9,
+        5.21
+      ],
+      "GBM+text - B3": [
+        0.05,
+        -0.01,
+        0.12
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        1.39,
+        1.27,
+        1.5
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.07,
+        0.01,
+        0.13
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.02,
+        -0.07,
+        0.03
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        1.99,
+        1.86,
+        2.13
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "B2 selected": [
+        2.5,
+        2.42,
+        2.58
+      ],
+      "GBM full": [
+        2.76,
+        2.68,
+        2.84
+      ],
+      "B3": [
+        3.48,
+        3.4,
+        3.58
+      ],
+      "GBM+text (text separate)": [
+        3.49,
+        3.4,
+        3.58
+      ],
+      "GBM+text": [
+        3.5,
+        3.42,
+        3.59
+      ],
+      "GBM+text - B3": [
+        0.01,
+        -0.02,
+        0.05
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        0.74,
+        0.68,
+        0.8
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.01,
+        -0.02,
+        0.04
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.01,
+        -0.02,
+        0.03
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        1.15,
+        1.07,
+        1.22
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "B2 selected": [
+        13.98,
+        13.39,
+        14.61
+      ],
+      "GBM full": [
+        17.06,
+        16.41,
+        17.69
+      ],
+      "B3": [
+        24.08,
+        23.34,
+        24.76
+      ],
+      "GBM+text (text separate)": [
+        24.05,
+        23.34,
+        24.73
+      ],
+      "GBM+text": [
+        24.39,
+        23.64,
+        25.04
+      ],
+      "GBM+text - B3": [
+        0.31,
+        -0.06,
+        0.68
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        7.33,
+        6.64,
+        7.96
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.33,
+        0.01,
+        0.67
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.02,
+        -0.29,
+        0.26
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        10.02,
+        9.29,
+        10.7
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "B2 selected": [
+        19.4,
+        18.76,
+        20.13
+      ],
+      "GBM full": [
+        22.88,
+        22.14,
+        23.59
+      ],
+      "B3": [
+        31.21,
+        30.4,
+        31.95
+      ],
+      "GBM+text (text separate)": [
+        31.11,
+        30.27,
+        31.8
+      ],
+      "GBM+text": [
+        31.54,
+        30.78,
+        32.29
+      ],
+      "GBM+text - B3": [
+        0.33,
+        -0.05,
+        0.74
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        8.66,
+        7.93,
+        9.39
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.43,
+        0.08,
+        0.79
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": true,
+      "GBM+text (text separate) - B3": [
+        -0.1,
+        -0.42,
+        0.21
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        12.44,
+        11.68,
+        13.26
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "B2 selected": [
+        31.17,
+        30.38,
+        32.04
+      ],
+      "GBM full": [
+        34.44,
+        33.63,
+        35.25
+      ],
+      "B3": [
+        43.53,
+        42.66,
+        44.32
+      ],
+      "GBM+text (text separate)": [
+        43.62,
+        42.76,
+        44.43
+      ],
+      "GBM+text": [
+        43.72,
+        42.87,
+        44.49
+      ],
+      "GBM+text - B3": [
+        0.19,
+        -0.23,
+        0.6
+      ],
+      "GBM+text - B3 excludes 0": false,
+      "GBM+text - GBM full": [
+        9.28,
+        8.52,
+        10.04
+      ],
+      "GBM+text - GBM full excludes 0": true,
+      "GBM+text - GBM+text (text separate)": [
+        0.1,
+        -0.23,
+        0.5
+      ],
+      "GBM+text - GBM+text (text separate) excludes 0": false,
+      "GBM+text (text separate) - B3": [
+        0.09,
+        -0.27,
+        0.4
+      ],
+      "GBM+text (text separate) - B3 excludes 0": false,
+      "GBM+text - B1 exam-name": [
+        14.33,
+        13.4,
+        15.23
+      ],
+      "GBM+text - B1 exam-name excludes 0": true
+    }
+  ]
+}

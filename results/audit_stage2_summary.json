@@ -1,0 +1,94 @@
+{
+  "audit_stage2_version": "audit-stage2-v1",
+  "sample_sha256": "9bc8959051062e5008d46c002db614f6ed442048ccecb9e2f63ab90912947b0f",
+  "guideline_sha256": "9e0a421292995f718af18de3237b9852bce767c99819ef3b218da6e8676dffe8",
+  "items_planned": 180,
+  "items_read": 180,
+  "reading_complete": true,
+  "announcement_precision": {
+    "estimate": 0.989,
+    "ci95": [
+      0.9411,
+      0.998
+    ],
+    "target_lower": 0.9,
+    "met": true
+  },
+  "announcement_recall": {
+    "estimate": 0.9975,
+    "ci95": [
+      0.9935,
+      0.9992
+    ]
+  },
+  "planned_share": {
+    "announced": {
+      "items": 35,
+      "estimate": 0.9302,
+      "ci95": [
+        0.7686,
+        0.9817
+      ]
+    },
+    "mention_not_announced": {
+      "items": "<10",
+      "estimate": null,
+      "ci95": null
+    },
+    "pending_unplanned": {
+      "items": 30,
+      "estimate": 0.7812,
+      "ci95": [
+        0.6215,
+        0.8859
+      ]
+    },
+    "birads_retrieval_unplanned": {
+      "items": 29,
+      "estimate": 0.5938,
+      "ci95": [
+        0.4196,
+        0.7472
+      ]
+    }
+  },
+  "unclear_q1": 0,
+  "unclear_q2": "<10",
+  "sensitivity_unclear": {
+    "unclear_as_yes": {
+      "precision": 0.989,
+      "recall": 0.9975
+    },
+    "unclear_as_no": {
+      "precision": 0.989,
+      "recall": 0.9975
+    }
+  },
+  "agreement": {
+    "q1": {
+      "items": 60,
+      "kappa": 1.0,
+      "kappa_ci95": [
+        1.0,
+        1.0
+      ],
+      "percent_agreement": 1.0
+    },
+    "q2": {
+      "items": 31,
+      "kappa": 0.669,
+      "kappa_ci95": [
+        0.1969,
+        1.0
+      ],
+      "percent_agreement": 0.9032
+    },
+    "clearly_poor": false
+  },
+  "announcement_target_met": true,
+  "interval_methods": {
+    "precision_and_shares": "Wilson 95 % with effective sample size (Hajek, finite-population correction)",
+    "recall": "Jeffreys posterior draws of the two strata with a finite-population draw, 2,000 draws",
+    "kappa": "bootstrap over the double-read items, percentile 95 %"
+  }
+}

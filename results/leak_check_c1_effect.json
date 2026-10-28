@@ -1,0 +1,1001 @@
+{
+  "provenance": {
+    "script": "tools/leak_check_c1.py",
+    "script_version": "1.0.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "28e15958d460e192f972b4823600fedc154d6b1d",
+    "branch": "modelling",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-27T13:56:35+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "check_version": "leak-C1-v1",
+    "t1_pattern": "\\baddendum[ \\t]*[-\u2013\u2014]{1,3}(?![A-Za-z])",
+    "t2_pattern": "(?m)^[ \\t]*addendum\\b(?![ \\t]*:)",
+    "t2_excludes": "future / conditional word (addenda.text.FUTURE_CONDITIONAL_RE) in the rest of the sentence",
+    "any_pattern": "\\baddend\\w*",
+    "exclusions": {
+      "E1": [
+        "T1"
+      ],
+      "E2": [
+        "T1",
+        "T2"
+      ],
+      "E3": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "margin_points": 0.5,
+    "seed": 20261021,
+    "n_boot": 1000,
+    "text": "R1 text_clean (C1-v2.3)"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "summary": [
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.21,
+      "recall_%": 43.63,
+      "lift": 14.54,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.22,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.61,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.66,
+      "recall_%": 29.38,
+      "lift": 9.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.43,
+      "recall_%": 36.36,
+      "lift": 7.27,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.25,
+      "recall_%": 48.04,
+      "lift": 4.8,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.43,
+      "recall_%": 24.08,
+      "lift": 8.03,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.0,
+      "recall_%": 31.21,
+      "lift": 6.24,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "all",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.53,
+      "lift": 4.35,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.51,
+      "recall_%": 30.98,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.84,
+      "recall_%": 35.17,
+      "lift": 7.03,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.69,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.21,
+      "recall_%": 43.63,
+      "lift": 14.54,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.22,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.61,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.4,
+      "recall_%": 14.93,
+      "lift": 4.98,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.54,
+      "recall_%": 20.02,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.18,
+      "lift": 3.12,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.66,
+      "recall_%": 29.38,
+      "lift": 9.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.43,
+      "recall_%": 36.36,
+      "lift": 7.27,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.25,
+      "recall_%": 48.04,
+      "lift": 4.8,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.79,
+      "recall_%": 14.2,
+      "lift": 4.73,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.05,
+      "recall_%": 19.05,
+      "lift": 3.81,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.36,
+      "recall_%": 29.43,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.43,
+      "recall_%": 24.08,
+      "lift": 8.03,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.0,
+      "recall_%": 31.21,
+      "lift": 6.24,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "E1",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.53,
+      "lift": 4.35,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.49,
+      "recall_%": 31.04,
+      "lift": 10.35,
+      "ceiling_precision_%": 37.0,
+      "mean_AUPRC": 0.2259
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.25,
+      "lift": 7.05,
+      "ceiling_precision_%": 22.2,
+      "mean_AUPRC": 0.2259
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.97,
+      "recall_%": 44.78,
+      "lift": 4.48,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2259
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.11,
+      "recall_%": 43.51,
+      "lift": 14.5,
+      "ceiling_precision_%": 37.0,
+      "mean_AUPRC": 0.3361
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.91,
+      "recall_%": 49.1,
+      "lift": 9.82,
+      "ceiling_precision_%": 22.2,
+      "mean_AUPRC": 0.3361
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.5,
+      "recall_%": 58.48,
+      "lift": 5.85,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3361
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.37,
+      "recall_%": 14.88,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.4,
+      "mean_AUPRC": 0.0359
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.51,
+      "recall_%": 19.91,
+      "lift": 3.98,
+      "ceiling_precision_%": 17.6,
+      "mean_AUPRC": 0.0359
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.34,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0359
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.56,
+      "recall_%": 29.16,
+      "lift": 9.72,
+      "ceiling_precision_%": 29.4,
+      "mean_AUPRC": 0.1164
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.36,
+      "recall_%": 36.13,
+      "lift": 7.23,
+      "ceiling_precision_%": 17.6,
+      "mean_AUPRC": 0.1164
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.21,
+      "recall_%": 47.86,
+      "lift": 4.79,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1164
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.82,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.6,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.05,
+      "recall_%": 19.12,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.49,
+      "lift": 2.95,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.35,
+      "recall_%": 23.89,
+      "lift": 7.96,
+      "ceiling_precision_%": 26.6,
+      "mean_AUPRC": 0.0557
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 4.95,
+      "recall_%": 31.03,
+      "lift": 6.21,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0557
+    },
+    {
+      "evaluation_set": "E2",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.46,
+      "recall_%": 43.36,
+      "lift": 4.34,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0557
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 10.07,
+      "recall_%": 29.27,
+      "lift": 9.76,
+      "ceiling_precision_%": 34.4,
+      "mean_AUPRC": 0.2096
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 6.82,
+      "recall_%": 33.07,
+      "lift": 6.61,
+      "ceiling_precision_%": 20.6,
+      "mean_AUPRC": 0.2096
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.26,
+      "recall_%": 41.33,
+      "lift": 4.13,
+      "ceiling_precision_%": 10.3,
+      "mean_AUPRC": 0.2096
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 13.63,
+      "recall_%": 39.64,
+      "lift": 13.21,
+      "ceiling_precision_%": 34.4,
+      "mean_AUPRC": 0.2946
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 9.38,
+      "recall_%": 45.46,
+      "lift": 9.09,
+      "ceiling_precision_%": 20.6,
+      "mean_AUPRC": 0.2946
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.72,
+      "recall_%": 55.47,
+      "lift": 5.55,
+      "ceiling_precision_%": 10.3,
+      "mean_AUPRC": 0.2946
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 3.72,
+      "recall_%": 13.46,
+      "lift": 4.49,
+      "ceiling_precision_%": 27.6,
+      "mean_AUPRC": 0.0321
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 2.84,
+      "recall_%": 17.16,
+      "lift": 3.43,
+      "ceiling_precision_%": 16.6,
+      "mean_AUPRC": 0.0321
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.32,
+      "recall_%": 28.01,
+      "lift": 2.8,
+      "ceiling_precision_%": 8.3,
+      "mean_AUPRC": 0.0321
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.98,
+      "recall_%": 25.26,
+      "lift": 8.42,
+      "ceiling_precision_%": 27.6,
+      "mean_AUPRC": 0.072
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 5.39,
+      "recall_%": 32.52,
+      "lift": 6.5,
+      "ceiling_precision_%": 16.6,
+      "mean_AUPRC": 0.072
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.72,
+      "recall_%": 44.85,
+      "lift": 4.48,
+      "ceiling_precision_%": 8.3,
+      "mean_AUPRC": 0.072
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.81,
+      "recall_%": 14.33,
+      "lift": 4.78,
+      "ceiling_precision_%": 26.6,
+      "mean_AUPRC": 0.0335
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.18,
+      "lift": 3.84,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0335
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.36,
+      "recall_%": 29.53,
+      "lift": 2.95,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0335
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.36,
+      "recall_%": 23.9,
+      "lift": 7.97,
+      "ceiling_precision_%": 26.6,
+      "mean_AUPRC": 0.0557
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 4.95,
+      "recall_%": 31.02,
+      "lift": 6.2,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0557
+    },
+    {
+      "evaluation_set": "E3",
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.47,
+      "recall_%": 43.4,
+      "lift": 4.34,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0557
+    }
+  ],
+  "lead_B3_minus_B1": [
+    {
+      "evaluation_set": "all",
+      "outcome": "reference",
+      "B3 - B1 recall@3 [95% CI]": [
+        12.63,
+        12.05,
+        13.19
+      ]
+    },
+    {
+      "evaluation_set": "all",
+      "outcome": "c1",
+      "B3 - B1 recall@3 [95% CI]": [
+        14.49,
+        13.76,
+        15.12
+      ]
+    },
+    {
+      "evaluation_set": "all",
+      "outcome": "c3",
+      "B3 - B1 recall@3 [95% CI]": [
+        9.71,
+        8.95,
+        10.42
+      ]
+    },
+    {
+      "evaluation_set": "E1",
+      "outcome": "reference",
+      "B3 - B1 recall@3 [95% CI]": [
+        12.65,
+        12.04,
+        13.23
+      ]
+    },
+    {
+      "evaluation_set": "E1",
+      "outcome": "c1",
+      "B3 - B1 recall@3 [95% CI]": [
+        14.46,
+        13.8,
+        15.15
+      ]
+    },
+    {
+      "evaluation_set": "E1",
+      "outcome": "c3",
+      "B3 - B1 recall@3 [95% CI]": [
+        9.88,
+        9.14,
+        10.6
+      ]
+    },
+    {
+      "evaluation_set": "E2",
+      "outcome": "reference",
+      "B3 - B1 recall@3 [95% CI]": [
+        12.47,
+        11.88,
+        13.07
+      ]
+    },
+    {
+      "evaluation_set": "E2",
+      "outcome": "c1",
+      "B3 - B1 recall@3 [95% CI]": [
+        14.28,
+        13.57,
+        15.07
+      ]
+    },
+    {
+      "evaluation_set": "E2",
+      "outcome": "c3",
+      "B3 - B1 recall@3 [95% CI]": [
+        9.52,
+        8.8,
+        10.27
+      ]
+    },
+    {
+      "evaluation_set": "E3",
+      "outcome": "reference",
+      "B3 - B1 recall@3 [95% CI]": [
+        10.37,
+        9.73,
+        10.95
+      ]
+    },
+    {
+      "evaluation_set": "E3",
+      "outcome": "c1",
+      "B3 - B1 recall@3 [95% CI]": [
+        11.8,
+        11.07,
+        12.47
+      ]
+    },
+    {
+      "evaluation_set": "E3",
+      "outcome": "c3",
+      "B3 - B1 recall@3 [95% CI]": [
+        9.57,
+        8.86,
+        10.29
+      ]
+    }
+  ],
+  "decision": {
+    "rule": "E3 lead within 0.5 points of the full lead under all outcomes -> documented limitation; otherwise new C1 rule version",
+    "lead_change_E3_minus_all": {
+      "reference": -2.26,
+      "c1": -2.69,
+      "c3": -0.14
+    },
+    "rule_met": false,
+    "decision": "new C1 rule version needed"
+  },
+  "format": "(estimate, ci_low, ci_high), percentage points"
+}
