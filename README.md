@@ -66,6 +66,9 @@ on that line (or in that notebook cell) and say why in the commit message.
    responsible-use policy). Be careful with coding assistants while notebook outputs with report text are visible.
 6. **Models:** trained models/vectorizers stay local (`models/` is ignored); they can memorize report text.
 7. **Small counts:** avoid reporting very small cell counts in tables.
+8. **Scores and checkpoints:** per-report scores, checkpoints and embeddings stay on the machine that made them,
+   also inside the team. To compare models run on different machines, exchange bootstrap components
+   (`tools/bootstrap_components.py`; team only, never committed). See the decision log (task T15).
 
 ### If something leaks anyway
 
@@ -106,7 +109,7 @@ mimic-addenda-qa/
 │   ├── tables/              # aggregate CSV tables only
 │   └── figures/             # PNG/SVG figures
 ├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py; local checks (check_local_data.py, verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py); manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py, c3_weak_struct_check.py); audit stage 1 (audit_frame_counts.py, audit_draw_sample.py, audit_weight_check.py, audit_pilot.py, audit_split_readers.py, audit_stage1_analysis.py) and stage 2 (audit_stage2.py, audit_stage2_pilot.py)
+├── tools/                   # setup_dev.py, guard.py; local checks (check_local_data.py, verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py); manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py, c3_weak_struct_check.py); audit stage 1 (audit_frame_counts.py, audit_draw_sample.py, audit_weight_check.py, audit_pilot.py, audit_split_readers.py, audit_stage1_analysis.py) and stage 2 (audit_stage2.py, audit_stage2_pilot.py); model comparison across machines (bootstrap_components.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
 └── docs/                    # start with docs/document_map.md: which document says what and which one wins
 ```
