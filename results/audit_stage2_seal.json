@@ -1,0 +1,23 @@
+{
+  "audit_stage2_version": "audit-stage2-v1",
+  "guideline_sha256": "9e0a421292995f718af18de3237b9852bce767c99819ef3b218da6e8676dffe8",
+  "items_in_sample": 180,
+  "items_per_stratum": {
+    "announced": 80,
+    "birads_retrieval_unplanned": 30,
+    "mention_not_announced": 40,
+    "pending_unplanned": 30
+  },
+  "note": "Sample and guideline of stage 2 fixed before any item was read. Ids and report text stay local.",
+  "rules_version": "C1-v2.3",
+  "sample_sha256": "9bc8959051062e5008d46c002db614f6ed442048ccecb9e2f63ab90912947b0f",
+  "second_readings": 60,
+  "seed": 20261021,
+  "targets": {
+    "announced": 80,
+    "birads_retrieval_unplanned": 30,
+    "mention_not_announced": 40,
+    "pending_unplanned": 30
+  },
+  "text_features_version": "F2-F5-v2"
+}

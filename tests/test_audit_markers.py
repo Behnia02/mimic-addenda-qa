@@ -20,7 +20,12 @@ from addenda.audit_markers import (
     final_answers,
     normalise_answers,
     order_stage2,
+    check_q1_complete,
+    check_q1_locked,
+    normalise_q1,
+    q1_sheet,
     reading_sheet2,
+    unblind_sheet,
     role_rows,
     seal2,
     second_readings,
@@ -300,3 +305,42 @@ def test_planned_shares_use_only_reports_with_an_addendum():
     for stratum in ("pending_unplanned", "birads_retrieval_unplanned"):
         assert shares[stratum]["estimate"] == 1.0 and shares[stratum]["n"] == TARGETS2[stratum]
     assert not math.isnan(shares["announced"]["estimate"])
+
+
+def test_part_1_hides_the_addendum_and_part_2_writes_the_q1_answers_in():
+    staged, report, key = drawn()
+    ids = key["note_id"]
+    text = pd.Series("REPORT", index=ids)
+    full = reading_sheet2(key, "P", pd.Series("EXAM", index=ids), text, pd.Series("ADDENDUM", index=ids))
+    part1 = q1_sheet(full)
+    assert list(part1.columns) == ["task", "item_no", "exam_name", "report_text", "q1_announced", "comment"]
+    assert "ADDENDUM" not in part1.to_csv() and "addendum_text" not in part1.columns
+    part1["q1_announced"] = ["Yes", "NO", "unclear"] * (len(part1) // 3) + ["yes"] * (len(part1) % 3)
+    part1["comment"] = "generic"
+    q1 = normalise_q1(part1)
+    assert set(q1["q1_announced"]) == {"yes", "no", "unclear"}
+    check_q1_complete(q1, full["item_no"])
+    final = unblind_sheet(full, q1)
+    assert list(final.columns) == list(full.columns)
+    assert final["q1_announced"].tolist() == q1["q1_announced"].tolist() and (final["comment"] == "generic").all()
+    assert (final["q2_planned"] == "").all()
+
+
+def test_an_incomplete_or_wrong_part_1_is_refused():
+    q1 = pd.DataFrame({"item_no": [1, 2, 3], "q1_announced": ["yes", "", "no"], "comment": ""})
+    with pytest.raises(ValueError, match="no q1 answer yet"):
+        check_q1_complete(q1, [1, 2, 3])
+    with pytest.raises(ValueError, match="exactly the items"):
+        check_q1_complete(q1.iloc[:2], [1, 2, 3])
+    with pytest.raises(ValueError, match="unknown answers"):
+        normalise_q1(pd.DataFrame({"item_no": ["1"], "q1_announced": ["maybe"]}))
+    with pytest.raises(ValueError, match="no valid item number"):
+        normalise_q1(pd.DataFrame({"item_no": [""], "q1_announced": ["yes"]}))
+
+
+def test_the_q1_lock_names_the_changed_items():
+    saved = pd.DataFrame({"item_no": [1, 2, 3], "q1_announced": ["yes", "no", "no"], "comment": ""})
+    answers = pd.DataFrame({"item_no": [1, 2, 3], "q1_announced": ["yes", "yes", "unclear"], "q2_planned": ""})
+    with pytest.raises(ValueError, match=r"items \[2, 3\]"):
+        check_q1_locked(answers, saved)
+    check_q1_locked(answers.assign(q1_announced=["yes", "no", "no"]), saved)
