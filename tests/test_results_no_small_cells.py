@@ -37,6 +37,7 @@ ALLOWED_FIELDS: dict[str, str] = {
     "folds_prec@5_not_lower": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
     "folds_prec@10_not_lower": "number of the five cross-validation folds meeting the ablation rule (0 to 5); counts folds, not patients, reports or addenda",
     "folds_recall@3_not_below_B1": "number of the five cross-validation folds meeting the entry rule (0 to 5); counts folds, not patients, reports or addenda",
+    "folds_first_higher": "number of the five cross-validation folds in which the first model of a paired comparison has the higher recall (0 to 5); counts folds, not patients, reports or addenda",
     "edge_folds_rule": "number of the five folds with C at an edge of the grid that triggers the wide C grid (3), fixed before the full run; a design parameter, not a count of patients, reports or addenda",
 }
 

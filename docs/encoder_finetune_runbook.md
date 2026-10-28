@@ -30,7 +30,8 @@ step always uses the same 16 reports (tested: with dropout off, micro-batch 4 an
 - Everything the scripts write stays in your `processed` folder (outside the repo). Nothing from this run is committed.
 - You may share: the console output of the scripts (checks, timings, rounded counts, mean loss), the
   `fold<k>_meta.json` files and the `fold<k>_components.npz` files (aggregate counts for the bootstrap). Share the
-  components only inside the team, never publish them: they are not suppressed for counts below 10.
+  components only inside the team, never publish them: they are not suppressed for counts below 10. The other models
+  get components in the same scheme from `tools/bootstrap_components.py` (decision log, task T15).
 
 ## 0. Before you start
 

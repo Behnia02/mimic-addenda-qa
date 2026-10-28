@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8b)
+# Modelling protocol (v1.8c)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -189,7 +189,7 @@ Logic in `src/addenda/models/` (loader, folds, design, metrics, bootstrap, resul
 
 ## 9. Reporting and privacy
 
-Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates on one denominator only if their difference is ≥ 10 cases. No report text, `note_id` or `subject_id` in results, notebooks with outputs, commits or chats. Per-report scores, the fold file and model weights stay local.
+Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates on one denominator only if their difference is ≥ 10 cases. No report text, `note_id` or `subject_id` in results, notebooks with outputs, commits or chats. Per-report scores, the fold file and model weights stay local, also inside the team: they are not exchanged between machines (decision log, task T15). Paired comparisons of models run on different machines use bootstrap components (`tools/bootstrap_components.py`): exact per-fold counts, passed only between team members and never committed; only the rounded differences are. Steps that need several models' scores on the same reports (fusion, final selection, the test run, calibration) run on one designated machine that regenerates the models from the scripts and first reproduces the committed CV results within 0.01 points.
 
 ## 10. Change log
 
@@ -219,3 +219,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8 | 2026-10-28 | §6h: stage-2 result and scope decision (unchanged) recorded; S11 (c3 without BI-RADS 0 / retrieval markers, post-hoc, evaluation of existing scores) and BM (marker-only baseline) added; §2 test gates stage-2 summary, scope and BCR-3 condition 2 marked done |
 | 1.8a | 2026-10-28 | BM added to the model table (§3, reference queue only) and S11 to the sensitivity table (§6f); timing of both fixed in §6h |
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
+| 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
