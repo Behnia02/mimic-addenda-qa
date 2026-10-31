@@ -1,0 +1,533 @@
+{
+  "provenance": {
+    "script": "tools/bootstrap_components.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "e47fab16bdd5bb628ee08ff54752509b0ce527a4",
+    "branch": "afonso-tests",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-31T17:20:29+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "seed": 20261021,
+    "n_boot": 1000,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "outcomes": [
+      "reference",
+      "c1",
+      "c3"
+    ],
+    "pairing": "same patient-bootstrap draws (default_rng(seed), patients in cohort order), checked by fold, order and patient hash and by equal positives and reports in every fold and draw",
+    "models": {
+      "B3 TF-IDF LR": {
+        "source": "b3",
+        "input": "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full",
+        "tool_version": "0.1.0",
+        "code_commit": "e47fab16bdd5bb628ee08ff54752509b0ce527a4"
+      },
+      "Encoder fine-tuned": {
+        "source": "scripts/14_encoder_finetune.py run folder",
+        "input": "encft_7b4d7ed69a97_133ff4e0639e_be9d09a567d7_full",
+        "tool_version": null,
+        "code_commit": "1fb0ee4e4ddad4b80a55d6192088feb4ae08fb2b"
+      },
+      "GBM+text": {
+        "source": "gbm_text",
+        "input": "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full",
+        "tool_version": "0.1.0",
+        "code_commit": "e47fab16bdd5bb628ee08ff54752509b0ce527a4"
+      }
+    }
+  },
+  "data_versions": {
+    "text_rules": "see export metas"
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "recall": {
+    "format": "[estimate, ci_low, ci_high], percent; pooled over the five folds",
+    "rows": [
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.63,
+          42.84,
+          44.35
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.22,
+          48.42,
+          49.98
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.61,
+          57.87,
+          59.33
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.38,
+          28.7,
+          30.1
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.36,
+          35.56,
+          37.09
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.04,
+          47.22,
+          48.81
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.08,
+          23.34,
+          24.76
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.21,
+          30.4,
+          31.95
+        ]
+      },
+      {
+        "model": "B3 TF-IDF LR",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.53,
+          42.66,
+          44.32
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.69,
+          42.82,
+          44.48
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          48.79,
+          47.94,
+          49.6
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          57.67,
+          56.85,
+          58.44
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.51,
+          28.78,
+          30.24
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          35.54,
+          34.8,
+          36.29
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          46.76,
+          45.96,
+          47.56
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          23.08,
+          22.33,
+          23.81
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          29.49,
+          28.68,
+          30.22
+        ]
+      },
+      {
+        "model": "Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          41.65,
+          40.75,
+          42.51
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.95,
+          43.15,
+          44.71
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.41,
+          48.62,
+          50.13
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.03,
+          58.3,
+          59.8
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          30.12,
+          29.41,
+          30.83
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.5,
+          35.73,
+          37.25
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.54,
+          47.79,
+          49.31
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.39,
+          23.64,
+          25.04
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.54,
+          30.78,
+          32.29
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.72,
+          42.87,
+          44.49
+        ]
+      }
+    ]
+  },
+  "paired_differences": {
+    "format": "[estimate, ci_low, ci_high], percentage points (first model minus other); folds_first_higher counts folds, not reports",
+    "rows": [
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.06,
+          -0.53,
+          0.42
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.42,
+          -0.15,
+          0.91
+        ],
+        "folds_first_higher": 3
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.93,
+          0.43,
+          1.46
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.13,
+          -0.74,
+          0.46
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.82,
+          0.11,
+          1.46
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.28,
+          0.58,
+          2.01
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.0,
+          0.26,
+          1.6
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.72,
+          1.03,
+          2.47
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "B3 TF-IDF LR - Encoder fine-tuned",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.88,
+          1.18,
+          2.67
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.32,
+          -0.66,
+          -0.05
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.19,
+          -0.52,
+          0.11
+        ],
+        "folds_first_higher": 1
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.42,
+          -0.79,
+          -0.08
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.74,
+          -1.13,
+          -0.39
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.14,
+          -0.53,
+          0.24
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.5,
+          -0.93,
+          -0.09
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.31,
+          -0.68,
+          0.06
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.33,
+          -0.74,
+          0.05
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "B3 TF-IDF LR - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.19,
+          -0.6,
+          0.23
+        ],
+        "folds_first_higher": 1
+      }
+    ]
+  }
+}
