@@ -58,7 +58,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.2.0"
+SCRIPT_VERSION = "0.2.1"
 DESIGN_VERSION = "ENC-FT-v1"
 MODEL_NAME = "emilyalsentzer/Bio_ClinicalBERT"
 MODEL_REVISION = "d5892b39a4adaed74b92212a44081509db72f87b"
@@ -112,6 +112,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--micro-batch", type=int, default=4, choices=[4, 8, 16],
                     help="reports per forward pass; the optimiser step always uses 16 reports, so 8 or 16 only "
                          "change speed and memory (use on a GPU with enough memory)")
+    ap.add_argument("--keep-weights", action="store_true",
+                    help="keep fold<k>_model.pt after scoring (for later inference, e.g. the windows pilot); adds "
+                         "keep_weights to the settings, so the run gets its own folder and score files")
     ap.add_argument("--allow-other-versions", action="store_true",
                     help=f"run although torch/transformers differ from {EXPECTED_VERSIONS}")
     args = ap.parse_args()
@@ -491,6 +494,8 @@ def main() -> int:
     global MICRO_BATCH, ACCUMULATION
     MICRO_BATCH, ACCUMULATION = args.micro_batch, EFFECTIVE_BATCH // args.micro_batch
     SETTINGS.update({"micro_batch": MICRO_BATCH, "accumulation": ACCUMULATION})
+    if args.keep_weights:
+        SETTINGS["keep_weights"] = True       # only when asked: runs without the flag keep their old run key
     debug = args.debug_frac is not None
     processed = Path(load_config().processed)
     cohort = Cohort(processed, debug)
@@ -510,6 +515,8 @@ def main() -> int:
     scores_dir = processed / "scores"
     run_dir.mkdir(parents=True, exist_ok=True)
     scores_dir.mkdir(parents=True, exist_ok=True)
+    if args.keep_weights and any(run_dir.glob("fold*_meta.json")):
+        print(f"Note: {run_dir.name} already has finished folds; they are skipped (their weights are kept).")
     print(f"run folder: {run_dir.name} | folds here: {args.folds} | device {env.device.type} | "
           f"micro-batch {MICRO_BATCH} x accumulation {ACCUMULATION} | "
           f"torch {env.versions['torch']}, transformers {env.versions['transformers']}")
@@ -547,8 +554,10 @@ def main() -> int:
                 "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "local_only": "never commit; scores and components stay on this laptop unless agreed"}
         meta_path.write_text(json.dumps(meta, indent=2))
-        for name in (f"fold{fold}_scores_partial.npy", f"fold{fold}_scores_progress.json", f"fold{fold}_model.pt",
-                     f"fold{fold}_train_info.json"):
+        temporary = [f"fold{fold}_scores_partial.npy", f"fold{fold}_scores_progress.json", f"fold{fold}_train_info.json"]
+        if not args.keep_weights:
+            temporary.append(f"fold{fold}_model.pt")
+        for name in temporary:
             (run_dir / name).unlink(missing_ok=True)
         print(f"fold {fold}: done")
     print("Nothing about individual reports was printed.")
