@@ -179,6 +179,22 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
   - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
   - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
 
+## 6j. Section-aware B3 (B3-sec; fixed 2026-11-03, before any code or run; branch modelling-catarina)
+
+- **Question:** does B3 improve if impression, findings and the rest of the report get separate vocabularies, so the same word can carry a different weight by section?
+- **Evidence for the hypothesis:** S4 (impression → findings → full text only) lowers B3 recall at 3 % by 3.6 / 4.4 / 4.9 points, so every section carries signal; the current B3 pools them in one vocabulary.
+- **Variant:** B3-sec. Sections from the frozen parser C3-v1 (`addenda.sections`, no change), three parts per report: IMPRESSION (bodies of all impression headers), FINDINGS (bodies of all findings headers) and OTHER (text before the first header and every other header with its body). A report without impression and findings headers goes entirely to OTHER. The two header labels are dropped (their presence already enters through F2). One word 1–2-gram and one char_wb 3–5-gram vectoriser per part.
+- **Known parser limit:** a sub-heading inside the findings ends the findings section (C3 record 10.3), so that text goes to OTHER; no text is lost, it is only filed under another part.
+- **Feature budget held constant:** each of the 6 vectorisers has max_features = 66,666 (total ≤ 400,000, as B3), so a gain is attributable to sectioning, not to more features. min_df 5, sublinear TF.
+- **Everything else as B3 (main run):** cohort, folds (hash 7b4d7ed6…), negative sample (all positives + 10 %, seed + fold, inverse-probability weights), C = 1 (no tuning), selected B2 features per outcome.
+- **Primary metric:** recall at 3 %, reference outcome (P4); recall at 5 and 10 % and AUPRC reported alongside.
+- **Adoption rule (as the fusion rule of 6i, branch afonso-tests):** B3-sec replaces B3 only if B3-sec − B3 is ≥ 1 point with a patient-level paired 95 % CI above 0 in at least 2 of the 3 outcomes at 3 %. Otherwise B3 is kept and the result is reported.
+- **If adopted:** the primary fusion of 6i is recomputed with B3-sec in place of B3, under the same rule; GBM+text is not refitted before the freeze.
+- **Where it runs:** code and debug runs on the developer's laptop (8 GB RAM, too small for the full vocabulary); the five-fold run on a team machine with enough memory, from a clean checkout of this branch, after the main B3 run exists on that machine. Scores stay on that machine (T15); only the results JSON and bootstrap components are shared.
+- **Debug runs** (10 % of patients) are used only to check memory and run time; no decision uses them.
+- **Time limit:** if the full five-fold run cannot finish before the freeze (22 Nov), it is reported as tried and stopped.
+- **Results:** `results/models/b3_sections_cv.json` (`scripts/11_baselines.py --b3-sec`).
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -220,3 +236,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8a | 2026-10-28 | BM added to the model table (§3, reference queue only) and S11 to the sensitivity table (§6f); timing of both fixed in §6h |
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
 | 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
+| 1.8c-cat | 2026-11-03 | §6j section-aware B3 (B3-sec), branch modelling-catarina: design, feature budget, adoption rule and where it runs, fixed before any code or run |
