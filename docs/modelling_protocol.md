@@ -179,7 +179,7 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
   - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
   - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
 
-S6i. Encoder diagnostics and fusion (train CV only; decided before running tools/encoder_diagnostics.py v0.2.0)
+## 6i. Encoder diagnostics and fusion (train CV only; decided before running tools/encoder_diagnostics.py v0.2.0)
 Primary metric: recall at 3 %, reference outcome (P4). Key secondary, always reported: recall at 10 %, reference.
 In the diagnostics (A, C) all other outcomes and capacities are descriptive. C1 and C3 enter only the fusion
 adoption rule (B).
@@ -213,6 +213,11 @@ D. Scores per report were copied between two machines of the same credentialed m
    need both models' per-report scores on one machine (exception to section 9).
 E. Time limit: retraining and pilot must finish before the freeze (22 Nov). If they cannot, the analysis stops at
    the diagnostic and this is reported as a limitation; the rules are not changed to fit the time.
+
+- **Results (2026-11-03; train CV only; see `results/models/encoder_diagnostics.json`):**
+  - **A, windows-pilot trigger:** 15.21 % of reports were truncated, containing 34.12 % of reference positives. At reference recall@3 %, the difference-of-differences was −6.80 percentage points (95 % patient-bootstrap CI: −7.85 to −5.78). The pre-specified rule triggers the windows pilot. This is compatible with a relative encoder disadvantage on truncated reports; it is not a causal estimate because truncation is confounded with report length.
+  - **B, primary fusion:** B3+ENC − B3 at reference recall@3 % was +0.83 points (95 % CI: +0.48 to +1.22), passing the candidate gate. At 3 %, gains were +1.46 points for C1 (95 % CI: +0.95 to +1.92) and +1.22 for C3 (95 % CI: +0.71 to +1.73); both meet the pre-specified two-of-three-outcomes rule. The fusion passes that train-CV rule and proceeds as a candidate for validation selection; it is not yet the final model.
+  - **Fusion vs GBM+text:** at recall@3 %, B3+ENC − GBM+text was +0.51 points for reference (95 % CI: +0.13 to +0.86), +0.72 for C1 (+0.21 to +1.16), and +0.91 for C3 (+0.38 to +1.43). The secondary GBM+text+ENC fusion remains exploratory.
 
 ## 7. Provenance in every results JSON
 
@@ -255,3 +260,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8a | 2026-10-28 | BM added to the model table (§3, reference queue only) and S11 to the sensitivity table (§6f); timing of both fixed in §6h |
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
 | 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
+| 1.8d | 2026-11-03 | §6i: train-CV encoder diagnostic results recorded under the pre-specified rules; windows-pilot trigger met and primary fusion passes its train-CV rule; no rule changed |
