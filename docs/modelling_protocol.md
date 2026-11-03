@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8c)
+# Modelling protocol (v1.8d)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -178,6 +178,41 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Results (2026-10-28, official runs, commit 3ab3136, clean tree; recall at 3 %, reference / c1 / c3b):** c3b has 13,124 training positives (c3 12,846, c1 14,188); nesting checks 0 (c3 ⊆ c3b ⊆ c1).
   - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
   - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
+
+S6i. Encoder diagnostics and fusion (train CV only; decided before running tools/encoder_diagnostics.py v0.2.0)
+Primary metric: recall at 3 %, reference outcome (P4). Key secondary, always reported: recall at 10 %, reference.
+In the diagnostics (A, C) all other outcomes and capacities are descriptive. C1 and C3 enter only the fusion
+adoption rule (B).
+
+A. Windows pilot. Statistic: (ENC - B3 | truncated) - (ENC - B3 | not truncated), global fold queue, same
+   patient-bootstrap draws.
+   - 95 % CI entirely below 0: evidence for the hypothesis. The weights of the current ENC run were deleted by
+     scripts/14 after scoring, so all five folds of ENC v1 are retrained with the same design, seed and data,
+     changing only the step that deletes the weights. The pilot compares windowed inference with head+tail
+     inference using the same new weights (paired, same draws); the aggregation rule and the length-bias check
+     are fixed in a protocol entry before the pilot runs.
+     Reproduction check (reported, not a condition): recall at 3 %, reference, of the retrained head+tail scores
+     versus the current ENC scores, paired difference with 95 % CI. A difference of more than 1 point is
+     investigated as a possible fault of the run before the pilot; if no fault is found, the pilot proceeds on
+     the new weights and the difference is reported as run-to-run variation. Gains of the pilot are attributed
+     to windowed inference only through the comparison on the same weights.
+   - 95 % CI includes 0: inconclusive; not enough evidence to justify retraining. No retraining.
+   - 95 % CI entirely above 0: evidence against the specific hypothesis that ENC loses more ground to B3 on
+     truncated reports. No retraining.
+   Neither of the last two shows that windowed inference could not help. Truncation is confounded with report
+   length; results are reported as "compatible with", not as causal.
+B. Fusion. Primary: fixed 50/50 within-fold rank mean of B3 and ENC, untuned.
+   Candidate if Fusion - B3 at 3 %, reference, has a 95 % CI entirely above 0. Adopted only if it beats B3 by
+   >= 1 point with CI > 0 in at least 2 of the 3 outcomes (reference, C1, C3) at 3 %. Otherwise B3 is kept
+   (tie rule, section 3). Fusion - GBM+text is always reported.
+   Secondary: fixed 50/50 rank mean of GBM+text and ENC. Exploratory only: always reported, never a candidate,
+   never adopted, never replaces the primary. B3 + GBM+text + ENC is not run.
+   If a windows pilot later changes ENC, the primary fusion is recomputed with the same rule.
+C. Overlap: descriptive only.
+D. Scores per report were copied between two machines of the same credentialed member, because fusion and overlap
+   need both models' per-report scores on one machine (exception to section 9).
+E. Time limit: retraining and pilot must finish before the freeze (22 Nov). If they cannot, the analysis stops at
+   the diagnostic and this is reported as a limitation; the rules are not changed to fit the time.
 
 ## 7. Provenance in every results JSON
 
