@@ -195,6 +195,17 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Time limit:** if the full five-fold run cannot finish before the freeze (22 Nov), it is reported as tried and stopped.
 - **Results:** `results/models/b3_sections_cv.json` (`scripts/11_baselines.py --b3-sec`).
 
+## 6k. Capacity curves and reporting metrics (fixed 2026-11-04, before any curve was computed; branch modelling-catarina)
+
+- **Why:** the supervisor asked for metrics beyond recall at 3 % (meeting of 29 October). These are reporting additions only: the selection metric stays recall at 3 % (P4), and no model, outcome, capacity or threshold is chosen with them. Which capacity is the headline of the thesis is not decided here.
+- **What, for every model with train-CV out-of-fold scores, under all three outcomes:** recall, precision, lift (precision / prevalence) and NNR (reports reviewed per addendum found = 100 / precision) at review capacities 1 to 20 %, with patient-level bootstrap 95 % intervals on the draws of P11; the review share needed to find 25 / 50 / 75 % of the addenda (smallest capacity on a 0.1-point grid), with intervals; AUROC and AUPRC per fold (mean, minimum, maximum; point estimates).
+- **AUROC is secondary:** with about 1 % positives most negatives are easy to rank and inflate it (claim register L4); it is reported, never used for a decision, and always next to AUPRC.
+- **Same queue as every result:** ranking within fold, seeded tie-break, fractional k (P5), counts pooled over folds. Before writing, each model's recall and precision at 3 / 5 / 10 % must reproduce its committed results JSON within 0.01 points, otherwise the run stops.
+- **Where it runs:** on the machine that holds each model's scores (section 9, T15); B0 and B1 are computed from labels and exam names on any machine.
+- **Privacy:** rates only; a rate is hidden as "<10" when its true positives, false positives in the queue or positives are below 10.
+- **Test set:** the same tool is run on the final candidate after the single test run (own entry then).
+- **Results:** `results/models/capacity_curves.json` (`tools/capacity_curves.py`).
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -237,3 +248,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
 | 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
 | 1.8c-cat | 2026-11-03 | §6j section-aware B3 (B3-sec), branch modelling-catarina: design, feature budget, adoption rule and where it runs, fixed before any code or run |
+| 1.8c-cat2 | 2026-11-04 | §6k capacity curves 1–20 %, NNR, lift, review share needed for 25 / 50 / 75 % recall, AUROC / AUPRC: reporting only, fixed before any curve was computed |
