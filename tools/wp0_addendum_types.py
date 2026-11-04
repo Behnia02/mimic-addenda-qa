@@ -46,7 +46,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import MIN_CELL, POOLED_LABEL, SUPPRESSED, pool_small_cells  # noqa: E402
 
-SCRIPT_VERSION = "0.1.2"
+SCRIPT_VERSION = "0.1.3"
 FOLDER = "wp0"
 CACHE_NAME = "addendum_types.parquet"
 SHEET_NAME = "wp0_read_sheet.csv"
@@ -306,9 +306,11 @@ def cmd_sample(args, processed: Path, log=print) -> int:
 def cmd_check(args, processed: Path, log=print) -> int:
     folder = wp0_dir(processed)
     key = pd.read_parquet(folder / KEY_NAME)
-    answers = pd.read_csv(args.sheet, usecols=["item_no", "reader_type"], encoding="utf-8-sig")
-    answers["reader_type"] = answers["reader_type"].astype(str).str.strip().str.lower()
-    unknown = sorted(set(answers["reader_type"]) - set(AT.TYPES) - {"", "nan"})
+    answers = pd.read_csv(args.sheet, usecols=["item_no", "reader_type", "reader_second_type"], encoding="utf-8-sig", dtype=str)
+    answers["item_no"] = answers["item_no"].astype(int)
+    for column in ("reader_type", "reader_second_type"):
+        answers[column] = answers[column].fillna("").astype(str).str.strip().str.lower()
+    unknown = sorted((set(answers["reader_type"]) | set(answers["reader_second_type"])) - set(AT.TYPES) - {"", "nan"})
     if unknown:
         raise D.CheckFailed(f"unknown reader_type values: {unknown}; allowed: {list(AT.TYPES)}")
     merged = key.merge(answers, on="item_no", how="left", validate="one_to_one")
@@ -319,6 +321,7 @@ def cmd_check(args, processed: Path, log=print) -> int:
         by_reader = done[done["reader_type"] == t]
         rows.append({"type": t, "items_rule": len(by_rule),
                      "precision_rule_%": round(100 * (by_rule["reader_type"] == t).mean(), 1) if len(by_rule) else None,
+                     "precision_rule_either_%": round(100 * ((by_rule["reader_type"] == t) | (by_rule["reader_second_type"] == t)).mean(), 1) if len(by_rule) else None,
                      "items_reader": len(by_reader),
                      "recall_rule_%": round(100 * (by_reader["primary_type"] == t).mean(), 1) if len(by_reader) else None})
     table = pd.DataFrame(rows)
