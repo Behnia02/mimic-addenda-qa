@@ -46,7 +46,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import MIN_CELL, POOLED_LABEL, SUPPRESSED, pool_small_cells  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.1.1"
 FOLDER = "wp0"
 CACHE_NAME = "addendum_types.parquet"
 SHEET_NAME = "wp0_read_sheet.csv"
@@ -244,7 +244,8 @@ def cmd_types(args, processed: Path, log=print) -> int:
     log(pd.DataFrame(recall_check).to_string(index=False))
     payload = {
         "types_version": AT.TYPES_VERSION, "types": list(AT.TYPES), "priority": list(AT.PRIORITY),
-        "after_signing": list(AT.AFTER_SIGNING), "rules": {t: AT.RULES[t].pattern for t in AT.PRIORITY},
+        "after_signing": list(AT.AFTER_SIGNING), "rules_source": "src/addenda/addendum_types.py",
+        "rules_sha256": hashlib.sha256(json.dumps({t: AT.RULES[t].pattern for t in AT.PRIORITY}, sort_keys=True).encode("utf-8")).hexdigest(),
         "status": "draft scheme; rules not yet checked on a read sample",
         "addenda_per_report": {"reports_with_more_than_one": M.show((df["n_addenda"].fillna(0) > 1).sum())},
         "primary_type_table": tables, "flag_table": flag_tables, "recall_check": recall_check,
