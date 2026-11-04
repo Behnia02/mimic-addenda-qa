@@ -8,7 +8,7 @@ type are found and missed, and the share of addenda whose type arrives after sig
 
 Commands
   types   [--debug-frac F] [--overwrite] [--refresh]   counts -> results/wp0_addendum_types.json (full run, clean tree)
-  sample  [--n-per-type N]                             local read sheet to check the rules (never committed)
+  sample  [--n-per-type N] [--n-other N]               local read sheet to check the rules (never committed)
   check   --sheet PATH                                 agreement of the rules with the reader, local only
 
 Privacy: addendum text is read chunk by chunk in memory; only integer flags are kept. Ids and flags are cached in
@@ -46,7 +46,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import MIN_CELL, POOLED_LABEL, SUPPRESSED, pool_small_cells  # noqa: E402
 
-SCRIPT_VERSION = "0.1.1"
+SCRIPT_VERSION = "0.1.2"
 FOLDER = "wp0"
 CACHE_NAME = "addendum_types.parquet"
 SHEET_NAME = "wp0_read_sheet.csv"
@@ -56,6 +56,7 @@ OUT_NAME = "wp0_addendum_types.json"
 CAPACITIES = (0.03, 0.10)
 MODELS = {"GBM+text": "gbm", "B3 TF-IDF LR": "b3"}
 SAMPLE_SEED = 20261102
+SECOND_N = 30
 JOIN = "\n\n---- next addendum ----\n\n"
 
 
@@ -273,9 +274,12 @@ def cmd_sample(args, processed: Path, log=print) -> int:
     frame = typed.merge(df[["note_id", "subject_id"]], on="note_id", how="inner", validate="one_to_one")
     rng = np.random.default_rng(SAMPLE_SEED)
     frame = frame.iloc[rng.permutation(len(frame))].drop_duplicates("subject_id")
-    picked = pd.concat([g.head(args.n_per_type) for _t, g in frame.groupby("primary_type", sort=True)])
+    picked = pd.concat([g.head(args.n_other if t == "other" else args.n_per_type)
+                        for t, g in frame.groupby("primary_type", sort=True)])
     picked = picked.iloc[rng.permutation(len(picked))].reset_index(drop=True)
     picked["item_no"] = np.arange(1, len(picked) + 1)
+    picked["second_reading"] = 0
+    picked.loc[rng.choice(len(picked), size=min(SECOND_N, len(picked)), replace=False), "second_reading"] = 1
     build, links = addendum_links(set(picked["note_id"]))
     to_parent = dict(zip(links["addendum_id"], links["parent_id"]))
     texts: dict = {}
@@ -288,11 +292,12 @@ def cmd_sample(args, processed: Path, log=print) -> int:
     sheet = pd.DataFrame({"item_no": picked["item_no"],
                           "addendum_text": [JOIN.join(texts.get(i, [])) for i in picked["note_id"]],
                           "reader_type": "", "reader_second_type": "", "comment": ""})
-    key = picked[["item_no", "note_id", "primary_type", *AT.PRIORITY]]
+    key = picked[["item_no", "note_id", "primary_type", "second_reading", *AT.PRIORITY]]
     sheet.to_csv(folder / SHEET_NAME, index=False, encoding="utf-8-sig")
     key.to_parquet(folder / KEY_NAME, index=False)
     digest = hashlib.sha256(pd.util.hash_pandas_object(key[["item_no", "note_id"]], index=False).values.tobytes()).hexdigest()
-    log(f"read sheet: {FOLDER}/{SHEET_NAME} ({len(sheet)} items, up to {args.n_per_type} per rule type, one per patient)")
+    log(f"read sheet: {FOLDER}/{SHEET_NAME} ({len(sheet)} items, up to {args.n_per_type} per rule type and {args.n_other} of other, one per patient)")
+    log(f"items for an optional second reading: {', '.join(map(str, sorted(picked.loc[picked['second_reading'] == 1, 'item_no'])))}")
     log(f"key hash {digest[:16]}; allowed reader_type values: {', '.join(AT.TYPES)}")
     log("the sheet holds addendum text: keep it in the local folder, never commit or share it")
     return 0
@@ -336,6 +341,7 @@ def main(argv=None) -> int:
     p_types.add_argument("--refresh", action="store_true", help="read the addendum texts again instead of the cache")
     p_sample = sub.add_parser("sample")
     p_sample.add_argument("--n-per-type", type=int, default=12)
+    p_sample.add_argument("--n-other", type=int, default=40, help="items of the primary type other (largest group)")
     p_check = sub.add_parser("check")
     p_check.add_argument("--sheet", type=Path, required=True)
     args = parser.parse_args(argv)
