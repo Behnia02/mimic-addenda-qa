@@ -1,0 +1,692 @@
+{
+  "provenance": {
+    "script": "tools/wp8_candidate_checks.py",
+    "script_version": "1.0.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "1f5fb801c4c0d5ab224e2b0f7aa22d459fc89052",
+    "branch": "modelling-behnia",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-05T20:53:26+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "wp8_candidates": {
+      "N1": "impression leaves findings out",
+      "N2": "measurement conflict",
+      "N3": "side conflict",
+      "N4": "dictation artefacts",
+      "N5": "critical finding without documented communication",
+      "N6": "earlier addenda of the patient (30-day gap)",
+      "N7": "missing expected section"
+    }
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "candidates_version": "WP8-candidates-v1",
+  "wp0_types_version": "WP0-types-v0.3",
+  "rule": {
+    "min_reports_with_and_without": 1000,
+    "rate_ratio_min": 1.5,
+    "mh_rate_ratio_min": 1.3,
+    "outcomes_for_conditions_2_and_4": [
+      "reference",
+      "c3"
+    ],
+    "b3_deciles": "within fold, out-of-fold scores of the main run"
+  },
+  "thresholds": {
+    "n1_impression_findings_ratio_decile_10": 0.0992,
+    "n4_rare_token_share_decile_90": 0.0,
+    "n4_min_token_count": 5,
+    "n6_gap_days": 30,
+    "n7_exams_with_norm": "265"
+  },
+  "checks": [
+    {
+      "candidate": "N1",
+      "name": "impression leaves findings out",
+      "targets": [
+        "added_finding"
+      ],
+      "reports_with": "196,000",
+      "reports_without": "1,408,666",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "1,369",
+          "positives_without": "16,514",
+          "rate_with_%": 0.7,
+          "rate_without_%": 1.17,
+          "rate_ratio_ci": [
+            0.6,
+            0.56,
+            0.63
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            0.84,
+            0.8,
+            0.89
+          ]
+        },
+        "c1": {
+          "positives_with": "1,344",
+          "positives_without": "12,844",
+          "rate_with_%": 0.69,
+          "rate_without_%": 0.91,
+          "rate_ratio_ci": [
+            0.75,
+            0.71,
+            0.8
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.02,
+            0.97,
+            1.08
+          ]
+        },
+        "c3": {
+          "positives_with": "1,236",
+          "positives_without": "11,610",
+          "rate_with_%": 0.63,
+          "rate_without_%": 0.82,
+          "rate_ratio_ci": [
+            0.77,
+            0.72,
+            0.81
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.03,
+            0.97,
+            1.09
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "393",
+        "positives_without": "5,274",
+        "rate_with_%": 0.2,
+        "rate_without_%": 0.37,
+        "rate_ratio_ci": [
+          0.54,
+          0.48,
+          0.59
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": false,
+        "3_target_type": false,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N2",
+      "name": "measurement conflict",
+      "targets": [
+        "correction"
+      ],
+      "reports_with": "19,276",
+      "reports_without": "1,585,390",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "418",
+          "positives_without": "17,465",
+          "rate_with_%": 2.17,
+          "rate_without_%": 1.1,
+          "rate_ratio_ci": [
+            1.97,
+            1.79,
+            2.17
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            0.96,
+            0.88,
+            1.06
+          ]
+        },
+        "c1": {
+          "positives_with": "370",
+          "positives_without": "13,818",
+          "rate_with_%": 1.92,
+          "rate_without_%": 0.87,
+          "rate_ratio_ci": [
+            2.2,
+            1.99,
+            2.44
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.17,
+            1.05,
+            1.29
+          ]
+        },
+        "c3": {
+          "positives_with": "333",
+          "positives_without": "12,513",
+          "rate_with_%": 1.73,
+          "rate_without_%": 0.79,
+          "rate_ratio_ci": [
+            2.19,
+            1.96,
+            2.44
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.19,
+            1.07,
+            1.33
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "44",
+        "positives_without": "1,105",
+        "rate_with_%": 0.23,
+        "rate_without_%": 0.07,
+        "rate_ratio_ci": [
+          3.27,
+          2.42,
+          4.43
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": true,
+        "3_target_type": true,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N3",
+      "name": "side conflict",
+      "targets": [
+        "laterality",
+        "correction"
+      ],
+      "reports_with": "37,550",
+      "reports_without": "1,567,116",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "684",
+          "positives_without": "17,199",
+          "rate_with_%": 1.82,
+          "rate_without_%": 1.1,
+          "rate_ratio_ci": [
+            1.66,
+            1.54,
+            1.79
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.24,
+            1.15,
+            1.33
+          ]
+        },
+        "c1": {
+          "positives_with": "448",
+          "positives_without": "13,740",
+          "rate_with_%": 1.19,
+          "rate_without_%": 0.88,
+          "rate_ratio_ci": [
+            1.36,
+            1.24,
+            1.49
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.06,
+            0.97,
+            1.16
+          ]
+        },
+        "c3": {
+          "positives_with": "414",
+          "positives_without": "12,432",
+          "rate_with_%": 1.1,
+          "rate_without_%": 0.79,
+          "rate_ratio_ci": [
+            1.39,
+            1.26,
+            1.53
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.1,
+            1.0,
+            1.21
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "68",
+        "positives_without": "1,258",
+        "rate_with_%": 0.18,
+        "rate_without_%": 0.08,
+        "rate_ratio_ci": [
+          2.26,
+          1.77,
+          2.88
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": false,
+        "3_target_type": true,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N4",
+      "name": "dictation artefacts",
+      "targets": [
+        "dictation",
+        "correction"
+      ],
+      "reports_with": "118,314",
+      "reports_without": "1,486,352",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "2,260",
+          "positives_without": "15,623",
+          "rate_with_%": 1.91,
+          "rate_without_%": 1.05,
+          "rate_ratio_ci": [
+            1.82,
+            1.74,
+            1.9
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.07,
+            1.03,
+            1.12
+          ]
+        },
+        "c1": {
+          "positives_with": "1,904",
+          "positives_without": "12,284",
+          "rate_with_%": 1.61,
+          "rate_without_%": 0.83,
+          "rate_ratio_ci": [
+            1.95,
+            1.86,
+            2.04
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.22,
+            1.17,
+            1.28
+          ]
+        },
+        "c3": {
+          "positives_with": "1,773",
+          "positives_without": "11,073",
+          "rate_with_%": 1.5,
+          "rate_without_%": 0.74,
+          "rate_ratio_ci": [
+            2.01,
+            1.91,
+            2.11
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.29,
+            1.23,
+            1.36
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "165",
+        "positives_without": "1,160",
+        "rate_with_%": 0.14,
+        "rate_without_%": 0.08,
+        "rate_ratio_ci": [
+          1.79,
+          1.52,
+          2.1
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": true,
+        "3_target_type": true,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N5",
+      "name": "critical finding without documented communication",
+      "targets": [
+        "communication"
+      ],
+      "reports_with": "150,085",
+      "reports_without": "1,454,581",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "1,319",
+          "positives_without": "16,564",
+          "rate_with_%": 0.88,
+          "rate_without_%": 1.14,
+          "rate_ratio_ci": [
+            0.77,
+            0.73,
+            0.82
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            0.77,
+            0.73,
+            0.81
+          ]
+        },
+        "c1": {
+          "positives_with": "1,318",
+          "positives_without": "12,870",
+          "rate_with_%": 0.88,
+          "rate_without_%": 0.88,
+          "rate_ratio_ci": [
+            0.99,
+            0.94,
+            1.05
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            0.98,
+            0.92,
+            1.03
+          ]
+        },
+        "c3": {
+          "positives_with": "1,276",
+          "positives_without": "11,570",
+          "rate_with_%": 0.85,
+          "rate_without_%": 0.8,
+          "rate_ratio_ci": [
+            1.07,
+            1.01,
+            1.13
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.03,
+            0.98,
+            1.1
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "264",
+        "positives_without": "1,809",
+        "rate_with_%": 0.18,
+        "rate_without_%": 0.12,
+        "rate_ratio_ci": [
+          1.41,
+          1.24,
+          1.61
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": false,
+        "3_target_type": false,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N6",
+      "name": "earlier addenda of the patient (30-day gap)",
+      "targets": [],
+      "reports_with": "178,585",
+      "reports_without": "1,426,081",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "2,389",
+          "positives_without": "15,494",
+          "rate_with_%": 1.34,
+          "rate_without_%": 1.09,
+          "rate_ratio_ci": [
+            1.23,
+            1.18,
+            1.29
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.19,
+            1.14,
+            1.24
+          ]
+        },
+        "c1": {
+          "positives_with": "1,603",
+          "positives_without": "12,585",
+          "rate_with_%": 0.9,
+          "rate_without_%": 0.88,
+          "rate_ratio_ci": [
+            1.02,
+            0.97,
+            1.07
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.0,
+            0.95,
+            1.06
+          ]
+        },
+        "c3": {
+          "positives_with": "1,503",
+          "positives_without": "11,343",
+          "rate_with_%": 0.84,
+          "rate_without_%": 0.8,
+          "rate_ratio_ci": [
+            1.06,
+            1.0,
+            1.12
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.04,
+            0.99,
+            1.1
+          ]
+        }
+      },
+      "target_type": "all types (no separate target)",
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": false,
+        "3_target_type": true,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "N7",
+      "name": "missing expected section",
+      "targets": [
+        "added_finding",
+        "other"
+      ],
+      "reports_with": "75,726",
+      "reports_without": "1,528,940",
+      "by_outcome": {
+        "reference": {
+          "positives_with": "948",
+          "positives_without": "16,935",
+          "rate_with_%": 1.25,
+          "rate_without_%": 1.11,
+          "rate_ratio_ci": [
+            1.13,
+            1.06,
+            1.21
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            0.79,
+            0.74,
+            0.84
+          ]
+        },
+        "c1": {
+          "positives_with": "936",
+          "positives_without": "13,252",
+          "rate_with_%": 1.24,
+          "rate_without_%": 0.87,
+          "rate_ratio_ci": [
+            1.43,
+            1.34,
+            1.52
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.01,
+            0.95,
+            1.08
+          ]
+        },
+        "c3": {
+          "positives_with": "876",
+          "positives_without": "11,970",
+          "rate_with_%": 1.16,
+          "rate_without_%": 0.78,
+          "rate_ratio_ci": [
+            1.48,
+            1.38,
+            1.58
+          ],
+          "mh_rate_ratio_within_b3_deciles_ci": [
+            1.06,
+            0.99,
+            1.13
+          ]
+        }
+      },
+      "target_type": {
+        "positives_with": "388",
+        "positives_without": "5,726",
+        "rate_with_%": 0.51,
+        "rate_without_%": 0.37,
+        "rate_ratio_ci": [
+          1.37,
+          1.23,
+          1.52
+        ]
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_association_reference_and_c3": false,
+        "3_target_type": false,
+        "4_new_beyond_b3_reference_and_c3": false
+      },
+      "passes": false
+    }
+  ],
+  "passed": [],
+  "note": "train CV, aggregates only, cells 1-9 hidden; thresholds own choices fixed in protocol 6l before the counts"
+}
