@@ -1,16 +1,16 @@
 {
   "provenance": {
     "script": "tools/wp8_candidate_checks.py",
-    "script_version": "1.0.0",
+    "script_version": "1.0.1",
     "protocol_version": "1.6",
     "data_tag": "data-v1.1",
     "data_tag_is_ancestor": true,
-    "code_commit": "1f5fb801c4c0d5ab224e2b0f7aa22d459fc89052",
+    "code_commit": "c001116f8936a1f6038e7cd9f19d135b28a4333d",
     "branch": "modelling-behnia",
     "clean_tree": true,
     "files_changed_outside_notebooks_results": 0,
     "check_local_data_returncode": 0,
-    "run_started_utc": "2026-11-05T20:53:26+00:00",
+    "run_started_utc": "2026-11-05T23:36:46+00:00",
     "python": "3.11.16"
   },
   "settings": {
@@ -151,7 +151,7 @@
   "thresholds": {
     "n1_impression_findings_ratio_decile_10": 0.0992,
     "n4_rare_token_share_decile_90": 0.0,
-    "n4_min_token_count": 5,
+    "n4_rare_word": "fewer than 5 occurrences in the training reports",
     "n6_gap_days": 30,
     "n7_exams_with_norm": "265"
   },
