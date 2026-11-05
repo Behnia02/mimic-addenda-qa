@@ -46,7 +46,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import MIN_CELL, POOLED_LABEL, SUPPRESSED, pool_small_cells  # noqa: E402
 
-SCRIPT_VERSION = "0.1.3"
+SCRIPT_VERSION = "0.2.0"
 FOLDER = "wp0"
 CACHE_NAME = "addendum_types.parquet"
 SHEET_NAME = "wp0_read_sheet.csv"
@@ -82,27 +82,29 @@ def addendum_links(parent_ids: set) -> tuple[object, pd.DataFrame]:
 
 
 def read_types(parent_ids: set, log=print) -> pd.DataFrame:
-    """Flags per parent report (OR over all its addenda) and the number of addenda; text kept only in memory."""
+    """Flags and primary type per parent report (all its addenda typed together); text kept only in memory."""
     build, links = addendum_links(parent_ids)
     to_parent = dict(zip(links["addendum_id"], links["parent_id"]))
-    parts = []
+    texts: dict = {}
 
     def handle(chunk: pd.DataFrame) -> None:
-        typed = AT.type_frame(chunk["text"].reset_index(drop=True))
-        typed["parent_id"] = chunk["note_id"].astype(str).map(to_parent).to_numpy()
-        parts.append(typed.drop(columns="primary_type"))
+        for aid, text in zip(chunk["note_id"].astype(str), chunk["text"]):
+            texts.setdefault(to_parent[aid], []).append(text if isinstance(text, str) else "")
 
     counts.stream_addenda(build, set(to_parent), handle)
-    if not parts:
+    if not texts:
         raise D.CheckFailed("no addendum text found for the training positives")
-    flags = pd.concat(parts, ignore_index=True)
-    per_parent = flags.groupby("parent_id")[list(AT.PRIORITY)].max().astype("int8")
-    per_parent["n_addenda"] = flags.groupby("parent_id").size().astype("int16")
-    per_parent["primary_type"] = [AT.primary_of(r) for r in per_parent[list(AT.PRIORITY)].to_dict("records")]
-    per_parent = per_parent.reset_index().rename(columns={"parent_id": "note_id"})
-    per_parent["types_version"] = AT.TYPES_VERSION
-    log(f"typed reports: {M.show(len(per_parent))}")
-    return per_parent
+    parents = pd.Series(list(texts))
+    joined = pd.Series([JOIN.join(texts[p]) for p in parents])
+    n_addenda = pd.Series([len(texts[p]) for p in parents], dtype="int16")
+    texts.clear()
+    typed = AT.type_frame(joined)
+    del joined
+    typed.insert(0, "note_id", parents.to_numpy())
+    typed["n_addenda"] = n_addenda.to_numpy()
+    typed["types_version"] = AT.TYPES_VERSION
+    log(f"typed reports: {M.show(len(typed))}")
+    return typed
 
 
 def load_types(processed: Path, positive_ids: set, refresh: bool, debug: bool, log=print) -> pd.DataFrame:
@@ -246,8 +248,8 @@ def cmd_types(args, processed: Path, log=print) -> int:
     payload = {
         "types_version": AT.TYPES_VERSION, "types": list(AT.TYPES), "priority": list(AT.PRIORITY),
         "after_signing": list(AT.AFTER_SIGNING), "rules_source": "src/addenda/addendum_types.py",
-        "rules_sha256": hashlib.sha256(json.dumps({t: AT.RULES[t].pattern for t in AT.PRIORITY}, sort_keys=True).encode("utf-8")).hexdigest(),
-        "status": "draft scheme; rules not yet checked on a read sample",
+        "rules_sha256": AT.rules_fingerprint(),
+        "status": "rules v0.2 after a rule check on 148 read addenda (one reader); agreement measured on the same sample",
         "addenda_per_report": {"reports_with_more_than_one": M.show((df["n_addenda"].fillna(0) > 1).sum())},
         "primary_type_table": tables, "flag_table": flag_tables, "recall_check": recall_check,
         "pooled_primary_types": pooled_info,
@@ -304,17 +306,19 @@ def cmd_sample(args, processed: Path, log=print) -> int:
 
 
 def cmd_check(args, processed: Path, log=print) -> int:
+    """Rules of the current version applied to the sheet's addendum text and compared with the reader's types."""
     folder = wp0_dir(processed)
-    key = pd.read_parquet(folder / KEY_NAME)
-    answers = pd.read_csv(args.sheet, usecols=["item_no", "reader_type", "reader_second_type"], encoding="utf-8-sig", dtype=str)
-    answers["item_no"] = answers["item_no"].astype(int)
+    sheet = pd.read_csv(args.sheet, encoding="utf-8-sig", dtype=str).fillna("")
+    sheet["item_no"] = sheet["item_no"].astype(int)
     for column in ("reader_type", "reader_second_type"):
-        answers[column] = answers[column].fillna("").astype(str).str.strip().str.lower()
-    unknown = sorted((set(answers["reader_type"]) | set(answers["reader_second_type"])) - set(AT.TYPES) - {"", "nan"})
+        sheet[column] = sheet[column].astype(str).str.strip().str.lower()
+    unknown = sorted((set(sheet["reader_type"]) | set(sheet["reader_second_type"])) - set(AT.TYPES) - {""})
     if unknown:
         raise D.CheckFailed(f"unknown reader_type values: {unknown}; allowed: {list(AT.TYPES)}")
-    merged = key.merge(answers, on="item_no", how="left", validate="one_to_one")
-    done = merged[~merged["reader_type"].isin(["", "nan"]) & merged["reader_type"].notna()]
+    typed = AT.type_frame(sheet["addendum_text"])
+    done = pd.DataFrame({"primary_type": typed["primary_type"], "reader_type": sheet["reader_type"],
+                         "reader_second_type": sheet["reader_second_type"]})
+    done = done[done["reader_type"] != ""]
     rows = []
     for t in AT.TYPES:
         by_rule = done[done["primary_type"] == t]
@@ -326,12 +330,15 @@ def cmd_check(args, processed: Path, log=print) -> int:
                      "recall_rule_%": round(100 * (by_reader["primary_type"] == t).mean(), 1) if len(by_reader) else None})
     table = pd.DataFrame(rows)
     overall = round(100 * (done["reader_type"] == done["primary_type"]).mean(), 1) if len(done) else None
+    either = round(100 * ((done["reader_type"] == done["primary_type"]) | (done["reader_second_type"] == done["primary_type"])).mean(), 1) if len(done) else None
+    log(f"rules {AT.TYPES_VERSION}")
     log(table.to_string(index=False))
-    log(f"answered {len(done)} of {len(merged)}; overall agreement {overall} %")
+    log(f"answered {len(done)} of {len(sheet)}; overall agreement {overall} % (main or second type: {either} %)")
     log("types below 80 % precision: " + ", ".join(table.loc[table["precision_rule_%"].fillna(100) < 80, "type"]))
-    (folder / CHECK_NAME).write_text(json.dumps({"types_version": AT.TYPES_VERSION, "answered": len(done),
-                                                 "overall_agreement_%": overall, "table": rows}, indent=2), encoding="utf-8")
-    log(f"local result: {FOLDER}/{CHECK_NAME} (rule check of a read sample; share percentages only outside the laptop)")
+    (folder / CHECK_NAME.replace(".json", f"_{AT.TYPES_VERSION}.json")).write_text(json.dumps(
+        {"types_version": AT.TYPES_VERSION, "answered": len(done), "overall_agreement_%": overall,
+         "agreement_main_or_second_%": either, "table": rows}, indent=2), encoding="utf-8")
+    log(f"local result: {FOLDER}/{CHECK_NAME.replace('.json', f'_{AT.TYPES_VERSION}.json')} (share percentages only outside the laptop)")
     return 0
 
 

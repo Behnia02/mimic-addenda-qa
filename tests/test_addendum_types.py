@@ -23,25 +23,41 @@ def load_tool():
 def test_primary_types_of_invented_addenda():
     cases = {
         "Pathology results are concordant with imaging findings.": "pathology",
-        "Correction: the lesion is in the left kidney, not the right.": "laterality",
+        "The nodule is in the right lobe, not the left lobe as stated.": "laterality",
         "Typographical error in the impression.": "dictation",
+        "Additional clinical information was obtained after approval of the report.": "clinical_info",
         "The impression should read no acute fracture.": "correction",
-        "The prior outside CT is now available for comparison and shows stable nodules.": "prior_study",
-        "Additional clinical history was provided by the referring team.": "clinical_info",
-        "On further review, a small effusion is also noted.": "added_finding",
-        "Follow-up ultrasound is recommended in 6 months.": "recommendation",
+        "Compared with the outside CT, the nodule is unchanged.": "prior_study",
+        "Also noted is a small effusion; findings discussed with the clinician.": "added_finding",
         "Findings were discussed with the ordering physician by telephone.": "communication",
-        "Images were reprocessed.": "other",
+        "Follow-up ultrasound is recommended in 6 months.": "recommendation",
+        "I have reviewed the images and agree with the above report.": "other",
+        "Mild dextroscoliosis is noted on the images.": "added_finding",
+        "Prior studies are not yet available; an attempt to obtain them is ongoing.": "other",
+        "Images reprocessed.": "other",
     }
     typed = AT.type_frame(pd.Series(list(cases)))
     assert typed["primary_type"].tolist() == list(cases.values())
 
 
+def test_v02_narrower_rules():
+    assert AT.primary_of(AT.flags_of("Correction: small left renal cyst."), "Correction: small left renal cyst.") == "correction"
+    text = "Retraction of the right PICC by 5 cm would place the tip at the cavoatrial junction."
+    assert AT.flags_of(text)["laterality"] == 0
+    text = "Small nodule in the lung base. Follow-up CT could be considered."
+    assert AT.primary_of(AT.flags_of(text), text) == "added_finding"
+    assert AT.flags_of("Status post hip replacement.")["correction"] == 0
+    assert AT.flags_of("The left kidney is small compared to the right kidney.")["prior_study"] == 0
+    assert AT.flags_of("When compared with the prior CT, the mass has grown.")["prior_study"] == 1
+    assert AT.flags_of("Short interval change is suggested.")["prior_study"] == 0
+
+
 def test_flags_are_multi_label_and_priority_picks_the_first():
-    flags = AT.flags_of("Correction of a dictation error; discussed with Dr. by phone.")
+    text = "Correction of a transcription error; discussed with Dr. by phone."
+    flags = AT.flags_of(text)
     assert flags["dictation"] == flags["correction"] == flags["communication"] == 1
-    assert AT.primary_of(flags) == "dictation"
-    assert AT.primary_of(AT.flags_of(None)) == "other"
+    assert AT.primary_of(flags, text) == "dictation"
+    assert AT.primary_of(AT.flags_of(None), None) == "other"
 
 
 def test_queue_weights_match_the_official_true_positives():
