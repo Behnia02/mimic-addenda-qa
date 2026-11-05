@@ -18,7 +18,7 @@ Models (run on the machine that holds their out-of-fold scores; scores never mov
   encoder               run folder of scripts/14_encoder_finetune.py (its per-fold score parquets)
   parquet:NAME=PATH     any out-of-fold parquet with note_id and score_reference, score_c1, score_c3 (e.g. a fusion)
 Before anything is written, each model's recall and precision at 3 / 5 / 10 % must reproduce its committed results
-JSON within 0.01 points (parquet models: only with --expect FILE=MODEL); otherwise the scores are not the scores
+JSON within 0.05 points (parquet models: only with --expect FILE=MODEL); otherwise the scores are not the scores
 behind the published numbers and the run stops.
 
 Usage (repository root, project environment):
@@ -58,7 +58,7 @@ TOOL_VERSION = "0.1.0"
 CURVES_VERSION = "curves-v1"
 ORDER_HASH_PREFIX = "133ff4e0639e"        # report order of every committed development result (as scripts/14)
 MIN_CELL = 10
-TOLERANCE_POINTS = 0.01
+TOLERANCE_POINTS = 0.05                   # a rerun on another machine reproduces B3 within 0.04 (protocol 6k amendment)
 LABELS = tuple(S.OUTCOMES.values())       # reference, c1, c3
 EXPECTED = {                              # source -> (model name in the results JSON, results JSON)
     "b0": ("B0 random", "results/models/baselines_cv.json"),
