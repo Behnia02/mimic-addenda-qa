@@ -43,7 +43,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import SUPPRESSED  # noqa: E402
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.0.1"
 FOLDER = "wp8"
 CACHE_NAME = "report_rows_{key}.parquet"
 OUT_NAME = "wp8_candidate_checks.json"
@@ -263,7 +263,7 @@ def run(args, processed: Path, log=print) -> dict:
                  "b3_deciles": "within fold, out-of-fold scores of the main run"},
         "thresholds": {"n1_impression_findings_ratio_decile_10": round(ratio_threshold, 4),
                        "n4_rare_token_share_decile_90": round(rare_share_threshold, 4),
-                       "n4_min_token_count": MIN_TOKEN_COUNT, "n6_gap_days": 30,
+                       "n4_rare_word": f"fewer than {MIN_TOKEN_COUNT} occurrences in the training reports", "n6_gap_days": 30,
                        "n7_exams_with_norm": M.show(len(norms))},
         "checks": checks,
         "passed": [c["candidate"] for c in checks if c["passes"]],
