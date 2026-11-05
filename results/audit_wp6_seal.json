@@ -1,0 +1,39 @@
+{
+  "audit_wp6_version": "audit-wp6-v1",
+  "tool_version": "0.1.0",
+  "seed": 20261105,
+  "guideline": "audit_wp6_guideline_v1.0.md",
+  "guideline_sha256": "eceb2608c874ed333ed80d9b14013b24d4c38470266e20211e24c7b0f5207ea1",
+  "sample_sha256": "3754081ce2f80c71bfc1c8ccd586fb963ce9b776b8e67c2a442d8929cd8def30",
+  "items_per_group": {
+    "T": 100,
+    "C": 50
+  },
+  "second_readings": 30,
+  "groups": {
+    "T": "top 3% of the fold's queue, no linked addendum",
+    "C": "ranked below the top 20% of the fold's queue, no linked addendum"
+  },
+  "queue": "B3 TF-IDF LR, reference outcome, out-of-fold scores of the 5-fold train CV (main run)",
+  "queue_recall_at_3_%": 43.62,
+  "queue_precision_at_3_%": 16.2,
+  "fold_hash": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "order_hash_prefix": "133ff4e0639e",
+  "pool_T": 40337,
+  "pool_C": 1278481,
+  "provenance": {
+    "script": "tools/audit_wp6.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "c4b4d0f9f77adbcffab57dbac46098cae479a268",
+    "branch": "modelling-catarina",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-05T19:30:25+00:00",
+    "python": "3.13.5"
+  },
+  "note": "Sample and guideline fixed before any item was read. Ids and report text stay local."
+}
