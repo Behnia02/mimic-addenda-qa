@@ -238,6 +238,16 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Output:** `results/wp8_round2_checks.json` (aggregates only; the discovery ranking is reported in full, so the selection is traceable).
 - **Limitations:** T1, T2 and T4 depend on the patient's history inside MIMIC (left truncation: earlier exams elsewhere are unknown); the discovery list is fixed but its thresholds (median split) are simple; condition 3 uses only a fifth of the reports, so its intervals are wider.
 
+- **Result of round 2 (2026-11-06, `results/wp8_round2_checks.json`):** no candidate meets the rule. T3 (missing or almost empty indication) enriches clinical-information addenda (rate ratio 1.83) and raises the addendum rate within the B3 top-20 % zone (Mantel-Haenszel 1.26 [1.18; 1.34] reference, 1.73 c1, 1.39 [1.28; 1.52] c3), just below 1.3 under reference. T1, T2 and T4 lower the rate within the zone (reference: T1 0.67 [0.64; 0.70], T2 0.75, T4 0.67 [0.63; 0.71]). No discovered property met the condition on folds 0 and 1 under reference and c3, so nothing was confirmed.
+
+## 6l-c. WP8 build: GBM+text with the inputs T1, T3 and T4 (2026-11-06; branch modelling-behnia)
+
+- **Inputs:** T3 for its signal at the top of the B3 ranking; T1 and T4 because a feature that lowers the addendum rate within the top zone is as informative for the ranking as one that raises it (the round-2 rule tested only raised rates). T2 is left out as a narrower version of T1. The three inputs carry no fitted parameters and use no labels (patient history and the report's own text), so they need no fold-wise fitting.
+- **Model:** GBM+text exactly as the official text run (§6e): same 12 configurations, nested selection with inner fold (k + 1) mod 5, the cross-fitted B3 score and exam rate from the text run's checkpoints; the three inputs are added as binary columns (`scripts/12_gbm.py --variant text --wp8`).
+- **Adoption (unchanged, §6l):** recall at 3 % at least 1 point higher than GBM+text with a patient-level paired 95 % interval above 0 in at least two of the three outcomes. Reported alongside: the comparison with B3 and B1, and the entry rule.
+- **Status:** model development on the training split; the inputs were chosen after the round-2 counts. The validation split stays untouched and is the independent check of any adopted model (validation selection, §2).
+- **Output:** `results/models/wp8_gbm_text_build.json`.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -282,3 +292,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8c-behnia | 2026-11-05 | §6k WP0 (branch modelling-behnia): types of found and missed addenda as a diagnostic of the official out-of-fold scores, rule check by one reader (82.4 % agreement with rules v0.3, frozen), clarifications during the reading, results and limitations; no change to any model, selection or test rule |
 | 1.8d-behnia | 2026-11-05 | §6l WP8 (branch modelling-behnia): candidates N1–N7, leakage rules, data check, pass rule and build fixed before any count |
 | 1.8e-behnia | 2026-11-05 | §6l result of round 1 (no candidate passes, no build); §6l-b WP8 round 2: trigger-based candidates T1–T4, discovery (folds 0–1) and confirmation (folds 2–4) of up to three data-driven candidates, condition at the top of the B3 ranking, fixed before any count |
+| 1.8f-behnia | 2026-11-06 | §6l-b result of round 2 (no candidate meets the rule; T3 signal, T1 / T4 lower the rate); §6l-c WP8 build: GBM+text with T1, T3, T4, adoption rule unchanged |
