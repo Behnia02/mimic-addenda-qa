@@ -247,6 +247,8 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Adoption (unchanged, §6l):** recall at 3 % at least 1 point higher than GBM+text with a patient-level paired 95 % interval above 0 in at least two of the three outcomes. Reported alongside: the comparison with B3 and B1, and the entry rule.
 - **Status:** model development on the training split; the inputs were chosen after the round-2 counts. The validation split stays untouched and is the independent check of any adopted model (validation selection, §2).
 - **Output:** `results/models/wp8_gbm_text_build.json`.
+- **Result (2026-11-06, run on a team machine from a clean checkout of this branch, commit 2536be7):** not adopted. GBM+text [WP8] − GBM+text at 3 %: −0.01 [−0.26; 0.24] (reference), −0.02 [−0.30; 0.25] (c1), −0.05 [−0.34; 0.21] (c3); at 5 and 10 % all differences within ±0.2 points with intervals around 0; entry rule 5 of 5 folds. The reference models reproduce the official text run exactly. The information of T1, T3 and T4 is already carried by the exam, the comparison category and the B3 score inside GBM+text.
+- **Conclusion of WP8 (§6l to §6l-c):** report-surface signals (round 1) are already in the B3 ranking; trigger-based signals from absences and the patient's history (round 2) show associations within the B3 ranking but add nothing to GBM+text. Report-side and history-based inputs of this kind do not improve the queue; further gains have to come from the text model or the model structure.
 
 ## 7. Provenance in every results JSON
 
@@ -293,3 +295,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8d-behnia | 2026-11-05 | §6l WP8 (branch modelling-behnia): candidates N1–N7, leakage rules, data check, pass rule and build fixed before any count |
 | 1.8e-behnia | 2026-11-05 | §6l result of round 1 (no candidate passes, no build); §6l-b WP8 round 2: trigger-based candidates T1–T4, discovery (folds 0–1) and confirmation (folds 2–4) of up to three data-driven candidates, condition at the top of the B3 ranking, fixed before any count |
 | 1.8f-behnia | 2026-11-06 | §6l-b result of round 2 (no candidate meets the rule; T3 signal, T1 / T4 lower the rate); §6l-c WP8 build: GBM+text with T1, T3, T4, adoption rule unchanged |
+| 1.8g-behnia | 2026-11-06 | §6l-c result: GBM+text with T1, T3, T4 not adopted (differences within ±0.05 points at 3 %); conclusion of WP8 |
