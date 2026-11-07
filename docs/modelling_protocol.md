@@ -250,6 +250,20 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Result (2026-11-06, run on a team machine from a clean checkout of this branch, commit 2536be7):** not adopted. GBM+text [WP8] − GBM+text at 3 %: −0.01 [−0.26; 0.24] (reference), −0.02 [−0.30; 0.25] (c1), −0.05 [−0.34; 0.21] (c3); at 5 and 10 % all differences within ±0.2 points with intervals around 0; entry rule 5 of 5 folds. The reference models reproduce the official text run exactly. The information of T1, T3 and T4 is already carried by the exam, the comparison category and the B3 score inside GBM+text.
 - **Conclusion of WP8 (§6l to §6l-c):** report-surface signals (round 1) are already in the B3 ranking; trigger-based signals from absences and the patient's history (round 2) show associations within the B3 ranking but add nothing to GBM+text. Report-side and history-based inputs of this kind do not improve the queue; further gains have to come from the text model or the model structure.
 
+## 6p. Cascade: re-ranking the top of the queue (fixed 2026-11-07, before any code or run; branch modelling-behnia)
+
+- **Why:** recall at 3 % depends only on the order at the top of the ranking. The single-stage models learn mostly to separate easy negatives from the rest; a second model trained only on the top zone learns what separates reports with an addendum from high-risk reports without one (hard negatives). Two-stage retrieval and re-ranking is standard in information retrieval and recommender systems.
+- **Zone:** for outer fold k, the top 20 % of each fold by the reference B3 score as seen by fold k (cross-fitted pair scores for the training folds, the out-of-fold score for fold k; the same B3 inputs as GBM+text, §6e), so no label of fold k influences which training reports enter the zone. One zone per outer fold, used for all three outcomes.
+- **Variants (all fixed now, no tuning beyond the nested GBM selection):**
+  - **control:** zone reports ordered by GBM+text; shows the effect of the zone definition alone.
+  - **(a) zone TF-IDF:** B3 refitted on the zone reports of the training folds only (same vectorisers, selected B2 inputs and C = 1 as B3; all zone positives plus 25 % of the zone negatives, inverse-probability weights), scoring the zone reports of fold k.
+  - **(a+) rank average:** within the zone, the mean of the percentile ranks of (a) and GBM+text.
+  - **(b) zone GBM:** GBM+text refitted on the zone reports only (same inputs, the 12 configurations, nested selection with inner fold (k + 1) mod 5).
+- **Final ranking:** zone reports of fold k ordered by the variant's score, all ahead of the reports outside the zone, which keep their GBM+text order. Recall, precision and the bootstrap are computed as for every model (P5, P11).
+- **Adoption (as §6l):** a variant replaces GBM+text only if its recall at 3 % is at least 1 point higher with a patient-level paired 95 % interval above 0 in at least two of the three outcomes; if several variants qualify, the one with the highest mean recall at 3 % over the three outcomes. The validation split stays untouched and is the independent check of an adopted variant.
+- **Where it runs:** code and debug runs (2 % of patients) on a team laptop; the five-fold run on the team machine that holds the B3, cross-fitted B3 and GBM+text checkpoints (`scripts/12_gbm.py --variant text --cascade`). Scores stay on that machine.
+- **Output:** `results/models/cascade_cv.json`.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -296,3 +310,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8e-behnia | 2026-11-05 | §6l result of round 1 (no candidate passes, no build); §6l-b WP8 round 2: trigger-based candidates T1–T4, discovery (folds 0–1) and confirmation (folds 2–4) of up to three data-driven candidates, condition at the top of the B3 ranking, fixed before any count |
 | 1.8f-behnia | 2026-11-06 | §6l-b result of round 2 (no candidate meets the rule; T3 signal, T1 / T4 lower the rate); §6l-c WP8 build: GBM+text with T1, T3, T4, adoption rule unchanged |
 | 1.8g-behnia | 2026-11-06 | §6l-c result: GBM+text with T1, T3, T4 not adopted (differences within ±0.05 points at 3 %); conclusion of WP8 |
+| 1.8h-behnia | 2026-11-07 | §6p cascade (re-ranking the top 20 %): zone, variants control / (a) / (a+) / (b), final ranking and adoption fixed before any code or run |
