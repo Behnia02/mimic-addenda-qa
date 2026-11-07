@@ -219,6 +219,71 @@ E. Time limit: retraining and pilot must finish before the freeze (22 Nov). If t
   - **B, primary fusion:** B3+ENC − B3 at reference recall@3 % was +0.83 points (95 % CI: +0.48 to +1.22), passing the candidate gate. At 3 %, gains were +1.46 points for C1 (95 % CI: +0.95 to +1.92) and +1.22 for C3 (95 % CI: +0.71 to +1.73); both meet the pre-specified two-of-three-outcomes rule. The fusion passes that train-CV rule and proceeds as a candidate for validation selection; it is not yet the final model.
   - **Fusion vs GBM+text:** at recall@3 %, B3+ENC − GBM+text was +0.51 points for reference (95 % CI: +0.13 to +0.86), +0.72 for C1 (+0.21 to +1.16), and +0.91 for C3 (+0.38 to +1.43). The secondary GBM+text+ENC fusion remains exploratory.
 
+
+### 6j. Windowed scoring pilot of the fine-tuned encoder (train CV only)
+
+Decided 2026-11-07, before any windowed score exists. Tools: `tools/encoder_windows.py` (scoring) and
+`tools/windows_pilot_analysis.py` (analysis), both v0.1.0. Both stop unless the tools, `scripts/14`, this protocol
+(with section 6j) and the decision log are committed and unchanged. The debug test writes nothing and is exempt.
+
+**Model.** The retrained ENC v1 run `encft_7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full`: the design of 6i A, the
+same seed and data, with the fold weights kept (`scripts/14` v0.2.1, `--keep-weights`).
+Reproduction against the original run: −0.14 [−0.39; 0.16] points of recall at 3 %, reference. The other cells
+differ by up to 0.57 points. One repetition shows the order of run-to-run variation; it is not an estimate of it.
+
+**Windows.**
+- Only reports with more than 510 tokens are rescored (text_clean, the tokenizer of `scripts/14`, no special
+  tokens).
+- A report of n tokens gets k = ⌈(n − 510) / 255⌉ + 1 windows of 510 tokens, spread evenly from token 0 to a
+  last window that ends at the last token (starts rounded). Examples: 766 tokens give starts 0, 128 and 256; 1,019
+  give 0, 254 and 509; 1,021 give 0, 170, 341 and 511.
+- Consecutive windows start at most 255 tokens apart, so they overlap by at least 50 %. From 766 tokens on they
+  start more than 127 tokens apart (at most 75 % overlap), so no two windows are near copies. A report of 511 to
+  765 tokens has exactly two windows; when it is only slightly longer than 510 tokens they overlap almost fully,
+  but such a report loses only a few tokens under head+tail anyway.
+- The number of windows changes in steps with the length (for example 765 tokens give 2 windows, 766 give 3). The
+  length-band results below show whether this creates a length effect.
+- Every window is [CLS] + 510 tokens + [SEP].
+- All other reports keep their head+tail score from the same run. Those scores are identical by construction,
+  and the tool checks this.
+
+**Aggregation.** The one rule used for decisions: per outcome, the mean of the two highest window logits. A
+truncated report always has at least two windows. No other aggregation is compared for selection.
+
+**Check before any result.** The loaded weights must reproduce the stored head+tail scores of the run on a seeded
+sample of 64 held-out reports per fold (32 truncated, 32 not), with a maximum absolute logit difference of 1e-3.
+Otherwise the run stops.
+
+**Decision.**
+- Statistic: windows − head+tail, on the same weights, the same reports, the global fold queue and the paired
+  patient bootstrap; recall at 3 %, reference outcome.
+- If the 95 % CI lies entirely above 0, windowed scoring becomes the ENC version used in fusion and in the final
+  refit and scoring.
+- Otherwise head+tail is kept, and the primary fusion stays B3 + the original ENC as evaluated in 6i.
+- Other outcomes and capacities are secondary.
+
+**Fusion after a positive pilot.** Fusion B3 + ENC-windows (fixed 50/50 within-fold rank mean) is evaluated by the
+rule of 6i B. It replaces the evaluated fusion of 6i only if two things hold:
+1. it meets that rule;
+2. its paired difference to the evaluated fusion at 3 %, reference, has a point estimate ≥ 0.
+
+Fusion B3 + head+tail of the retrained run is reported as well (descriptive): Fusion B3+windows − Fusion B3+head+tail
+isolates the effect of the windows from run-to-run variation.
+
+**Length control (descriptive).** For both head+tail and windows:
+- the share of truncated reports in the 3/5/10 % queue;
+- precision within the truncated reports of the queue;
+- recall by token-length band: ≤ 510, 511–1,000, 1,001–2,000, > 2,000;
+- the share of reports with 1, 2, 3, 4 and 5+ windows in each queue, next to their share of all reports. A
+  report with more windows has more chances of a high window score by chance. In the head+tail queue the number
+  of windows is the number the report would get under windowed scoring (head+tail scores one input per report).
+  Over-representation of reports with many windows is a descriptive signal, not proof that the number of windows
+  caused it: these reports may also hold more useful signal.
+Small cells are hidden. None of these changes the decision rule.
+
+**Out of scope.** Training with windows, long-context models (for example Clinical-Longformer), other
+aggregations, and tuning. Any of these needs its own protocol entry.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
