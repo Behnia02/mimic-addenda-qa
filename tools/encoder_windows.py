@@ -15,7 +15,9 @@ Usage (repository root, encoder environment, on the machine with the weights):
     python tools/encoder_windows.py             # all five folds of the retrained run; resumable (a finished fold
                                                 # is skipped)
 Outputs (local only, never committed):
-    <processed>/scores/encoder_windows_<run tag>_fold<k>.parquet    note_id, fold, score_reference, score_c1, score_c3
+    <processed>/scores/encoder_windows_<run tag>_fold<k>.parquet    primary rule (top-2 mean): note_id, fold, scores
+    <processed>/scores/encoder_windows_max_<run tag>_fold<k>.parquet and encoder_windows_meanall_..._fold<k>.parquet
+        sensitivity analyses (maximum, mean of all windows; protocol 6j amendment); never used for the decision
     <processed>/components/encoder_windows_<run tag>/fold<k>_components.npz and export_meta.json (for compare)
 
 Privacy: no text, note_id or subject_id is printed; counts are rounded.
@@ -34,7 +36,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 RUN_TAG = "7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full"
 DEBUG_TAG = "7b4d7ed69a97_133ff4e0639e_0700fc495450_debug"
 WINDOW = 510
@@ -83,9 +85,21 @@ def top2_mean(logits: np.ndarray) -> np.ndarray:
     return top.mean(axis=0)
 
 
+def window_max(logits: np.ndarray) -> np.ndarray:
+    return np.asarray(logits, dtype=np.float64).max(axis=0)
+
+
+def window_mean(logits: np.ndarray) -> np.ndarray:
+    return np.asarray(logits, dtype=np.float64).mean(axis=0)
+
+
+# primary rule first; the other two are sensitivity analyses (protocol 6j amendment), never used for the decision
+AGGREGATIONS = {"top2": top2_mean, "max": window_max, "meanall": window_mean}
+
+
 def score_windowed(token_lists: list, score_fn, cls: int, sep: int, batch: int = SCORE_BATCH) -> tuple:
-    """Aggregated scores (n_reports, n_outcomes) and the number of windows. ``score_fn(list of int arrays)``
-    returns logits (len, n_outcomes)."""
+    """Aggregated scores {aggregation: (n_reports, n_outcomes)} and the number of windows.
+    ``score_fn(list of int arrays)`` returns logits (len, n_outcomes)."""
     windows, owner = [], []
     for i, ids in enumerate(token_lists):
         ws = make_windows(ids, cls, sep)
@@ -98,17 +112,17 @@ def score_windowed(token_lists: list, score_fn, cls: int, sep: int, batch: int =
         if logits is None:
             logits = np.empty((len(windows), out.shape[1]))
         logits[s:s + batch] = out
-    return aggregate(logits, owner, len(token_lists)), len(windows)
+    return {name: aggregate(logits, owner, len(token_lists), fn) for name, fn in AGGREGATIONS.items()}, len(windows)
 
 
-def aggregate(logits: np.ndarray, owner: np.ndarray, n_reports: int) -> np.ndarray:
-    """top2_mean of the window logits of each report (owner = report index of each window)."""
+def aggregate(logits: np.ndarray, owner: np.ndarray, n_reports: int, fn=top2_mean) -> np.ndarray:
+    """``fn`` (default top2_mean) of the window logits of each report (owner = report index of each window)."""
     order = np.argsort(owner, kind="stable")
     owner_sorted, logits_sorted = owner[order], logits[order]
     bounds = np.searchsorted(owner_sorted, np.arange(n_reports + 1))
     out = np.empty((n_reports, logits.shape[1]))
     for i in range(n_reports):
-        out[i] = top2_mean(logits_sorted[bounds[i]:bounds[i + 1]])
+        out[i] = fn(logits_sorted[bounds[i]:bounds[i + 1]])
     return out
 
 
@@ -242,7 +256,8 @@ def run_fold(fold, ft, diag, env, cohort, processed, run_dir, scores_file, long_
     env.empty_cache()
     if debug:
         return {"windows": n_windows, "minutes": minutes}
-    merged = merge(stored, np.searchsorted(rows, long_rows), rescored)
+    at = np.searchsorted(rows, long_rows)
+    merged = {name: merge(stored, at, sc) for name, sc in rescored.items()}
     return {"rows": rows, "scores": merged, "windows": n_windows, "minutes": minutes}
 
 
@@ -289,19 +304,24 @@ def main() -> int:
         print("debug run: nothing written. Nothing about individual reports was printed.")
         return 0
 
-    out_files = {k: scores_dir / f"encoder_windows_{tag}_fold{k}.parquet" for k in range(5)}
+    out_files = {k: scores_dir / f"encoder_windows_{tag}_fold{k}.parquet" for k in range(5)}       # primary (top2)
+    sens_files = {name: {k: scores_dir / f"encoder_windows_{name}_{tag}_fold{k}.parquet" for k in range(5)}
+                  for name in AGGREGATIONS if name != "top2"}                                        # sensitivity
     for fold in folds:
-        if out_files[fold].is_file():
+        if out_files[fold].is_file() and all(f[fold].is_file() for f in sens_files.values()):
             print(f"fold {fold}: already scored, skipped")
             continue
         info = run_fold(fold, ft, diag, env, cohort, processed, run_dir,
                         scores_dir / f"encoder_finetuned_{tag}_fold{fold}.parquet", long_report, debug=False)
-        table = pd.DataFrame({"note_id": cohort.note_id[info["rows"]], "fold": np.int8(fold),
-                              **{f"score_{l}": info["scores"][:, j].astype(np.float32) for j, l in enumerate(ft.LABELS)}})
-        tmp = out_files[fold].with_suffix(".parquet.tmp")
-        table.to_parquet(tmp, index=False)
-        tmp.replace(out_files[fold])
-        print(f"fold {fold}: written {out_files[fold].name}")
+        targets = {**{name: f[fold] for name, f in sens_files.items()}, "top2": out_files[fold]}
+        for name, target in targets.items():                   # primary written last, so a fold counts only when all exist
+            table = pd.DataFrame({"note_id": cohort.note_id[info["rows"]], "fold": np.int8(fold),
+                                  **{f"score_{l}": info["scores"][name][:, j].astype(np.float32)
+                                     for j, l in enumerate(ft.LABELS)}})
+            tmp = target.with_suffix(".parquet.tmp")
+            table.to_parquet(tmp, index=False)
+            tmp.replace(target)
+        print(f"fold {fold}: written {out_files[fold].name} and the two sensitivity files")
 
     if all(f.is_file() for f in out_files.values()):
         win = diag.encoder_scores([out_files[k] for k in range(5)], cohort, bc, ft.LABELS)

@@ -223,7 +223,7 @@ E. Time limit: retraining and pilot must finish before the freeze (22 Nov). If t
 ### 6j. Windowed scoring pilot of the fine-tuned encoder (train CV only)
 
 Decided 2026-11-07, before any windowed score exists. Tools: `tools/encoder_windows.py` (scoring) and
-`tools/windows_pilot_analysis.py` (analysis), both v0.1.0. Both stop unless the tools, `scripts/14`, this protocol
+`tools/windows_pilot_analysis.py` (analysis), both v0.2.0. Both stop unless the tools, `scripts/14`, this protocol
 (with section 6j) and the decision log are committed and unchanged. The debug test writes nothing and is exempt.
 
 **Model.** The retrained ENC v1 run `encft_7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full`: the design of 6i A, the
@@ -247,8 +247,14 @@ differ by up to 0.57 points. One repetition shows the order of run-to-run variat
 - All other reports keep their head+tail score from the same run. Those scores are identical by construction,
   and the tool checks this.
 
-**Aggregation.** The one rule used for decisions: per outcome, the mean of the two highest window logits. A
-truncated report always has at least two windows. No other aggregation is compared for selection.
+**Aggregation.** The one rule used for decisions: per outcome, the mean of the two highest window logits (values
+before the sigmoid). A truncated report always has at least two windows.
+
+*Sensitivity analyses (amendment of 2026-11-07, before any windowed score of the real run; no extra GPU time, the
+same window logits are aggregated differently):* the maximum and the mean of all window logits, per outcome, are
+computed for every truncated report and compared with head+tail in the same way (all reports and truncated
+reports). They are always reported, whatever they show. They are never used for the decision and can never
+replace the primary rule. Their scores are written to separate files.
 
 **Check before any result.** The loaded weights must reproduce the stored head+tail scores of the run on a seeded
 sample of 64 held-out reports per fold (32 truncated, 32 not), with a maximum absolute logit difference of 1e-3.
@@ -281,8 +287,8 @@ isolates the effect of the windows from run-to-run variation.
   caused it: these reports may also hold more useful signal.
 Small cells are hidden. None of these changes the decision rule.
 
-**Out of scope.** Training with windows, long-context models (for example Clinical-Longformer), other
-aggregations, and tuning. Any of these needs its own protocol entry.
+**Out of scope.** Training with windows, long-context models (for example Clinical-Longformer), aggregations
+other than the three above, and tuning. Any of these needs its own protocol entry.
 
 ## 7. Provenance in every results JSON
 

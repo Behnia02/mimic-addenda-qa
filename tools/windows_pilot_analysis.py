@@ -6,6 +6,8 @@ Compares, on the same weights and the same reports (global fold queue, paired pa
     (<= 510, 511-1,000, 1,001-2,000, > 2,000); the decision cell is recall at 3 %, reference;
   - length control: share of truncated reports in each queue, precision within the truncated reports of the queue,
     and the share of reports with 1, 2, 3, 4 and 5+ windows in each queue next to their share of all reports;
+  - sensitivity (always reported, never used for the decision): maximum and mean of all window logits against
+    head+tail, all reports and truncated reports;
   - fusion (fixed 50/50 within-fold rank mean): B3 + windows against B3 (rule of 6i B), against the evaluated fusion
     B3 + original ENC of 6i, and against B3 + head+tail of the retrained run (isolates the windows effect).
 
@@ -30,7 +32,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 RUN_TAG = "7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full"
 BANDS = (("<= 510", 0, 510), ("511-1,000", 511, 1000), ("1,001-2,000", 1001, 2000), ("> 2,000", 2001, 10**9))
 
@@ -152,6 +154,8 @@ def main() -> int:
     ht = diag.encoder_scores([scores / f"encoder_finetuned_{RUN_TAG}_fold{k}.parquet" for k in range(5)], cohort, bc, ft.LABELS)
     win = diag.encoder_scores([scores / f"encoder_windows_{RUN_TAG}_fold{k}.parquet" for k in range(5)], cohort, bc, ft.LABELS)
     orig = diag.encoder_scores([scores / diag.ENC_SCORES.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
+    sens = {name: diag.encoder_scores([scores / f"encoder_windows_{name}_{RUN_TAG}_fold{k}.parquet" for k in range(5)],
+                                      cohort, bc, ft.LABELS) for name in ("max", "meanall")}
     lengths = diag.token_lengths(processed, cohort, ft, processed / "diagnostics")
     long_report = lengths > ft.MAX_LENGTH - 2
     print("scores read: B3, ENC head+tail (retrained), ENC windows, ENC original")
@@ -159,8 +163,9 @@ def main() -> int:
     # check: windows equal head+tail on every report that was not rescored
     for fold in range(5):
         short = ~long_report[cohort.fold == fold]
-        if not np.array_equal(win[fold][short], ht[fold][short]):
-            sys.exit(f"fold {fold}: windows and head+tail differ on reports with at most 510 tokens.")
+        for name, sc in (("windows", win), *sens.items()):
+            if not np.array_equal(sc[fold][short], ht[fold][short]):
+                sys.exit(f"fold {fold}: {name} and head+tail differ on reports with at most 510 tokens.")
     print("check: windows = head+tail on every report with at most 510 tokens")
 
     groups = {"all": np.ones(cohort.n, dtype=bool), "truncated": long_report, **band_masks(lengths)}
@@ -205,6 +210,14 @@ def main() -> int:
     n_windows = np.array([len(windows_mod.window_starts(int(n))) for n in lengths])
     result["number of windows in the queue"] = window_count_rows(ft, diag, cohort, (ht, win), window_group(n_windows),
                                                                  ("Head+tail", "Windows"))
+
+    labels = {"max": "Windows max", "meanall": "Windows mean of all"}
+    for name, sc in sens.items():                      # sensitivity analyses: always reported, never used to decide
+        for group in ("all", "truncated"):
+            print(f"components: sensitivity {name}, {group}")
+            c = diag.fold_components(ft, diag.with_labels(cohort, groups[group]), sc)
+            _, paired = bc.compare_rows({f"{labels[name]} ({group})": c, f"Head+tail ({group})": comps[("HT", group)]})
+            result[f"sensitivity, not used for the decision: {labels[name].lower()} - head+tail, {group}"] = paired
 
     print("components: fusions")
     fus = {"Fusion B3+windows": {f: diag.rank_fusion(b3[f], win[f]) for f in range(5)},

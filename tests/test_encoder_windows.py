@@ -70,11 +70,15 @@ def test_score_windowed_maps_windows_to_their_report(win):
     reports = [list(rng.integers(10, 100, size=n)) for n in (520, 900, 1500, 3000)]
     reports[2][700] = 5000                                     # a strong signal in the middle of report 2
     fake = lambda arrays: np.array([[a.max(), -a.max()] for a in arrays], dtype=float)
-    scores, n_windows = win.score_windowed(reports, fake, cls=1, sep=2, batch=3)
+    out, n_windows = win.score_windowed(reports, fake, cls=1, sep=2, batch=3)
+    assert list(out) == ["top2", "max", "meanall"]             # primary rule first
     assert n_windows == sum(len(win.window_starts(len(r))) for r in reports)
-    expected = [win.top2_mean(np.array([[w.max(), -w.max()] for w in win.make_windows(r, 1, 2)])) for r in reports]
-    assert np.allclose(scores, np.vstack(expected))
-    assert scores[2, 0] == 5000                                # two overlapping windows both contain token 700
+    per_report = [np.array([[w.max(), -w.max()] for w in win.make_windows(r, 1, 2)]) for r in reports]
+    assert np.allclose(out["top2"], np.vstack([win.top2_mean(l) for l in per_report]))
+    assert np.allclose(out["max"], np.vstack([l.max(axis=0) for l in per_report]))
+    assert np.allclose(out["meanall"], np.vstack([l.mean(axis=0) for l in per_report]))
+    assert out["top2"][2, 0] == 5000                           # two overlapping windows both contain token 700
+    assert out["max"][2, 0] == 5000 and out["meanall"][2, 0] < 5000
 
 
 def test_merge_keeps_other_rows_exactly(win):
