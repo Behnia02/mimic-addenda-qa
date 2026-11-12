@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8c)
+# Modelling protocol (v1.8d)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -179,6 +179,146 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
   - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
   - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
 
+## 6i. Encoder diagnostics and fusion (train CV only; decided before running tools/encoder_diagnostics.py v0.2.0)
+Primary metric: recall at 3 %, reference outcome (P4). Key secondary, always reported: recall at 10 %, reference.
+In the diagnostics (A, C) all other outcomes and capacities are descriptive. C1 and C3 enter only the fusion
+adoption rule (B).
+
+A. Windows pilot. Statistic: (ENC - B3 | truncated) - (ENC - B3 | not truncated), global fold queue, same
+   patient-bootstrap draws.
+   - 95 % CI entirely below 0: evidence for the hypothesis. The weights of the current ENC run were deleted by
+     scripts/14 after scoring, so all five folds of ENC v1 are retrained with the same design, seed and data,
+     changing only the step that deletes the weights. The pilot compares windowed inference with head+tail
+     inference using the same new weights (paired, same draws); the aggregation rule and the length-bias check
+     are fixed in a protocol entry before the pilot runs.
+     Reproduction check (reported, not a condition): recall at 3 %, reference, of the retrained head+tail scores
+     versus the current ENC scores, paired difference with 95 % CI. A difference of more than 1 point is
+     investigated as a possible fault of the run before the pilot; if no fault is found, the pilot proceeds on
+     the new weights and the difference is reported as run-to-run variation. Gains of the pilot are attributed
+     to windowed inference only through the comparison on the same weights.
+   - 95 % CI includes 0: inconclusive; not enough evidence to justify retraining. No retraining.
+   - 95 % CI entirely above 0: evidence against the specific hypothesis that ENC loses more ground to B3 on
+     truncated reports. No retraining.
+   Neither of the last two shows that windowed inference could not help. Truncation is confounded with report
+   length; results are reported as "compatible with", not as causal.
+B. Fusion. Primary: fixed 50/50 within-fold rank mean of B3 and ENC, untuned.
+   Candidate if Fusion - B3 at 3 %, reference, has a 95 % CI entirely above 0. Adopted only if it beats B3 by
+   >= 1 point with CI > 0 in at least 2 of the 3 outcomes (reference, C1, C3) at 3 %. Otherwise B3 is kept
+   (tie rule, section 3). Fusion - GBM+text is always reported.
+   Secondary: fixed 50/50 rank mean of GBM+text and ENC. Exploratory only: always reported, never a candidate,
+   never adopted, never replaces the primary. B3 + GBM+text + ENC is not run.
+   If a windows pilot later changes ENC, the primary fusion is recomputed with the same rule.
+C. Overlap: descriptive only.
+D. Scores per report were copied between two machines of the same credentialed member, because fusion and overlap
+   need both models' per-report scores on one machine (exception to section 9).
+E. Time limit: retraining and pilot must finish before the freeze (22 Nov). If they cannot, the analysis stops at
+   the diagnostic and this is reported as a limitation; the rules are not changed to fit the time.
+
+- **Results (2026-11-03; train CV only; see `results/models/encoder_diagnostics.json`):**
+  - **A, windows-pilot trigger:** 15.21 % of reports were truncated, containing 34.12 % of reference positives. At reference recall@3 %, the difference-of-differences was −6.80 percentage points (95 % patient-bootstrap CI: −7.85 to −5.78). The pre-specified rule triggers the windows pilot. This is compatible with a relative encoder disadvantage on truncated reports; it is not a causal estimate because truncation is confounded with report length.
+  - **B, primary fusion:** B3+ENC − B3 at reference recall@3 % was +0.83 points (95 % CI: +0.48 to +1.22), passing the candidate gate. At 3 %, gains were +1.46 points for C1 (95 % CI: +0.95 to +1.92) and +1.22 for C3 (95 % CI: +0.71 to +1.73); both meet the pre-specified two-of-three-outcomes rule. The fusion passes that train-CV rule and proceeds as a candidate for validation selection; it is not yet the final model.
+  - **Fusion vs GBM+text:** at recall@3 %, B3+ENC − GBM+text was +0.51 points for reference (95 % CI: +0.13 to +0.86), +0.72 for C1 (+0.21 to +1.16), and +0.91 for C3 (+0.38 to +1.43). The secondary GBM+text+ENC fusion remains exploratory.
+
+
+## 6i-b. Windowed scoring pilot of the fine-tuned encoder (train CV only)
+
+Decided 2026-11-07, before any windowed score exists. Tools: `tools/encoder_windows.py` (scoring) and
+`tools/windows_pilot_analysis.py` (analysis), both v0.2.0. Both stop unless the tools, `scripts/14`, this protocol
+(with section 6i-b) and the decision log are committed and unchanged. The debug test writes nothing and is exempt.
+
+**Model.** The retrained ENC v1 run `encft_7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full`: the design of 6i A, the
+same seed and data, with the fold weights kept (`scripts/14` v0.2.1, `--keep-weights`).
+Reproduction against the original run: −0.14 [−0.39; 0.16] points of recall at 3 %, reference. The other cells
+differ by up to 0.57 points. One repetition shows the order of run-to-run variation; it is not an estimate of it.
+
+**Windows.**
+- Only reports with more than 510 tokens are rescored (text_clean, the tokenizer of `scripts/14`, no special
+  tokens).
+- A report of n tokens gets k = ⌈(n − 510) / 255⌉ + 1 windows of 510 tokens, spread evenly from token 0 to a
+  last window that ends at the last token (starts rounded). Examples: 766 tokens give starts 0, 128 and 256; 1,019
+  give 0, 254 and 509; 1,021 give 0, 170, 341 and 511.
+- Consecutive windows start at most 255 tokens apart, so they overlap by at least 50 %. From 766 tokens on they
+  start more than 127 tokens apart (at most 75 % overlap), so no two windows are near copies. A report of 511 to
+  765 tokens has exactly two windows; when it is only slightly longer than 510 tokens they overlap almost fully,
+  but such a report loses only a few tokens under head+tail anyway.
+- The number of windows changes in steps with the length (for example 765 tokens give 2 windows, 766 give 3). The
+  length-band results below show whether this creates a length effect.
+- Every window is [CLS] + 510 tokens + [SEP].
+- All other reports keep their head+tail score from the same run. Those scores are identical by construction,
+  and the tool checks this.
+
+**Aggregation.** The one rule used for decisions: per outcome, the mean of the two highest window logits (values
+before the sigmoid). A truncated report always has at least two windows.
+
+*Sensitivity analyses (amendment of 2026-11-07, before any windowed score of the real run; no extra GPU time, the
+same window logits are aggregated differently):* the maximum and the mean of all window logits, per outcome, are
+computed for every truncated report and compared with head+tail in the same way (all reports and truncated
+reports). They are always reported, whatever they show. They are never used for the decision and can never
+replace the primary rule. Their scores are written to separate files.
+
+**Check before any result.** The loaded weights must reproduce the stored head+tail scores of the run on a seeded
+sample of 64 held-out reports per fold (32 truncated, 32 not), with a maximum absolute logit difference of 1e-3.
+Otherwise the run stops.
+
+**Decision.**
+- Statistic: windows − head+tail, on the same weights, the same reports, the global fold queue and the paired
+  patient bootstrap; recall at 3 %, reference outcome.
+- If the 95 % CI lies entirely above 0, windowed scoring becomes the ENC version used in fusion and in the final
+  refit and scoring.
+- Otherwise head+tail is kept, and the primary fusion stays B3 + the original ENC as evaluated in 6i.
+- Other outcomes and capacities are secondary.
+
+**Fusion after a positive pilot.** Fusion B3 + ENC-windows (fixed 50/50 within-fold rank mean) is evaluated by the
+rule of 6i B. It replaces the evaluated fusion of 6i only if two things hold:
+1. it meets that rule;
+2. its paired difference to the evaluated fusion at 3 %, reference, has a point estimate ≥ 0.
+
+Fusion B3 + head+tail of the retrained run is reported as well (descriptive): Fusion B3+windows − Fusion B3+head+tail
+isolates the effect of the windows from run-to-run variation.
+
+**Length control (descriptive).** For both head+tail and windows:
+- the share of truncated reports in the 3/5/10 % queue;
+- precision within the truncated reports of the queue;
+- recall by token-length band: ≤ 510, 511–1,000, 1,001–2,000, > 2,000;
+- the share of reports with 1, 2, 3, 4 and 5+ windows in each queue, next to their share of all reports. A
+  report with more windows has more chances of a high window score by chance. In the head+tail queue the number
+  of windows is the number the report would get under windowed scoring (head+tail scores one input per report).
+  Over-representation of reports with many windows is a descriptive signal, not proof that the number of windows
+  caused it: these reports may also hold more useful signal.
+Small cells are hidden. None of these changes the decision rule.
+
+**Out of scope.** Training with windows, long-context models (for example Clinical-Longformer), aggregations
+other than the three above, and tuning. Any of these needs its own protocol entry.
+
+
+## 6i-c. Encoder with repeated positives (train CV only)
+
+Decided 2026-11-12, before any run with this option. Tool: `scripts/14_encoder_finetune.py` v0.2.2.
+
+**Hypothesis.** ENC-FT-v1 trains for one epoch, so every positive is seen once. Seeing each positive twice may help
+the encoder learn rare patterns.
+
+**Design.** ENC-FT-v1 unchanged except `--pos-repeat 2`:
+- every reference positive of the training sample appears twice per epoch, each appearance with weight 1/2, so the
+  total positive weight is unchanged;
+- the items are shuffled over the epoch; the two appearances almost always fall in different batches (not
+  enforced);
+- about 10 % more training items and optimiser steps (fold 0: about 155,600 items and 38,900 micro-batches,
+  against 141,285 and 35,322). The test is of this package, not of repeated exposure alone.
+Scoring is head+tail, as before. The run has its own folder and score files (`…76a8a3eee794_full`).
+
+**Comparison.** Paired patient bootstrap on the same folds (`tools/bootstrap_components.py compare`) against both
+existing head+tail runs (`…be9d09a567d7_full` and `…aafecb1a8f3c_full`). Requiring both is a conservative adoption
+criterion, not an estimate of run-to-run variation, which one repetition cannot give.
+
+**Decision.** Adopted only if recall at 3 % is higher by at least 1 point with the 95 % CI above 0 in at least 2 of
+the 3 outcomes, against each of the two runs.
+- If adopted: it replaces ENC in the fusion (recomputed by the rule of 6i B) and in the final refit.
+- Otherwise: nothing changes.
+Other capacities are descriptive.
+
+**Priority.** The final refit and the selection on validation come first; this run must not delay them.
+
 ## 6j. Section-aware B3 (B3-sec; fixed 2026-11-03, before any code or run; branch modelling-catarina)
 
 - **Question:** does B3 improve if impression, findings and the rest of the report get separate vocabularies, so the same word can carry a different weight by section?
@@ -356,6 +496,7 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
 | 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
 | 1.8c-cat | 2026-11-03 | §6j section-aware B3 (B3-sec), branch modelling-catarina: design, feature budget, adoption rule and where it runs, fixed before any code or run |
+| 1.8d | 2026-11-03 | §6i: train-CV encoder diagnostic results recorded under the pre-specified rules; windows-pilot trigger met and primary fusion passes its train-CV rule; no rule changed |
 | 1.8c-cat2 | 2026-11-04 | §6n capacity curves 1–20 %, NNR, lift, review share needed for 25 / 50 / 75 % recall, AUROC / AUPRC: reporting only, fixed before any curve was computed |
 | 1.8c-behnia | 2026-11-05 | §6k WP0 (branch modelling-behnia): types of found and missed addenda as a diagnostic of the official out-of-fold scores, rule check by one reader (82.4 % agreement with rules v0.3, frozen), clarifications during the reading, results and limitations; no change to any model, selection or test rule |
 | 1.8d-behnia | 2026-11-05 | §6l WP8 (branch modelling-behnia): candidates N1–N7, leakage rules, data check, pass rule and build fixed before any count |
@@ -368,3 +509,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8h-behnia | 2026-11-07 | §6p cascade (re-ranking the top 20 %): zone, variants control / (a) / (a+) / (b), final ranking and adoption fixed before any code or run |
 | 1.8i-behnia | 2026-11-08 | §6p result: no variant adopted (largest gain (a+) +0.50 / +0.44 / +0.70 points at 3 %, intervals above 0 but below the +1-point threshold); GBM+text stays the reference model |
 | 1.8j | 2026-11-12 | merge of the branches modelling-behnia and modelling-catarina: the section letters clashed, so §6k capacity curves became §6n and §6l WP6 audit became §6o; no change to any content, rule or result |
+| 1.8k | 2026-11-12 | merge of the branch afonso-tests: its encoder subsections were numbered 6j and 6k, which clashed with existing sections, so they became §6i-b (windowed scoring pilot) and §6i-c (repeated positives); no change to any content, rule or result |
