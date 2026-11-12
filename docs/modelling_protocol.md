@@ -290,6 +290,36 @@ Small cells are hidden. None of these changes the decision rule.
 **Out of scope.** Training with windows, long-context models (for example Clinical-Longformer), aggregations
 other than the three above, and tuning. Any of these needs its own protocol entry.
 
+
+### 6k. Encoder with repeated positives (train CV only)
+
+Decided 2026-11-12, before any run with this option. Tool: `scripts/14_encoder_finetune.py` v0.2.2.
+
+**Hypothesis.** ENC-FT-v1 trains for one epoch, so every positive is seen once. Seeing each positive twice may help
+the encoder learn rare patterns.
+
+**Design.** ENC-FT-v1 unchanged except `--pos-repeat 2`:
+- every reference positive of the training sample appears twice per epoch, each appearance with weight 1/2, so the
+  total positive weight is unchanged;
+- the items are shuffled over the epoch; the two appearances almost always fall in different batches (not
+  enforced);
+- about 10 % more training items and optimiser steps (fold 0: about 155,600 items and 38,900 micro-batches,
+  against 141,285 and 35,322). The test is of this package, not of repeated exposure alone.
+Scoring is head+tail, as before. The run has its own folder and score files (`…76a8a3eee794_full`).
+
+**Comparison.** Paired patient bootstrap on the same folds (`tools/bootstrap_components.py compare`) against both
+existing head+tail runs (`…be9d09a567d7_full` and `…aafecb1a8f3c_full`). Requiring both is a conservative adoption
+criterion, not an estimate of run-to-run variation, which one repetition cannot give.
+
+**Decision.** Adopted only if recall at 3 % is higher by at least 1 point with the 95 % CI above 0 in at least 2 of
+the 3 outcomes, against each of the two runs.
+- If adopted: it replaces ENC in the fusion (recomputed by the rule of 6i B) and in the final refit.
+- Otherwise: nothing changes.
+Other capacities are descriptive.
+
+**Priority.** The final refit and the selection on validation come first; this run must not delay them.
+
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.

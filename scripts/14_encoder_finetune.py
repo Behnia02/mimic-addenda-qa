@@ -58,7 +58,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.2.1"
+SCRIPT_VERSION = "0.2.2"
 DESIGN_VERSION = "ENC-FT-v1"
 MODEL_NAME = "emilyalsentzer/Bio_ClinicalBERT"
 MODEL_REVISION = "d5892b39a4adaed74b92212a44081509db72f87b"
@@ -115,6 +115,10 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--keep-weights", action="store_true",
                     help="keep fold<k>_model.pt after scoring (for later inference, e.g. the windows pilot); adds "
                          "keep_weights to the settings, so the run gets its own folder and score files")
+    ap.add_argument("--pos-repeat", type=int, default=1, choices=[1, 2, 3],
+                    help="each reference positive of the training sample is seen this many times per epoch, with its "
+                         "weight divided by the same number (total positive weight unchanged); adds pos_repeat to "
+                         "the settings, so the run gets its own folder and score files")
     ap.add_argument("--allow-other-versions", action="store_true",
                     help=f"run although torch/transformers differ from {EXPECTED_VERSIONS}")
     args = ap.parse_args()
@@ -318,20 +322,37 @@ def save_atomic(torch, obj, path: Path) -> None:
 
 # ---------------------------------------------------------------- training, scoring, components
 
+POS_REPEAT = 1                       # --pos-repeat; 1 = the design ENC-FT-v1 unchanged
+
+
+def training_items(sample: np.ndarray, y_ref: np.ndarray, repeat: int) -> np.ndarray:
+    """Training sample with every reference positive listed ``repeat`` times (repeat 1: the sample itself)."""
+    if repeat == 1:
+        return sample
+    positives = sample[y_ref[sample] == 1]
+    return np.concatenate([sample] + [positives] * (repeat - 1))
+
+
+def example_weights(y_ref: np.ndarray, repeat: int) -> np.ndarray:
+    """Weight per appearance: sampled negatives 1 / NEG_FRAC, positives 1 / repeat (total positive weight 1)."""
+    return np.where(y_ref == 1, 1.0 / repeat, 1.0 / NEG_FRAC).astype(np.float32)
+
+
 def train_fold(fold: int, cohort: Cohort, env: Env, processed: Path, run_dir: Path, debug_frac) -> dict:
     torch = env.torch
     is_test = cohort.fold == fold
     draw = np.random.default_rng(SEED + fold).random(cohort.n)            # as b3_fold in notebook 05
     in_sample = ~is_test & ((cohort.y_ref == 1) | (draw < NEG_FRAC))
-    weight = np.where(cohort.y_ref == 1, 1.0, 1.0 / NEG_FRAC).astype(np.float32)
+    weight = example_weights(cohort.y_ref, POS_REPEAT)
     sample = np.flatnonzero(in_sample)
     if debug_frac:
         sample = np.sort(np.random.default_rng(SEED + 500 + fold).choice(
             sample, size=max(ACCUMULATION, round(debug_frac * len(sample))), replace=False))
-    order = np.random.default_rng(SEED + 1000 + fold).permutation(sample)
+    items = training_items(sample, cohort.y_ref, POS_REPEAT)
+    order = np.random.default_rng(SEED + 1000 + fold).permutation(items)
     n_micro = math.ceil(len(order) / MICRO_BATCH)
     n_opt = math.ceil(n_micro / ACCUMULATION)
-    norm = float(MICRO_BATCH * weight[sample].mean())
+    norm = float(MICRO_BATCH * weight[items].mean())
     ckpt_every = CKPT_EVERY_DEBUG if debug_frac else CKPT_EVERY
     print(f"fold {fold}: training sample {about(len(sample))} reports, {n_micro:,} micro-batches, "
           f"{n_opt:,} optimiser steps")
@@ -491,9 +512,12 @@ def components(fold: int, cohort: Cohort, test_pos: np.ndarray, scores: np.ndarr
 
 def main() -> int:
     args = parse_args()
-    global MICRO_BATCH, ACCUMULATION
+    global MICRO_BATCH, ACCUMULATION, POS_REPEAT
     MICRO_BATCH, ACCUMULATION = args.micro_batch, EFFECTIVE_BATCH // args.micro_batch
     SETTINGS.update({"micro_batch": MICRO_BATCH, "accumulation": ACCUMULATION})
+    if args.pos_repeat > 1:
+        POS_REPEAT = args.pos_repeat
+        SETTINGS["pos_repeat"] = POS_REPEAT   # only when asked: runs without the flag keep their old run key
     if args.keep_weights:
         SETTINGS["keep_weights"] = True       # only when asked: runs without the flag keep their old run key
     debug = args.debug_frac is not None
