@@ -21,6 +21,14 @@ Sensitivity S3 (protocol section 6f): --variant structured --sensitivity S3 refi
 care-setting columns added (same configurations, nested selection, folds) and compares it with GBM full of the
 structured run (loaded from its checkpoints) -> results/models/sensitivity_S3_gbm.json.
 
+WP8 build (protocol section 6l-c): --variant text --wp8 refits GBM+text with the round-2 inputs T1, T3 and T4
+(addenda.wp8_round2) added, same configurations, nested selection, folds and cross-fitted B3 score, and compares it
+with GBM+text of the text run (loaded from its checkpoints) -> results/models/wp8_gbm_text_build.json.
+
+Cascade (protocol section 6p): --variant text --cascade re-ranks the top 20 % zone (reference B3 score as seen by each
+outer fold) with three variants, (a) B3 refitted on the zone, (a+) rank average of (a) and GBM+text, (b) GBM+text
+refitted on the zone, plus a control (zone ordered by GBM+text), against GBM+text -> results/models/cascade_cv.json.
+
 Run scripts/11_baselines.py first (same --debug-frac), and the structured variant before the text variant.
 A full run needs a clean working tree and writes only with --overwrite if the files exist; before writing it compares
 its table with the existing (development) file and reports every difference. Debug runs (--debug-frac) write nothing.
@@ -29,6 +37,7 @@ its table with the existing (development) file and reports every difference. Deb
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 import time
@@ -50,10 +59,19 @@ from addenda.models import settings as S
 from addenda.models import text as T
 from addenda.models.baselines import CONVERGENCE, run_cv, score_b1
 from addenda.models.cohort import load_selected, prepare
+from addenda import wp8_round2 as W2
 
-SCRIPT_VERSION = "1.1.0"
+SCRIPT_VERSION = "1.3.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SHAP_SAMPLE = 20_000
+WP8_INPUTS = ("T1", "T3", "T4")
+WP8_NAME = "GBM+text [WP8]"
+ADOPT_POINTS = 1.0
+ADOPT_MIN_OUTCOMES = 2
+ZONE_SHARE = 0.20
+ZONE_NEG_FRAC = 0.25
+CASCADE = {"control": "Cascade control", "a": "Cascade (a) zone TF-IDF", "a+": "Cascade (a+) rank average",
+           "b": "Cascade (b) zone GBM"}
 
 VARIANTS = {
     "structured": {
@@ -382,6 +400,254 @@ def run_sensitivity_s3(processed: Path, results_dir: Path, repo: Path, debug_fra
     return {"table": table, "entry": entry, "bootstrap": boot_rows, "oof": oof}
 
 
+def wp8_inputs(df: pd.DataFrame, processed: Path, ohash: str, debug: bool, log=print) -> pd.DataFrame:
+    """T1, T3 and T4 of protocol 6l-b for every report (patient history and the report's own text; no labels)."""
+    spec = importlib.util.spec_from_file_location("wp8_round2_checks_gbm", REPO_ROOT / "tools" / "wp8_round2_checks.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    extra = tool.dataset_columns(df, processed)
+    props = tool.pass_three(df, processed, ohash[:12], debug, log)
+    frame = pd.concat([df[["subject_id", "main_exam_name", "comparison_category"]], extra, props], axis=1)
+    flags = W2.trigger_flags(frame)
+    out = pd.DataFrame({f"wp8_{k.lower()}": flags[k].astype("int8") for k in WP8_INPUTS}, index=df.index)
+    log("WP8 inputs: " + ", ".join(f"{c} {M.show(int(out[c].sum()))}" for c in out.columns))
+    return out
+
+
+def adoption(boot_rows: list, pair: tuple) -> dict:
+    """Protocol 6l: recall at 3 % higher by at least 1 point with the paired interval above 0 in at least 2 outcomes."""
+    key = f"{pair[0]} - {pair[1]}"
+    per_outcome = {}
+    for r in boot_rows:
+        if r["capacity_%"] == 3 and r["metric"] == "recall_%" and key in r:
+            est, low, _high = r[key]
+            per_outcome[r["outcome"]] = bool(est >= ADOPT_POINTS and low > 0)
+    return {"per_outcome": per_outcome, "adopted": sum(per_outcome.values()) >= ADOPT_MIN_OUTCOMES,
+            "rule": "recall at 3 % at least +1 point, paired 95 % interval above 0, in at least two of three outcomes"}
+
+
+def run_wp8_build(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None,
+                  overwrite: bool = False, n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """GBM+text with the WP8 inputs T1, T3, T4 against GBM+text of the text run (protocol 6l-c)."""
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "wp8_gbm_text_build.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/12_gbm.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    selected = load_selected(results_dir, fhash)
+    configs = G.draw_configs()
+    levels = G.category_levels(df)
+    text_cache = CK.run_dir(processed, "gbm_text", fhash, ohash, gbm_settings(selected, configs), debug)
+    oof = reference_scores(processed, df, folds, fhash, ohash, debug, "text", selected, configs, log)
+    for outcome, label in S.OUTCOMES.items():
+        parts = [CK.load(text_cache / f"{label}_fold{k}.npz") for k in range(S.N_FOLDS)]
+        if any(p is None for p in parts):
+            raise D.CheckFailed("GBM+text checkpoints not found: run scripts/12_gbm.py --variant text first")
+        score = np.full(len(df), np.nan)
+        for k in range(S.N_FOLDS):
+            score[folds == k] = parts[k]["full"]
+        oof[("GBM+text", outcome)] = score
+    reader = D.TextReader(D.files(processed)["clean"], df["note_id"], S.B3_TEXT_COLUMN, S.B3_BATCH)
+    text_ctx = {"b3": {o: oof[("B3", o)] for o in S.OUTCOMES}, "cross": cross_fitted_b3(df, reader, folds, selected, text_cache, log)}
+    extra = wp8_inputs(df, processed, ohash, debug, log)
+    settings = {**gbm_settings(selected, configs), "variant": "text", "wp8_inputs": list(extra.columns),
+                "wp8_version": W2.ROUND2_VERSION}
+    cache = CK.run_dir(processed, "gbm_text_wp8", fhash, ohash, settings, debug)
+    base_cache, choices = {}, []
+    for outcome, label in S.OUTCOMES.items():
+        oof[(WP8_NAME, outcome)] = np.full(len(df), np.nan)
+        y_all = df[outcome].to_numpy()
+        for fold in range(S.N_FOLDS):
+            path, meta = cache / f"{label}_fold{fold}.npz", cache / f"{label}_fold{fold}.json"
+            saved = CK.load(path)
+            if saved is not None and meta.is_file():
+                choice = json.loads(meta.read_text(encoding="utf-8"))
+                log(f"{label} fold {fold}: loaded from checkpoint")
+            else:
+                tf = time.time()
+                X_all = design_for(df, folds, outcome, fold, selected, levels, base_cache, text_ctx)
+                for column in extra.columns:
+                    X_all[column] = extra[column].to_numpy()
+                scores, choice, _ = G.nested_fold(X_all, y_all, folds, fold, configs, None, None, label)
+                choice["minutes"] = round((time.time() - tf) / 60, 1)
+                saved = {"full": scores["full"]}
+                CK.save(path, saved)
+                meta.write_text(json.dumps(choice), encoding="utf-8")
+                log(f"{label} fold {fold}: config {choice['config']}, {choice['trees_full']} trees, {choice['minutes']} min")
+            oof[(WP8_NAME, outcome)][folds == fold] = saved["full"]
+            choices.append(choice)
+    models = ["B1 exam-name", "B3", "GBM+text", WP8_NAME]
+    rows = []
+    for m in models:
+        for outcome in S.OUTCOMES:
+            rows += M.fold_rows(m, S.OUTCOMES[outcome], df[outcome], oof[(m, outcome)], folds, S.SEED)
+    table = M.summarise(rows)
+    entry = M.entry_rule(rows, models=[WP8_NAME])
+    log(table.to_string(index=False))
+    codes, n_subjects = BT.subject_codes(df["subject_id"])
+    pairs = [(WP8_NAME, "GBM+text"), (WP8_NAME, "B3"), (WP8_NAME, "B1 exam-name")]
+    boot_rows = []
+    for outcome, olabel in S.OUTCOMES.items():
+        boot_rows += BT.paired_table({m: oof[(m, outcome)] for m in models}, df[outcome], folds, codes, n_subjects,
+                                     olabel, models, pairs, n_boot, S.SEED)
+    recall3 = pd.DataFrame([r for r in boot_rows if r["capacity_%"] == 3 and r["metric"] == "recall_%"])
+    log(recall3[["outcome"] + [f"{a} - {b}" for a, b in pairs]].to_string(index=False))
+    decision = adoption(boot_rows, pairs[0])
+    log(f"adoption rule: {decision}")
+    R.write_results(out_file, {"wp8_inputs": list(extra.columns), "reference_model": "GBM+text",
+                               "summary": table.to_dict("records"), "entry_rule_vs_B1": entry, "configs": configs,
+                               "choices": choices, "pairs": pairs, "n_boot": n_boot,
+                               "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
+                               "adoption": decision},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return {"table": table, "entry": entry, "bootstrap": boot_rows, "adoption": decision, "oof": oof}
+
+
+def within_fold_pct(score: np.ndarray, folds: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Percentile rank (0, 1] of ``score`` among the rows of ``mask`` in the same fold; NaN outside ``mask``."""
+    out = np.full(len(score), np.nan)
+    for f in np.unique(folds[mask]):
+        rows = mask & (folds == f)
+        out[rows] = pd.Series(score[rows]).rank(method="average", pct=True).to_numpy()
+    return out
+
+
+def zone_of(b3_seen: np.ndarray, folds: np.ndarray, share: float = ZONE_SHARE) -> np.ndarray:
+    """Top ``share`` of every fold by the B3 score as seen by one outer fold (seeded ties as P5)."""
+    zone = np.zeros(len(b3_seen), dtype=bool)
+    for f in np.unique(folds):
+        idx = np.flatnonzero(folds == f)
+        order = M.rank_order(b3_seen[idx], S.SEED + int(f))
+        zone[idx[order[:int(round(share * len(idx)))]]] = True
+    return zone
+
+
+def cascade_score(zone_test: np.ndarray, inside: np.ndarray, outside: np.ndarray, folds: np.ndarray) -> np.ndarray:
+    """Zone reports ordered by ``inside``, all above the other reports, which keep the order of ``outside``."""
+    top = within_fold_pct(inside, folds, zone_test)
+    rest = within_fold_pct(outside, folds, ~zone_test)
+    return np.where(zone_test, 1.0 + top, rest)
+
+
+def run_cascade(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None,
+                overwrite: bool = False, n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """Protocol 6p: re-ranking of the top 20 % zone against GBM+text."""
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "cascade_cv.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/12_gbm.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    selected = load_selected(results_dir, fhash)
+    configs = G.draw_configs()
+    levels = G.category_levels(df)
+    text_cache = CK.run_dir(processed, "gbm_text", fhash, ohash, gbm_settings(selected, configs), debug)
+    oof = reference_scores(processed, df, folds, fhash, ohash, debug, "text", selected, configs, log)
+    for outcome, label in S.OUTCOMES.items():
+        parts = [CK.load(text_cache / f"{label}_fold{k}.npz") for k in range(S.N_FOLDS)]
+        if any(p is None for p in parts):
+            raise D.CheckFailed("GBM+text checkpoints not found: run scripts/12_gbm.py --variant text first")
+        score = np.full(len(df), np.nan)
+        for k in range(S.N_FOLDS):
+            score[folds == k] = parts[k]["full"]
+        oof[("GBM+text", outcome)] = score
+    reader = D.TextReader(D.files(processed)["clean"], df["note_id"], S.B3_TEXT_COLUMN, S.B3_BATCH)
+    text_ctx = {"b3": {o: oof[("B3", o)] for o in S.OUTCOMES}, "cross": cross_fitted_b3(df, reader, folds, selected, text_cache, log)}
+    settings = {**gbm_settings(selected, configs), "variant": "text", "cascade_zone_share": ZONE_SHARE,
+                "cascade_zone_neg_frac": ZONE_NEG_FRAC}
+    cache = CK.run_dir(processed, "gbm_text_cascade", fhash, ohash, settings, debug)
+    ref = S.REFERENCE_OUTCOME
+    zone_score = {key: {o: np.full(len(df), np.nan) for o in S.OUTCOMES} for key in ("a", "b")}
+    zone_test = np.zeros(len(df), dtype=bool)
+    base_cache, choices = {}, []
+    for k in range(S.N_FOLDS):
+        b3_seen, _rate = G.text_inputs(k, ref, df, folds, text_ctx["b3"][ref], text_ctx["cross"])
+        zone = zone_of(b3_seen, folds)
+        test = zone & (folds == k)
+        zone_test |= test
+        path_a = cache / f"zone_b3_fold{k}.npz"
+        saved = CK.load(path_a)
+        if saved is None:
+            out = T.fit_score(df, reader, selected, zone & (folds != k), S.SEED + 200 + k, {"test": test},
+                              {o: S.B3_C for o in S.OUTCOMES}, f"zone B3 fold {k}", neg_frac=ZONE_NEG_FRAC, log=log)
+            saved = {o: out["test"][o] for o in S.OUTCOMES}
+            CK.save(path_a, saved)
+        else:
+            log(f"zone B3 fold {k}: loaded from checkpoint")
+        for o in S.OUTCOMES:
+            zone_score["a"][o][test] = saved[o]
+        for outcome, label in S.OUTCOMES.items():
+            path_b, meta = cache / f"zone_gbm_{label}_fold{k}.npz", cache / f"zone_gbm_{label}_fold{k}.json"
+            done = CK.load(path_b)
+            if done is not None and meta.is_file():
+                choice = json.loads(meta.read_text(encoding="utf-8"))
+                log(f"zone GBM {label} fold {k}: loaded from checkpoint")
+            else:
+                tf = time.time()
+                X_all = design_for(df, folds, outcome, k, selected, levels, base_cache, text_ctx)
+                y_all = df[outcome].to_numpy()
+                scores, choice, _ = G.nested_fold(X_all[zone], y_all[zone], folds[zone], k, configs, None, None, label)
+                choice["minutes"] = round((time.time() - tf) / 60, 1)
+                done = {"full": scores["full"]}
+                CK.save(path_b, done)
+                meta.write_text(json.dumps(choice), encoding="utf-8")
+                log(f"zone GBM {label} fold {k}: config {choice['config']}, {choice['trees_full']} trees, {choice['minutes']} min")
+            zone_score["b"][outcome][test] = done["full"]
+            choices.append(choice)
+    log(f"zone: {M.show(int(zone_test.sum()))} reports; reference positives in the zone "
+        f"{M.rate_or_hidden(df.loc[zone_test, ref].sum(), df[ref].sum())} %")
+    for outcome in S.OUTCOMES:
+        gbm = oof[("GBM+text", outcome)]
+        a_rank = within_fold_pct(zone_score["a"][outcome], folds, zone_test)
+        g_rank = within_fold_pct(gbm, folds, zone_test)
+        inside = {"control": gbm, "a": zone_score["a"][outcome], "a+": (a_rank + g_rank) / 2.0, "b": zone_score["b"][outcome]}
+        for key, name in CASCADE.items():
+            oof[(name, outcome)] = cascade_score(zone_test, inside[key], gbm, folds)
+    models = ["B1 exam-name", "B3", "GBM+text", *CASCADE.values()]
+    rows = []
+    for m in models:
+        for outcome in S.OUTCOMES:
+            rows += M.fold_rows(m, S.OUTCOMES[outcome], df[outcome], oof[(m, outcome)], folds, S.SEED)
+    table = M.summarise(rows)
+    entry = M.entry_rule(rows, models=list(CASCADE.values()))
+    log(table.to_string(index=False))
+    codes, n_subjects = BT.subject_codes(df["subject_id"])
+    pairs = [(name, "GBM+text") for name in CASCADE.values()]
+    boot_rows = []
+    for outcome, olabel in S.OUTCOMES.items():
+        boot_rows += BT.paired_table({m: oof[(m, outcome)] for m in models}, df[outcome], folds, codes, n_subjects,
+                                     olabel, models, pairs, n_boot, S.SEED)
+    recall3 = pd.DataFrame([r for r in boot_rows if r["capacity_%"] == 3 and r["metric"] == "recall_%"])
+    log(recall3[["outcome"] + [f"{a} - {b}" for a, b in pairs]].to_string(index=False))
+    decisions = {name: adoption(boot_rows, (name, "GBM+text")) for name in CASCADE.values() if name != CASCADE["control"]}
+    qualifying = [n for n, d in decisions.items() if d["adopted"]]
+    mean_recall = {n: float(table[(table["model"] == n) & (table["capacity_%"] == 3)]["recall_%"].mean()) for n in qualifying}
+    chosen = max(mean_recall, key=mean_recall.get) if mean_recall else None
+    log(f"adoption: {decisions}; chosen: {chosen or 'none'}")
+    R.write_results(out_file, {"variants": CASCADE, "reference_model": "GBM+text", "zone": {
+                                   "share": "top 20 % of every fold by the reference B3 score as seen by the outer fold",
+                                   "training_negatives": "25 % of the zone negatives, inverse-probability weights"},
+                               "summary": table.to_dict("records"), "entry_rule_vs_B1": entry, "configs": configs,
+                               "choices": choices, "pairs": pairs, "n_boot": n_boot,
+                               "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
+                               "adoption": decisions, "chosen": chosen},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return {"table": table, "bootstrap": boot_rows, "adoption": decisions, "chosen": chosen, "oof": oof}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="GBM in nested grouped CV (official runs of notebooks 06 and 07).")
     parser.add_argument("--variant", choices=sorted(VARIANTS), required=True)
@@ -391,14 +657,28 @@ def main(argv=None) -> int:
     parser.add_argument("--overwrite", action="store_true", help="replace existing results files (after checking them)")
     parser.add_argument("--sensitivity", choices=["S3"], default=None,
                         help="S3 sensitivity (with --variant structured); the structured run must exist")
+    parser.add_argument("--wp8", action="store_true",
+                        help="WP8 build (with --variant text): GBM+text with the inputs T1, T3, T4; the text run must exist")
+    parser.add_argument("--cascade", action="store_true",
+                        help="cascade (with --variant text): re-rank the top 20 %% zone; the text run must exist")
     args = parser.parse_args(argv)
+    if args.cascade and (args.variant != "text" or args.sensitivity or args.wp8):
+        parser.error("--cascade requires --variant text, without --sensitivity or --wp8")
     if args.sensitivity and args.variant != "structured":
         parser.error("--sensitivity S3 requires --variant structured")
+    if args.wp8 and (args.variant != "text" or args.sensitivity):
+        parser.error("--wp8 requires --variant text and no --sensitivity")
 
     from addenda.config import load_config
 
     try:
-        if args.sensitivity:
+        if args.cascade:
+            run_cascade(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac,
+                        args.overwrite, args.n_boot)
+        elif args.wp8:
+            run_wp8_build(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac,
+                          args.overwrite, args.n_boot)
+        elif args.sensitivity:
             run_sensitivity_s3(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac,
                                args.overwrite, args.n_boot)
         else:

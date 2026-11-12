@@ -1,0 +1,2466 @@
+{
+  "provenance": {
+    "script": "scripts/12_gbm.py",
+    "script_version": "1.3.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "5b52f3edfc48ed3eb19c52e7150a45bff3d06d72",
+    "branch": "modelling-behnia",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-08T15:17:47+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "selected_b2": {
+      "has_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unplanned_addendum": {
+        "use_f5": true,
+        "use_f7": false
+      },
+      "has_unannounced_unplanned_addendum": {
+        "use_f5": false,
+        "use_f7": false
+      }
+    },
+    "gbm_configs": [
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 2000,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.6,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 2000,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 10
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 500,
+        "colsample_bytree": 0.8,
+        "subsample": 1.0,
+        "reg_lambda": 0.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 500,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 10.0,
+        "cat_smooth": 50
+      },
+      {
+        "num_leaves": 127,
+        "min_child_samples": 100,
+        "colsample_bytree": 1.0,
+        "subsample": 0.7,
+        "reg_lambda": 1.0,
+        "cat_smooth": 10
+      }
+    ],
+    "gbm_inner_fold": "(k + 1) mod 5",
+    "lightgbm_version": "4.7.0",
+    "variant": "text",
+    "cascade_zone_share": 0.2,
+    "cascade_zone_neg_frac": 0.25
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "variants": {
+    "control": "Cascade control",
+    "a": "Cascade (a) zone TF-IDF",
+    "a+": "Cascade (a+) rank average",
+    "b": "Cascade (b) zone GBM"
+  },
+  "reference_model": "GBM+text",
+  "zone": {
+    "share": "top 20 % of every fold by the reference B3 score as seen by the outer fold",
+    "training_negatives": "25 % of the zone negatives, inverse-probability weights"
+  },
+  "summary": [
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B3",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.21,
+      "recall_%": 43.63,
+      "lift": 14.54,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.22,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.61,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.66,
+      "recall_%": 29.38,
+      "lift": 9.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.43,
+      "recall_%": 36.36,
+      "lift": 7.27,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.25,
+      "recall_%": 48.04,
+      "lift": 4.8,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.43,
+      "recall_%": 24.08,
+      "lift": 8.03,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.0,
+      "recall_%": 31.21,
+      "lift": 6.24,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.53,
+      "lift": 4.35,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.33,
+      "recall_%": 43.95,
+      "lift": 14.65,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 11.01,
+      "recall_%": 49.41,
+      "lift": 9.88,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.58,
+      "recall_%": 59.03,
+      "lift": 5.9,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.88,
+      "recall_%": 30.12,
+      "lift": 10.04,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.45,
+      "recall_%": 36.5,
+      "lift": 7.3,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.29,
+      "recall_%": 48.54,
+      "lift": 4.85,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.51,
+      "recall_%": 24.39,
+      "lift": 8.13,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.05,
+      "recall_%": 31.54,
+      "lift": 6.31,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "GBM+text",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.5,
+      "recall_%": 43.72,
+      "lift": 4.37,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.32,
+      "recall_%": 43.94,
+      "lift": 14.65,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 11.01,
+      "recall_%": 49.38,
+      "lift": 9.88,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.57,
+      "recall_%": 58.99,
+      "lift": 5.9,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3414
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.87,
+      "recall_%": 30.11,
+      "lift": 10.04,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.45,
+      "recall_%": 36.47,
+      "lift": 7.29,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.29,
+      "recall_%": 48.56,
+      "lift": 4.86,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1241
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.52,
+      "recall_%": 24.44,
+      "lift": 8.15,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.04,
+      "recall_%": 31.51,
+      "lift": 6.3,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.51,
+      "recall_%": 43.83,
+      "lift": 4.38,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0578
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.41,
+      "recall_%": 44.18,
+      "lift": 14.73,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3446
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 11.02,
+      "recall_%": 49.44,
+      "lift": 9.89,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3446
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.48,
+      "recall_%": 58.18,
+      "lift": 5.82,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3446
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.98,
+      "recall_%": 30.46,
+      "lift": 10.15,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1227
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.52,
+      "recall_%": 36.88,
+      "lift": 7.38,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1227
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.21,
+      "recall_%": 47.65,
+      "lift": 4.77,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1227
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.7,
+      "recall_%": 25.12,
+      "lift": 8.37,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0594
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.03,
+      "recall_%": 31.39,
+      "lift": 6.28,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0594
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.44,
+      "recall_%": 42.93,
+      "lift": 4.29,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0594
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.51,
+      "recall_%": 44.45,
+      "lift": 14.82,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3487
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 11.15,
+      "recall_%": 50.01,
+      "lift": 10.0,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3487
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.6,
+      "recall_%": 59.24,
+      "lift": 5.92,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3487
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 9.01,
+      "recall_%": 30.57,
+      "lift": 10.19,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1283
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.62,
+      "recall_%": 37.43,
+      "lift": 7.49,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1283
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.32,
+      "recall_%": 48.84,
+      "lift": 4.88,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1283
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.7,
+      "recall_%": 25.09,
+      "lift": 8.36,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0619
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.12,
+      "recall_%": 31.97,
+      "lift": 6.39,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0619
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.54,
+      "recall_%": 44.24,
+      "lift": 4.42,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0619
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.24,
+      "recall_%": 43.73,
+      "lift": 14.58,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3439
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.93,
+      "recall_%": 49.05,
+      "lift": 9.81,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3439
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.63,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3439
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.83,
+      "recall_%": 29.97,
+      "lift": 9.99,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1252
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.45,
+      "recall_%": 36.5,
+      "lift": 7.3,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1252
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.27,
+      "recall_%": 48.28,
+      "lift": 4.83,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1252
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.57,
+      "recall_%": 24.61,
+      "lift": 8.2,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.058
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.01,
+      "recall_%": 31.32,
+      "lift": 6.26,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.058
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.42,
+      "lift": 4.34,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.058
+    }
+  ],
+  "entry_rule_vs_B1": [
+    {
+      "model": "Cascade control",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade control",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a) zone TF-IDF",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (a+) rank average",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Cascade (b) zone GBM",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    }
+  ],
+  "configs": [
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 63,
+      "min_child_samples": 2000,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 2000,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50
+    },
+    {
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 10
+    }
+  ],
+  "choices": [
+    {
+      "outcome": "reference",
+      "fold": 0,
+      "config": 2,
+      "num_leaves": 63,
+      "min_child_samples": 2000,
+      "colsample_bytree": 1.0,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 65,
+      "inner_recall@3_best": 42.77,
+      "minutes": 0.2
+    },
+    {
+      "outcome": "c1",
+      "fold": 0,
+      "config": 0,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 43,
+      "inner_recall@3_best": 24.21,
+      "minutes": 0.1
+    },
+    {
+      "outcome": "c3",
+      "fold": 0,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 24,
+      "inner_recall@3_best": 17.96,
+      "minutes": 0.1
+    },
+    {
+      "outcome": "reference",
+      "fold": 1,
+      "config": 1,
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50,
+      "trees_full": 40,
+      "inner_recall@3_best": 43.22,
+      "minutes": 0.2
+    },
+    {
+      "outcome": "c1",
+      "fold": 1,
+      "config": 0,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 275,
+      "inner_recall@3_best": 24.91,
+      "minutes": 0.1
+    },
+    {
+      "outcome": "c3",
+      "fold": 1,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 28,
+      "inner_recall@3_best": 17.82,
+      "minutes": 0.1
+    },
+    {
+      "outcome": "reference",
+      "fold": 2,
+      "config": 7,
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50,
+      "trees_full": 45,
+      "inner_recall@3_best": 43.33,
+      "minutes": 0.3
+    },
+    {
+      "outcome": "c1",
+      "fold": 2,
+      "config": 5,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 315,
+      "inner_recall@3_best": 24.75,
+      "minutes": 0.3
+    },
+    {
+      "outcome": "c3",
+      "fold": 2,
+      "config": 10,
+      "num_leaves": 63,
+      "min_child_samples": 500,
+      "colsample_bytree": 1.0,
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "cat_smooth": 50,
+      "trees_full": 24,
+      "inner_recall@3_best": 17.96,
+      "minutes": 0.2
+    },
+    {
+      "outcome": "reference",
+      "fold": 3,
+      "config": 6,
+      "num_leaves": 15,
+      "min_child_samples": 2000,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10,
+      "trees_full": 192,
+      "inner_recall@3_best": 45.24,
+      "minutes": 0.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 3,
+      "config": 9,
+      "num_leaves": 15,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50,
+      "trees_full": 299,
+      "inner_recall@3_best": 26.34,
+      "minutes": 0.3
+    },
+    {
+      "outcome": "c3",
+      "fold": 3,
+      "config": 5,
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 10.0,
+      "cat_smooth": 10,
+      "trees_full": 289,
+      "inner_recall@3_best": 18.87,
+      "minutes": 0.3
+    },
+    {
+      "outcome": "reference",
+      "fold": 4,
+      "config": 3,
+      "num_leaves": 127,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.6,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 10,
+      "trees_full": 40,
+      "inner_recall@3_best": 43.14,
+      "minutes": 0.2
+    },
+    {
+      "outcome": "c1",
+      "fold": 4,
+      "config": 1,
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample": 1.0,
+      "reg_lambda": 0.0,
+      "cat_smooth": 50,
+      "trees_full": 103,
+      "inner_recall@3_best": 23.82,
+      "minutes": 0.2
+    },
+    {
+      "outcome": "c3",
+      "fold": 4,
+      "config": 7,
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "colsample_bytree": 0.8,
+      "subsample": 0.7,
+      "reg_lambda": 1.0,
+      "cat_smooth": 50,
+      "trees_full": 36,
+      "inner_recall@3_best": 16.63,
+      "minutes": 0.1
+    }
+  ],
+  "pairs": [
+    [
+      "Cascade control",
+      "GBM+text"
+    ],
+    [
+      "Cascade (a) zone TF-IDF",
+      "GBM+text"
+    ],
+    [
+      "Cascade (a+) rank average",
+      "GBM+text"
+    ],
+    [
+      "Cascade (b) zone GBM",
+      "GBM+text"
+    ]
+  ],
+  "n_boot": 1000,
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "bootstrap": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "B3": [
+        16.21,
+        15.78,
+        16.63
+      ],
+      "GBM+text": [
+        16.33,
+        15.88,
+        16.77
+      ],
+      "Cascade control": [
+        16.32,
+        15.88,
+        16.77
+      ],
+      "Cascade (a) zone TF-IDF": [
+        16.41,
+        15.99,
+        16.86
+      ],
+      "Cascade (a+) rank average": [
+        16.51,
+        16.08,
+        16.95
+      ],
+      "Cascade (b) zone GBM": [
+        16.24,
+        15.82,
+        16.68
+      ],
+      "Cascade control - GBM+text": [
+        -0.0,
+        -0.03,
+        0.02
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.09,
+        -0.04,
+        0.22
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.19,
+        0.09,
+        0.28
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.08,
+        -0.19,
+        0.01
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "B3": [
+        10.97,
+        10.7,
+        11.25
+      ],
+      "GBM+text": [
+        11.01,
+        10.74,
+        11.29
+      ],
+      "Cascade control": [
+        11.01,
+        10.73,
+        11.28
+      ],
+      "Cascade (a) zone TF-IDF": [
+        11.02,
+        10.75,
+        11.3
+      ],
+      "Cascade (a+) rank average": [
+        11.15,
+        10.87,
+        11.43
+      ],
+      "Cascade (b) zone GBM": [
+        10.93,
+        10.67,
+        11.21
+      ],
+      "Cascade control - GBM+text": [
+        -0.01,
+        -0.03,
+        0.01
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.01,
+        -0.09,
+        0.09
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.13,
+        0.07,
+        0.2
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.08,
+        -0.14,
+        -0.01
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "B3": [
+        6.53,
+        6.38,
+        6.69
+      ],
+      "GBM+text": [
+        6.58,
+        6.43,
+        6.73
+      ],
+      "Cascade control": [
+        6.57,
+        6.43,
+        6.73
+      ],
+      "Cascade (a) zone TF-IDF": [
+        6.48,
+        6.34,
+        6.64
+      ],
+      "Cascade (a+) rank average": [
+        6.6,
+        6.45,
+        6.75
+      ],
+      "Cascade (b) zone GBM": [
+        6.53,
+        6.39,
+        6.68
+      ],
+      "Cascade control - GBM+text": [
+        -0.0,
+        -0.02,
+        0.01
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.09,
+        -0.15,
+        -0.05
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.02,
+        -0.01,
+        0.05
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.04,
+        -0.09,
+        -0.01
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "B3": [
+        43.63,
+        42.84,
+        44.35
+      ],
+      "GBM+text": [
+        43.95,
+        43.15,
+        44.71
+      ],
+      "Cascade control": [
+        43.94,
+        43.14,
+        44.7
+      ],
+      "Cascade (a) zone TF-IDF": [
+        44.18,
+        43.35,
+        44.98
+      ],
+      "Cascade (a+) rank average": [
+        44.45,
+        43.63,
+        45.22
+      ],
+      "Cascade (b) zone GBM": [
+        43.73,
+        42.97,
+        44.5
+      ],
+      "Cascade control - GBM+text": [
+        -0.01,
+        -0.07,
+        0.05
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.23,
+        -0.12,
+        0.6
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.5,
+        0.24,
+        0.75
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.22,
+        -0.5,
+        0.04
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "B3": [
+        49.22,
+        48.42,
+        49.98
+      ],
+      "GBM+text": [
+        49.41,
+        48.62,
+        50.13
+      ],
+      "Cascade control": [
+        49.38,
+        48.6,
+        50.09
+      ],
+      "Cascade (a) zone TF-IDF": [
+        49.44,
+        48.61,
+        50.2
+      ],
+      "Cascade (a+) rank average": [
+        50.01,
+        49.23,
+        50.77
+      ],
+      "Cascade (b) zone GBM": [
+        49.05,
+        48.25,
+        49.77
+      ],
+      "Cascade control - GBM+text": [
+        -0.03,
+        -0.12,
+        0.05
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.03,
+        -0.39,
+        0.43
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.6,
+        0.3,
+        0.88
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.36,
+        -0.62,
+        -0.05
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "B3": [
+        58.61,
+        57.87,
+        59.33
+      ],
+      "GBM+text": [
+        59.03,
+        58.3,
+        59.8
+      ],
+      "Cascade control": [
+        58.99,
+        58.22,
+        59.75
+      ],
+      "Cascade (a) zone TF-IDF": [
+        58.18,
+        57.4,
+        58.92
+      ],
+      "Cascade (a+) rank average": [
+        59.24,
+        58.43,
+        59.94
+      ],
+      "Cascade (b) zone GBM": [
+        58.63,
+        57.81,
+        59.31
+      ],
+      "Cascade control - GBM+text": [
+        -0.04,
+        -0.21,
+        0.11
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.84,
+        -1.29,
+        -0.45
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.21,
+        -0.13,
+        0.48
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.4,
+        -0.77,
+        -0.12
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "B3": [
+        8.66,
+        8.41,
+        8.91
+      ],
+      "GBM+text": [
+        8.88,
+        8.63,
+        9.14
+      ],
+      "Cascade control": [
+        8.87,
+        8.62,
+        9.13
+      ],
+      "Cascade (a) zone TF-IDF": [
+        8.98,
+        8.71,
+        9.26
+      ],
+      "Cascade (a+) rank average": [
+        9.01,
+        8.75,
+        9.27
+      ],
+      "Cascade (b) zone GBM": [
+        8.83,
+        8.58,
+        9.11
+      ],
+      "Cascade control - GBM+text": [
+        -0.0,
+        -0.03,
+        0.01
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.1,
+        -0.04,
+        0.23
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.13,
+        0.03,
+        0.23
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.05,
+        -0.14,
+        0.05
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "B3": [
+        6.43,
+        6.26,
+        6.61
+      ],
+      "GBM+text": [
+        6.45,
+        6.28,
+        6.63
+      ],
+      "Cascade control": [
+        6.45,
+        6.29,
+        6.62
+      ],
+      "Cascade (a) zone TF-IDF": [
+        6.52,
+        6.35,
+        6.7
+      ],
+      "Cascade (a+) rank average": [
+        6.62,
+        6.45,
+        6.79
+      ],
+      "Cascade (b) zone GBM": [
+        6.45,
+        6.29,
+        6.63
+      ],
+      "Cascade control - GBM+text": [
+        -0.0,
+        -0.02,
+        0.02
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.07,
+        -0.02,
+        0.16
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.16,
+        0.09,
+        0.23
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.0,
+        -0.06,
+        0.06
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "B3": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "GBM+text": [
+        4.29,
+        4.2,
+        4.39
+      ],
+      "Cascade control": [
+        4.29,
+        4.2,
+        4.4
+      ],
+      "Cascade (a) zone TF-IDF": [
+        4.21,
+        4.12,
+        4.31
+      ],
+      "Cascade (a+) rank average": [
+        4.32,
+        4.22,
+        4.42
+      ],
+      "Cascade (b) zone GBM": [
+        4.27,
+        4.17,
+        4.37
+      ],
+      "Cascade control - GBM+text": [
+        0.0,
+        -0.01,
+        0.02
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.08,
+        -0.13,
+        -0.03
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.03,
+        -0.01,
+        0.06
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.02,
+        -0.06,
+        0.01
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "B3": [
+        29.38,
+        28.7,
+        30.1
+      ],
+      "GBM+text": [
+        30.12,
+        29.41,
+        30.83
+      ],
+      "Cascade control": [
+        30.11,
+        29.37,
+        30.81
+      ],
+      "Cascade (a) zone TF-IDF": [
+        30.46,
+        29.71,
+        31.2
+      ],
+      "Cascade (a+) rank average": [
+        30.57,
+        29.84,
+        31.3
+      ],
+      "Cascade (b) zone GBM": [
+        29.97,
+        29.24,
+        30.69
+      ],
+      "Cascade control - GBM+text": [
+        -0.01,
+        -0.11,
+        0.04
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.34,
+        -0.14,
+        0.8
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.44,
+        0.11,
+        0.77
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.16,
+        -0.47,
+        0.17
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "B3": [
+        36.36,
+        35.56,
+        37.09
+      ],
+      "GBM+text": [
+        36.5,
+        35.73,
+        37.25
+      ],
+      "Cascade control": [
+        36.47,
+        35.72,
+        37.23
+      ],
+      "Cascade (a) zone TF-IDF": [
+        36.88,
+        36.06,
+        37.65
+      ],
+      "Cascade (a+) rank average": [
+        37.43,
+        36.66,
+        38.15
+      ],
+      "Cascade (b) zone GBM": [
+        36.5,
+        35.71,
+        37.28
+      ],
+      "Cascade control - GBM+text": [
+        -0.03,
+        -0.12,
+        0.09
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.38,
+        -0.13,
+        0.89
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.92,
+        0.52,
+        1.33
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.01,
+        -0.36,
+        0.35
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "B3": [
+        48.04,
+        47.22,
+        48.81
+      ],
+      "GBM+text": [
+        48.54,
+        47.79,
+        49.31
+      ],
+      "Cascade control": [
+        48.56,
+        47.79,
+        49.37
+      ],
+      "Cascade (a) zone TF-IDF": [
+        47.65,
+        46.78,
+        48.42
+      ],
+      "Cascade (a+) rank average": [
+        48.84,
+        48.03,
+        49.59
+      ],
+      "Cascade (b) zone GBM": [
+        48.28,
+        47.44,
+        49.07
+      ],
+      "Cascade control - GBM+text": [
+        0.02,
+        -0.14,
+        0.24
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.89,
+        -1.45,
+        -0.37
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.3,
+        -0.11,
+        0.68
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.26,
+        -0.68,
+        0.13
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "B3": [
+        6.43,
+        6.2,
+        6.63
+      ],
+      "GBM+text": [
+        6.51,
+        6.28,
+        6.72
+      ],
+      "Cascade control": [
+        6.52,
+        6.29,
+        6.73
+      ],
+      "Cascade (a) zone TF-IDF": [
+        6.7,
+        6.48,
+        6.92
+      ],
+      "Cascade (a+) rank average": [
+        6.7,
+        6.48,
+        6.92
+      ],
+      "Cascade (b) zone GBM": [
+        6.57,
+        6.34,
+        6.77
+      ],
+      "Cascade control - GBM+text": [
+        0.01,
+        -0.02,
+        0.03
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.19,
+        0.07,
+        0.32
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.19,
+        0.1,
+        0.29
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        0.06,
+        -0.04,
+        0.17
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "B3": [
+        5.0,
+        4.84,
+        5.15
+      ],
+      "GBM+text": [
+        5.05,
+        4.9,
+        5.21
+      ],
+      "Cascade control": [
+        5.04,
+        4.89,
+        5.2
+      ],
+      "Cascade (a) zone TF-IDF": [
+        5.03,
+        4.88,
+        5.18
+      ],
+      "Cascade (a+) rank average": [
+        5.12,
+        4.96,
+        5.28
+      ],
+      "Cascade (b) zone GBM": [
+        5.01,
+        4.86,
+        5.16
+      ],
+      "Cascade control - GBM+text": [
+        -0.0,
+        -0.02,
+        0.01
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.02,
+        -0.12,
+        0.06
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.07,
+        0.0,
+        0.13
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.03,
+        -0.11,
+        0.02
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "B3": [
+        3.48,
+        3.4,
+        3.58
+      ],
+      "GBM+text": [
+        3.5,
+        3.42,
+        3.59
+      ],
+      "Cascade control": [
+        3.51,
+        3.42,
+        3.6
+      ],
+      "Cascade (a) zone TF-IDF": [
+        3.44,
+        3.35,
+        3.53
+      ],
+      "Cascade (a+) rank average": [
+        3.54,
+        3.45,
+        3.63
+      ],
+      "Cascade (b) zone GBM": [
+        3.48,
+        3.39,
+        3.57
+      ],
+      "Cascade control - GBM+text": [
+        0.01,
+        -0.01,
+        0.03
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.06,
+        -0.11,
+        -0.02
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.04,
+        0.01,
+        0.07
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.02,
+        -0.06,
+        0.01
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "B3": [
+        24.08,
+        23.34,
+        24.76
+      ],
+      "GBM+text": [
+        24.39,
+        23.64,
+        25.04
+      ],
+      "Cascade control": [
+        24.44,
+        23.67,
+        25.09
+      ],
+      "Cascade (a) zone TF-IDF": [
+        25.12,
+        24.36,
+        25.84
+      ],
+      "Cascade (a+) rank average": [
+        25.09,
+        24.37,
+        25.8
+      ],
+      "Cascade (b) zone GBM": [
+        24.61,
+        23.87,
+        25.28
+      ],
+      "Cascade control - GBM+text": [
+        0.05,
+        -0.06,
+        0.13
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        0.73,
+        0.25,
+        1.21
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.7,
+        0.36,
+        1.08
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        0.22,
+        -0.14,
+        0.62
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "B3": [
+        31.21,
+        30.4,
+        31.95
+      ],
+      "GBM+text": [
+        31.54,
+        30.78,
+        32.29
+      ],
+      "Cascade control": [
+        31.51,
+        30.73,
+        32.22
+      ],
+      "Cascade (a) zone TF-IDF": [
+        31.39,
+        30.56,
+        32.11
+      ],
+      "Cascade (a+) rank average": [
+        31.97,
+        31.12,
+        32.7
+      ],
+      "Cascade (b) zone GBM": [
+        31.32,
+        30.48,
+        32.05
+      ],
+      "Cascade control - GBM+text": [
+        -0.03,
+        -0.16,
+        0.08
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.15,
+        -0.73,
+        0.35
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": false,
+      "Cascade (a+) rank average - GBM+text": [
+        0.44,
+        0.0,
+        0.82
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": false,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.22,
+        -0.71,
+        0.15
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "B3": [
+        43.53,
+        42.66,
+        44.32
+      ],
+      "GBM+text": [
+        43.72,
+        42.87,
+        44.49
+      ],
+      "Cascade control": [
+        43.83,
+        42.98,
+        44.64
+      ],
+      "Cascade (a) zone TF-IDF": [
+        42.93,
+        41.98,
+        43.7
+      ],
+      "Cascade (a+) rank average": [
+        44.24,
+        43.3,
+        45.03
+      ],
+      "Cascade (b) zone GBM": [
+        43.42,
+        42.6,
+        44.29
+      ],
+      "Cascade control - GBM+text": [
+        0.11,
+        -0.12,
+        0.32
+      ],
+      "Cascade control - GBM+text excludes 0": false,
+      "Cascade (a) zone TF-IDF - GBM+text": [
+        -0.79,
+        -1.42,
+        -0.22
+      ],
+      "Cascade (a) zone TF-IDF - GBM+text excludes 0": true,
+      "Cascade (a+) rank average - GBM+text": [
+        0.52,
+        0.07,
+        0.93
+      ],
+      "Cascade (a+) rank average - GBM+text excludes 0": true,
+      "Cascade (b) zone GBM - GBM+text": [
+        -0.3,
+        -0.74,
+        0.16
+      ],
+      "Cascade (b) zone GBM - GBM+text excludes 0": false
+    }
+  ],
+  "adoption": {
+    "Cascade (a) zone TF-IDF": {
+      "per_outcome": {
+        "reference": false,
+        "c1": false,
+        "c3": false
+      },
+      "adopted": false,
+      "rule": "recall at 3 % at least +1 point, paired 95 % interval above 0, in at least two of three outcomes"
+    },
+    "Cascade (a+) rank average": {
+      "per_outcome": {
+        "reference": false,
+        "c1": false,
+        "c3": false
+      },
+      "adopted": false,
+      "rule": "recall at 3 % at least +1 point, paired 95 % interval above 0, in at least two of three outcomes"
+    },
+    "Cascade (b) zone GBM": {
+      "per_outcome": {
+        "reference": false,
+        "c1": false,
+        "c3": false
+      },
+      "adopted": false,
+      "rule": "recall at 3 % at least +1 point, paired 95 % interval above 0, in at least two of three outcomes"
+    }
+  },
+  "chosen": null
+}
