@@ -1,0 +1,3325 @@
+{
+  "provenance": {
+    "script": "tools/capacity_curves.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "4d5386eab413ee2f60c7cfa4bc00b00291e3f2c1",
+    "branch": "modelling-catarina",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-04T21:04:36+00:00",
+    "python": "3.13.5"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "curves_version": "curves-v1",
+    "grid": "0.1 % steps, 0.1 to 100 %",
+    "table_capacities_%": "1 to 20",
+    "recall_targets_%": [
+      25,
+      50,
+      75
+    ]
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "inputs": {
+    "B0 random": "computed",
+    "B1 exam-name": "computed"
+  },
+  "format": "[estimate, ci_low, ci_high]; recall, precision in %; NNR = reports reviewed per addendum found; review share in % of all reports",
+  "n_boot": 1000,
+  "curve": [
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 1,
+      "recall_%": [
+        1.09,
+        0.93,
+        1.23
+      ],
+      "precision_%": [
+        1.22,
+        1.04,
+        1.39
+      ],
+      "lift": [
+        1.09,
+        0.93,
+        1.23
+      ],
+      "NNR": [
+        82.3,
+        72.2,
+        96.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 2,
+      "recall_%": [
+        2.15,
+        1.93,
+        2.36
+      ],
+      "precision_%": [
+        1.2,
+        1.07,
+        1.32
+      ],
+      "lift": [
+        1.07,
+        0.96,
+        1.18
+      ],
+      "NNR": [
+        83.6,
+        75.9,
+        93.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        3.13,
+        2.87,
+        3.37
+      ],
+      "precision_%": [
+        1.16,
+        1.07,
+        1.25
+      ],
+      "lift": [
+        1.04,
+        0.96,
+        1.12
+      ],
+      "NNR": [
+        86.1,
+        79.8,
+        93.9
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 4,
+      "recall_%": [
+        4.08,
+        3.8,
+        4.37
+      ],
+      "precision_%": [
+        1.14,
+        1.05,
+        1.22
+      ],
+      "lift": [
+        1.02,
+        0.95,
+        1.09
+      ],
+      "NNR": [
+        88.0,
+        82.0,
+        95.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        5.1,
+        4.81,
+        5.44
+      ],
+      "precision_%": [
+        1.14,
+        1.07,
+        1.22
+      ],
+      "lift": [
+        1.02,
+        0.96,
+        1.09
+      ],
+      "NNR": [
+        88.0,
+        82.1,
+        93.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 6,
+      "recall_%": [
+        6.1,
+        5.77,
+        6.43
+      ],
+      "precision_%": [
+        1.13,
+        1.07,
+        1.2
+      ],
+      "lift": [
+        1.02,
+        0.96,
+        1.07
+      ],
+      "NNR": [
+        88.2,
+        83.3,
+        93.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 7,
+      "recall_%": [
+        7.06,
+        6.69,
+        7.44
+      ],
+      "precision_%": [
+        1.12,
+        1.06,
+        1.19
+      ],
+      "lift": [
+        1.01,
+        0.96,
+        1.06
+      ],
+      "NNR": [
+        89.0,
+        84.1,
+        94.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 8,
+      "recall_%": [
+        8.02,
+        7.64,
+        8.4
+      ],
+      "precision_%": [
+        1.12,
+        1.06,
+        1.18
+      ],
+      "lift": [
+        1.0,
+        0.95,
+        1.05
+      ],
+      "NNR": [
+        89.5,
+        84.9,
+        94.2
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 9,
+      "recall_%": [
+        9.08,
+        8.69,
+        9.5
+      ],
+      "precision_%": [
+        1.12,
+        1.07,
+        1.18
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.06
+      ],
+      "NNR": [
+        88.9,
+        84.6,
+        93.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        9.98,
+        9.55,
+        10.41
+      ],
+      "precision_%": [
+        1.11,
+        1.06,
+        1.16
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.04
+      ],
+      "NNR": [
+        89.9,
+        85.9,
+        94.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 11,
+      "recall_%": [
+        11.02,
+        10.59,
+        11.44
+      ],
+      "precision_%": [
+        1.12,
+        1.07,
+        1.16
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.04
+      ],
+      "NNR": [
+        89.6,
+        85.9,
+        93.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 12,
+      "recall_%": [
+        12.15,
+        11.7,
+        12.59
+      ],
+      "precision_%": [
+        1.13,
+        1.08,
+        1.18
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.05
+      ],
+      "NNR": [
+        88.7,
+        85.1,
+        92.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 13,
+      "recall_%": [
+        13.15,
+        12.7,
+        13.63
+      ],
+      "precision_%": [
+        1.13,
+        1.08,
+        1.17
+      ],
+      "lift": [
+        1.01,
+        0.98,
+        1.05
+      ],
+      "NNR": [
+        88.7,
+        85.2,
+        92.2
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 14,
+      "recall_%": [
+        14.01,
+        13.54,
+        14.48
+      ],
+      "precision_%": [
+        1.12,
+        1.07,
+        1.16
+      ],
+      "lift": [
+        1.0,
+        0.97,
+        1.03
+      ],
+      "NNR": [
+        89.7,
+        86.2,
+        93.2
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 15,
+      "recall_%": [
+        15.08,
+        14.56,
+        15.57
+      ],
+      "precision_%": [
+        1.12,
+        1.08,
+        1.16
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        89.3,
+        86.0,
+        92.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 16,
+      "recall_%": [
+        16.1,
+        15.58,
+        16.62
+      ],
+      "precision_%": [
+        1.12,
+        1.08,
+        1.16
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        89.2,
+        86.0,
+        92.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 17,
+      "recall_%": [
+        17.09,
+        16.56,
+        17.62
+      ],
+      "precision_%": [
+        1.12,
+        1.08,
+        1.16
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        89.2,
+        86.1,
+        92.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 18,
+      "recall_%": [
+        18.09,
+        17.52,
+        18.63
+      ],
+      "precision_%": [
+        1.12,
+        1.08,
+        1.16
+      ],
+      "lift": [
+        1.0,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        89.3,
+        86.1,
+        92.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 19,
+      "recall_%": [
+        18.96,
+        18.41,
+        19.53
+      ],
+      "precision_%": [
+        1.11,
+        1.08,
+        1.15
+      ],
+      "lift": [
+        1.0,
+        0.97,
+        1.03
+      ],
+      "NNR": [
+        89.9,
+        86.8,
+        92.9
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "reference",
+      "capacity_%": 20,
+      "recall_%": [
+        19.87,
+        19.32,
+        20.44
+      ],
+      "precision_%": [
+        1.11,
+        1.07,
+        1.15
+      ],
+      "lift": [
+        0.99,
+        0.97,
+        1.02
+      ],
+      "NNR": [
+        90.3,
+        87.3,
+        93.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 1,
+      "recall_%": [
+        1.08,
+        0.91,
+        1.26
+      ],
+      "precision_%": [
+        0.95,
+        0.8,
+        1.11
+      ],
+      "lift": [
+        1.08,
+        0.91,
+        1.26
+      ],
+      "NNR": [
+        104.9,
+        90.1,
+        124.8
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 2,
+      "recall_%": [
+        2.1,
+        1.87,
+        2.32
+      ],
+      "precision_%": [
+        0.93,
+        0.82,
+        1.03
+      ],
+      "lift": [
+        1.05,
+        0.94,
+        1.16
+      ],
+      "NNR": [
+        107.7,
+        96.8,
+        121.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        3.02,
+        2.73,
+        3.27
+      ],
+      "precision_%": [
+        0.89,
+        0.8,
+        0.97
+      ],
+      "lift": [
+        1.01,
+        0.91,
+        1.09
+      ],
+      "NNR": [
+        112.5,
+        103.6,
+        124.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 4,
+      "recall_%": [
+        3.91,
+        3.61,
+        4.23
+      ],
+      "precision_%": [
+        0.86,
+        0.8,
+        0.94
+      ],
+      "lift": [
+        0.98,
+        0.9,
+        1.06
+      ],
+      "NNR": [
+        115.7,
+        106.7,
+        125.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        5.06,
+        4.73,
+        5.44
+      ],
+      "precision_%": [
+        0.89,
+        0.84,
+        0.97
+      ],
+      "lift": [
+        1.01,
+        0.95,
+        1.09
+      ],
+      "NNR": [
+        111.7,
+        103.6,
+        119.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 6,
+      "recall_%": [
+        6.08,
+        5.69,
+        6.46
+      ],
+      "precision_%": [
+        0.9,
+        0.84,
+        0.95
+      ],
+      "lift": [
+        1.01,
+        0.95,
+        1.08
+      ],
+      "NNR": [
+        111.7,
+        104.8,
+        119.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 7,
+      "recall_%": [
+        7.12,
+        6.69,
+        7.53
+      ],
+      "precision_%": [
+        0.9,
+        0.84,
+        0.95
+      ],
+      "lift": [
+        1.02,
+        0.96,
+        1.08
+      ],
+      "NNR": [
+        111.2,
+        105.0,
+        118.5
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 8,
+      "recall_%": [
+        8.0,
+        7.57,
+        8.43
+      ],
+      "precision_%": [
+        0.88,
+        0.84,
+        0.93
+      ],
+      "lift": [
+        1.0,
+        0.95,
+        1.05
+      ],
+      "NNR": [
+        113.1,
+        107.2,
+        119.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 9,
+      "recall_%": [
+        9.1,
+        8.63,
+        9.56
+      ],
+      "precision_%": [
+        0.89,
+        0.85,
+        0.94
+      ],
+      "lift": [
+        1.01,
+        0.96,
+        1.06
+      ],
+      "NNR": [
+        111.9,
+        106.0,
+        117.9
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        10.02,
+        9.55,
+        10.51
+      ],
+      "precision_%": [
+        0.89,
+        0.84,
+        0.93
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.05
+      ],
+      "NNR": [
+        112.8,
+        107.2,
+        118.5
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 11,
+      "recall_%": [
+        11.02,
+        10.54,
+        11.52
+      ],
+      "precision_%": [
+        0.89,
+        0.85,
+        0.93
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.05
+      ],
+      "NNR": [
+        112.9,
+        107.7,
+        118.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 12,
+      "recall_%": [
+        12.17,
+        11.67,
+        12.69
+      ],
+      "precision_%": [
+        0.9,
+        0.86,
+        0.94
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.06
+      ],
+      "NNR": [
+        111.5,
+        106.7,
+        116.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 13,
+      "recall_%": [
+        13.16,
+        12.65,
+        13.7
+      ],
+      "precision_%": [
+        0.89,
+        0.86,
+        0.94
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.05
+      ],
+      "NNR": [
+        111.7,
+        106.8,
+        116.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 14,
+      "recall_%": [
+        14.0,
+        13.47,
+        14.56
+      ],
+      "precision_%": [
+        0.88,
+        0.85,
+        0.92
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.04
+      ],
+      "NNR": [
+        113.1,
+        108.3,
+        117.9
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 15,
+      "recall_%": [
+        15.08,
+        14.5,
+        15.63
+      ],
+      "precision_%": [
+        0.89,
+        0.85,
+        0.93
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        112.5,
+        108.0,
+        117.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 16,
+      "recall_%": [
+        16.16,
+        15.57,
+        16.71
+      ],
+      "precision_%": [
+        0.89,
+        0.86,
+        0.93
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        112.0,
+        107.7,
+        116.5
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 17,
+      "recall_%": [
+        17.18,
+        16.58,
+        17.72
+      ],
+      "precision_%": [
+        0.89,
+        0.86,
+        0.93
+      ],
+      "lift": [
+        1.01,
+        0.98,
+        1.04
+      ],
+      "NNR": [
+        111.9,
+        108.0,
+        116.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 18,
+      "recall_%": [
+        18.16,
+        17.53,
+        18.74
+      ],
+      "precision_%": [
+        0.89,
+        0.86,
+        0.92
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        112.1,
+        108.1,
+        116.5
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 19,
+      "recall_%": [
+        18.98,
+        18.35,
+        19.59
+      ],
+      "precision_%": [
+        0.88,
+        0.85,
+        0.92
+      ],
+      "lift": [
+        1.0,
+        0.97,
+        1.03
+      ],
+      "NNR": [
+        113.2,
+        109.1,
+        117.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c1",
+      "capacity_%": 20,
+      "recall_%": [
+        19.92,
+        19.28,
+        20.52
+      ],
+      "precision_%": [
+        0.88,
+        0.85,
+        0.91
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.03
+      ],
+      "NNR": [
+        113.6,
+        109.6,
+        117.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 1,
+      "recall_%": [
+        1.09,
+        0.92,
+        1.28
+      ],
+      "precision_%": [
+        0.87,
+        0.74,
+        1.03
+      ],
+      "lift": [
+        1.09,
+        0.92,
+        1.28
+      ],
+      "NNR": [
+        114.6,
+        97.0,
+        135.9
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 2,
+      "recall_%": [
+        2.09,
+        1.85,
+        2.35
+      ],
+      "precision_%": [
+        0.84,
+        0.74,
+        0.94
+      ],
+      "lift": [
+        1.05,
+        0.93,
+        1.17
+      ],
+      "NNR": [
+        119.3,
+        106.2,
+        134.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        3.04,
+        2.75,
+        3.32
+      ],
+      "precision_%": [
+        0.81,
+        0.74,
+        0.89
+      ],
+      "lift": [
+        1.01,
+        0.92,
+        1.11
+      ],
+      "NNR": [
+        123.1,
+        112.7,
+        136.0
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 4,
+      "recall_%": [
+        3.9,
+        3.59,
+        4.24
+      ],
+      "precision_%": [
+        0.78,
+        0.72,
+        0.85
+      ],
+      "lift": [
+        0.98,
+        0.9,
+        1.06
+      ],
+      "NNR": [
+        128.1,
+        117.3,
+        139.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        5.04,
+        4.69,
+        5.43
+      ],
+      "precision_%": [
+        0.81,
+        0.75,
+        0.87
+      ],
+      "lift": [
+        1.01,
+        0.94,
+        1.09
+      ],
+      "NNR": [
+        124.0,
+        114.6,
+        133.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 6,
+      "recall_%": [
+        6.03,
+        5.63,
+        6.43
+      ],
+      "precision_%": [
+        0.8,
+        0.75,
+        0.86
+      ],
+      "lift": [
+        1.0,
+        0.94,
+        1.07
+      ],
+      "NNR": [
+        124.4,
+        116.2,
+        133.0
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 7,
+      "recall_%": [
+        7.1,
+        6.63,
+        7.52
+      ],
+      "precision_%": [
+        0.81,
+        0.76,
+        0.86
+      ],
+      "lift": [
+        1.01,
+        0.95,
+        1.07
+      ],
+      "NNR": [
+        123.2,
+        115.6,
+        132.0
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 8,
+      "recall_%": [
+        7.99,
+        7.5,
+        8.44
+      ],
+      "precision_%": [
+        0.8,
+        0.75,
+        0.84
+      ],
+      "lift": [
+        1.0,
+        0.94,
+        1.06
+      ],
+      "NNR": [
+        125.1,
+        118.4,
+        133.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 9,
+      "recall_%": [
+        9.11,
+        8.61,
+        9.6
+      ],
+      "precision_%": [
+        0.81,
+        0.76,
+        0.86
+      ],
+      "lift": [
+        1.01,
+        0.96,
+        1.07
+      ],
+      "NNR": [
+        123.4,
+        116.6,
+        130.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        10.09,
+        9.56,
+        10.61
+      ],
+      "precision_%": [
+        0.81,
+        0.77,
+        0.85
+      ],
+      "lift": [
+        1.01,
+        0.96,
+        1.06
+      ],
+      "NNR": [
+        123.8,
+        117.3,
+        130.6
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 11,
+      "recall_%": [
+        11.04,
+        10.5,
+        11.57
+      ],
+      "precision_%": [
+        0.8,
+        0.76,
+        0.84
+      ],
+      "lift": [
+        1.0,
+        0.95,
+        1.05
+      ],
+      "NNR": [
+        124.5,
+        118.5,
+        131.3
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 12,
+      "recall_%": [
+        12.21,
+        11.65,
+        12.74
+      ],
+      "precision_%": [
+        0.81,
+        0.78,
+        0.86
+      ],
+      "lift": [
+        1.02,
+        0.97,
+        1.06
+      ],
+      "NNR": [
+        122.7,
+        116.9,
+        128.7
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 13,
+      "recall_%": [
+        13.19,
+        12.61,
+        13.76
+      ],
+      "precision_%": [
+        0.81,
+        0.78,
+        0.85
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.06
+      ],
+      "NNR": [
+        123.1,
+        117.3,
+        128.8
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 14,
+      "recall_%": [
+        14.05,
+        13.47,
+        14.63
+      ],
+      "precision_%": [
+        0.8,
+        0.77,
+        0.84
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.05
+      ],
+      "NNR": [
+        124.5,
+        118.9,
+        130.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 15,
+      "recall_%": [
+        15.13,
+        14.49,
+        15.71
+      ],
+      "precision_%": [
+        0.81,
+        0.77,
+        0.84
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.05
+      ],
+      "NNR": [
+        123.9,
+        118.6,
+        129.8
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 16,
+      "recall_%": [
+        16.17,
+        15.54,
+        16.75
+      ],
+      "precision_%": [
+        0.81,
+        0.77,
+        0.84
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.05
+      ],
+      "NNR": [
+        123.6,
+        118.7,
+        129.1
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 17,
+      "recall_%": [
+        17.15,
+        16.51,
+        17.75
+      ],
+      "precision_%": [
+        0.81,
+        0.78,
+        0.84
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        123.8,
+        119.1,
+        129.0
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 18,
+      "recall_%": [
+        18.15,
+        17.47,
+        18.77
+      ],
+      "precision_%": [
+        0.81,
+        0.77,
+        0.84
+      ],
+      "lift": [
+        1.01,
+        0.97,
+        1.04
+      ],
+      "NNR": [
+        123.9,
+        119.1,
+        129.4
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 19,
+      "recall_%": [
+        18.97,
+        18.3,
+        19.6
+      ],
+      "precision_%": [
+        0.8,
+        0.77,
+        0.83
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.03
+      ],
+      "NNR": [
+        125.1,
+        120.2,
+        130.2
+      ]
+    },
+    {
+      "model": "B0 random",
+      "outcome": "c3",
+      "capacity_%": 20,
+      "recall_%": [
+        19.91,
+        19.24,
+        20.53
+      ],
+      "precision_%": [
+        0.8,
+        0.77,
+        0.83
+      ],
+      "lift": [
+        1.0,
+        0.96,
+        1.03
+      ],
+      "NNR": [
+        125.5,
+        121.1,
+        130.6
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 1,
+      "recall_%": [
+        25.68,
+        25.02,
+        26.37
+      ],
+      "precision_%": [
+        28.62,
+        27.63,
+        29.65
+      ],
+      "lift": [
+        25.68,
+        25.02,
+        26.37
+      ],
+      "NNR": [
+        3.5,
+        3.4,
+        3.6
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 2,
+      "recall_%": [
+        28.68,
+        27.96,
+        29.42
+      ],
+      "precision_%": [
+        15.98,
+        15.45,
+        16.54
+      ],
+      "lift": [
+        14.34,
+        13.98,
+        14.71
+      ],
+      "NNR": [
+        6.3,
+        6.0,
+        6.5
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "precision_%": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "lift": [
+        10.33,
+        10.07,
+        10.59
+      ],
+      "NNR": [
+        8.7,
+        8.4,
+        9.0
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 4,
+      "recall_%": [
+        33.05,
+        32.29,
+        33.85
+      ],
+      "precision_%": [
+        9.21,
+        8.92,
+        9.51
+      ],
+      "lift": [
+        8.26,
+        8.07,
+        8.46
+      ],
+      "NNR": [
+        10.9,
+        10.5,
+        11.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "precision_%": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "lift": [
+        7.02,
+        6.85,
+        7.18
+      ],
+      "NNR": [
+        12.8,
+        12.4,
+        13.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 6,
+      "recall_%": [
+        37.2,
+        36.37,
+        38.07
+      ],
+      "precision_%": [
+        6.91,
+        6.71,
+        7.11
+      ],
+      "lift": [
+        6.2,
+        6.06,
+        6.34
+      ],
+      "NNR": [
+        14.5,
+        14.1,
+        14.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 7,
+      "recall_%": [
+        39.14,
+        38.31,
+        40.02
+      ],
+      "precision_%": [
+        6.23,
+        6.05,
+        6.42
+      ],
+      "lift": [
+        5.59,
+        5.47,
+        5.72
+      ],
+      "NNR": [
+        16.0,
+        15.6,
+        16.5
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 8,
+      "recall_%": [
+        41.19,
+        40.36,
+        42.05
+      ],
+      "precision_%": [
+        5.74,
+        5.58,
+        5.9
+      ],
+      "lift": [
+        5.15,
+        5.05,
+        5.26
+      ],
+      "NNR": [
+        17.4,
+        17.0,
+        17.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 9,
+      "recall_%": [
+        42.92,
+        42.07,
+        43.71
+      ],
+      "precision_%": [
+        5.32,
+        5.17,
+        5.46
+      ],
+      "lift": [
+        4.77,
+        4.67,
+        4.86
+      ],
+      "NNR": [
+        18.8,
+        18.3,
+        19.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "precision_%": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "lift": [
+        4.47,
+        4.38,
+        4.55
+      ],
+      "NNR": [
+        20.1,
+        19.6,
+        20.6
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 11,
+      "recall_%": [
+        46.27,
+        45.42,
+        47.08
+      ],
+      "precision_%": [
+        4.69,
+        4.57,
+        4.81
+      ],
+      "lift": [
+        4.21,
+        4.13,
+        4.28
+      ],
+      "NNR": [
+        21.3,
+        20.8,
+        21.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 12,
+      "recall_%": [
+        47.81,
+        47.01,
+        48.65
+      ],
+      "precision_%": [
+        4.44,
+        4.33,
+        4.56
+      ],
+      "lift": [
+        3.98,
+        3.92,
+        4.05
+      ],
+      "NNR": [
+        22.5,
+        21.9,
+        23.1
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 13,
+      "recall_%": [
+        49.42,
+        48.58,
+        50.23
+      ],
+      "precision_%": [
+        4.24,
+        4.14,
+        4.34
+      ],
+      "lift": [
+        3.8,
+        3.74,
+        3.86
+      ],
+      "NNR": [
+        23.6,
+        23.0,
+        24.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 14,
+      "recall_%": [
+        50.89,
+        50.07,
+        51.68
+      ],
+      "precision_%": [
+        4.05,
+        3.95,
+        4.15
+      ],
+      "lift": [
+        3.63,
+        3.58,
+        3.69
+      ],
+      "NNR": [
+        24.7,
+        24.1,
+        25.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 15,
+      "recall_%": [
+        52.14,
+        51.37,
+        52.96
+      ],
+      "precision_%": [
+        3.87,
+        3.78,
+        3.97
+      ],
+      "lift": [
+        3.48,
+        3.42,
+        3.53
+      ],
+      "NNR": [
+        25.8,
+        25.2,
+        26.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 16,
+      "recall_%": [
+        53.6,
+        52.81,
+        54.41
+      ],
+      "precision_%": [
+        3.73,
+        3.64,
+        3.82
+      ],
+      "lift": [
+        3.35,
+        3.3,
+        3.4
+      ],
+      "NNR": [
+        26.8,
+        26.2,
+        27.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 17,
+      "recall_%": [
+        54.88,
+        54.09,
+        55.69
+      ],
+      "precision_%": [
+        3.6,
+        3.51,
+        3.68
+      ],
+      "lift": [
+        3.23,
+        3.18,
+        3.28
+      ],
+      "NNR": [
+        27.8,
+        27.2,
+        28.5
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 18,
+      "recall_%": [
+        56.29,
+        55.5,
+        57.12
+      ],
+      "precision_%": [
+        3.48,
+        3.4,
+        3.56
+      ],
+      "lift": [
+        3.13,
+        3.08,
+        3.17
+      ],
+      "NNR": [
+        28.7,
+        28.1,
+        29.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 19,
+      "recall_%": [
+        57.52,
+        56.72,
+        58.33
+      ],
+      "precision_%": [
+        3.37,
+        3.3,
+        3.45
+      ],
+      "lift": [
+        3.03,
+        2.99,
+        3.07
+      ],
+      "NNR": [
+        29.6,
+        29.0,
+        30.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 20,
+      "recall_%": [
+        58.7,
+        57.91,
+        59.49
+      ],
+      "precision_%": [
+        3.27,
+        3.2,
+        3.35
+      ],
+      "lift": [
+        2.93,
+        2.9,
+        2.97
+      ],
+      "NNR": [
+        30.6,
+        29.9,
+        31.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 1,
+      "recall_%": [
+        8.97,
+        8.44,
+        9.44
+      ],
+      "precision_%": [
+        7.93,
+        7.48,
+        8.38
+      ],
+      "lift": [
+        8.97,
+        8.44,
+        9.44
+      ],
+      "NNR": [
+        12.6,
+        11.9,
+        13.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 2,
+      "recall_%": [
+        12.07,
+        11.49,
+        12.6
+      ],
+      "precision_%": [
+        5.34,
+        5.08,
+        5.59
+      ],
+      "lift": [
+        6.04,
+        5.75,
+        6.3
+      ],
+      "NNR": [
+        18.7,
+        17.9,
+        19.7
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "precision_%": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "lift": [
+        4.96,
+        4.76,
+        5.17
+      ],
+      "NNR": [
+        22.8,
+        21.8,
+        23.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 4,
+      "recall_%": [
+        17.44,
+        16.78,
+        18.1
+      ],
+      "precision_%": [
+        3.85,
+        3.71,
+        4.02
+      ],
+      "lift": [
+        4.36,
+        4.2,
+        4.52
+      ],
+      "NNR": [
+        25.9,
+        24.9,
+        27.0
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "precision_%": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "lift": [
+        4.0,
+        3.85,
+        4.13
+      ],
+      "NNR": [
+        28.3,
+        27.3,
+        29.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 6,
+      "recall_%": [
+        22.53,
+        21.78,
+        23.21
+      ],
+      "precision_%": [
+        3.32,
+        3.2,
+        3.44
+      ],
+      "lift": [
+        3.75,
+        3.63,
+        3.87
+      ],
+      "NNR": [
+        30.1,
+        29.1,
+        31.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 7,
+      "recall_%": [
+        25.06,
+        24.27,
+        25.73
+      ],
+      "precision_%": [
+        3.17,
+        3.06,
+        3.27
+      ],
+      "lift": [
+        3.58,
+        3.47,
+        3.68
+      ],
+      "NNR": [
+        31.6,
+        30.6,
+        32.7
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 8,
+      "recall_%": [
+        27.08,
+        26.32,
+        27.82
+      ],
+      "precision_%": [
+        2.99,
+        2.9,
+        3.09
+      ],
+      "lift": [
+        3.38,
+        3.29,
+        3.48
+      ],
+      "NNR": [
+        33.4,
+        32.3,
+        34.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 9,
+      "recall_%": [
+        29.31,
+        28.52,
+        30.09
+      ],
+      "precision_%": [
+        2.88,
+        2.8,
+        2.98
+      ],
+      "lift": [
+        3.26,
+        3.17,
+        3.34
+      ],
+      "NNR": [
+        34.7,
+        33.6,
+        35.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "precision_%": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "lift": [
+        3.13,
+        3.04,
+        3.2
+      ],
+      "NNR": [
+        36.2,
+        35.1,
+        37.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 11,
+      "recall_%": [
+        33.23,
+        32.37,
+        34.03
+      ],
+      "precision_%": [
+        2.67,
+        2.6,
+        2.75
+      ],
+      "lift": [
+        3.02,
+        2.94,
+        3.09
+      ],
+      "NNR": [
+        37.4,
+        36.4,
+        38.5
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 12,
+      "recall_%": [
+        35.26,
+        34.36,
+        36.05
+      ],
+      "precision_%": [
+        2.6,
+        2.53,
+        2.67
+      ],
+      "lift": [
+        2.94,
+        2.86,
+        3.0
+      ],
+      "NNR": [
+        38.5,
+        37.5,
+        39.6
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 13,
+      "recall_%": [
+        36.99,
+        36.12,
+        37.82
+      ],
+      "precision_%": [
+        2.52,
+        2.45,
+        2.58
+      ],
+      "lift": [
+        2.85,
+        2.78,
+        2.91
+      ],
+      "NNR": [
+        39.7,
+        38.7,
+        40.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 14,
+      "recall_%": [
+        38.58,
+        37.77,
+        39.41
+      ],
+      "precision_%": [
+        2.44,
+        2.38,
+        2.5
+      ],
+      "lift": [
+        2.76,
+        2.7,
+        2.81
+      ],
+      "NNR": [
+        41.0,
+        40.0,
+        42.1
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 15,
+      "recall_%": [
+        40.19,
+        39.32,
+        40.99
+      ],
+      "precision_%": [
+        2.37,
+        2.31,
+        2.43
+      ],
+      "lift": [
+        2.68,
+        2.62,
+        2.73
+      ],
+      "NNR": [
+        42.2,
+        41.2,
+        43.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 16,
+      "recall_%": [
+        41.94,
+        41.04,
+        42.75
+      ],
+      "precision_%": [
+        2.32,
+        2.26,
+        2.38
+      ],
+      "lift": [
+        2.62,
+        2.56,
+        2.67
+      ],
+      "NNR": [
+        43.2,
+        42.1,
+        44.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 17,
+      "recall_%": [
+        43.55,
+        42.66,
+        44.38
+      ],
+      "precision_%": [
+        2.27,
+        2.21,
+        2.32
+      ],
+      "lift": [
+        2.56,
+        2.51,
+        2.61
+      ],
+      "NNR": [
+        44.1,
+        43.1,
+        45.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 18,
+      "recall_%": [
+        45.07,
+        44.24,
+        45.96
+      ],
+      "precision_%": [
+        2.21,
+        2.17,
+        2.27
+      ],
+      "lift": [
+        2.5,
+        2.46,
+        2.55
+      ],
+      "NNR": [
+        45.2,
+        44.0,
+        46.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 19,
+      "recall_%": [
+        46.82,
+        45.99,
+        47.68
+      ],
+      "precision_%": [
+        2.18,
+        2.13,
+        2.23
+      ],
+      "lift": [
+        2.46,
+        2.42,
+        2.51
+      ],
+      "NNR": [
+        45.9,
+        44.8,
+        46.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 20,
+      "recall_%": [
+        48.4,
+        47.6,
+        49.28
+      ],
+      "precision_%": [
+        2.14,
+        2.1,
+        2.19
+      ],
+      "lift": [
+        2.42,
+        2.38,
+        2.46
+      ],
+      "NNR": [
+        46.7,
+        45.6,
+        47.7
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 1,
+      "recall_%": [
+        9.24,
+        8.72,
+        9.76
+      ],
+      "precision_%": [
+        7.4,
+        6.95,
+        7.87
+      ],
+      "lift": [
+        9.24,
+        8.72,
+        9.76
+      ],
+      "NNR": [
+        13.5,
+        12.7,
+        14.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 2,
+      "recall_%": [
+        12.07,
+        11.47,
+        12.6
+      ],
+      "precision_%": [
+        4.83,
+        4.59,
+        5.06
+      ],
+      "lift": [
+        6.04,
+        5.73,
+        6.3
+      ],
+      "NNR": [
+        20.7,
+        19.8,
+        21.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "precision_%": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "lift": [
+        4.79,
+        4.58,
+        4.97
+      ],
+      "NNR": [
+        26.1,
+        25.0,
+        27.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 4,
+      "recall_%": [
+        16.65,
+        16.0,
+        17.3
+      ],
+      "precision_%": [
+        3.33,
+        3.19,
+        3.48
+      ],
+      "lift": [
+        4.16,
+        4.0,
+        4.32
+      ],
+      "NNR": [
+        30.0,
+        28.8,
+        31.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "precision_%": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "lift": [
+        3.82,
+        3.67,
+        3.95
+      ],
+      "NNR": [
+        32.7,
+        31.5,
+        34.1
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 6,
+      "recall_%": [
+        21.44,
+        20.69,
+        22.12
+      ],
+      "precision_%": [
+        2.86,
+        2.76,
+        2.97
+      ],
+      "lift": [
+        3.57,
+        3.45,
+        3.69
+      ],
+      "NNR": [
+        35.0,
+        33.7,
+        36.3
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 7,
+      "recall_%": [
+        23.61,
+        22.85,
+        24.31
+      ],
+      "precision_%": [
+        2.7,
+        2.61,
+        2.79
+      ],
+      "lift": [
+        3.37,
+        3.26,
+        3.47
+      ],
+      "NNR": [
+        37.0,
+        35.8,
+        38.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 8,
+      "recall_%": [
+        25.74,
+        24.99,
+        26.53
+      ],
+      "precision_%": [
+        2.58,
+        2.49,
+        2.66
+      ],
+      "lift": [
+        3.22,
+        3.12,
+        3.32
+      ],
+      "NNR": [
+        38.8,
+        37.6,
+        40.1
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 9,
+      "recall_%": [
+        27.83,
+        27.02,
+        28.56
+      ],
+      "precision_%": [
+        2.48,
+        2.39,
+        2.55
+      ],
+      "lift": [
+        3.09,
+        3.0,
+        3.17
+      ],
+      "NNR": [
+        40.4,
+        39.1,
+        41.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "precision_%": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "lift": [
+        2.94,
+        2.86,
+        3.02
+      ],
+      "NNR": [
+        42.5,
+        41.2,
+        43.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 11,
+      "recall_%": [
+        31.35,
+        30.54,
+        32.15
+      ],
+      "precision_%": [
+        2.28,
+        2.21,
+        2.35
+      ],
+      "lift": [
+        2.85,
+        2.78,
+        2.92
+      ],
+      "NNR": [
+        43.8,
+        42.5,
+        45.2
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 12,
+      "recall_%": [
+        32.98,
+        32.17,
+        33.79
+      ],
+      "precision_%": [
+        2.2,
+        2.14,
+        2.27
+      ],
+      "lift": [
+        2.75,
+        2.68,
+        2.82
+      ],
+      "NNR": [
+        45.5,
+        44.1,
+        46.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 13,
+      "recall_%": [
+        34.87,
+        34.03,
+        35.73
+      ],
+      "precision_%": [
+        2.15,
+        2.09,
+        2.21
+      ],
+      "lift": [
+        2.68,
+        2.62,
+        2.75
+      ],
+      "NNR": [
+        46.6,
+        45.2,
+        48.0
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 14,
+      "recall_%": [
+        36.54,
+        35.74,
+        37.44
+      ],
+      "precision_%": [
+        2.09,
+        2.04,
+        2.15
+      ],
+      "lift": [
+        2.61,
+        2.55,
+        2.67
+      ],
+      "NNR": [
+        47.9,
+        46.4,
+        49.1
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 15,
+      "recall_%": [
+        38.52,
+        37.63,
+        39.36
+      ],
+      "precision_%": [
+        2.06,
+        2.0,
+        2.11
+      ],
+      "lift": [
+        2.57,
+        2.51,
+        2.62
+      ],
+      "NNR": [
+        48.6,
+        47.3,
+        50.0
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 16,
+      "recall_%": [
+        40.3,
+        39.44,
+        41.15
+      ],
+      "precision_%": [
+        2.02,
+        1.96,
+        2.07
+      ],
+      "lift": [
+        2.52,
+        2.47,
+        2.57
+      ],
+      "NNR": [
+        49.6,
+        48.3,
+        51.0
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 17,
+      "recall_%": [
+        41.98,
+        41.15,
+        42.8
+      ],
+      "precision_%": [
+        1.98,
+        1.93,
+        2.03
+      ],
+      "lift": [
+        2.47,
+        2.42,
+        2.52
+      ],
+      "NNR": [
+        50.6,
+        49.2,
+        51.9
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 18,
+      "recall_%": [
+        43.78,
+        42.91,
+        44.6
+      ],
+      "precision_%": [
+        1.95,
+        1.9,
+        2.0
+      ],
+      "lift": [
+        2.43,
+        2.38,
+        2.48
+      ],
+      "NNR": [
+        51.4,
+        50.0,
+        52.8
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 19,
+      "recall_%": [
+        45.52,
+        44.69,
+        46.4
+      ],
+      "precision_%": [
+        1.92,
+        1.87,
+        1.97
+      ],
+      "lift": [
+        2.4,
+        2.35,
+        2.44
+      ],
+      "NNR": [
+        52.1,
+        50.8,
+        53.4
+      ]
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 20,
+      "recall_%": [
+        47.39,
+        46.52,
+        48.26
+      ],
+      "precision_%": [
+        1.9,
+        1.85,
+        1.95
+      ],
+      "lift": [
+        2.37,
+        2.33,
+        2.41
+      ],
+      "NNR": [
+        52.7,
+        51.4,
+        54.0
+      ]
+    }
+  ],
+  "review_share_needed": {
+    "B0 random | reference": {
+      "recall 25 %": [
+        25.2,
+        24.6,
+        25.7
+      ],
+      "recall 50 %": [
+        50.5,
+        49.8,
+        51.3
+      ],
+      "recall 75 %": [
+        75.8,
+        75.1,
+        76.3
+      ]
+    },
+    "B0 random | c1": {
+      "recall 25 %": [
+        25.2,
+        24.5,
+        25.8
+      ],
+      "recall 50 %": [
+        50.6,
+        49.9,
+        51.4
+      ],
+      "recall 75 %": [
+        75.8,
+        75.1,
+        76.5
+      ]
+    },
+    "B0 random | c3": {
+      "recall 25 %": [
+        25.2,
+        24.5,
+        25.8
+      ],
+      "recall 50 %": [
+        50.5,
+        49.9,
+        51.4
+      ],
+      "recall 75 %": [
+        76.0,
+        75.2,
+        76.6
+      ]
+    },
+    "B1 exam-name | reference": {
+      "recall 25 %": [
+        0.9,
+        0.8,
+        1.0
+      ],
+      "recall 50 %": [
+        13.4,
+        12.9,
+        14.0
+      ],
+      "recall 75 %": [
+        35.1,
+        34.2,
+        35.9
+      ]
+    },
+    "B1 exam-name | c1": {
+      "recall 25 %": [
+        7.0,
+        6.8,
+        7.4
+      ],
+      "recall 50 %": [
+        21.0,
+        20.5,
+        21.5
+      ],
+      "recall 75 %": [
+        42.1,
+        41.2,
+        43.2
+      ]
+    },
+    "B1 exam-name | c3": {
+      "recall 25 %": [
+        7.7,
+        7.3,
+        8.1
+      ],
+      "recall 50 %": [
+        21.5,
+        21.0,
+        22.1
+      ],
+      "recall 75 %": [
+        45.2,
+        44.1,
+        46.3
+      ]
+    }
+  },
+  "ranking_metrics": {
+    "B0 random | reference": {
+      "AUROC_mean_min_max": [
+        0.4965,
+        0.4941,
+        0.4991
+      ],
+      "AUPRC_mean_min_max": [
+        0.0112,
+        0.011,
+        0.0114
+      ]
+    },
+    "B0 random | c1": {
+      "AUROC_mean_min_max": [
+        0.4959,
+        0.4917,
+        0.4996
+      ],
+      "AUPRC_mean_min_max": [
+        0.0088,
+        0.0087,
+        0.0091
+      ]
+    },
+    "B0 random | c3": {
+      "AUROC_mean_min_max": [
+        0.4959,
+        0.4927,
+        0.5012
+      ],
+      "AUPRC_mean_min_max": [
+        0.008,
+        0.0079,
+        0.0082
+      ]
+    },
+    "B1 exam-name | reference": {
+      "AUROC_mean_min_max": [
+        0.7721,
+        0.7665,
+        0.7829
+      ],
+      "AUPRC_mean_min_max": [
+        0.2254,
+        0.2174,
+        0.2298
+      ]
+    },
+    "B1 exam-name | c1": {
+      "AUROC_mean_min_max": [
+        0.7135,
+        0.7088,
+        0.723
+      ],
+      "AUPRC_mean_min_max": [
+        0.0361,
+        0.0335,
+        0.0379
+      ]
+    },
+    "B1 exam-name | c3": {
+      "AUROC_mean_min_max": [
+        0.7008,
+        0.6946,
+        0.7069
+      ],
+      "AUPRC_mean_min_max": [
+        0.0333,
+        0.0294,
+        0.0365
+      ]
+    }
+  },
+  "note": "reporting only (protocol 6k); AUROC is secondary and never a selection metric"
+}

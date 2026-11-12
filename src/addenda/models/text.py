@@ -40,10 +40,12 @@ def transform_batch(vectorisers, pos, texts):
 
 
 def fit_score(df, reader, selected: dict, train_mask, seed: int, score_masks: dict, c_by_outcome: dict, label: str,
-              neg_frac: float = B3_NEG_FRAC, log=print) -> dict:
+              neg_frac: float = B3_NEG_FRAC, log=print, fit_vec=None) -> dict:
     """Fit B3 on ``train_mask`` (all positives + a seeded share of negatives) and score every report of each mask.
 
     Returns {mask name: {outcome: scores of the reports in that mask, in df order}}.
+    ``fit_vec`` replaces ``fit_vectorisers`` (texts -> (objects with ``transform``, sparse matrix)); used by the
+    section-aware variant B3-sec (protocol 6j), whose reader yields one row of section texts per report.
     """
     t0 = time.time()
     y_ref = df[REFERENCE_OUTCOME].to_numpy()
@@ -54,7 +56,7 @@ def fit_score(df, reader, selected: dict, train_mask, seed: int, score_masks: di
     sample_pos = np.concatenate([p for p, _ in parts])
     sample_text = np.concatenate([t for _, t in parts])
     del parts
-    vectorisers, T_sample = fit_vectorisers(sample_text)
+    vectorisers, T_sample = (fit_vec or fit_vectorisers)(sample_text)
     del sample_text
     log(f"{label}: {len(sample_pos):,} training reports vectorised after {(time.time() - t0) / 60:.1f} min")
     train, sample = df[train_mask], df.iloc[sample_pos]

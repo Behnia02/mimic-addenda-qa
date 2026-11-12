@@ -179,6 +179,22 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
   - **BM:** 12.32 / 11.95 / 5.16 %; BM − B1 −18.68 [−19.53; −17.79] / −2.94 [−3.70; −2.17] / −8.96 [−9.68; −8.22]; B3 − BM +31.30 / +17.43 / +18.55 points (all intervals far from 0). The markers alone are a weaker queue than the exam name under every outcome; the lead of the text models over B1 is not explained by marker detection.
   - **S11:** B3 (trained under c3) − B1 on c3b +9.59 [8.87; 10.30] (on c3: +9.71); B3 trained under c1 vs under c3 −0.27 [−0.66; 0.09]; GBM with text − B3 +0.30 [−0.06; 0.66] (trained under c3) and +0.65 [0.27; 1.05] (trained under c1). The c3 conclusions do not depend on removing the BI-RADS 0 / retrieval addenda.
 
+## 6j. Section-aware B3 (B3-sec; fixed 2026-11-03, before any code or run; branch modelling-catarina)
+
+- **Question:** does B3 improve if impression, findings and the rest of the report get separate vocabularies, so the same word can carry a different weight by section?
+- **Evidence for the hypothesis:** S4 (impression → findings → full text only) lowers B3 recall at 3 % by 3.6 / 4.4 / 4.9 points, so every section carries signal; the current B3 pools them in one vocabulary.
+- **Variant:** B3-sec. Sections from the frozen parser C3-v1 (`addenda.sections`, no change), three parts per report: IMPRESSION (bodies of all impression headers), FINDINGS (bodies of all findings headers) and OTHER (text before the first header and every other header with its body). A report without impression and findings headers goes entirely to OTHER. The two header labels are dropped (their presence already enters through F2). One word 1–2-gram and one char_wb 3–5-gram vectoriser per part.
+- **Known parser limit:** a sub-heading inside the findings ends the findings section (C3 record 10.3), so that text goes to OTHER; no text is lost, it is only filed under another part.
+- **Feature budget held constant:** each of the 6 vectorisers has max_features = 66,666 (total ≤ 400,000, as B3), so a gain is attributable to sectioning, not to more features. min_df 5, sublinear TF.
+- **Everything else as B3 (main run):** cohort, folds (hash 7b4d7ed6…), negative sample (all positives + 10 %, seed + fold, inverse-probability weights), C = 1 (no tuning), selected B2 features per outcome.
+- **Primary metric:** recall at 3 %, reference outcome (P4); recall at 5 and 10 % and AUPRC reported alongside.
+- **Adoption rule (as the fusion rule of 6i, branch afonso-tests):** B3-sec replaces B3 only if B3-sec − B3 is ≥ 1 point with a patient-level paired 95 % CI above 0 in at least 2 of the 3 outcomes at 3 %. Otherwise B3 is kept and the result is reported.
+- **If adopted:** the primary fusion of 6i is recomputed with B3-sec in place of B3, under the same rule; GBM+text is not refitted before the freeze.
+- **Where it runs:** code and debug runs on the developer's laptop (8 GB RAM, too small for the full vocabulary); the five-fold run on a team machine with enough memory, from a clean checkout of this branch, after the main B3 run exists on that machine. Scores stay on that machine (T15); only the results JSON and bootstrap components are shared.
+- **Debug runs** (10 % of patients) are used only to check memory and run time; no decision uses them.
+- **Time limit:** if the full five-fold run cannot finish before the freeze (22 Nov), it is reported as tried and stopped.
+- **Results:** `results/models/b3_sections_cv.json` (`scripts/11_baselines.py --b3-sec`).
+
 ## 6k. WP0: types of found and missed addenda (diagnostic; 2026-11-03 to 2026-11-05; branch modelling-behnia)
 
 - **Purpose:** a diagnosis of the official out-of-fold scores, not a model. It shows which kinds of addenda the review queue finds and misses, bounds the recall a report-based model can reach (addenda triggered by information that arrives after signing), and gives WP8 (new inputs) its order of work. It never enters a model, the validation selection or the test run; the types are derived from the addendum text and are therefore never a model input.
@@ -250,6 +266,39 @@ Sensitivity analyses never change the model choice; they test whether a conclusi
 - **Result (2026-11-06, run on a team machine from a clean checkout of this branch, commit 2536be7):** not adopted. GBM+text [WP8] − GBM+text at 3 %: −0.01 [−0.26; 0.24] (reference), −0.02 [−0.30; 0.25] (c1), −0.05 [−0.34; 0.21] (c3); at 5 and 10 % all differences within ±0.2 points with intervals around 0; entry rule 5 of 5 folds. The reference models reproduce the official text run exactly. The information of T1, T3 and T4 is already carried by the exam, the comparison category and the B3 score inside GBM+text.
 - **Conclusion of WP8 (§6l to §6l-c):** report-surface signals (round 1) are already in the B3 ranking; trigger-based signals from absences and the patient's history (round 2) show associations within the B3 ranking but add nothing to GBM+text. Report-side and history-based inputs of this kind do not improve the queue; further gains have to come from the text model or the model structure.
 
+## 6m. Laterality flag X2 as a candidate input (fixed 2026-11-05, before the ablation; branch modelling-catarina)
+
+- **Origin:** the data check of WP8 (`results/laterality_check.json`, rule fixed before its run): X2 (unilateral exam whose impression names the opposite side) has an exam-standardised O/E of 1.87 (95 % CI 1.52 to 2.26) under c1 with 104 positives, the only tier meeting the pre-set rule.
+- **Ablation (analysis specification §3.1, same rule as F5 and F7):** B2 selected and GBM full (structured), each fitted with and without X2 on the same folds, seeds and settings (GBM: the configuration and tree count chosen per fold in the main GBM run, no new tuning), under reference, c1 and c3 (X2 does not define any outcome). X2 stays for a model and outcome only if mean ΔAUPRC > 0, ΔAUPRC > 0 in at least 4 of 5 folds, and precision at 3 / 5 / 10 % is not lower in at least 4 of 5 folds.
+- **Expected size, stated in advance:** at most 0.73 points of recall under c1 (every flagged c1 positive), realistically 0.1 to 0.3. The value of X2 for the thesis is mainly as evidence that unplanned addenda track real errors.
+- **Consequence:** if X2 stays for GBM full, it enters GBM+text at its next refit on the GPU PC (not before the freeze); otherwise it is reported as tested and not kept.
+
+## 6n. Capacity curves and reporting metrics (fixed 2026-11-04, before any curve was computed; branch modelling-catarina)
+
+- **Why:** the supervisor asked for metrics beyond recall at 3 % (meeting of 29 October). These are reporting additions only: the selection metric stays recall at 3 % (P4), and no model, outcome, capacity or threshold is chosen with them. Which capacity is the headline of the thesis is not decided here.
+- **What, for every model with train-CV out-of-fold scores, under all three outcomes:** recall, precision, lift (precision / prevalence) and NNR (reports reviewed per addendum found = 100 / precision) at review capacities 1 to 20 %, with patient-level bootstrap 95 % intervals on the draws of P11; the review share needed to find 25 / 50 / 75 % of the addenda (smallest capacity on a 0.1-point grid), with intervals; AUROC and AUPRC per fold (mean, minimum, maximum; point estimates).
+- **AUROC is secondary:** with about 1 % positives most negatives are easy to rank and inflate it (claim register L4); it is reported, never used for a decision, and always next to AUPRC.
+- **Same queue as every result:** ranking within fold, seeded tie-break, fractional k (P5), counts pooled over folds. Before writing, each model's recall and precision at 3 / 5 / 10 % must reproduce its committed results JSON within 0.01 points, otherwise the run stops.
+- **Where it runs:** on the machine that holds each model's scores (section 9, T15); B0 and B1 are computed from labels and exam names on any machine.
+- **Privacy:** rates only; a rate is hidden as "<10" when its true positives, false positives in the queue or positives are below 10.
+- **Test set:** the same tool is run on the final candidate after the single test run (own entry then).
+- **Results:** `results/models/capacity_curves.json` (`tools/capacity_curves.py`).
+- **Amendment (2026-11-05, before any text-model curve was computed):** the main B3 run regenerated on another laptop reproduces the committed B3 within 0.04 points (liblinear numerics differ between machines; 9 cells differ, B1 and B2 are identical). The reproduction check therefore allows 0.05 points; it still stops on any real mismatch (another model, other folds or another report order), which shifts recall by far more.
+
+## 6o. WP6: audit of the review queue's "false positives" (fixed 2026-11-05, before any report was drawn or read; branch modelling-catarina)
+
+- **Question:** of the train reports the B3 queue ranks in the top 3 % of their fold that have no linked addendum, what share shows a problem a quality reviewer would want corrected, compared with negatives ranked low? An addendum exists only when someone noticed a problem, so the measured precision may understate what the queue delivers.
+- **Queue:** the main B3 run (reference outcome, out-of-fold scores of the 5-fold train CV), regenerated on the auditing laptop on 2026-11-05; the tool recomputes its recall and precision at 3 % and stops unless both match `results/models/baselines_cv.json` within 0.05 points. Scores never leave the laptop (section 9).
+- **Groups (train only, `has_addendum` = 0):** T = top 3 % of the fold's queue (P5 ranking and tie key); C = ranked below the top 20 % (outside every budget of the capacity curve), the background rate of visible problems.
+- **Sample:** 100 from T and 50 from C, one report per patient over pilot and sample, seed 20261105, shuffled into one reading order, sealed in `results/audit_wp6_seal.json` (sample hash, guideline hash, queue, sizes) and committed before any report is read. Minimum if reading time runs short: the first 60 T and 30 C items in reading order; stated in the summary. With 25 % in T and 8 % in C the difference is about three standard errors; the 95 % interval for T is about ±9 points.
+- **Pilot:** 10 reports (5 T, 5 C) outside the sample, read with the draft guideline; nothing from it enters the estimates. The guideline (`docs/audit_wp6_guideline_v1.0.md`, made-up examples only) is then frozen and committed; the draw refuses to run otherwise.
+- **Blinding:** the sheet shows item number, exam name and report text only, never the group, score or rank.
+- **Labels:** A clear problem a reviewer would ask to correct; B possible problem; N no visible problem; U cannot judge; a type for A and B (laterality, inconsistency, dictation, omission, other). Definitions and decision rules in the guideline.
+- **Readers:** one primary reader on all items; a second reader, blind to the first, on a random 30 (kappa for A versus not A). Without a second reader this is a stated limitation. Both are credentialed PhysioNet users.
+- **Analysis (fixed now):** share A in T and in C with 95 % Wilson intervals (U excluded from the denominators and counted); the difference T − C with Newcombe's hybrid score interval. Primary: A; secondary: A or B. Rule: the thesis says the queue finds uncorrected problems beyond the background only if the interval of T − C lies above 0; otherwise it reports no evidence that the addendum proxy understates the queue. Corrected precision at 3 % (descriptive): p + (1 − p) × share A in T, with p the queue's measured precision; stricter version with the excess over C only. Wording: "reviewer-judged need for supplementation", never "error rate".
+- **Privacy:** sheets, ids, keys and labels stay in `<processed>/audit_wp6/`; the summary holds shares, intervals and counts with 1 to 9 hidden. Whether shares based on fewer than 10 items may be shown in the thesis is the open supervisor question of the decision log (data handling of the audit); until then the summary follows the precedent of `audit_stage1_summary.json` and `audit_stage2_summary.json`.
+- **Results:** `results/audit_wp6_summary.json` (`tools/audit_wp6.py analyse`).
+
 ## 6p. Cascade: re-ranking the top of the queue (fixed 2026-11-07, before any code or run; branch modelling-behnia)
 
 - **Why:** recall at 3 % depends only on the order at the top of the ranking. The single-stage models learn mostly to separate easy negatives from the rest; a second model trained only on the top zone learns what separates reports with an addendum from high-risk reports without one (hard negatives). Two-stage retrieval and re-ranking is standard in information retrieval and recommender systems.
@@ -306,10 +355,16 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8a | 2026-10-28 | BM added to the model table (§3, reference queue only) and S11 to the sensitivity table (§6f); timing of both fixed in §6h |
 | 1.8b | 2026-10-28 | §6h: implementation and results of BM and S11 (official runs); no change to any rule |
 | 1.8c | 2026-10-28 | §9: per-report scores are not exchanged between machines; paired comparisons across machines from bootstrap components (`tools/bootstrap_components.py`); multi-model steps on one designated machine with a reproduction check (task T15); no change to any model or result |
+| 1.8c-cat | 2026-11-03 | §6j section-aware B3 (B3-sec), branch modelling-catarina: design, feature budget, adoption rule and where it runs, fixed before any code or run |
+| 1.8c-cat2 | 2026-11-04 | §6n capacity curves 1–20 %, NNR, lift, review share needed for 25 / 50 / 75 % recall, AUROC / AUPRC: reporting only, fixed before any curve was computed |
 | 1.8c-behnia | 2026-11-05 | §6k WP0 (branch modelling-behnia): types of found and missed addenda as a diagnostic of the official out-of-fold scores, rule check by one reader (82.4 % agreement with rules v0.3, frozen), clarifications during the reading, results and limitations; no change to any model, selection or test rule |
 | 1.8d-behnia | 2026-11-05 | §6l WP8 (branch modelling-behnia): candidates N1–N7, leakage rules, data check, pass rule and build fixed before any count |
 | 1.8e-behnia | 2026-11-05 | §6l result of round 1 (no candidate passes, no build); §6l-b WP8 round 2: trigger-based candidates T1–T4, discovery (folds 0–1) and confirmation (folds 2–4) of up to three data-driven candidates, condition at the top of the B3 ranking, fixed before any count |
+| 1.8c-cat3 | 2026-11-05 | §6n amendment: reproduction tolerance 0.05 points for a model rerun on another machine (B3 rerun reproduces within 0.04); fixed before any text-model curve |
+| 1.8c-cat4 | 2026-11-05 | §6o WP6 audit of the queue's false positives: question, queue, groups, sample, blinding, labels, readers, analysis and privacy, fixed before any draw |
+| 1.8c-cat5 | 2026-11-05 | §6m laterality flag X2 as a candidate input: ablation in B2 selected and GBM full by the rule of the specification §3.1, fixed before the run |
 | 1.8f-behnia | 2026-11-06 | §6l-b result of round 2 (no candidate meets the rule; T3 signal, T1 / T4 lower the rate); §6l-c WP8 build: GBM+text with T1, T3, T4, adoption rule unchanged |
 | 1.8g-behnia | 2026-11-06 | §6l-c result: GBM+text with T1, T3, T4 not adopted (differences within ±0.05 points at 3 %); conclusion of WP8 |
 | 1.8h-behnia | 2026-11-07 | §6p cascade (re-ranking the top 20 %): zone, variants control / (a) / (a+) / (b), final ranking and adoption fixed before any code or run |
 | 1.8i-behnia | 2026-11-08 | §6p result: no variant adopted (largest gain (a+) +0.50 / +0.44 / +0.70 points at 3 %, intervals above 0 but below the +1-point threshold); GBM+text stays the reference model |
+| 1.8j | 2026-11-12 | merge of the branches modelling-behnia and modelling-catarina: the section letters clashed, so §6k capacity curves became §6n and §6l WP6 audit became §6o; no change to any content, rule or result |

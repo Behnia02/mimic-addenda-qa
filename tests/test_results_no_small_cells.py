@@ -25,7 +25,7 @@ ALLOWED: dict[str, str] = {
 }
 
 ALLOWED_FIELDS: dict[str, str] = {
-    "capacity_%": "review capacity in percent of all reports (3, 5 or 10), a design parameter of the modelling protocol (P3), not a result cell",
+    "capacity_%": "review capacity in percent of all reports (3, 5 or 10; 1 to 20 in the capacity curves of protocol 6k), a design parameter of the modelling protocol (P3), not a result cell",
     "n_folds": "number of cross-validation folds (5), a design parameter of the modelling protocol (P6)",
     "b3_min_df": "minimum document frequency of the TF-IDF vocabulary (5), a model setting fixed in the protocol",
     "fold": "index of a cross-validation fold (0 to 4), not a count",

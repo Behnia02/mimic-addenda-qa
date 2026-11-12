@@ -20,6 +20,10 @@ regression on the four F5 flags) under reference, c1 and c3b and compares it wit
 (results/models/bm_marker_baseline.json); --s11 evaluates the existing out-of-fold scores of B1, B3 and GBM with text
 (trained under c1 and under c3) against the post-hoc labels c3b, without refitting (results/models/s11_c3b.json).
 
+Protocol section 6j (branch modelling-catarina): --b3-sec refits B3 with separate vocabularies for impression, findings
+and the rest of the report (same folds, negative samples and settings; feature budget unchanged) and compares it with
+the main B3 (results/models/b3_sections_cv.json, with the adoption decision of 6j and the peak memory per fold).
+
 A full run needs a clean working tree and writes only with --overwrite if the files exist; before writing it compares
 its numbers with the existing (development) files and reports every difference. Debug runs (--debug-frac) write nothing.
 """
@@ -48,7 +52,7 @@ from addenda.models import settings as S
 from addenda.models import text as T
 from addenda.models.baselines import CONVERGENCE, ablation, make_b2, make_b2_rate, run_cv, score_b0, score_b1, selected_b2
 
-SCRIPT_VERSION = "1.2.0"
+SCRIPT_VERSION = "1.3.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BOOT_MODELS = ["B1 exam-name", "B2 selected", "B2-rate", "B3 TF-IDF LR"]
 BOOT_PAIRS = [("B2 selected", "B1 exam-name"), ("B2-rate", "B1 exam-name"), ("B2-rate", "B2 selected"),
@@ -266,6 +270,86 @@ def run_sensitivity(processed: Path, results_dir: Path, repo: Path, name: str, d
     return {"table": table, "entry": entry, "bootstrap": boot_rows, "oof": oof}
 
 
+def run_b3sec(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None = None, overwrite: bool = False,
+              n_boot: int = S.N_BOOT, prov: dict | None = None, log=print) -> dict:
+    """B3-sec (protocol 6j): B3 with separate vocabularies per section, same folds, samples and settings as B3."""
+    from addenda.models import b3_sections as B
+
+    t0 = time.time()
+    debug = debug_frac is not None
+    out_file = results_dir / "models" / "b3_sections_cv.json"
+    if not debug and not overwrite and out_file.exists():
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    prov = prov or R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/11_baselines.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, debug_frac, log)
+    folds = df["fold"].to_numpy()
+    selected = load_selected(results_dir, fhash)
+    b3_main = main_run_scores(processed, df, folds, fhash, ohash, debug)
+    label = "B3-sec"
+    oof = {}
+    run_cv(df, folds, "B1 exam-name", score_b1, S.OUTCOMES, S.SEED, oof)
+    for outcome in S.OUTCOMES:
+        oof[("B3 TF-IDF LR", outcome)] = b3_main[outcome]
+    settings = {**S.settings_dict(), **B.settings()}
+    cache = CK.run_dir(processed, "b3sec", fhash, ohash, settings, debug)
+    parts_path = B.materialise_parts(D.files(processed)["clean"], S.B3_TEXT_COLUMN, df["note_id"], cache / "parts.parquet",
+                                     S.B3_BATCH, n_jobs=T.B3_JOBS, log=log)
+    shares = B.part_shares(parts_path)
+    log(f"B3-sec: {shares}")
+    reader = B.PartsReader(parts_path, df["note_id"], S.B3_BATCH)
+    scores = {o: np.full(len(df), np.nan) for o in S.OUTCOMES}
+    memory = {}
+    for fold in range(S.N_FOLDS):
+        path = cache / f"b3sec_fold{fold}.npz"
+        saved = CK.load(path)
+        if saved is None:
+            saved = T.fit_score(df, reader, selected, folds != fold, S.SEED + fold, {"test": folds == fold},
+                                {o: S.B3_C for o in S.OUTCOMES}, f"{label} fold {fold}", log=log,
+                                fit_vec=B.fit_vectorisers)["test"]
+            CK.save(path, saved)
+            memory[f"fold {fold}"] = B.peak_memory_gb()
+            log(f"{label} fold {fold}: peak memory of this process so far {memory[f'fold {fold}']} GB")
+        else:
+            log(f"{label} fold {fold}: loaded from checkpoint")
+        for outcome in S.OUTCOMES:
+            scores[outcome][folds == fold] = saved[outcome]
+    for outcome in S.OUTCOMES:
+        oof[(label, outcome)] = scores[outcome]
+    log(f"{label} done after {(time.time() - t0) / 60:.1f} min")
+
+    rows = []
+    for m in ("B1 exam-name", "B3 TF-IDF LR", label):
+        for outcome in S.OUTCOMES:
+            rows += M.fold_rows(m, S.OUTCOMES[outcome], df[outcome], oof[(m, outcome)], folds, S.SEED)
+    table = M.summarise(rows)
+    entry = M.entry_rule(rows, models=[label])
+    log(table.to_string(index=False))
+    codes, n_subjects = BT.subject_codes(df["subject_id"])
+    models, pairs = ["B1 exam-name", "B3 TF-IDF LR", label], [(label, "B3 TF-IDF LR"), (label, "B1 exam-name")]
+    boot_rows = []
+    for outcome, olabel in S.OUTCOMES.items():
+        boot_rows += BT.paired_table({m: oof[(m, outcome)] for m in models}, df[outcome], folds, codes, n_subjects,
+                                     olabel, models, pairs, n_boot, S.SEED)
+    decision = B.adoption(boot_rows, label)
+    log("adoption rule (6j): " + ("ADOPT B3-sec" if decision["adopt"] else "keep B3")
+        + f" ({decision['outcomes_meeting']} outcomes meet it); "
+        + "; ".join(f"{o} {v['recall_%_difference']}" for o, v in decision["per_outcome"].items()))
+    if debug:
+        log("DEBUG run: the decision above is not a result (protocol 6j: debug runs check memory and time only)")
+    R.write_results(out_file, {"variant": B.settings(), "reference_model": "B3 TF-IDF LR", "summary": table.to_dict("records"),
+                               "entry_rule_vs_B1": entry, "pairs": pairs, "n_boot": n_boot,
+                               "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
+                               "decision": decision, "section_parts": shares,
+                               "peak_memory_gb": memory or "folds loaded from checkpoints",
+                               "convergence_warnings": {k: M.show(v) for k, v in CONVERGENCE.items()}},
+                    prov=prov, settings=settings, data_versions=versions, fold_hash=fhash, debug=debug,
+                    overwrite=overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min; peak memory of this process {B.peak_memory_gb()} GB")
+    return {"table": table, "bootstrap": boot_rows, "decision": decision, "oof": oof, "shares": shares}
+
+
 def main_run_scores(processed: Path, df, folds, fhash: str, ohash: str, debug: bool) -> dict:
     """B3 out-of-fold scores of the main run per outcome (from its checkpoints)."""
     main = CK.run_dir(processed, "baselines", fhash, ohash, S.settings_dict(), debug)
@@ -436,6 +520,8 @@ def main(argv=None) -> int:
                        help="sensitivity analysis against the main run (protocol 6f); the main run must exist")
     extra.add_argument("--bm", action="store_true", help="marker-only baseline BM (protocol 6h); the main run must exist")
     extra.add_argument("--s11", action="store_true", help="S11: scores evaluated against c3b (protocol 6h), no refit")
+    extra.add_argument("--b3-sec", action="store_true",
+                       help="B3-sec: section-aware B3 (protocol 6j); the main run must exist (same --debug-frac)")
     args = parser.parse_args(argv)
 
     from addenda.config import load_config
@@ -446,6 +532,8 @@ def main(argv=None) -> int:
                             args.debug_frac, args.overwrite, args.n_boot)
         elif args.bm:
             run_bm(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
+        elif args.b3_sec:
+            run_b3sec(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
         elif args.s11:
             run_s11(Path(load_config().processed), REPO_ROOT / "results", REPO_ROOT, args.debug_frac, args.overwrite, args.n_boot)
         else:

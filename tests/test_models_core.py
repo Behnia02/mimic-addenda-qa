@@ -138,3 +138,10 @@ def test_writer_skips_debug_runs_and_refuses_dirty_trees_and_overwrites(tmp_path
     with pytest.raises(FileExistsError):
         R.write_results(path, {}, prov=ok_provenance(), debug=False, overwrite=False, **kw)
     assert not (tmp_path / "x.json.partial").exists()
+
+
+def test_dirty_tree_parsing_keeps_an_unstaged_first_line():
+    from addenda.models.results import changed_outside
+    status = " M results/models/baselines_cv.json\n M src/addenda/x.py\n?? notebooks/a.ipynb\nM  results/ablation_b2.json\n"
+    assert changed_outside(status) == ["src/addenda/x.py"]
+    assert changed_outside(" M results/a.json\n") == []
