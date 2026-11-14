@@ -319,6 +319,9 @@ Other capacities are descriptive.
 
 **Priority.** The final refit and the selection on validation come first; this run must not delay them.
 
+Result (2026-11-14; train CV only). ENC with --pos-repeat 2 (run 76a8a3eee794) met the pre-specified adoption criterion against both comparator runs: the original run (be9d09a567d7) and the retrained run (aafecb1a8f3c). At recall@3%, paired differences versus the original were +1.71 [1.35; 2.08] for reference, +2.27 [1.76; 2.78] for C1, and +2.58 [1.98; 3.06] for C3. Versus the retrained run, they were +1.86 [1.46; 2.20], +2.18 [1.76; 2.65], and +2.26 [1.74; 2.79], respectively. All three outcomes met the ≥1-point estimate criterion with 95% CIs above zero in both comparisons. Recall was higher in all five folds.
+
+At the descriptive secondary capacity of 10%, the paired differences for the reference outcome were +1.81 [1.41; 2.26] versus the original and +1.40 [0.94; 1.77] versus the retrained run. These secondary results were not part of the adoption rule. The two comparator runs differ by up to about 0.6 percentage points in some cells; this observed difference is not a reliable estimate of run-to-run variability. The patient-bootstrap CIs quantify uncertainty conditional on the fitted runs and do not capture training-run variability. Only one --pos-repeat 2 run was fitted. In fold 0, training used 38,929 micro-batches versus 35,322 in the original design, about 10.2% more. Under the pre-specified rule, ENC with --pos-repeat 2 replaces the previous encoder for the fusion recomputation under rule 6i B. Final model selection remains on validation.
 
 ## 7. Provenance in every results JSON
 
