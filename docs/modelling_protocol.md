@@ -355,6 +355,17 @@ The main B3+ENC fusion is not affected. Results at 5 % and 10 % are descriptive.
 
 **Priority.** The final refit and the selection on validation come first; this run must not delay them.
 
+**Amendment (2026-11-15, before the rerun).** The first run (tool v0.1.0) was not a valid test: early stopping kept
+1 tree in every fold completed. Training used `scale_pos_weight = 10`, but the trees were stopped on the unweighted
+log-loss of the inner fold, which rises from the first tree because the weighted model's probabilities are
+inflated. This was the limitation listed above, seen through the pre-specified diagnostic (trees per fold). No
+comparison with GBM+text from that run is used, and its results file is not committed.
+Corrected design (tool v0.2.0): the early-stopping log-loss is weighted like the training loss (positives × 10,
+`eval_sample_weight`), only for fits with `scale_pos_weight`; the official runs are unchanged. Everything else
+stays as decided: the weight 10, the 12 configurations, selection by inner recall at 3 % then AUPRC, the
+comparison and the decision rule. The rerun has its own checkpoint folder. The trees per fold are still reported
+descriptively.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
