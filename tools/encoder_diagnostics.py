@@ -32,6 +32,10 @@ Checks before any result is printed (the run stops if one fails):
 
 Usage (repository root, encoder environment: the truncation flag needs the Bio_ClinicalBERT tokenizer):
     python tools/encoder_diagnostics.py
+    python tools/encoder_diagnostics.py --enc-key 76a8a3eee794     # another encoder run (protocol 6i-c)
+--enc-key is the 12-character settings key in the name of the encoder run folder (encft_<fold>_<order>_<key>_full).
+The default is the original head+tail run; with another key the output file carries the key in its name, so the
+output of the original run is not overwritten. Nothing else changes: same checks, same fusion rule (6i B).
 The token lengths are cached in <processed>/diagnostics/ (local only), so a rerun does not tokenise again.
 
 Privacy: reads local scores, labels and text; prints and writes aggregates only. A count or rate is hidden as "<10"
@@ -45,6 +49,7 @@ import copy
 import importlib.util
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,14 +61,24 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.2.0"
+TOOL_VERSION = "0.3.0"
 B3_RUN = "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full"
 GT_RUN = "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full"
-ENC_TAG = "7b4d7ed69a97_133ff4e0639e_be9d09a567d7_full"
+ENC_PREFIX = "7b4d7ed69a97_133ff4e0639e"
+ENC_KEY = "be9d09a567d7"                     # original head+tail run; --enc-key selects another run
+ENC_TAG = f"{ENC_PREFIX}_{ENC_KEY}_full"
 ENC_RUN = f"encft_{ENC_TAG}"
 ENC_SCORES = f"encoder_finetuned_{ENC_TAG}_fold{{k}}.parquet"
 MIN_CELL = 10
 SUPPRESSED = "<10"
+
+
+def encoder_names(key: str) -> tuple[str, str]:
+    """(run folder, score file pattern with {k}) of the encoder run with this settings key."""
+    if not re.fullmatch(r"[0-9a-f]{12}", key):
+        sys.exit(f"--enc-key {key!r}: expected the 12 hexadecimal characters of the run folder name.")
+    tag = f"{ENC_PREFIX}_{key}_full"
+    return f"encft_{tag}", f"encoder_finetuned_{tag}_fold{{k}}.parquet"
 
 
 def load_module(name: str, path: Path):
@@ -323,7 +338,10 @@ def provenance() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--skip-fusion", action="store_true", help="only truncation and overlap")
+    ap.add_argument("--enc-key", default=ENC_KEY,
+                    help=f"settings key of the encoder run to use (default {ENC_KEY}, the original run)")
     args = ap.parse_args()
+    enc_run, enc_scores = encoder_names(args.enc_key)
 
     from addenda.config import load_config
     import pandas as pd
@@ -332,13 +350,17 @@ def main() -> int:
     processed = Path(load_config().processed)
     out_dir = processed / "diagnostics"
     cohort = ft.Cohort(processed, debug=False)
+    print(f"encoder run: {enc_run}")
+    for needed in [processed / "dev_checkpoints" / enc_run] + [processed / "scores" / enc_scores.format(k=k) for k in range(5)]:
+        if not needed.exists():
+            sys.exit(f"{needed.name} is missing: the encoder run {args.enc_key} is not complete on this machine.")
     print(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
 
     # scores (alignment checked by the readers of bootstrap_components)
     b3_dir = processed / "model_runs" / B3_RUN
     bc.check_name_matches(b3_dir, cohort.fold_hash, cohort.order_hash)
     b3 = bc.scores_from_npz(b3_dir, cohort, ft.OUTCOMES, ft.LABELS, "b3")
-    enc = encoder_scores([processed / "scores" / ENC_SCORES.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
+    enc = encoder_scores([processed / "scores" / enc_scores.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
     gt_dir = processed / "model_runs" / GT_RUN
     bc.check_name_matches(gt_dir, cohort.fold_hash, cohort.order_hash)
     gt = bc.scores_from_npz(gt_dir, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
@@ -372,7 +394,7 @@ def main() -> int:
     print("check: GBM+text matches gbm_text_cv.json within 0.01 points")
     # check 2: ENC reproduces the run's own components exactly
     for fold in range(5):
-        with np.load(processed / "dev_checkpoints" / ENC_RUN / f"fold{fold}_components.npz", allow_pickle=False) as z:
+        with np.load(processed / "dev_checkpoints" / enc_run / f"fold{fold}_components.npz", allow_pickle=False) as z:
             for key in bc.COMPONENT_KEYS:
                 if not np.allclose(z[key], comps[("ENC", "all")][fold][key], rtol=0, atol=1e-9):
                     sys.exit(f"ENC fold {fold}: {key} differs from the run's components (alignment or scores wrong).")
@@ -421,10 +443,11 @@ def main() -> int:
         print(pd.DataFrame([{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]).to_string(index=False))
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"encoder_diagnostics_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}.json"
+    suffix = "" if args.enc_key == ENC_KEY else f"_enc{args.enc_key}"
+    path = out_dir / f"encoder_diagnostics_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}{suffix}.json"
     public = {name: [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
               for name, rows in result.items()}
-    payload = {"provenance": provenance(), "inputs": {"B3": B3_RUN, "GBM+text": GT_RUN, "ENC": ENC_RUN},
+    payload = {"provenance": provenance(), "inputs": {"B3": B3_RUN, "GBM+text": GT_RUN, "ENC": enc_run},
                "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
                             "truncated": f"more than {ft.MAX_LENGTH - 2} tokens (text_clean, {ft.MODEL_NAME}, "
                                          f"revision {ft.MODEL_REVISION[:12]}, no special tokens)",
