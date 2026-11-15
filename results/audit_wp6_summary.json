@@ -1,0 +1,116 @@
+{
+  "audit_wp6_version": "audit-wp6-v1",
+  "sample_sha256": "3754081ce2f80c71bfc1c8ccd586fb963ce9b776b8e67c2a442d8929cd8def30",
+  "guideline_sha256": "eceb2608c874ed333ed80d9b14013b24d4c38470266e20211e24c7b0f5207ea1",
+  "provenance": {
+    "script": "tools/audit_wp6.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "9ab876ca90ec3b4694dc8d7701a08e6f2cf636df",
+    "branch": "modelling-catarina",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-06T15:29:29+00:00",
+    "python": "3.13.5"
+  },
+  "items_read": 150,
+  "unclear_U": "<10",
+  "primary_A": {
+    "share_T": {
+      "estimate_%": 3.0,
+      "ci95_%": [
+        1.0,
+        8.5
+      ],
+      "count": "<10",
+      "read": 99
+    },
+    "share_C": {
+      "estimate_%": 2.0,
+      "ci95_%": [
+        0.4,
+        10.5
+      ],
+      "count": "<10",
+      "read": 50
+    },
+    "difference_T_minus_C_points": [
+      1.0,
+      -7.7,
+      6.8
+    ],
+    "queue_finds_problems_beyond_background": false,
+    "corrected_precision_at_3_%": [
+      18.7,
+      17.1,
+      23.4
+    ],
+    "corrected_precision_excess_only_at_3_%": [
+      17.0,
+      16.2,
+      21.9
+    ]
+  },
+  "secondary_A_or_B": {
+    "share_T": {
+      "estimate_%": 8.1,
+      "ci95_%": [
+        4.2,
+        15.1
+      ],
+      "count": "<10",
+      "read": 99
+    },
+    "share_C": {
+      "estimate_%": 6.0,
+      "ci95_%": [
+        2.1,
+        16.2
+      ],
+      "count": "<10",
+      "read": 50
+    },
+    "difference_T_minus_C_points": [
+      2.1,
+      -8.9,
+      10.2
+    ],
+    "queue_finds_problems_beyond_background": false,
+    "corrected_precision_at_3_%": [
+      23.0,
+      19.7,
+      28.9
+    ],
+    "corrected_precision_excess_only_at_3_%": [
+      18.0,
+      16.2,
+      24.7
+    ]
+  },
+  "types_A_or_B": {
+    "T": {
+      "laterality": "<10",
+      "inconsistency": "<10",
+      "dictation": "<10",
+      "omission": "<10",
+      "other": 0
+    },
+    "C": {
+      "laterality": 0,
+      "inconsistency": "<10",
+      "dictation": "<10",
+      "omission": 0,
+      "other": 0
+    }
+  },
+  "agreement_A_vs_not_A": {
+    "items": 30,
+    "raw_agreement_%": 93.3,
+    "kappa": 0.0
+  },
+  "measured_precision_at_3_%": 16.2,
+  "wording": "reviewer-judged need for supplementation, not an error rate"
+}

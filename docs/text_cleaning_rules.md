@@ -1,6 +1,6 @@
 # Text cleaning rules (decision C1)
 
-Status: decided. R1 is the main rule and R2 the sensitivity analysis (decided on a rule fixed before the review; the second review confirmed it on 2026-10-21). Rules version: C1-v2.3. Decision records: C1 decided, C2 decided (2026-10-21), C3 accepted (2026-10-19), C7 decided except the scope of the outcome, which waits for the audit (`docs/decision_records/decision_log.md`). C2 and C3 are not covered here.
+Status: decided. R1 is the main rule and R2 the sensitivity analysis (decided on a rule fixed before the review; labels from one reviewer, with informal cross-checks by a second team member and no formal agreement statistic). Rules version: C1-v2.3. Decision records: C1 decided, C2 decided (2026-10-21), C3 accepted (2026-10-19), C7 decided except the scope of the outcome, which waits for the audit (`docs/decision_records/decision_log.md`). C2 and C3 are not covered here.
 All examples are invented. No real MIMIC text appears in this document, only aggregate numbers.
 In the examples, `<KEYWORD>` stands for the word that marks an addendum.
 
@@ -66,9 +66,9 @@ that requires zero mentions would be wrong.
 
 The two rules differ only in "addendum at attending review" blocks (149 training reports in the recognised forms). R1 keeps them, R2 cuts them.
 
-The timing of these blocks is not observed in the data, so the question was decided on content. All 149 training reports where the rules differ were read locally by the first reviewer, with a decision rule fixed before the labelling. Every block had been written at the attending review, which happens before the final signature, and none showed a sign of later timing. A sample of the other mentions of "attending review" (those without the keyword) also showed no post-signing content, so the rule is not extended to them. Under the pre-agreed rule this makes R1 the main rule. A second reviewer read part of the sample independently and reached the same result (2026-10-21), so the decision is final; no formal agreement statistic was computed.
+The timing of these blocks is not observed in the data, so the question was decided on content. All 149 training reports where the rules differ were read locally by one reviewer, with a decision rule fixed before the labelling. Every block had been written at the attending review, which happens before the final signature, and none showed a sign of later timing. A sample of the other mentions of "attending review" (those without the keyword) also showed no post-signing content, so the rule is not extended to them. Under the pre-agreed rule this makes R1 the main rule. A second team member cross-checked part of the sample informally; no formal agreement statistic was computed. The choice matters little for the models: with R2 instead of R1, the recall of B3 at 3 % capacity changes by −0.16 / −0.13 / −0.23 percentage points (reference / c1 / c3; `results/models/sensitivity_S1_b3.json`).
 
-Trade-off: the keyword stays in the attending header, so the word still appears in about 7.6% of the positive reports under R1. This is not leakage, because the header exists at signing, but it could be a shortcut for a model. R2 is kept as a sensitivity analysis to test whether these blocks drive model performance. The strong association of these blocks with the outcome in the EDA is more likely a workflow association (cases with attending revisions also receive addenda more often). This is a reading of the labels, not a tested claim.
+Trade-off: under R1 the keyword stays in the attending-review headers. This is not leakage, because the header exists at signing, but it could be a shortcut for a model. These headers explain only a small part of the remaining mentions: the word still appears in about 7.6% of the positive reports under R1, and cutting the attending-review blocks as well (R2) lowers this share by only about a quarter of a percentage point (decision record C1, section 2.3); most remaining mentions are announcements of a later addendum, kept on purpose because they are written at signing. R2 is kept as a sensitivity analysis to test whether these blocks drive model performance. The strong association of these blocks with the outcome in the EDA is more likely a workflow association (cases with attending revisions also receive addenda more often). This is a reading of the labels, not a tested claim.
 
 Files: `text_clean.parquet` = R1, `text_clean_R2.parquet` = R2. The rule description is in `docs/decision_records/decision_record_C1_inline_addenda.md`.
 
@@ -126,7 +126,7 @@ cleaning. A model may use length as a signal, and this should be kept in mind wh
 - The rule only covers the keyword and its variants that were identified in the training split.
 - A few reports may still hold information added after signing that the rule does not recognise. The conclusion on the other "attending review" mentions rests on a sample, so some residual risk remains.
 - Results come from one center and one text format.
-- Header-form announcements are still cut. Protecting them was implemented and then rejected, because it let a real later addendum into the text. A local review of ordinary cuts found about 15% wrong cuts, with a wide interval (about 3% to 38%).
+- Header-form announcements are still cut. Protecting them was implemented and then rejected, because it let a real later addendum into the text. A local review of 20 ordinary cuts found fewer than 10 wrong cuts; the sample is too small for a reliable rate.
 - Edge cases of the rule remain: mid-sentence colons, labels longer than 40 characters or with punctuation, attending-review blocks without a colon, and sentence boundaries affected by decimals, abbreviations and headers without a full stop. Their frequency is measured in the local review sample.
 
 ## 10. Version and approval
@@ -134,7 +134,7 @@ cleaning. A model may use length as a signal, and this should be kept in mind wh
 | Item | Value |
 |---|---|
 | Rules version in the sidecar | `C1-v2.3` |
-| Decided on / by | R1 as main rule: decided by the team on the pre-agreed rule; confirmed by the second reviewer on 2026-10-21. Decision record C1: DECIDED. |
+| Decided on / by | R1 as main rule: decided on the pre-agreed rule; labels from one reviewer, with informal cross-checks by a second team member and no formal agreement statistic (second review closed on 2026-10-21; wording corrected on 2026-11-13). Decision record C1: DECIDED. |
 
 ## 11. Privacy and de-identification
 

@@ -23,11 +23,17 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True).stdout.strip()
 
 
+def changed_outside(porcelain: str, allowed=("notebooks/", "results/")) -> list:
+    """Paths of ``git status --porcelain`` lines outside the allowed folders. The status is parsed unstripped: each line
+    is "XY path", and stripping the whole output would eat the leading blank of an unstaged first line (" M path")."""
+    return [line[3:] for line in porcelain.splitlines() if line.strip() and not line[3:].startswith(allowed)]
+
+
 def provenance(repo: Path, data_tag: str, protocol_version: str, script: str, script_version: str,
                run_local_check: bool = True) -> dict:
     tag_is_ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", data_tag, "HEAD"], cwd=repo).returncode == 0
-    dirty = [line[3:] for line in git(repo, "status", "--porcelain").splitlines()
-             if line and not line[3:].startswith(("notebooks/", "results/"))]
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True).stdout
+    dirty = changed_outside(status)
     check = (subprocess.run([sys.executable, "tools/check_local_data.py"], cwd=repo, capture_output=True, text=True).returncode
              if run_local_check else None)
     return {

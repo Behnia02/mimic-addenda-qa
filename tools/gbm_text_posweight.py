@@ -173,7 +173,7 @@ def run(processed: Path, results_dir: Path, repo: Path, debug_frac: float | None
     R.write_results(out_file, {"reference_model": "GBM+text", "scale_pos_weight": POS_WEIGHT,
                                "fixed_before_results": "one value, chosen before the run; adoption rule of protocol 6l",
                                "early_stopping": EARLY_STOP_RULE,
-                               "amendment": "2026-11-15: v0.1.0 stopped on unweighted log-loss and kept 1 tree in every fold (invalid as a test); rerun with the weighted early-stopping metric",
+                               "amendment": "v0.1.0 kept one tree per fold; rerun with weighted early stopping",
                                "summary": table.to_dict("records"), "entry_rule_vs_B1": entry, "configs": configs_w,
                                "choices": choices, "pairs": pairs, "n_boot": n_boot,
                                "format": "(estimate, ci_low, ci_high), percentage points", "bootstrap": boot_rows,
