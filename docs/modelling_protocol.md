@@ -319,6 +319,12 @@ Other capacities are descriptive.
 
 **Priority.** The final refit and the selection on validation come first; this run must not delay them.
 
+
+Result (2026-11-14; train CV only). ENC with --pos-repeat 2 (run 76a8a3eee794) met the pre-specified adoption criterion against both comparator runs: the original run (be9d09a567d7) and the retrained run (aafecb1a8f3c). At recall@3%, paired differences versus the original were +1.71 [1.35; 2.08] for reference, +2.27 [1.76; 2.78] for C1, and +2.58 [1.98; 3.06] for C3. Versus the retrained run, they were +1.86 [1.46; 2.20], +2.18 [1.76; 2.65], and +2.26 [1.74; 2.79], respectively. All three outcomes met the ≥1-point estimate criterion with 95% CIs above zero in both comparisons. Recall was higher in all five folds.
+
+At the descriptive secondary capacity of 10%, the paired differences for the reference outcome were +1.81 [1.41; 2.26] versus the original and +1.40 [0.94; 1.77] versus the retrained run. These secondary results were not part of the adoption rule. The two comparator runs differ by up to about 0.6 percentage points in some cells; this observed difference is not a reliable estimate of run-to-run variability. The patient-bootstrap CIs quantify uncertainty conditional on the fitted runs and do not capture training-run variability. Only one --pos-repeat 2 run was fitted. In fold 0, training used 38,929 micro-batches versus 35,322 in the original design, about 10.2% more. Under the pre-specified rule, ENC with --pos-repeat 2 replaces the previous encoder for the fusion recomputation under rule 6i B. Final model selection remains on validation.
+
+
 ## 6j. Section-aware B3 (B3-sec; fixed 2026-11-03, before any code or run; branch modelling-catarina)
 
 - **Question:** does B3 improve if impression, findings and the rest of the report get separate vocabularies, so the same word can carry a different weight by section?
@@ -454,6 +460,55 @@ Other capacities are descriptive.
 - **Output:** `results/models/cascade_cv.json`.
 - **Result (2026-11-08, team machine, clean tree, script 1.3.0; `results/models/cascade_cv.json`):** the control reproduces GBM+text (differences at most 0.05 points at every capacity), so the zone definition alone changes nothing. Recall at 3 % (reference / c1 / c3), difference to GBM+text with patient-level paired 95 % interval: (a) +0.23 [−0.12; +0.60] / +0.34 [−0.14; +0.80] / +0.73 [+0.25; +1.21], but at 10 % −0.84 / −0.89 / −0.79 points (intervals below 0); (a+) +0.50 [+0.24; +0.75] / +0.44 [+0.11; +0.77] / +0.70 [+0.36; +1.08], also positive at 5 % and 10 %; (b) −0.22 [−0.50; +0.04] / −0.16 [−0.47; +0.17] / +0.22 [−0.14; +0.62]. No variant reaches +1 point in any outcome → **none adopted; GBM+text stays the reference model**. (a+) is the only variant with an interval above 0 in all three outcomes; it is reported as a consistent but small gain (about half a point) below the pre-specified threshold. Reading: a TF-IDF model trained on the zone alone reorders the top of the zone but loses the broader signal further down; the zone GBM selected very small models (few zone positives per fold). Together with §6l–6l-c, changing either the inputs or the model structure on the GBM side moves recall at 3 % by less than one point; no further experiments of this kind are planned.
 
+## 6q. GBM+text with positive-class reweighting (train CV only)
+
+Decided 2026-11-15, before any run with this option. Tool: `tools/gbm_text_posweight.py` v0.1.0.
+
+**Question.** The official GBM+text trains on all train reports with equal weight, while negatives far outnumber
+positives. Does up-weighting positives improve the review queue?
+
+**Design.** One variant only: `scale_pos_weight = 10` for all three outcomes, added to each of the 12
+configurations. Everything else is unchanged: configurations, nested selection (inner recall at 3 %, then AUPRC),
+inner fold, trees × 4/3, inputs, folds and the cross-fitted B3 score. This is reweighting, not oversampling: no row
+is repeated.
+
+**Comparison.** Paired patient bootstrap on the same folds and draws against the official GBM+text (loaded from
+its checkpoints), also against B3 and B1.
+
+**Decision.** The rule of 6l: recall at 3 % higher by at least 1 point with the paired 95 % CI above 0 in at least
+2 of the 3 outcomes.
+- If met: the weighted model enters the selection on validation as an additional candidate. GBM+text stays a
+  candidate; neither replaces the other on train CV, and the validation rule decides.
+- Otherwise: the weighted model is not carried forward.
+The main B3+ENC fusion is not affected. Results at 5 % and 10 % are descriptive.
+
+**Limitations fixed in advance.**
+- The result evaluates the weight 10 only; it does not show that 10 is the best value.
+- The number of trees is chosen by early stopping on unweighted log-loss, which is sensitive to the inflated
+  probabilities of the weighted model. The number of trees and the inner recall at 3 % per fold are reported next
+  to those of the official run, descriptively.
+- The weighted scores are not calibrated probabilities.
+
+**Priority.** The final refit and the selection on validation come first; this run must not delay them.
+
+**Amendment (2026-11-15, before the rerun).** The first run (tool v0.1.0) was not a valid test: early stopping kept
+1 tree in every fold completed. Training used `scale_pos_weight = 10`, but the trees were stopped on the unweighted
+log-loss of the inner fold, which rises from the first tree because the weighted model's probabilities are
+inflated. This was the limitation listed above, seen through the pre-specified diagnostic (trees per fold). No
+comparison with GBM+text from that run is used, and its results file is not committed.
+Corrected design (tool v0.2.0): the early-stopping log-loss is weighted like the training loss (positives × 10,
+`eval_sample_weight`), only for fits with `scale_pos_weight`; the official runs are unchanged. Everything else
+stays as decided: the weight 10, the 12 configurations, selection by inner recall at 3 % then AUPRC, the
+comparison and the decision rule. The rerun has its own checkpoint folder. The trees per fold are still reported
+descriptively.
+
+**Result (2026-11-15; train CV only; tool v0.2.0).** The rule was not met: at recall@3%, the paired differences
+against the official GBM+text were −0.04 [−0.30; 0.19] (reference), −0.04 [−0.35; 0.23] (C1) and
+−0.26 [−0.65; 0.06] (C3); no outcome reached +1 point and every interval includes 0 (no clear difference). The
+weighted model is not carried forward and GBM+text is kept. Descriptively, recall at 5 % and 10 % and the AUPRC
+were within about 0.1 point or slightly lower. Early stopping worked as amended: 39 to 316 trees per fold (median
+235). The result concerns the weight 10 with this design only.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -510,3 +565,6 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8i-behnia | 2026-11-08 | §6p result: no variant adopted (largest gain (a+) +0.50 / +0.44 / +0.70 points at 3 %, intervals above 0 but below the +1-point threshold); GBM+text stays the reference model |
 | 1.8j | 2026-11-12 | merge of the branches modelling-behnia and modelling-catarina: the section letters clashed, so §6k capacity curves became §6n and §6l WP6 audit became §6o; no change to any content, rule or result |
 | 1.8k | 2026-11-12 | merge of the branch afonso-tests: its encoder subsections were numbered 6j and 6k, which clashed with existing sections, so they became §6i-b (windowed scoring pilot) and §6i-c (repeated positives); no change to any content, rule or result |
+| 1.8l | 2026-11-14 | §6i-c result recorded under the pre-specified rule: ENC with `--pos-repeat 2` meets the rule against both head+tail runs (recall at 3 %: +1.71 / +2.27 / +2.58 against the original run, +1.86 / +2.18 / +2.26 against the retrained run); it replaces ENC in the fusion recomputation and in the final refit; no rule changed |
+| 1.8m | 2026-11-15 | §6q GBM+text with positive-class reweighting (`scale_pos_weight = 10`): design fixed before any run; amendment before the rerun (the first run stopped at 1 tree because early stopping used the unweighted log-loss; corrected to a weighted log-loss, official runs unchanged); result: rule not met (−0.04 / −0.04 / −0.26 points at 3 %, all intervals include 0), GBM+text kept |
+| 1.8n | 2026-11-15 | merge of the branch afonso-tests (second): the GBM reweighting section, lettered 6l in that branch, became §6q because 6l is WP8; references updated; no rule changed |

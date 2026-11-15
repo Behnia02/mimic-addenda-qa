@@ -1,0 +1,338 @@
+{
+  "provenance": {
+    "script": "tools/bootstrap_components.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "c8c20beb3af820f962ca26003a5697d338014a83",
+    "branch": "afonso-tests",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-14T23:09:03+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "seed": 20261021,
+    "n_boot": 1000,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "outcomes": [
+      "reference",
+      "c1",
+      "c3"
+    ],
+    "pairing": "same patient-bootstrap draws (default_rng(seed), patients in cohort order), checked by fold, order and patient hash and by equal positives and reports in every fold and draw",
+    "models": {
+      "ENC pos-repeat 2": {
+        "source": "scripts/14_encoder_finetune.py run folder",
+        "input": "encft_7b4d7ed69a97_133ff4e0639e_76a8a3eee794_full",
+        "tool_version": null,
+        "code_commit": "c8c20beb3af820f962ca26003a5697d338014a83"
+      },
+      "ENC retrained": {
+        "source": "scripts/14_encoder_finetune.py run folder",
+        "input": "encft_7b4d7ed69a97_133ff4e0639e_aafecb1a8f3c_full",
+        "tool_version": null,
+        "code_commit": "34d143c50a6fa6dab7faae3695fb4fb704b83904"
+      }
+    }
+  },
+  "data_versions": {
+    "text_rules": "see export metas"
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "recall": {
+    "format": "[estimate, ci_low, ci_high], percent; pooled over the five folds",
+    "rows": [
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.41,
+          44.57,
+          46.17
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          50.49,
+          49.64,
+          51.29
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.48,
+          58.7,
+          60.23
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          31.78,
+          31.0,
+          32.55
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          37.94,
+          37.14,
+          38.69
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          49.18,
+          48.38,
+          49.99
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          25.66,
+          24.88,
+          26.35
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          32.06,
+          31.26,
+          32.85
+        ]
+      },
+      {
+        "model": "ENC pos-repeat 2",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          44.41,
+          43.49,
+          45.24
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.55,
+          42.71,
+          44.35
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          48.84,
+          47.96,
+          49.64
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.09,
+          57.32,
+          58.91
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.6,
+          28.85,
+          30.31
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          35.84,
+          35.05,
+          36.58
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          47.17,
+          46.31,
+          47.96
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          23.4,
+          22.6,
+          24.07
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          30.06,
+          29.24,
+          30.81
+        ]
+      },
+      {
+        "model": "ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          42.2,
+          41.3,
+          43.02
+        ]
+      }
+    ]
+  },
+  "paired_differences": {
+    "format": "[estimate, ci_low, ci_high], percentage points (first model minus other); folds_first_higher counts folds, not reports",
+    "rows": [
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.86,
+          1.46,
+          2.2
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.66,
+          1.29,
+          2.05
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.4,
+          0.94,
+          1.77
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.18,
+          1.76,
+          2.65
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.1,
+          1.61,
+          2.57
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.02,
+          1.51,
+          2.58
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.26,
+          1.74,
+          2.79
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.01,
+          1.5,
+          2.55
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC pos-repeat 2 - ENC retrained",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.21,
+          1.64,
+          2.81
+        ],
+        "folds_first_higher": 5
+      }
+    ]
+  }
+}

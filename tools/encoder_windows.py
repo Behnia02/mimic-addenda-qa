@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Windowed scoring of the fine-tuned encoder with saved fold weights (protocol 6j). No training.
+"""Windowed scoring of the fine-tuned encoder with saved fold weights (protocol 6i-b). No training.
 
 Reports longer than 510 tokens are cut into windows of 510 tokens (k = ceil((n - 510) / 255) + 1 windows, evenly
 spaced from token 0 to a last window ending at the last token; starts at most 255 tokens apart), each scored as [CLS] + window + [SEP] by the fold model that never saw the report; per
@@ -17,7 +17,7 @@ Usage (repository root, encoder environment, on the machine with the weights):
 Outputs (local only, never committed):
     <processed>/scores/encoder_windows_<run tag>_fold<k>.parquet    primary rule (top-2 mean): note_id, fold, scores
     <processed>/scores/encoder_windows_max_<run tag>_fold<k>.parquet and encoder_windows_meanall_..._fold<k>.parquet
-        sensitivity analyses (maximum, mean of all windows; protocol 6j amendment); never used for the decision
+        sensitivity analyses (maximum, mean of all windows; protocol 6i-b amendment); never used for the decision
     <processed>/components/encoder_windows_<run tag>/fold<k>_components.npz and export_meta.json (for compare)
 
 Privacy: no text, note_id or subject_id is printed; counts are rounded.
@@ -93,7 +93,7 @@ def window_mean(logits: np.ndarray) -> np.ndarray:
     return np.asarray(logits, dtype=np.float64).mean(axis=0)
 
 
-# primary rule first; the other two are sensitivity analyses (protocol 6j amendment), never used for the decision
+# primary rule first; the other two are sensitivity analyses (protocol 6i-b amendment), never used for the decision
 AGGREGATIONS = {"top2": top2_mean, "max": window_max, "meanall": window_mean}
 
 
@@ -199,7 +199,7 @@ def provenance() -> dict:
             "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
             "code_committed_and_unchanged": all(git("ls-files", f) for f in files)
             and git("status", "--porcelain", "--", *files) == "",
-            "protocol_6j_committed": "### 6j." in git("show", f"HEAD:{PROTOCOL}"),
+            "protocol_6i_b_committed": "## 6i-b." in git("show", f"HEAD:{PROTOCOL}"),
             "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
@@ -289,9 +289,9 @@ def main() -> int:
     print(f"truncated train reports: {long_report.mean() * 100:.1f} %; windows needed in all folds: about "
           f"{int(round(n_windows_all, -3)):,}")
     prov = provenance()
-    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6j_committed"]):
-        sys.exit("Stopped: commit the tools, scripts/14, the protocol (with section 6j) and the decision log before "
-                 "the real run (protocol 6j: rules recorded before any windowed score).")
+    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6i_b_committed"]):
+        sys.exit("Stopped: commit the tools, scripts/14, the protocol (with section 6i-b) and the decision log before "
+                 "the real run (protocol 6i-b: rules recorded before any windowed score).")
     env = ft.Env(args.device, args.allow_other_versions)
     scores_dir = processed / "scores"
 

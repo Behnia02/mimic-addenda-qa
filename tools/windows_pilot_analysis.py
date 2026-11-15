@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analysis of the windowed scoring pilot (protocol 6j), on the train CV out-of-fold scores. No model is run.
+"""Analysis of the windowed scoring pilot (protocol 6i-b), on the train CV out-of-fold scores. No model is run.
 
 Compares, on the same weights and the same reports (global fold queue, paired patient bootstrap):
   - windows vs head+tail of the retrained run: whole cohort, truncated and other reports, and by token-length band
@@ -56,7 +56,7 @@ def provenance() -> dict:
             "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
             "code_committed_and_unchanged": all(git("ls-files", f) for f in files)
             and git("status", "--porcelain", "--", *files) == "",
-            "protocol_6j_committed": "### 6j." in git("show", "HEAD:docs/modelling_protocol.md"),
+            "protocol_6i_b_committed": "## 6i-b." in git("show", "HEAD:docs/modelling_protocol.md"),
             "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
@@ -139,8 +139,8 @@ def main() -> int:
     import pandas as pd
 
     prov = provenance()
-    if not (prov["code_committed_and_unchanged"] and prov["protocol_6j_committed"]):
-        sys.exit("Stopped: commit the tools, scripts/14, the protocol (with section 6j) and the decision log first.")
+    if not (prov["code_committed_and_unchanged"] and prov["protocol_6i_b_committed"]):
+        sys.exit("Stopped: commit the tools, scripts/14, the protocol (with section 6i-b) and the decision log first.")
     diag = load("encoder_diagnostics", REPO_ROOT / "tools" / "encoder_diagnostics.py")
     bc, ft = diag.load_tools()
     processed = Path(load_config().processed)
@@ -229,7 +229,7 @@ def main() -> int:
                                         "Fusion B3+head+tail (retrained)": fc["Fusion B3+head+tail (retrained)"]})
     result["fusion recall"] = recall
     result["paired fusion B3+windows"] = paired_f
-    result["fusion rule (6j, only if the pilot decision is positive)"] = [{
+    result["fusion rule (6i-b, only if the pilot decision is positive)"] = [{
         **adoption(paired_f, "Fusion B3+windows - B3"),
         "vs evaluated fusion (6i), reference 3 %": decision(paired_f, "Fusion B3+windows - Fusion B3+ENC (6i)")["difference"]}]
 
@@ -244,7 +244,7 @@ def main() -> int:
     payload = {"provenance": prov,
                "inputs": {"B3": diag.B3_RUN, "run": RUN_TAG, "original ENC": diag.ENC_RUN},
                "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
-                            "bands": [b[0] for b in BANDS], "protocol": "6j"},
+                            "bands": [b[0] for b in BANDS], "protocol": "6i-b"},
                "results": result}
     out.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     print(f"\nwritten (local, not committed): {out}")
