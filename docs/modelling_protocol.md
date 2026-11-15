@@ -366,6 +366,13 @@ stays as decided: the weight 10, the 12 configurations, selection by inner recal
 comparison and the decision rule. The rerun has its own checkpoint folder. The trees per fold are still reported
 descriptively.
 
+**Result (2026-11-15; train CV only; tool v0.2.0).** The rule was not met: at recall@3%, the paired differences
+against the official GBM+text were −0.04 [−0.30; 0.19] (reference), −0.04 [−0.35; 0.23] (C1) and
+−0.26 [−0.65; 0.06] (C3); no outcome reached +1 point and every interval includes 0 (no clear difference). The
+weighted model is not carried forward and GBM+text is kept. Descriptively, recall at 5 % and 10 % and the AUPRC
+were within about 0.1 point or slightly lower. Early stopping worked as amended: 39 to 316 trees per fold (median
+235). The result concerns the weight 10 with this design only.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
