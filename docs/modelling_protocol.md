@@ -323,6 +323,38 @@ Result (2026-11-14; train CV only). ENC with --pos-repeat 2 (run 76a8a3eee794) m
 
 At the descriptive secondary capacity of 10%, the paired differences for the reference outcome were +1.81 [1.41; 2.26] versus the original and +1.40 [0.94; 1.77] versus the retrained run. These secondary results were not part of the adoption rule. The two comparator runs differ by up to about 0.6 percentage points in some cells; this observed difference is not a reliable estimate of run-to-run variability. The patient-bootstrap CIs quantify uncertainty conditional on the fitted runs and do not capture training-run variability. Only one --pos-repeat 2 run was fitted. In fold 0, training used 38,929 micro-batches versus 35,322 in the original design, about 10.2% more. Under the pre-specified rule, ENC with --pos-repeat 2 replaces the previous encoder for the fusion recomputation under rule 6i B. Final model selection remains on validation.
 
+
+### 6l. GBM+text with positive-class reweighting (train CV only)
+
+Decided 2026-11-15, before any run with this option. Tool: `tools/gbm_text_posweight.py` v0.1.0.
+
+**Question.** The official GBM+text trains on all train reports with equal weight, while negatives far outnumber
+positives. Does up-weighting positives improve the review queue?
+
+**Design.** One variant only: `scale_pos_weight = 10` for all three outcomes, added to each of the 12
+configurations. Everything else is unchanged: configurations, nested selection (inner recall at 3 %, then AUPRC),
+inner fold, trees × 4/3, inputs, folds and the cross-fitted B3 score. This is reweighting, not oversampling: no row
+is repeated.
+
+**Comparison.** Paired patient bootstrap on the same folds and draws against the official GBM+text (loaded from
+its checkpoints), also against B3 and B1.
+
+**Decision.** The rule of 6l: recall at 3 % higher by at least 1 point with the paired 95 % CI above 0 in at least
+2 of the 3 outcomes.
+- If met: the weighted model enters the selection on validation as an additional candidate. GBM+text stays a
+  candidate; neither replaces the other on train CV, and the validation rule decides.
+- Otherwise: the weighted model is not carried forward.
+The main B3+ENC fusion is not affected. Results at 5 % and 10 % are descriptive.
+
+**Limitations fixed in advance.**
+- The result evaluates the weight 10 only; it does not show that 10 is the best value.
+- The number of trees is chosen by early stopping on unweighted log-loss, which is sensitive to the inflated
+  probabilities of the weighted model. The number of trees and the inner recall at 3 % per fold are reported next
+  to those of the official run, descriptively.
+- The weighted scores are not calibrated probabilities.
+
+**Priority.** The final refit and the selection on validation come first; this run must not delay them.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
