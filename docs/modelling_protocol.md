@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8q)
+# Modelling protocol (v1.8r)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -558,6 +558,28 @@ Decided 2026-11-16, before any code or run. Tool: `tools/fusion_stacking.py` v0.
 Decision under the pre-specified rule: both intervals at 3 %, reference, lie above 0, so stacking is kept as the FUS candidate and replaces the 50/50 fusion as the reported fusion. This is a train-CV result under the limitation fixed in advance (the training-fold scores come from base models that saw the held-out fold); the gain over ENC at 3 % is about half a point and is not treated as confirmed. The method is frozen as described above and is confirmed or not on validation. No further fusion variant is run.
 
 
+## 6s. Encoder with three repetitions of the positives (train CV only)
+
+Decided 2026-11-16, before any run with `--pos-repeat 3`. Tool: `scripts/14_encoder_finetune.py` v0.2.2 (unchanged).
+
+**Question.** Two appearances of each positive improved ENC (6i-c). Does the gain grow, level off or reverse with three?
+
+**Design.** As 6i-c, with `--pos-repeat 3`: every reference positive appears three times per epoch, each with weight 1/3 (total positive weight unchanged). Same seed, data, micro-batch, accumulation and head+tail scoring as the `--pos-repeat 2` run (`…76a8a3eee794_full`). About 9 % more training items and optimiser steps than that run (fold 0: about 169,900 items and 42,500 micro-batches). The test is of this package, not of repeated exposure alone. The run has its own folder and score files.
+
+**Comparison.** Paired patient bootstrap on the same folds (`tools/bootstrap_components.py compare`) against the `--pos-repeat 2` run; B3 and GBM+text are reported alongside.
+
+**Decision.** Adopted only if recall at 3 % is higher than the `--pos-repeat 2` run by at least 1 point with the 95 % CI above 0 in at least 2 of the 3 outcomes. Otherwise the `--pos-repeat 2` run stays and the result is reported as the dose-response of the repetition. Other capacities are descriptive.
+
+**If adopted (amendment to 6r, made before any `--pos-repeat 3` result).** It replaces ENC in the final refit, and the stacked fusion of 6r is recomputed with it: same tool, inputs, model, cross-fitting and rule, read against the new ENC. This is the frozen design applied to a new input, not a further fusion variant. If not adopted, no fusion is computed with it.
+
+**Stop.** This is the last change to the training of this encoder before validation: no `--pos-repeat` above 3 and no change of epochs, learning rate or sampling.
+
+**Limitations fixed in advance.** One run; the bootstrap intervals do not capture run-to-run variation. This is a further comparison on the same train CV, so a small gain may be chance; the 1-point threshold and the validation split guard against that.
+
+**Priority and time limit.** The validation protocol and the final refit come first. If the five folds are not complete by 2026-11-19, 12:00, the run is stopped and reported as tried and stopped.
+
+
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -620,3 +642,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8o | 2026-11-16 | §6i-c: fusion recomputed with the `--pos-repeat 2` encoder (rule 6i B met against B3: +1.51 / +2.22 / +2.15 at 3 %; tie with ENC alone at 3 %, reference: −0.27 [−0.65; 0.07]; ahead of ENC at 10 %); ENC against B3 and GBM+text recorded; no candidate added or dropped; no rule changed |
 | 1.8p | 2026-11-16 | §6r stacked fusion of B3 and ENC: one variant, inputs, cross-fitting, comparison and decision fixed before any code or run |
 | 1.8q | 2026-11-16 | §6r result: stacking meets the rule (Stacking − ENC at 3 %, reference, +0.54 [0.22; 0.82]; Stacking − Fusion 50/50 +0.81 [0.59; 1.05]); kept as the FUS candidate, replaces the 50/50 fusion as the reported fusion; train-CV result under the stated limitation, to be confirmed on validation; no rule changed |
+| 1.8r | 2026-11-16 | §6s encoder with `--pos-repeat 3`: design, comparison against the `--pos-repeat 2` run, adoption rule, stop rule and time limit fixed before any run; amendment to §6r: if adopted, the stacked fusion is recomputed with the same frozen design |
