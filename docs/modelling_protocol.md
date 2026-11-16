@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8p)
+# Modelling protocol (v1.8q)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -549,6 +549,14 @@ Decided 2026-11-16, before any code or run. Tool: `tools/fusion_stacking.py` v0.
 
 **Priority.** The validation protocol and the final refit come first; this run must not delay them.
 
+**Result (2026-11-16; train CV only; tool v0.1.0, commit f6d9dfc; `results/models/fusion_stacking.json`).** All checks of the tool passed. Recall at 3 / 5 / 10 %, reference: Stacking 45.95 / 51.54 / 61.09; ENC 45.41 / 50.49 / 59.48; Fusion 50/50 45.14 / 50.82 / 60.50; B3 43.63 / 49.22 / 58.61; GBM+text 43.95 / 49.41 / 59.03.
+- Stacking − ENC at 3 %: +0.54 [0.22; 0.82] (reference), +0.97 [0.56; 1.33] (C1), +1.45 [0.99; 1.90] (C3); at 10 %: +1.61 [1.23; 1.96], +1.92 [1.46; 2.39], +2.07 [1.57; 2.63]. Higher in 5 of 5 folds in every cell.
+- Stacking − Fusion 50/50 at 3 %: +0.81 [0.59; 1.05], +1.14 [0.86; 1.48], +0.88 [0.53; 1.21]; at 10 %: +0.59 [0.33; 0.82], +0.54 [0.22; 0.86], +0.52 [0.19; 0.90].
+- Stacking − B3 at 3 %: +2.32 [1.94; 2.72], +3.36 [2.87; 3.90], +3.03 [2.52; 3.52]; Stacking − GBM+text: +2.00 [1.60; 2.35], +2.62 [2.15; 3.10], +2.72 [2.16; 3.19].
+- Coefficients (reference, range over folds): x_B3 0.46 to 0.48, x_ENC 0.62 to 0.65, truncated × x_ENC −0.08 to −0.02; under C1 and C3 the weight of ENC falls more on truncated reports (−0.20 to −0.15). The weights are stable across folds.
+
+Decision under the pre-specified rule: both intervals at 3 %, reference, lie above 0, so stacking is kept as the FUS candidate and replaces the 50/50 fusion as the reported fusion. This is a train-CV result under the limitation fixed in advance (the training-fold scores come from base models that saw the held-out fold); the gain over ENC at 3 % is about half a point and is not treated as confirmed. The method is frozen as described above and is confirmed or not on validation. No further fusion variant is run.
+
 
 ## 7. Provenance in every results JSON
 
@@ -611,3 +619,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8n | 2026-11-15 | merge of the branch afonso-tests (second): the GBM reweighting section, lettered 6l in that branch, became §6q because 6l is WP8; references updated; no rule changed |
 | 1.8o | 2026-11-16 | §6i-c: fusion recomputed with the `--pos-repeat 2` encoder (rule 6i B met against B3: +1.51 / +2.22 / +2.15 at 3 %; tie with ENC alone at 3 %, reference: −0.27 [−0.65; 0.07]; ahead of ENC at 10 %); ENC against B3 and GBM+text recorded; no candidate added or dropped; no rule changed |
 | 1.8p | 2026-11-16 | §6r stacked fusion of B3 and ENC: one variant, inputs, cross-fitting, comparison and decision fixed before any code or run |
+| 1.8q | 2026-11-16 | §6r result: stacking meets the rule (Stacking − ENC at 3 %, reference, +0.54 [0.22; 0.82]; Stacking − Fusion 50/50 +0.81 [0.59; 1.05]); kept as the FUS candidate, replaces the 50/50 fusion as the reported fusion; train-CV result under the stated limitation, to be confirmed on validation; no rule changed |
