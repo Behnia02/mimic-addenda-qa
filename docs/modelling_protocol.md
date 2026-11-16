@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8d)
+# Modelling protocol (v1.8p)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -324,6 +324,16 @@ Result (2026-11-14; train CV only). ENC with --pos-repeat 2 (run 76a8a3eee794) m
 
 At the descriptive secondary capacity of 10%, the paired differences for the reference outcome were +1.81 [1.41; 2.26] versus the original and +1.40 [0.94; 1.77] versus the retrained run. These secondary results were not part of the adoption rule. The two comparator runs differ by up to about 0.6 percentage points in some cells; this observed difference is not a reliable estimate of run-to-run variability. The patient-bootstrap CIs quantify uncertainty conditional on the fitted runs and do not capture training-run variability. Only one --pos-repeat 2 run was fitted. In fold 0, training used 38,929 micro-batches versus 35,322 in the original design, about 10.2% more. Under the pre-specified rule, ENC with --pos-repeat 2 replaces the previous encoder for the fusion recomputation under rule 6i B. Final model selection remains on validation.
 
+Fusion recomputed (2026-11-16; train CV only; `tools/encoder_diagnostics.py` v0.3.0 with `--enc-key 76a8a3eee794`; `results/models/encoder_diagnostics_posrepeat2.json` and `paired_encoder_posrepeat2_vs_b3_gbm_text.json`). All checks of the tool passed. Recall at 3 % (reference / C1 / C3): B3 43.63 / 29.38 / 24.08; GBM+text 43.95 / 30.12 / 24.39; ENC 45.41 / 31.78 / 25.66; Fusion B3+ENC 45.14 / 31.60 / 26.23. At 10 %: 58.61, 59.03, 59.48 and 60.50 for the reference outcome.
+
+- Rule 6i B: Fusion − B3 at 3 % was +1.51 [1.11; 1.88] (reference), +2.22 [1.75; 2.66] (C1) and +2.15 [1.62; 2.67] (C3); the rule is met. Fusion − GBM+text: +1.19 [0.80; 1.57], +1.48 [1.01; 1.91], +1.84 [1.30; 2.35].
+- Against its best component, which is now ENC: Fusion − ENC at 3 % was −0.27 [−0.65; 0.07] (reference), −0.18 [−0.68; 0.23] (C1) and +0.57 [0.05; 1.04] (C3); at 10 % it was +1.02 [0.61; 1.44], +1.38 [0.85; 1.88] and +1.55 [0.99; 2.11]. Under section 3 (FUS is kept only if it beats its best component) the fixed 50/50 fusion does not beat ENC at the selection metric; at 10 % (key secondary, descriptive) it does.
+- ENC against the simpler families at 3 %: ENC − B3 +1.78 [1.33; 2.24], +2.40 [1.82; 3.02], +1.58 [0.96; 2.23]; ENC − GBM+text +1.46 [1.01; 1.91], +1.66 [1.10; 2.24], +1.27 [0.61; 1.91]; higher in 5 of 5 folds. At 10 %, ENC − GBM+text was +0.45 [−0.14; 0.99] for the reference outcome (no clear difference).
+- Secondary fusion GBM+text+ENC (exploratory): no clear difference to the primary fusion in any cell.
+- Truncation (descriptive): difference of differences at 3 %, reference, −7.70 [−8.69; −6.62]; compatible with a relative disadvantage of ENC on truncated reports, not a causal estimate.
+
+No candidate is added or dropped here. The candidates for validation are fixed in the validation protocol, before validation is touched; one stacking variant is tested first (6r).
+
 
 ## 6j. Section-aware B3 (B3-sec; fixed 2026-11-03, before any code or run; branch modelling-catarina)
 
@@ -509,6 +519,37 @@ weighted model is not carried forward and GBM+text is kept. Descriptively, recal
 were within about 0.1 point or slightly lower. Early stopping worked as amended: 39 to 316 trees per fold (median
 235). The result concerns the weight 10 with this design only.
 
+
+## 6r. Stacked fusion of B3 and ENC (train CV only)
+
+Decided 2026-11-16, before any code or run. Tool: `tools/fusion_stacking.py` v0.1.0 (to be written after this entry).
+
+**Status.** Designed after the results of 6i-c were known (the 50/50 fusion ties with ENC at 3 % and is ahead at 10 %; ENC loses ground to B3 on truncated reports). It is therefore not independent of the train-CV results; validation is the independent check.
+
+**Question.** Does a fusion with learned weights, which may trust B3 more on truncated reports, beat ENC alone?
+
+**Design.** One variant, no tuning.
+- Inputs per report and outcome: r_B3 and r_ENC, the within-fold rank percentiles of the B3 score and of the ENC score (run `…76a8a3eee794_full`), u = (average rank − 0.5) / n, transformed to −ln(1 − u) so that the top of the queue is spread out; t = 1 if the report has more than 510 tokens (as in 6i), else 0; and the products t × r_B3 and t × r_ENC.
+- Model: logistic regression with intercept on these five inputs, L2 with C = 1,000 (effectively unregularised), lbfgs, no class weights, one model per outcome.
+- Cross-fitting: for outer fold k the model is fitted on the reports of the other four folds, with their out-of-fold scores and labels, and scores fold k. No label of fold k enters the fit.
+- Queue, recall and bootstrap as for every model (P5, P11).
+
+**Comparison.** Paired patient bootstrap on the same draws: Stacking − ENC, Stacking − Fusion 50/50, Stacking − B3, Stacking − GBM+text, at 3, 5 and 10 %, three outcomes. The fitted coefficients per fold are reported.
+
+**Decision (section 3 and P4).**
+- Stacking is kept as a FUS candidate only if Stacking − ENC at 3 %, reference, has a 95 % CI entirely above 0. Otherwise ENC stays ahead of FUS and the result is reported.
+- It replaces the 50/50 fusion as the reported fusion only if Stacking − Fusion 50/50 at 3 %, reference, has a 95 % CI entirely above 0; otherwise the 50/50 fusion (no fitted parameters) stays.
+- Recall at 10 %, reference, is the key secondary and is always reported with its interval. If P4 is amended before the validation protocol is fixed, the same two comparisons are read at the amended capacity; that amendment is recorded separately with its reason.
+- No further fusion variant is run before validation.
+
+**Limitations fixed in advance.**
+- The out-of-fold scores of the four training folds come from base models that were trained with fold k in their training data, so the fitted weights may be slightly optimistic for fold k.
+- Truncation is confounded with report length.
+- One variant; the result does not show that this form is the best fusion.
+
+**Priority.** The validation protocol and the final refit come first; this run must not delay them.
+
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -568,3 +609,5 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8l | 2026-11-14 | §6i-c result recorded under the pre-specified rule: ENC with `--pos-repeat 2` meets the rule against both head+tail runs (recall at 3 %: +1.71 / +2.27 / +2.58 against the original run, +1.86 / +2.18 / +2.26 against the retrained run); it replaces ENC in the fusion recomputation and in the final refit; no rule changed |
 | 1.8m | 2026-11-15 | §6q GBM+text with positive-class reweighting (`scale_pos_weight = 10`): design fixed before any run; amendment before the rerun (the first run stopped at 1 tree because early stopping used the unweighted log-loss; corrected to a weighted log-loss, official runs unchanged); result: rule not met (−0.04 / −0.04 / −0.26 points at 3 %, all intervals include 0), GBM+text kept |
 | 1.8n | 2026-11-15 | merge of the branch afonso-tests (second): the GBM reweighting section, lettered 6l in that branch, became §6q because 6l is WP8; references updated; no rule changed |
+| 1.8o | 2026-11-16 | §6i-c: fusion recomputed with the `--pos-repeat 2` encoder (rule 6i B met against B3: +1.51 / +2.22 / +2.15 at 3 %; tie with ENC alone at 3 %, reference: −0.27 [−0.65; 0.07]; ahead of ENC at 10 %); ENC against B3 and GBM+text recorded; no candidate added or dropped; no rule changed |
+| 1.8p | 2026-11-16 | §6r stacked fusion of B3 and ENC: one variant, inputs, cross-fitting, comparison and decision fixed before any code or run |
