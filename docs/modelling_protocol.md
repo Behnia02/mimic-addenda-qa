@@ -578,6 +578,8 @@ Decided 2026-11-16, before any run with `--pos-repeat 3`. Tool: `scripts/14_enco
 
 **Priority and time limit.** The validation protocol and the final refit come first. If the five folds are not complete by 2026-11-19, 12:00, the run is stopped and reported as tried and stopped.
 
+**Result (2026-11-19; train CV only; run `…713241f896c6_full`).** All five folds were completed on 2026-11-19, before the time limit. The adoption rule was not met: at recall@3 %, ENC with `--pos-repeat 3` minus ENC with `--pos-repeat 2` was −0.04 [−0.36; 0.29] (reference), +0.01 [−0.42; 0.44] (C1) and −0.03 [−0.48; 0.44] (C3); no outcome reached +1 point, every interval includes 0, and the `--pos-repeat 3` run was higher in 2, 3 and 1 of 5 folds. At 5 % and 10 % (descriptive) the differences lie between −0.20 and +0.12 points, with intervals around 0. Recall at 3 % (reference / C1 / C3) was 45.37 / 31.79 / 25.63 with `--pos-repeat 3` and 45.41 / 31.78 / 25.66 with `--pos-repeat 2`. Against the simpler families the two runs behave alike: ENC − B3 at 3 % +1.74 [1.29; 2.21], +2.41 [1.81; 3.00], +1.55 [0.93; 2.19]; ENC − GBM+text +1.42 [0.96; 1.88], +1.67 [1.10; 2.26], +1.24 [0.59; 1.87]. The `--pos-repeat 2` run stays as ENC and the stacked fusion of 6r is not recomputed. Read as a dose-response, a third repetition adds nothing measurable over two. One run per setting; the bootstrap intervals do not capture run-to-run variation. As stated under **Stop**, this closes the training of this encoder before validation.
+
 
 
 ## 7. Provenance in every results JSON
@@ -643,3 +645,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8p | 2026-11-16 | §6r stacked fusion of B3 and ENC: one variant, inputs, cross-fitting, comparison and decision fixed before any code or run |
 | 1.8q | 2026-11-16 | §6r result: stacking meets the rule (Stacking − ENC at 3 %, reference, +0.54 [0.22; 0.82]; Stacking − Fusion 50/50 +0.81 [0.59; 1.05]); kept as the FUS candidate, replaces the 50/50 fusion as the reported fusion; train-CV result under the stated limitation, to be confirmed on validation; no rule changed |
 | 1.8r | 2026-11-16 | §6s encoder with `--pos-repeat 3`: design, comparison against the `--pos-repeat 2` run, adoption rule, stop rule and time limit fixed before any run; amendment to §6r: if adopted, the stacked fusion is recomputed with the same frozen design |
+| 1.8s | 2026-11-19 | §6s result recorded under the pre-specified rule: `--pos-repeat 3` minus `--pos-repeat 2` at recall at 3 % −0.04 / +0.01 / −0.03 points, all intervals include 0; not adopted, `--pos-repeat 2` stays as ENC, stacked fusion of 6r not recomputed; no rule changed |
