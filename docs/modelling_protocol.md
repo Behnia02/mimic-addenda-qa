@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8u)
+# Modelling protocol (v1.8v)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -700,3 +700,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8s | 2026-11-19 | §6s result recorded under the pre-specified rule: `--pos-repeat 3` minus `--pos-repeat 2` at recall at 3 % −0.04 / +0.01 / −0.03 points, all intervals include 0; not adopted, `--pos-repeat 2` stays as ENC, stacked fusion of 6r not recomputed; no rule changed |
 | 1.8t | 2026-11-20 | §6t validation selection: P4 amended to recall at 10 % (reference) with a sequential tie rule B3 < GBM+text < ENC < Stacking (interval of the difference above 0); adoption rule at 3 % only reported; fairness guard (§5) at 10 %, binding in every round; 50/50 fusion descriptive only; paired differences of all pairs reported; calibration separate, on train out-of-fold scores; 6r read at 10 %; fixed before any validation label was read; tool `scripts/20_validation_evaluation.py` v0.1.0 |
 | 1.8u | 2026-11-20 | §6u validation in logged rounds: budget of 3, `--reason` after round 1, replacement (not addition) of a candidate by amendment and train-CV acceptance, closure record, test rule (single run after closure; chosen model, B3 and pre-declared descriptive models); §2 and P10 reworded; no rule changed after seeing validation results |
+| 1.8v | 2026-11-20 | §6t and §6u: validation round 1 run and recorded (decision log, `results/validation/validation_round1.json`): Stacking selected (provisional), guard passed, adoption check reported; validation stays open for a new encoder (R3); no rule changed |
