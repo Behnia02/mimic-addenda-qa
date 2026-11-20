@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8r)
+# Modelling protocol (v1.8u)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -12,14 +12,14 @@
 |---|---|---|
 | P1 | research question, hypothesis | as outline v0.3 §1: the best text model beats B1 on recall at 3 % capacity, patient-level paired-bootstrap 95 % CI of the difference excludes zero |
 | P2 | reference outcome | `has_addendum`; c1 and c3 always alongside. Scope change only by C7 §13, before the test evaluation. *Decided 2026-10-27 after audit stage 2: scope unchanged (§6h)* |
-| P3 | capacity (D4) | top share of **all** reports of the evaluation set at 3 / 5 / 10 %; per modality and per period as sensitivity. No normative sampling rate exists; 3 % matches the reported review rate of Harvey et al. 2016, 5 % the upper end of reported practice (grey literature), 10 % is our expanded-programme scenario. The capacity curve (0–20 %) covers all other budgets. Sources: `claude/literature-review-notes.md`, claim L1 |
-| P4 | selection metric (D3) | recall at 3 % primary; AUPRC secondary; feature ablations use the spec §3.1 rule |
+| P3 | capacity (D4) | top share of **all** reports of the evaluation set at 3 / 5 / 10 %; per modality and per period as sensitivity. No normative sampling rate exists; 3 % matches the reported review rate of Harvey et al. 2016, 5 % the upper end of reported practice (grey literature), 10 % is our expanded-programme scenario. From 1.8t the selection is made at 10 % (§6t), because the queue then holds more positives and the comparison between candidates has lower variance; 3 % and 5 % stay as secondary results. The capacity curve (0–20 %) covers all other budgets. Sources: `claude/literature-review-notes.md`, claim L1 |
+| P4 | selection metric (D3) | recall at 10 % primary, reference outcome (amended 1.8t; before that: recall at 3 %); recall at 3 % and 5 %, C1, C3 and AUPRC secondary; feature ablations use the spec §3.1 rule |
 | P5 | top-k definition | reports sorted by score descending, ties broken by a seeded random key, never by row order. k = capacity × n, not rounded; the report at the boundary counts with its fractional share. The same definition is used for point estimates and bootstrap draws |
 | P6 | folds | 5 folds grouped by `subject_id` on train only. Fold = SHA-256 of `"<salt>\|<subject_id>"`, first 8 bytes as unsigned integer, modulo 5; salt `mimic-radiology-addenda-cv-v1`. Written once to `processed/cv_folds.parquet` and verified on every run. A content hash of the assignment goes into every CV results JSON. *Why five folds:* k = 5 or 10 are the common choices; fewer folds train each model on less data, more folds cost more compute for little gain. With 1.6 million reports each held-out fold holds about 320,000 reports (about 3,500 reference and 2,500 c3 positives), enough for stable per-fold values, while 10 folds would halve the c3 positives per fold and double every B3 run (about 1 h per fold on the available laptops); with nested tuning the inner training set still covers three folds (60 % of the data). Uncertainty is estimated by the patient-level bootstrap (P11), not by the spread across folds, so more folds would add little. Claim register L23 |
 | P7 | B1 | main-exam rate learned on the training folds only, smoothed towards the overall training rate with prior strength m = 20; unseen exams get the overall rate |
 | P8 | imbalance | no class weights for B2 / B3 (B3's inverse-probability weights for the negative sample restore the natural distribution and are not class weights); class weights or negative subsampling allowed for later families, in training only. Evaluation always at natural prevalence. ENC / LLM: all positives + negatives 1:10 |
 | P9 | seeds | global seed 20261021 for tie keys, subsampling and bootstrap; fold *f* uses seed + *f*. Recorded in every JSON |
-| P10 | tuning | B0–B3 use fixed settings (§6), no tuning. Every later family gets a fixed number of configurations, set in its config before its first run; no extra trials after seeing validation |
+| P10 | tuning | B0–B3 use fixed settings (§6), no tuning. Every later family gets a fixed number of configurations, set in its config before its first run; no extra trials after seeing validation; validation may be used in several logged rounds only under §6u |
 | P11 | uncertainty | patient-level bootstrap, 1,000 resamples, percentile 95 % CI; model differences by paired bootstrap (same patient resample for all models) |
 | P12 | text input for ENC (D6) | section input (IMPRESSION → FINDINGS → full text); truncated full text as S4 |
 | P13 | missing values | checked and reported (aggregate counts) before modelling. Categorical: own level `missing`; exam lines missing or ≤ 0: `unknown`; numeric: median of the training folds; flags (F2, F4, F5) and the prior-report count must have no missing values (the run stops otherwise). Age capped at 91 |
@@ -27,8 +27,8 @@
 ## 2. Data use rules
 
 - **Train, grouped CV:** tuning, feature ablations, all development comparisons.
-- **Validation:** once per model family, for the final choice inside the family and for the choice of the final candidate across families. Never for features, hyperparameters or thresholds beyond that single selection.
-- **Test:** once, locked pipeline, after the stage-2 summary, the outcome-scope decision (C7 §13) and BCR-3 condition 2. *All three are done (2026-10-27): stage-2 summary committed, scope unchanged (§6h), BCR-3 condition 2 accepted and closed.*
+- **Validation:** for the final choice between the four candidates (§6t) in logged rounds (§6u). Never to fit a model, a weight, a feature, a hyperparameter or a threshold.
+- **Test:** once, locked pipeline, after the stage-2 summary, the outcome-scope decision (C7 §13) and BCR-3 condition 2. *All three are done (2026-10-27): stage-2 summary committed, scope unchanged (§6h), BCR-3 condition 2 accepted and closed.*. After 1.8u the test also needs validation to be closed (§6u).
 - Debug runs on a subsample of train patients never write results files.
 
 ## 3. Model families and names
@@ -47,7 +47,7 @@ Data-preparation work items are called M1–M10 and features F1–F7; model fami
 | FUS | stacking of out-of-fold scores + metadata | `14_evaluate.py` |
 | BM | marker-only queue: logistic regression on the four F5 flags (reference queue only, §6h) | `11_baselines.py` |
 
-Stopping rules: a family enters validation only if its CV recall at 3 % is not lower than B1's in ≥ 4 of 5 folds. Tie between families (paired-bootstrap CI of the difference includes zero): the simpler family wins (B3 < GBM < ENC < LLM < FUS). FUS is kept only if it beats its best component under the same rule.
+Stopping rules: a family enters validation only if its CV recall at 3 % is not lower than B1's in ≥ 4 of 5 folds. Tie between families (paired-bootstrap CI of the difference includes zero): the simpler family wins (B3 < GBM < ENC < LLM < FUS). FUS is kept only if it beats its best component under the same rule (train CV; met in §6r); on validation the sequential rule of §6t applies.
 
 **Rationale for the entry rule (added 2026-10-24).** The rule is a consistency screen before a family may use the validation split, not a significance test. B1 is the reference because it is the simplest meaningful queue (exam type only); a family that cannot match it consistently does not justify a validation step. Requiring ≥ 4 of 5 folds prevents a family from passing on its pooled mean when one strong fold drives it. The threshold of 4 of 5 is our own choice, analogous to the feature-entry rule of the analysis specification (§6); if a family were truly equal to B1 it would pass by chance in about 19 % of cases (≥ 4 of 5 under independent coin flips; folds are not fully independent, so this is a rough guide only). Whether a difference is real is decided by the patient-level paired bootstrap (P11). Observed behaviour: B2 selected under c3 passes in 1 of 5 folds, consistent with its bootstrap interval including 0; all families that clearly beat B1 pass in 5 of 5. Claim register L24.
 
@@ -63,11 +63,11 @@ Stopping rules: a family enters validation only if its CV recall at 3 % is not l
 
 Fairness on validation is a **guardrail**: it can remove a candidate, never promote one.
 
-1. Selection runs on P4 and produces a ranked list of final candidates.
-2. For the top candidate, recall at 3 % per group on validation for sex, age group (EDA groups) and race (hybrid, incl. `not_recorded`). Language, insurance and marital status: descriptive only.
+1. Selection runs on P4 (recall at 10 %, §6t) and gives the retained candidate.
+2. The guard is computed for every candidate at 10 % capacity, for sex, age group (EDA groups: 17-29, 30-44, 45-59, 60-69, 70-79, 80+) and race (hybrid, incl. `not_recorded`). Language, insurance and marital status: descriptive only.
 3. A group is checked only if it has ≥ 100 validation positives under the outcome in question.
-4. The guardrail fails if, **under both `has_addendum` and c1**, the group's recall at 3 % is below 0.8 × the overall recall and the patient-level bootstrap 95 % CI of the gap excludes zero.
-5. If it fails, the next candidate whose recall at 3 % lies within the paired-bootstrap CI of the top candidate and that passes is chosen; if none passes, the top candidate stays and the failure is reported as a finding.
+4. A group is flagged for a candidate if, under both `has_addendum` and c1, its recall at 10 % is below 0.8 × the overall recall and the patient-level bootstrap 95 % CI of the gap (group − overall) lies entirely below 0. A candidate fails if any group is flagged.
+5. If the retained candidate fails, the candidate with the highest recall at 10 % that passes and whose paired-bootstrap CI of the difference to the retained one includes 0 (not clearly worse) replaces it; if none passes, the retained candidate stays and the failure is reported as a finding. The guard is binding in every validation round. It is a selection safeguard, not a certification of fairness.
 6. The final fairness analysis runs on test, once.
 
 ## 6. Baseline settings (B0–B3)
@@ -580,6 +580,58 @@ Decided 2026-11-16, before any run with `--pos-repeat 3`. Tool: `scripts/14_enco
 
 **Result (2026-11-19; train CV only; run `…713241f896c6_full`).** All five folds were completed on 2026-11-19, before the time limit. The adoption rule was not met: at recall@3 %, ENC with `--pos-repeat 3` minus ENC with `--pos-repeat 2` was −0.04 [−0.36; 0.29] (reference), +0.01 [−0.42; 0.44] (C1) and −0.03 [−0.48; 0.44] (C3); no outcome reached +1 point, every interval includes 0, and the `--pos-repeat 3` run was higher in 2, 3 and 1 of 5 folds. At 5 % and 10 % (descriptive) the differences lie between −0.20 and +0.12 points, with intervals around 0. Recall at 3 % (reference / C1 / C3) was 45.37 / 31.79 / 25.63 with `--pos-repeat 3` and 45.41 / 31.78 / 25.66 with `--pos-repeat 2`. Against the simpler families the two runs behave alike: ENC − B3 at 3 % +1.74 [1.29; 2.21], +2.41 [1.81; 3.00], +1.55 [0.93; 2.19]; ENC − GBM+text +1.42 [0.96; 1.88], +1.67 [1.10; 2.26], +1.24 [0.59; 1.87]. The `--pos-repeat 2` run stays as ENC and the stacked fusion of 6r is not recomputed. Read as a dose-response, a third repetition adds nothing measurable over two. One run per setting; the bootstrap intervals do not capture run-to-run variation. As stated under **Stop**, this closes the training of this encoder before validation.
 
+## 6t. Validation selection at 10 %, adoption check and fairness guard (amendment to P4, §5 and the adoption rule)
+
+Decided 2026-11-20, before any validation label was read. Tool: `scripts/20_validation_evaluation.py` v0.1.0, tests in `tests/test_validation_evaluation.py`. A train-only dry run of the tool reproduces the committed CV recall of B3, GBM+text, ENC and Stacking within 0.01 points.
+
+**Candidates.** B3, GBM+text, ENC (`--pos-repeat 2`) and Stacking (6r), in this order of complexity, with the final fits recorded in the decision log (scripts 16 to 19). B1 is not evaluated on validation. The fixed 50/50 fusion of B3 and ENC (mean of rank percentiles within validation, no training) is reported for description only; it takes part in no selection, adoption or guard step.
+
+**Selection.** Primary metric: recall at 10 % review capacity, reference outcome. Start with B3; each more complex candidate, in the order above, replaces the current one only if the 95 % interval of (candidate − current) lies entirely above 0. This is a conservative rule that favours the simpler model; it is not a correction for multiple comparisons and gives no global control of the error rate. For the validation selection it replaces the clause of §3 "FUS is kept only if it beats its best component": Stacking is compared with the candidate selected so far, not separately with its components. The clause of §3 is a train-CV stopping rule and was met in 6r (Stacking − ENC +0.54 [0.22; 0.82] at 3 %, +1.61 [1.23; 1.96] at 10 %, reference). Consequence: if ENC does not clearly beat B3 but Stacking does, Stacking is selected without a direct test against ENC.
+
+**All pairs.** The paired difference of every pair of candidates (and of the 50/50 fusion) is reported for all outcomes and capacities. These comparisons are descriptive: they select nothing and no claim of simultaneous significance is made.
+
+**Metric definitions.** Queue = all validation reports ranked by score, k = capacity × n with a fractional last report, ties broken by a seeded key (global seed, P9; validation has no fold). Paired patient-level bootstrap, 1,000 draws, the same draws for every candidate and group, percentile 95 % intervals (P11). Recall at 3 % and 5 %, C1, C3 and AUPRC are reported for every candidate in every round as secondary results and never select. AUPRC is a point estimate (scikit-learn average precision on the original scores).
+
+**Adoption check.** The rule of 6i B / 6l (recall at 3 % at least 1 point higher than B3 with the paired 95 % CI above 0 in at least 2 of 3 outcomes) is computed and reported for every candidate against B3. It is **not binding** for the validation selection, because the selection metric is now recall at 10 %. Making it binding would need an amendment before round 1 (then a selected candidate that fails it is replaced by B3, and the order is selection, adoption, guard).
+
+**Fairness guard.** As §5 (replaced by this amendment), at 10 % capacity, binding in every round. For the final candidate the paired per-group difference to B3 is always reported (descriptive). The guard makes no statement about clinical or operational readiness.
+
+**Calibration.** Not part of the selection. A separate descriptive step for the selected model only, with an isotonic calibration fitted on train out-of-fold scores. No calibration is fitted on validation labels, because that would change the model that is tested later.
+
+**Reading of 6r at the new capacity.** 6r says that its two comparisons are read at the amended capacity if P4 is amended before the validation protocol is fixed. At 10 %, reference (train CV): Stacking − ENC +1.61 [1.23; 1.96] and Stacking − Fusion 50/50 +0.59 [0.33; 0.82]. Both lie above 0, so Stacking stays the FUS candidate and the reported fusion.
+
+**Disclosure.** P4 is changed after the train-CV results were known. At 10 % Stacking leads ENC by +1.61 points [1.23; 1.96] and the 50/50 fusion leads ENC by +1.02 [0.61; 1.44], whereas at 3 % the 50/50 fusion tied with ENC. The change therefore tends to favour the fusion candidates, and the thesis says so. The reason for moving the **selection** to 10 % is statistical: more positives in the queue, lower variance of the comparison. The capacities themselves are anchored in the literature (3 %: Harvey et al. 2016; 5 %: Reiner 2017; 10 %: Maurer 2021); the literature supports the range, not the choice of 10 % as the selection point. The guard capacity moves with the selection capacity so that the guard assesses the queue that is selected. The adoption rule was written at 3 % and stays as a reported check. No validation or test label has been read. Decisions at 3 % (6i-c, 6s) are not reopened.
+
+**Expected consequences (train CV, reference, 10 %; rough).** ENC − B3 +0.87 [0.35; 1.40] (expected half-width on validation about 1.0); ENC − GBM+text +0.45 [−0.14; 0.99] (about 1.1); Stacking − ENC +1.61 [1.23; 1.96] (about 0.75); Stacking − B3 +2.48 [2.08; 2.88] (about 0.8). Estimates, not results.
+
+**Limitations fixed in advance.** The guard has low power for small groups and is not assessed below 100 positives. Validation intervals are about twice as wide as in CV. The selection is on the same labels as the intervals.
+
+
+## 6u. Validation in logged rounds, closure and test rule (amendment to §2, §3 and P10)
+
+Decided 2026-11-20, before any validation label was read.
+
+**Reason.** §2 allowed one validation look per family. Validation is used in a bounded number of logged rounds, while the test is run once.
+
+**Phase A (done, no labels).** The four final fits and their validation scores are recorded in the decision log (rows of 2026-11-19 and 2026-11-20; scripts `16_encoder_final.py` to `19_stacking_final.py`). Tree models follow rule A, decided 2026-11-19 before any validation result: per outcome the configuration chosen by most of the five outer CV folds, trees = median of `trees_full` x 5/4. Nothing in phase A is changed here.
+
+**R1. Metric.** That of §6t, fixed for all rounds.
+
+**R2. Round 1.** Planned, with the four candidates of phase A. Its result is the provisional selection.
+
+**R3. What a later round may change.** Only the replacement of a candidate by a new one that meets all three conditions: (a) an amendment committed before the round; (b) developed and accepted on train CV only, with an acceptance rule fixed before it is run (like 6s); (c) no round-1 validation result is used in any modelling decision (a procedural rule that code cannot enforce). A new encoder replaces ENC and Stacking is recomputed with the frozen design of 6r, so the selection stays at four candidates. Validation labels are never used to fit a model, a weight or a threshold.
+
+**R4. Budget.** At most 3 rounds in total (hard limit in the script). A round after the first needs `--reason` naming the amended change or a documented technical incident. No calendar deadline; the limits are event-based.
+
+**R5. Logging.** Each round writes `results/validation/validation_round<N>.json`, never overwritten. No evaluation against validation labels happens outside a logged round.
+
+**R6. Closure.** `--close-validation` declares the last logged round final, writes `results/validation/validation_closed.json` (decision and candidates) and stops later rounds. Validation must be closed before the test run.
+
+**R7. Reporting.** All rounds are reported. Round-1 numbers of existing models stay valid. After a re-selection on the same labels the validation estimate of the final model is optimistic and is described as such; a round 2 is flagged as adaptive. The test gives the clean estimate.
+
+**Test rule.** One run, after validation is closed, on saved models; nothing changes after seeing it and it is not re-run. Models: the chosen model (primary); B3 as the mandatory paired comparator; and descriptive models declared at closure, including the base encoder and, if one was adopted, the new encoder. The test never chooses a model.
+
+**Disclosure.** All train-CV results were known when this rule was written; a protocol rule is changed after CV results. No validation or test label has been read.
 
 
 ## 7. Provenance in every results JSON
@@ -646,3 +698,5 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8q | 2026-11-16 | §6r result: stacking meets the rule (Stacking − ENC at 3 %, reference, +0.54 [0.22; 0.82]; Stacking − Fusion 50/50 +0.81 [0.59; 1.05]); kept as the FUS candidate, replaces the 50/50 fusion as the reported fusion; train-CV result under the stated limitation, to be confirmed on validation; no rule changed |
 | 1.8r | 2026-11-16 | §6s encoder with `--pos-repeat 3`: design, comparison against the `--pos-repeat 2` run, adoption rule, stop rule and time limit fixed before any run; amendment to §6r: if adopted, the stacked fusion is recomputed with the same frozen design |
 | 1.8s | 2026-11-19 | §6s result recorded under the pre-specified rule: `--pos-repeat 3` minus `--pos-repeat 2` at recall at 3 % −0.04 / +0.01 / −0.03 points, all intervals include 0; not adopted, `--pos-repeat 2` stays as ENC, stacked fusion of 6r not recomputed; no rule changed |
+| 1.8t | 2026-11-20 | §6t validation selection: P4 amended to recall at 10 % (reference) with a sequential tie rule B3 < GBM+text < ENC < Stacking (interval of the difference above 0); adoption rule at 3 % only reported; fairness guard (§5) at 10 %, binding in every round; 50/50 fusion descriptive only; paired differences of all pairs reported; calibration separate, on train out-of-fold scores; 6r read at 10 %; fixed before any validation label was read; tool `scripts/20_validation_evaluation.py` v0.1.0 |
+| 1.8u | 2026-11-20 | §6u validation in logged rounds: budget of 3, `--reason` after round 1, replacement (not addition) of a candidate by amendment and train-CV acceptance, closure record, test rule (single run after closure; chosen model, B3 and pre-declared descriptive models); §2 and P10 reworded; no rule changed after seeing validation results |

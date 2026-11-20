@@ -223,6 +223,7 @@ Women have a higher rate than men. The EDA explains a large part of this gap: br
 - **Reference group:** the largest group among those with an informative value (for example white for race), never the care-setting group. Each group is also compared with the overall rate, and the largest gap between groups is reported.
 - **Minimum group size:** it is the number of positives in the evaluation split that counts, because recall is computed over them. Below 100 positives a group is not reported on its own; from 100 to 299 it is reported as indicative only; from 300 it is interpreted.
 - **Uncertainty:** 95% intervals by bootstrap over patients, not reports. The test split is used once, at the end.
+- **Validation guard (added 2026-11-20):** on the validation split, the fairness guard that can remove a candidate (groups sex, age group and race; at least 100 positives per group; recall below 0.8 × the overall recall with the interval of the gap below 0; 10 % capacity) is defined in `docs/modelling_protocol.md`, §5 and §6t. The rules of this section apply to the analysis on the test split.
 
 ### Risks that remain
 
