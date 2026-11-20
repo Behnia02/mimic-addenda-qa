@@ -40,6 +40,10 @@ ALLOWED_FIELDS: dict[str, str] = {
     "folds_first_higher": "number of the five cross-validation folds in which the first model of a paired comparison has the higher recall (0 to 5); counts folds, not patients, reports or addenda",
     "folds_did_below_0": "number of the five cross-validation folds with a negative difference-of-differences (0 to 5); counts folds, not patients, reports or addenda",
     "edge_folds_rule": "number of the five folds with C at an edge of the grid that triggers the wide C grid (3), fixed before the full run; a design parameter, not a count of patients, reports or addenda",
+    "round": "index of the validation round (1 to 3), a procedural number of the modelling protocol (§6u), not a count of patients, reports or addenda",
+    "max_rounds": "maximum number of validation rounds (3), a design parameter of the modelling protocol (§6u), not a count",
+    "selected_index": "position of the selected candidate in the fixed candidate list (0 to 3), not a count",
+    "outcomes_passing": "number of the three outcomes meeting the adoption rule (0 to 3); counts outcomes, not patients, reports or addenda",
 }
 
 
