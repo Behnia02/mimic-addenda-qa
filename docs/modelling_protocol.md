@@ -1,4 +1,4 @@
-# Modelling protocol (v1.8v)
+# Modelling protocol (v1.8w)
 
 **Status:** signed off by the team on 2026-10-22. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
@@ -634,6 +634,31 @@ Decided 2026-11-20, before any validation label was read.
 **Disclosure.** All train-CV results were known when this rule was written; a protocol rule is changed after CV results. No validation or test label has been read.
 
 
+## 6v. Descriptive analyses of the selected model on validation, later on test (amendment to §5, §6f, §6n and R5)
+
+Decided 2026-11-22, after validation round 1 and before any of these analyses was run. Tool: `scripts/21_validation_analyses.py` v0.1.0, pure functions in `src/addenda/models/validation_analyses.py`, tests in `tests/test_validation_analyses.py`.
+
+**Reason.** The draft needs a complete out-of-sample account of the selected model: fairness as planned in the analysis specification (section 10), the sensitivity analyses of §6f that need no refit, the capacity curves of §6n and the comparison with B1 that the hypothesis P1 is about. §6t evaluated four candidates only for the selection and the fairness guard; B1 was not evaluated on validation.
+
+**Amendment to R5.** R5 allowed no evaluation against validation labels outside a logged round. These analyses read the validation labels but are **descriptive only**: they choose no model, weight, threshold or capacity, they cannot change the decision of a round, and they describe the model that the round selected. Each run writes `results/validation/validation_analyses_round<N>.json` for one logged round and is never overwritten. If a later round selects another model, the analyses are run again for that round; both files are reported. The procedural rule R3 (c) applies to them as to the round itself: no result of these analyses is used in any modelling decision.
+
+**Content (all on validation, one global queue per model and outcome, P5; paired patient bootstrap with the draws of §6t, P11).**
+- **Main table:** recall, precision and lift at 3 / 5 / 10 % for B3, GBM+text, ENC, Stacking, the 50/50 fusion and **B1** (smoothed exam rates, m = 20, learned on all of train); paired differences selected model − B1, B3 − B1, ENC − B1 and selected model − B3; AUROC and AUPRC (point estimates).
+- **Capacity curves (§6n):** recall, precision, lift and NNR at 1 to 20 % and the review share needed for 25 / 50 / 75 % recall, with intervals, for every model except the 50/50 fusion.
+- **Fairness (analysis specification §10):** for the selected model, B3 and B1, per level of sex, age band, race, insurance, marital status and language: recall, precision and selection rate at 3 / 5 / 10 % under all three outcomes; gap to the overall recall and to the largest informative level, with intervals; recall difference of the selected model to B3 and to B1; AUROC / AUPRC within the level. For all reports and for reports with a linked stay only. Levels with fewer than 100 positives are not reported, 100 to 299 are indicative, 300 or more are interpreted. The binding guard of §6t is unchanged; this is its descriptive complement, and the main comparison stays at 3 % as in the specification.
+- **S5-A (stability over time and modality):** the same per-level table for the anchor-year group and the modality group (P3 names both as sensitivity). This is **not** the temporal validation S5 of §6f (train on early periods, evaluate on late ones), which needs a refit of every base model including the encoder; S5 itself is reported as not done for the draft (limitation).
+- **S6:** the short reports (fewer than 20 words, decision C2) removed from the evaluation set and the queue rebuilt on the remaining reports.
+- **S7:** negatives with an inline addendum block counted as positives under every outcome (plain header of rule C1 found on the raw text, or "Addendum" + dash in the cleaned text, tier T1 of §6g).
+- **S11:** c3b labels (§6h); the selected model and B3 with their c3 scores, B1 with the exam rates of c3b learned on train.
+- **S10:** net benefit per 100 reports at 1 to 20 % for cost weights 0.01, 0.02, 0.05, 0.1 and 0.2 (cost of a review without an addendum relative to the benefit of an addendum found), against B1, random review and reviewing everything; the best capacity per weight; the paired difference to B1 at 3 / 5 / 10 %.
+- **Calibration (descriptive, for the selected model only):** isotonic regression fitted on the train out-of-fold scores of all five folds, applied to the validation scores; reliability table in ten equal-count bins, Brier score, expected calibration error, calibration in the large, and expected against observed addenda in the queue at 3 / 5 / 10 %. No calibration is fitted on validation labels. Calibration does not change the ranking, so no recall changes.
+
+**Dry run.** `--dry-run` runs every analysis on train fold 0 (out-of-fold scores; B1 and the calibration learned on folds 1 to 4) with 20 draws and writes nothing.
+
+**Test.** After closure the same tool runs once on test (`--split test`), on the model named in the closing record, as part of the single test run of §6u; §6f names S6, S7 and S10 as final on test.
+
+**Limitations fixed in advance.** Validation intervals are about twice as wide as in CV; the per-group intervals are wider still. The selected model was chosen on the same validation labels, so its validation figures are slightly optimistic (R7). Group comparisons describe the queue, not causes; age, sex and race are not model inputs, but the text can encode them. The calibration is fitted on cross-fitted scores of the training folds; the final fit on all of train may be scaled slightly differently, which the reliability table shows.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -701,3 +726,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8t | 2026-11-20 | §6t validation selection: P4 amended to recall at 10 % (reference) with a sequential tie rule B3 < GBM+text < ENC < Stacking (interval of the difference above 0); adoption rule at 3 % only reported; fairness guard (§5) at 10 %, binding in every round; 50/50 fusion descriptive only; paired differences of all pairs reported; calibration separate, on train out-of-fold scores; 6r read at 10 %; fixed before any validation label was read; tool `scripts/20_validation_evaluation.py` v0.1.0 |
 | 1.8u | 2026-11-20 | §6u validation in logged rounds: budget of 3, `--reason` after round 1, replacement (not addition) of a candidate by amendment and train-CV acceptance, closure record, test rule (single run after closure; chosen model, B3 and pre-declared descriptive models); §2 and P10 reworded; no rule changed after seeing validation results |
 | 1.8v | 2026-11-20 | §6t and §6u: validation round 1 run and recorded (decision log, `results/validation/validation_round1.json`): Stacking selected (provisional), guard passed, adoption check reported; validation stays open for a new encoder (R3); no rule changed |
+| 1.8w | 2026-11-22 | §6v descriptive analyses of the selected model on validation (later on test): main table with B1, capacity curves, full fairness analysis of the specification §10, S5-A by period and modality, S6, S7, S11, S10 and a descriptive calibration; amendment to R5 (descriptive analyses of a logged round are allowed, never overwritten, select nothing); S5 itself not done for the draft; fixed before any of these analyses was run |
