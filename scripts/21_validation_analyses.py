@@ -5,6 +5,9 @@ Nothing in this script selects a model, a weight, a threshold or a capacity. It 
 (scripts 16 to 19) wrote for the evaluation split, the labels of that split and the fairness groups, and writes one
 results JSON with:
 
+  Capacities: 10 % is the primary capacity (team decision, protocol 6v); 3 % and 5 % are exploratory and always
+  reported alongside; the curves of 1 to 20 % are the robustness check.
+
   main          recall, precision, lift at 3 / 5 / 10 % for every candidate, the 50/50 fusion and B1 (exam-name
                 queue, rates learned on all of train), with the paired differences of the selected model against B1
                 and B3 and of B3 against B1 (hypothesis P1); AUROC and AUPRC (point estimates)
@@ -73,6 +76,10 @@ S5_GROUPS = {"period": "anchor_year_group", "modality": "modality_group"}
 DESCRIPTIVE_FUSION = "Fusion 50/50"
 B1 = "B1 exam-name"
 DRY_BOOT = 20
+CAPACITY_ROLES = {"primary_capacity_%": 10.0, "exploratory_capacities_%": [3.0, 5.0],
+                  "robustness": "capacity curves 1 to 20 %",
+                  "decision": "team decision 2026-11-22 (protocol 6v): hypothesis P1, fairness and sensitivity analyses "
+                              "are read at 10 %"}
 
 
 def load_module(name: str, path: Path):
@@ -650,6 +657,7 @@ def mode_evaluate(args, processed: Path) -> int:
                "descriptive_only": True,
                "evaluation_set": {"reports": data.n, "patients": int(data.subject_code.max()) + 1,
                                   "positives": {label: A.hide(data.y[:, o].sum()) for o, label in enumerate(LABELS)}},
+               "capacity_roles": CAPACITY_ROLES,
                "design": {"tie_seed": S.SEED, "bootstrap_seed": S.SEED, "n_boot": S.N_BOOT,
                           "groups_not_reported_below_positives": A.REPORT_MIN_POSITIVES,
                           "groups_interpreted_from_positives": A.INTERPRET_MIN_POSITIVES,
