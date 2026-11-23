@@ -341,9 +341,8 @@ def s7_analysis(data: Data, n_boot: int, seed: int) -> dict:
     out = compare_analysis(data, models, y7, data.scores, None, n_boot, seed, [(data.final, B1), (data.final, "B3")])
     out["relabelled_negatives"] = {label: A.hide(((data.y[:, o] == 0) & data.inline).sum())
                                    for o, label in enumerate(LABELS)}
-    out["definition"] = ("negatives with an inline addendum block counted as positives under every outcome: a plain "
-                         "addendum header of rule C1 (R1) on the raw text, or 'Addendum' + dash in the cleaned text "
-                         "(protocol 6g, tier T1)")
+    out["definition"] = ("negatives with an inline addendum block counted as positives under every outcome: plain C1 "
+                         "(R1) header on the raw text, or 'Addendum' + dash in the cleaned text (protocol 6g, T1)")
     return out
 
 
