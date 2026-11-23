@@ -5,12 +5,12 @@
     "protocol_version": "1.6",
     "data_tag": "data-v1.1",
     "data_tag_is_ancestor": true,
-    "code_commit": "8fba92b73d81198f1527ced5adb3c0a2a6ee0e1f",
+    "code_commit": "74bc6a1a8319e5270f24866209b9ed4974628ef2",
     "branch": "afonso-tests",
     "clean_tree": true,
     "files_changed_outside_notebooks_results": 0,
     "check_local_data_returncode": 0,
-    "run_started_utc": "2026-11-23T16:29:28+00:00",
+    "run_started_utc": "2026-11-23T17:19:49+00:00",
     "python": "3.12.15"
   },
   "settings": {
@@ -42964,7 +42964,7 @@
       "c1": 94,
       "c3": 95
     },
-    "definition": "negatives with an inline addendum block counted as positives under every outcome: a plain addendum header of rule C1 (R1) on the raw text, or 'Addendum' + dash in the cleaned text (protocol 6g, tier T1)"
+    "definition": "negatives with an inline addendum block counted as positives under every outcome: plain C1 (R1) header on the raw text, or 'Addendum' + dash in the cleaned text (protocol 6g, T1)"
   },
   "S11_c3b": {
     "rows": [
