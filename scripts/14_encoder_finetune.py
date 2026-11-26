@@ -58,10 +58,15 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.2.2"
+SCRIPT_VERSION = "0.3.0"
 DESIGN_VERSION = "ENC-FT-v1"
-MODEL_NAME = "emilyalsentzer/Bio_ClinicalBERT"
-MODEL_REVISION = "d5892b39a4adaed74b92212a44081509db72f87b"
+BASE_MODELS = {   # protocol 6w; the default is ENC and keeps its settings and run key
+    "bioclinicalbert": ("emilyalsentzer/Bio_ClinicalBERT", "d5892b39a4adaed74b92212a44081509db72f87b"),
+    "radbert": ("UCSD-VA-health/RadBERT-RoBERTa-4m", "7162dace6aaa3fe2a51b95ab086d03b99b8c6aa7"),   # protocol 6w
+}
+DEFAULT_BASE = "bioclinicalbert"
+BASE_MODEL = DEFAULT_BASE
+MODEL_NAME, MODEL_REVISION = BASE_MODELS[DEFAULT_BASE]
 EXPECTED_VERSIONS = {"torch": "2.14.1", "transformers": "5.20.2"}
 
 # team protocol (notebooks 05 and 07)
@@ -119,6 +124,9 @@ def parse_args() -> argparse.Namespace:
                     help="each reference positive of the training sample is seen this many times per epoch, with its "
                          "weight divided by the same number (total positive weight unchanged); adds pos_repeat to "
                          "the settings, so the run gets its own folder and score files")
+    ap.add_argument("--base-model", default=DEFAULT_BASE, choices=sorted(BASE_MODELS),
+                    help="pretrained encoder (protocol 6w); any other than the default adds base_model, model and "
+                         "revision to the settings, so the run gets its own folder and score files")
     ap.add_argument("--allow-other-versions", action="store_true",
                     help=f"run although torch/transformers differ from {EXPECTED_VERSIONS}")
     args = ap.parse_args()
@@ -273,12 +281,24 @@ class Env:
         if not self.tok.is_fast:
             sys.exit("A fast tokenizer is needed.")
         self.tok.model_max_length = 10**9
+        if (self.tok.num_special_tokens_to_add(pair=False) != 2 or self.tok.pad_token_id is None
+                or self.tok.cls_token_id is None or self.tok.sep_token_id is None):
+            sys.exit("The tokenizer must add exactly one start and one end token and have a padding token.")
 
-    def new_model(self, seed: int):
+    def new_model(self, seed: int, check_loading: bool = False):
         from transformers import AutoModelForSequenceClassification
         self.torch.manual_seed(seed)
-        model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, revision=MODEL_REVISION,
-                                                                   num_labels=len(OUTCOMES))
+        if check_loading and BASE_MODEL != DEFAULT_BASE:
+            model, info = AutoModelForSequenceClassification.from_pretrained(
+                MODEL_NAME, revision=MODEL_REVISION, num_labels=len(OUTCOMES), output_loading_info=True)
+            fresh = [k for k in info["missing_keys"] if not k.startswith("classifier.")]
+            if fresh:
+                sys.exit(f"{len(fresh)} encoder weights were newly initialised (not only the head): wrong checkpoint.")
+            if model.config.max_position_embeddings < MAX_LENGTH:
+                sys.exit("The model supports fewer positions than MAX_LENGTH.")
+        else:
+            model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, revision=MODEL_REVISION,
+                                                                       num_labels=len(OUTCOMES))
         return model.to(self.device)
 
     def sync(self):
@@ -368,7 +388,7 @@ def train_fold(fold: int, cohort: Cohort, env: Env, processed: Path, run_dir: Pa
         sys.exit("Some reports of the training sample have no text row.")
     print(f"fold {fold}: training text tokenised in {(time.time() - t0) / 60:.1f} min")
 
-    model = env.new_model(SEED + fold)
+    model = env.new_model(SEED + fold, check_loading=True)
     opt, sched = optimiser_and_schedule(torch, model, n_opt)
     ckpt = run_dir / f"fold{fold}_train_ckpt.pt"
     start, loss_sum = 0, 0.0
@@ -510,22 +530,39 @@ def components(fold: int, cohort: Cohort, test_pos: np.ndarray, scores: np.ndarr
 
 # ---------------------------------------------------------------- main
 
+def apply_options(micro_batch: int = 4, pos_repeat: int = 1, keep_weights: bool = False,
+                  base_model: str = DEFAULT_BASE) -> None:
+    """Set the run options; without options the settings (and the run key) are those of ENC-FT-v1."""
+    global MICRO_BATCH, ACCUMULATION, POS_REPEAT, BASE_MODEL, MODEL_NAME, MODEL_REVISION
+    MICRO_BATCH, ACCUMULATION = micro_batch, EFFECTIVE_BATCH // micro_batch
+    SETTINGS.update({"micro_batch": MICRO_BATCH, "accumulation": ACCUMULATION})
+    if pos_repeat > 1:
+        POS_REPEAT = pos_repeat
+        SETTINGS["pos_repeat"] = POS_REPEAT   # only when asked: runs without the flag keep their old run key
+    if keep_weights:
+        SETTINGS["keep_weights"] = True       # only when asked: runs without the flag keep their old run key
+    if base_model != DEFAULT_BASE:
+        name, revision = BASE_MODELS[base_model]
+        if not revision:
+            sys.exit(f"No fixed revision for {base_model}: enter the hub revision of protocol 6w in BASE_MODELS first.")
+        BASE_MODEL, MODEL_NAME, MODEL_REVISION = base_model, name, revision
+        SETTINGS.update({"base_model": base_model, "model": name, "revision": revision})
+
+
+def run_key(debug_frac) -> tuple[dict, str]:
+    settings = {**SETTINGS, "debug_frac": debug_frac}
+    return settings, sha(json.dumps(settings, sort_keys=True))[:12]
+
+
 def main() -> int:
     args = parse_args()
-    global MICRO_BATCH, ACCUMULATION, POS_REPEAT
-    MICRO_BATCH, ACCUMULATION = args.micro_batch, EFFECTIVE_BATCH // args.micro_batch
-    SETTINGS.update({"micro_batch": MICRO_BATCH, "accumulation": ACCUMULATION})
-    if args.pos_repeat > 1:
-        POS_REPEAT = args.pos_repeat
-        SETTINGS["pos_repeat"] = POS_REPEAT   # only when asked: runs without the flag keep their old run key
-    if args.keep_weights:
-        SETTINGS["keep_weights"] = True       # only when asked: runs without the flag keep their old run key
+    apply_options(args.micro_batch, args.pos_repeat, args.keep_weights, args.base_model)
     debug = args.debug_frac is not None
     processed = Path(load_config().processed)
     cohort = Cohort(processed, debug)
     print(f"cohort OK: {cohort.n:,} train reports, fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
     env = Env(args.device, args.allow_other_versions)
-    settings = {**SETTINGS, "debug_frac": args.debug_frac}
+    settings, key = run_key(args.debug_frac)
     git = lambda *a: subprocess.run(["git", *a], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
     provenance = {"code_commit": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
                   "script_committed_and_unchanged": git("ls-files", "scripts/14_encoder_finetune.py") != ""
@@ -533,7 +570,6 @@ def main() -> int:
     if not provenance["script_committed_and_unchanged"] and not debug:
         print("Warning: scripts/14_encoder_finetune.py is not committed or has local changes; "
               "the meta files will say so.")
-    key = sha(json.dumps(settings, sort_keys=True))[:12]
     tag = f"{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}_{key}_{'debug' if debug else 'full'}"
     run_dir = processed / "dev_checkpoints" / f"encft_{tag}"
     scores_dir = processed / "scores"
@@ -541,7 +577,7 @@ def main() -> int:
     scores_dir.mkdir(parents=True, exist_ok=True)
     if args.keep_weights and any(run_dir.glob("fold*_meta.json")):
         print(f"Note: {run_dir.name} already has finished folds; they are skipped (their weights are kept).")
-    print(f"run folder: {run_dir.name} | folds here: {args.folds} | device {env.device.type} | "
+    print(f"run folder: {run_dir.name} | base model {BASE_MODEL} | folds here: {args.folds} | device {env.device.type} | "
           f"micro-batch {MICRO_BATCH} x accumulation {ACCUMULATION} | "
           f"torch {env.versions['torch']}, transformers {env.versions['transformers']}")
 
