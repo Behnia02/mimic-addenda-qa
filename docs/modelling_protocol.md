@@ -1,6 +1,6 @@
-# Modelling protocol (v1.8x)
+# Modelling protocol (v1.8y)
 
-**Status:** signed off by the team on 2026-10-23. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
+**Status:** signed off by the team on 2026-10-26. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
 **Builds on:** `docs/analysis_specification.md` (v0.4), modelling outline v0.3, C7 record §8.1 / §13, `docs/text_cleaning_rules.md` §12. For the decisions listed here this file governs; for everything else the specification governs.
 
@@ -661,6 +661,44 @@ Decided 2026-11-22, after validation round 1 and before any of these analyses wa
 
 **Limitations fixed in advance.** Validation intervals are about twice as wide as in CV; the per-group intervals are wider still. The selected model was chosen on the same validation labels, so its validation figures are slightly optimistic (R7). Group comparisons describe the queue, not causes; age, sex and race are not model inputs, but the text can encode them. The calibration is fitted on cross-fitted scores of the training folds; the final fit on all of train may be scaled slightly differently, which the reliability table shows.
 
+
+## 6w. Replacement encoder: radiology encoder first, long-context encoder second (amendment under §6u R3)
+
+Decided 2026-11-26, before any run of a new encoder. The design cites only train-CV results; no result of validation round 1 (§6t) or of the descriptive analyses (§6v) is used (R3 (c), 1.8x).
+
+**Aim.** Test whether another pretrained encoder improves the selected system. Two properties of ENC motivate it: its pretraining on general clinical notes, with radiology reports a minority (step 1), and the truncation at 510 tokens, which affects 15.2 % of training reports and 34.1 % of the reference positives (§6i, step 2).
+
+**Sequence (fixed).** Step 1: RadBERT. Step 2: a general long-context encoder (ModernBERT-base), specified in its own amendment before its first run and compared with the encoder in force after step 1. No other encoder is tested before validation closes. Clinical encoders pretrained on MIMIC-IV notes are excluded, because their pretraining may contain the reports of our validation and test splits.
+
+**Step 1 candidate.** `UCSD-VA-health/RadBERT-RoBERTa-4m`, hub revision 7162dace6aaa3fe2a51b95ab086d03b99b8c6aa7: RoBERTa-base further pretrained on 4.42 million radiology reports of the US Veterans Affairs health system (Yan et al. 2022). No MIMIC data in its pretraining, so the risk of known overlap with our reports is low.
+
+**Recipe.** As ENC (`scripts/14_encoder_finetune.py`, `--pos-repeat 2`, runbook): the same cohort, folds and order (hash checks), training sample (all reference positives and 10 % of the negatives, inverse-probability weights), one model with three outputs and weighted binary cross-entropy, one epoch, 16 reports per optimiser step, AdamW (learning rate 2e-5, weight decay 0.01), 10 % linear warm-up then linear decay, gradient clipping 1.0, 32-bit precision, the same torch and transformers versions. Nothing is tuned. Changes that follow from the base model only:
+- its own tokenizer, special tokens and padding token; the attention mask is built from the tokenizer's values;
+- the full report is tokenised once without special tokens; reports with more than 510 content tokens keep the first 128 and the last 382; the tokenizer adds the special tokens (`build_inputs_with_special_tokens`);
+- classification head: the head of `AutoModelForSequenceClassification` for the base model, as ENC (for RoBERTa a dense layer and an output layer on the first token); the script checks that only the head is newly initialised.
+The default path of the script is unchanged; a regression test on a fixed sample checks that token ids, attention masks, the truncation flag, the settings key and the output paths equal those of the previous version.
+
+**Truncation flag.** Recomputed with the RadBERT tokenizer (more than 510 content tokens) and reported as the share of all and of positive training reports. In the stacked fusion with RadBERT, t is this flag: the frozen design of §6r applied to the new encoder.
+
+**Comparisons (train CV, same folds and bootstrap draws, P11).**
+(a) RadBERT − ENC: diagnostic, never decisive.
+(b) Stacking' (B3 + RadBERT; same tool, inputs, model, cross-fitting as §6r) − Stacking: decisive.
+(c) Stacking' − equal-weight fusion of B3 and RadBERT: reported, as in §6r.
+Reported, never decisive: 3 % and 5 % capacity, results by token-length band (§6i-b bands), RadBERT − B3 and − GBM+text.
+
+**Acceptance rule.** RadBERT replaces ENC only if Stacking' − Stacking at recall at 10 % is at least 1 point higher with the paired 95 % CI above 0 in at least 2 of the 3 outcomes (the rule of §6i-c and §6s, at the selection capacity of §6t). The system decides, not the encoder alone: a RadBERT that beats ENC alone but does not improve the stacking is not adopted. Otherwise ENC stays and RadBERT is reported as tested and not adopted.
+
+**If accepted.** Final fit (script 16 with the same option), Stacking' final fit (script 19, frozen design), then validation round 2 under §6t and §6u with B3, GBM+text, the new encoder and Stacking'; the fairness guard is binding; ENC is reported descriptively and declared for the test (§6u, test rule). If step 2 is decided before round 2, a single round 2 covers the encoder in force after both steps; round 3 stays for a technical incident. Round 2 is adaptive and its estimates are described as optimistic (R7).
+
+**Where it runs.** On the designated GPU machine (decision log, T15), which holds the B3 out-of-fold scores needed for Stacking'. Per-report scores stay local.
+
+**Time limit.** If the five folds of step 1 are not complete by 2026-12-08, the run is stopped and reported as tried and stopped; the rule is not changed to fit the time. Step 2 runs only if step 1 is decided by 2026-12-10.
+
+**Limitations fixed in advance.** One run per encoder; the bootstrap intervals do not capture run-to-run variation. The comparison changes the base model, its tokenizer and the truncation flag together, so it tests the package. A second encoder on the same train CV raises the chance of a gain by chance, which the 1-point threshold and the validation round guard against.
+
+**Disclosure.** Designed after validation round 1 was read. The design uses no validation result; this is a procedural rule that code cannot enforce.
+
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -730,3 +768,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.8v | 2026-11-20 | §6t and §6u: validation round 1 run and recorded (decision log, `results/validation/validation_round1.json`): Stacking selected (provisional), guard passed, adoption check reported; validation stays open for a new encoder (R3); no rule changed |
 | 1.8w | 2026-11-22 | §6v descriptive analyses of the selected model on validation (later on test), read at 10 % as the primary capacity (3 % and 5 % exploratory; P1, fairness and sensitivity analyses included): main table with B1, capacity curves, full fairness analysis of the specification §10, S5-A by period and modality, S6, S7, S11, S10 and a descriptive calibration; amendment to R5 (descriptive analyses of a logged round are allowed, never overwritten, select nothing); S5 itself not done for the draft; fixed before any of these analyses was run |
 | 1.8x | 2026-11-23 | §6v: the design and the acceptance rule of a new encoder use no result of the descriptive analyses (R3 (c)), stated explicitly; P1 marked as read at 10 %, §6n marked as superseded for the selection capacity; no rule changed; recorded before the validation run of `scripts/21_validation_analyses.py` |
+| 1.8y | 2026-11-26 | §6w replacement encoder under §6u R3: step 1 RadBERT-RoBERTa-4m (fixed revision) with the ENC recipe, its own tokenizer and truncation flag; decisive comparison Stacking' − Stacking at recall at 10 % (+1 point, CI above 0, 2 of 3 outcomes); step 2 long-context encoder declared, specified before its run; MIMIC-IV-pretrained encoders excluded; time limit; fixed before any run |
