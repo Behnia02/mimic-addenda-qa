@@ -16,11 +16,18 @@ from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
-# "file.json:json.path" -> reason why this integer is not a count of patients, reports or addenda
 ALLOWED: dict[str, str] = {
     "c3_validation.json:design.n_per_targeted_stratum_requested": (
         "reports requested per targeted stratum, fixed by the design before the draw (decision record C3, "
         "section 10); a design parameter, not a result cell"
+    ),
+    "fusion_stacking_radbert.json:settings.decision rule.min_outcomes": (
+        "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6w (2); "
+        "a design parameter, not a count of patients, reports or addenda"
+    ),
+    "fusion_stacking_radbert.json:results.decision.outcomes with at least +1 point and CI above 0": (
+        "number of outcomes (0 to 3) meeting the acceptance rule of protocol 6w; counts outcomes, "
+        "not patients, reports or addenda"
     ),
 }
 
