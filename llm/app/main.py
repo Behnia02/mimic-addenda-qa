@@ -13,10 +13,11 @@ from core import cases as store  # noqa: E402
 import screen1  # noqa: E402
 import screen2  # noqa: E402
 import screen3  # noqa: E402
+import screen4  # noqa: E402
 
 st.set_page_config(page_title="QA Review Copilot", layout="wide")
 
-ROLES = ["QA manager", "Reviewer"]
+ROLES = ["QA manager", "Reviewer", "Lane owner"]
 REVIEWERS = ["Reviewer A", "Reviewer B", "Reviewer C"]  # demo names, as in the seed and tests (C1, A)
 
 with st.sidebar:
@@ -24,6 +25,8 @@ with st.sidebar:
     role = st.radio("Role", ROLES)
     if role == "Reviewer":
         reviewer = st.selectbox("I am", REVIEWERS)
+    if role == "Lane owner":
+        lane = st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get)
     st.divider()
     if st.button("Reset demo data"):
         store.reset_from_seed()
@@ -33,6 +36,8 @@ cases = store.load_cases()
 
 if role == "QA manager":
     screen1.render(cases, REVIEWERS)
+elif role == "Lane owner":
+    screen4.render(cases, lane)
 else:
     st.header(f"Reviewer · {reviewer}")
     case_id = screen2.my_cases(cases, reviewer)

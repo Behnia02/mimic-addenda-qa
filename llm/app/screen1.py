@@ -2,9 +2,9 @@
 
 Built from C1 (screens, states, transitions), B2 (lanes and owners),
 B3 (flags, recorded fields) and concept section 5 (KPI groups).
+Findings are resolved by the lane owners on screen 4 (A3: all use cases built).
 Not yet included (blocked): planning / coverage / model-health KPIs (B8 and
-final model results), capacity slider (D3), "Mark resolved" (C1, F3),
-display of queue vs random share (C1, E).
+final model results), capacity slider (D3), display of queue vs random share (C1, E).
 """
 from datetime import datetime, timezone
 
@@ -79,7 +79,11 @@ def kpis(cases: list[dict]) -> None:
     urgent_open = sum(f["urgent"] and f["owner_status"] == "open" for f in findings)
     learning = sum(bool(f["learning_case"]) for f in findings)
 
-    c1, c2, c3, c4 = st.columns(4)
+    resolved = [f for f in findings if f["owner_status"] == "resolved"]
+    addendum = (f"{sum(f['owner_decision'] == 'Addendum written' for f in resolved) / len(resolved):.0%}"
+                if resolved else "–")
+
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Findings per review", per_review, border=True)
     c2.metric("Outcome changed after reveal", changed, border=True,
               help="Share of submitted reviews whose final outcome differs from the blind verdict (B3).")
@@ -87,6 +91,8 @@ def kpis(cases: list[dict]) -> None:
               help="Possibly significant discrepancies flagged urgent: contact the original reader the same day (B3).")
     c4.metric("Learning cases", learning, border=True,
               help="Findings put forward for the peer-learning conference (B3).")
+    c5.metric("Findings that led to an addendum", addendum, border=True,
+              help="Share of resolved findings whose owner decision was 'Addendum written' (B3).")
 
 
 def lane_panel(cases: list[dict]) -> None:
@@ -119,6 +125,20 @@ def lane_panel(cases: list[dict]) -> None:
         st.dataframe(open_items, hide_index=True, width="stretch")
     else:
         st.caption("No open items.")
+
+    resolved_items = [
+        {
+            "Finding": f["finding_id"],
+            "Lane": store.LANES[f["lane"]],
+            "Owner decision": f["owner_decision"],
+            "Resolved": (f["resolved_at"] or "")[:10],
+            "Case status": c["status"],
+        }
+        for c in cases for f in c["findings"] if f["owner_status"] == "resolved"
+    ]
+    if resolved_items:
+        st.markdown("**Resolved items**")
+        st.dataframe(resolved_items, hide_index=True, width="stretch")
 
 
 def follow_up(cases: list[dict]) -> None:
