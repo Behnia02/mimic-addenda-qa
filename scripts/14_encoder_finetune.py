@@ -30,6 +30,9 @@ Usage (repository root, encoder environment active; caffeinate keeps the Mac awa
     caffeinate -i python scripts/14_encoder_finetune.py --folds 0 --debug-frac 0.01     # pilot (about 15 min)
     caffeinate -i python scripts/14_encoder_finetune.py --folds 0 1 2                   # full run
     python scripts/14_encoder_finetune.py --folds 0 1 2 3 4 --micro-batch 8              # NVIDIA GPU (keep the PC awake)
+    python scripts/14_encoder_finetune.py --folds 0 --pos-repeat 2 --base-model modernbert --micro-batch 2 --debug-frac 0.01
+        protocol 6x B: BioClinical ModernBERT-base, 2048 tokens (first 128 + last 1,918); --micro-batch 1 or 2 and
+        --grad-checkpointing are for a small GPU and change memory and speed only
 
 Privacy: no report text, note_id or subject_id is printed. Output: checks, progress, timings, rounded row counts and
 the mean training loss.
@@ -58,12 +61,14 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.3.0"
+SCRIPT_VERSION = "0.4.0"
 DESIGN_VERSION = "ENC-FT-v1"
 BASE_MODELS = {   # protocol 6w; the default is ENC and keeps its settings and run key
     "bioclinicalbert": ("emilyalsentzer/Bio_ClinicalBERT", "d5892b39a4adaed74b92212a44081509db72f87b"),
     "radbert": ("UCSD-VA-health/RadBERT-RoBERTa-4m", "7162dace6aaa3fe2a51b95ab086d03b99b8c6aa7"),   # protocol 6w
+    "modernbert": ("thomas-sounack/BioClinical-ModernBERT-base", "c3648aa87af95837c809e6f0c5f85d08160db437"),  # 6x B
 }
+MAX_LENGTHS = {"modernbert": 2048}   # protocol 6x B; every other base model keeps 512 (first 128 + last tokens)
 DEFAULT_BASE = "bioclinicalbert"
 BASE_MODEL = DEFAULT_BASE
 MODEL_NAME, MODEL_REVISION = BASE_MODELS[DEFAULT_BASE]
@@ -92,9 +97,9 @@ LEARNING_RATE = 2e-5
 WEIGHT_DECAY = 0.01
 WARMUP_SHARE = 0.10
 CLIP_NORM = 1.0
-SCORE_BATCH = 32
+SCORE_BATCH = 32                     # reports per scoring forward pass; 8 for inputs longer than 512 (memory only)
 TEXT_BATCH = 10_000
-CKPT_EVERY = 2_000                   # micro-batches between training checkpoints; a multiple of 1, 2 and 4
+CKPT_EVERY = 2_000                   # micro-batches between training checkpoints; a multiple of every accumulation (1-16)
 CKPT_EVERY_DEBUG = 100
 SCORE_SAVE_EVERY = 5                 # text batches between scoring checkpoints
 LOG_EVERY = 250
@@ -114,9 +119,12 @@ def parse_args() -> argparse.Namespace:
                     help="pilot: random fraction of the training sample and of the held-out fold (outputs get _debug)")
     ap.add_argument("--device", default="auto", choices=["auto", "mps", "cuda", "cpu"],
                     help="auto = Apple GPU (MPS) or NVIDIA GPU (CUDA), whichever exists; cpu only for a code test")
-    ap.add_argument("--micro-batch", type=int, default=4, choices=[4, 8, 16],
-                    help="reports per forward pass; the optimiser step always uses 16 reports, so 8 or 16 only "
-                         "change speed and memory (use on a GPU with enough memory)")
+    ap.add_argument("--micro-batch", type=int, default=4, choices=[1, 2, 4, 8, 16],
+                    help="reports per forward pass; the optimiser step always uses 16 reports, so this only changes "
+                         "speed and memory (1 or 2 for long inputs on a small GPU, 8 or 16 on a large GPU)")
+    ap.add_argument("--grad-checkpointing", action="store_true",
+                    help="recompute activations in the backward pass (same computation, less memory, slower); adds "
+                         "grad_checkpointing to the settings, so the run gets its own folder (protocol 6x B)")
     ap.add_argument("--keep-weights", action="store_true",
                     help="keep fold<k>_model.pt after scoring (for later inference, e.g. the windows pilot); adds "
                          "keep_weights to the settings, so the run gets its own folder and score files")
@@ -296,9 +304,14 @@ class Env:
                 sys.exit(f"{len(fresh)} encoder weights were newly initialised (not only the head): wrong checkpoint.")
             if model.config.max_position_embeddings < MAX_LENGTH:
                 sys.exit("The model supports fewer positions than MAX_LENGTH.")
+            print(f"model loaded: {type(model).__name__}, attention {getattr(model.config, '_attn_implementation', '?')}, "
+                  f"{sum(p.numel() for p in model.parameters()) / 1e6:.0f}M parameters, max length {MAX_LENGTH}",
+                  flush=True)
         else:
             model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, revision=MODEL_REVISION,
                                                                        num_labels=len(OUTCOMES))
+        if BASE_MODEL != DEFAULT_BASE:
+            model = model.float()            # 32-bit precision as in the recipe, whatever dtype the checkpoint has
         return model.to(self.device)
 
     def sync(self):
@@ -343,6 +356,7 @@ def save_atomic(torch, obj, path: Path) -> None:
 # ---------------------------------------------------------------- training, scoring, components
 
 POS_REPEAT = 1                       # --pos-repeat; 1 = the design ENC-FT-v1 unchanged
+GRAD_CHECKPOINTING = False           # --grad-checkpointing (protocol 6x B)
 
 
 def training_items(sample: np.ndarray, y_ref: np.ndarray, repeat: int) -> np.ndarray:
@@ -389,6 +403,8 @@ def train_fold(fold: int, cohort: Cohort, env: Env, processed: Path, run_dir: Pa
     print(f"fold {fold}: training text tokenised in {(time.time() - t0) / 60:.1f} min")
 
     model = env.new_model(SEED + fold, check_loading=True)
+    if GRAD_CHECKPOINTING:
+        model.gradient_checkpointing_enable()
     opt, sched = optimiser_and_schedule(torch, model, n_opt)
     ckpt = run_dir / f"fold{fold}_train_ckpt.pt"
     start, loss_sum = 0, 0.0
@@ -531,9 +547,10 @@ def components(fold: int, cohort: Cohort, test_pos: np.ndarray, scores: np.ndarr
 # ---------------------------------------------------------------- main
 
 def apply_options(micro_batch: int = 4, pos_repeat: int = 1, keep_weights: bool = False,
-                  base_model: str = DEFAULT_BASE) -> None:
+                  base_model: str = DEFAULT_BASE, grad_checkpointing: bool = False) -> None:
     """Set the run options; without options the settings (and the run key) are those of ENC-FT-v1."""
     global MICRO_BATCH, ACCUMULATION, POS_REPEAT, BASE_MODEL, MODEL_NAME, MODEL_REVISION
+    global MAX_LENGTH, SCORE_BATCH, GRAD_CHECKPOINTING
     MICRO_BATCH, ACCUMULATION = micro_batch, EFFECTIVE_BATCH // micro_batch
     SETTINGS.update({"micro_batch": MICRO_BATCH, "accumulation": ACCUMULATION})
     if pos_repeat > 1:
@@ -547,6 +564,13 @@ def apply_options(micro_batch: int = 4, pos_repeat: int = 1, keep_weights: bool 
             sys.exit(f"No fixed revision for {base_model}: enter the hub revision of protocol 6w in BASE_MODELS first.")
         BASE_MODEL, MODEL_NAME, MODEL_REVISION = base_model, name, revision
         SETTINGS.update({"base_model": base_model, "model": name, "revision": revision})
+        if base_model in MAX_LENGTHS:        # only then: RadBERT keeps its settings and run key
+            MAX_LENGTH = MAX_LENGTHS[base_model]
+            SCORE_BATCH = 8
+            SETTINGS["max_length"] = MAX_LENGTH
+    if grad_checkpointing:
+        GRAD_CHECKPOINTING = True
+        SETTINGS["grad_checkpointing"] = True  # only when asked: runs without the flag keep their old run key
 
 
 def run_key(debug_frac) -> tuple[dict, str]:
@@ -556,7 +580,7 @@ def run_key(debug_frac) -> tuple[dict, str]:
 
 def main() -> int:
     args = parse_args()
-    apply_options(args.micro_batch, args.pos_repeat, args.keep_weights, args.base_model)
+    apply_options(args.micro_batch, args.pos_repeat, args.keep_weights, args.base_model, args.grad_checkpointing)
     debug = args.debug_frac is not None
     processed = Path(load_config().processed)
     cohort = Cohort(processed, debug)

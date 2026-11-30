@@ -34,6 +34,9 @@ guard and writes nothing.
 Usage (repository root, encoder environment):
     python tools/fusion_stacking.py --debug        # quick check, about 2 min, writes nothing
     python tools/fusion_stacking.py                # real run, about 15 min, no GPU
+    python tools/fusion_stacking.py --stack3 [--debug]
+        protocol 6x A: Stacking (B3 + RadBERT + ENC) against Stacking (B3 + RadBERT), same frozen design with one more
+        input, truncation flag of the RadBERT tokenizer; decision as in 6w. About 20 min, no GPU.
     python tools/fusion_stacking.py --base-model radbert --enc-key <key of the RadBERT run> [--debug]
         protocol 6w: Stacking (B3 + RadBERT) against Stacking (B3 + ENC), each with the truncation flag of its own
         tokenizer; decision at recall at 10 % (+1 point, CI above 0, 2 of 3 outcomes). Without --base-model nothing
@@ -58,7 +61,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.2.0"
+TOOL_VERSION = "0.3.0"
 PROTOCOL = "docs/modelling_protocol.md"
 PROTOCOL_SECTION = "## 6r."
 ENC_KEY = "76a8a3eee794"             # ENC with --pos-repeat 2 (protocol 6i-c)
@@ -69,6 +72,10 @@ DEFAULT_BASE = "bioclinicalbert"     # scripts/14: the base model of ENC
 BASE_LABELS = {"radbert": "RadBERT"}
 STACKING_ENC_REFERENCE = {3: 45.95, 5: 51.54, 10: 61.09}   # protocol 6r result, recall %, reference outcome
 DECISION_6W = {"capacity_%": 10, "min_points": 1.0, "min_outcomes": 2}
+RADBERT_KEY = "db82039a5c32"         # RadBERT CV run (protocol 6w, encoder in force)
+STACKING_RADBERT_REFERENCE = {3: 47.00, 5: 52.82, 10: 62.34}   # protocol 6w result, recall %, reference outcome
+FEATURES_6X = ("x_B3", "x_RadBERT", "x_ENC", "truncated", "truncated * x_B3", "truncated * x_RadBERT",
+               "truncated * x_ENC")    # protocol 6x A: the frozen design of 6r with one more encoder input
 
 
 def load_diag():
@@ -93,6 +100,13 @@ def design(x_b3: np.ndarray, x_enc: np.ndarray, truncated: np.ndarray) -> np.nda
     """The five inputs of protocol 6r, in the order of FEATURES."""
     t = np.asarray(truncated, dtype=np.float64)
     return np.column_stack([x_b3, x_enc, t, t * x_b3, t * x_enc])
+
+
+def design_multi(xs: list, truncated: np.ndarray) -> np.ndarray:
+    """6r design with any number of score inputs: x_1 .. x_m, t, t * x_1 .. t * x_m. With [x_B3, x_ENC] it equals
+    ``design`` (protocol 6x A uses [x_B3, x_RadBERT, x_ENC], see FEATURES_6X)."""
+    t = np.asarray(truncated, dtype=np.float64)
+    return np.column_stack(list(xs) + [t] + [t * x for x in xs])
 
 
 def fit_logistic(X: np.ndarray, y: np.ndarray, c: float = C_VALUE) -> tuple[float, np.ndarray]:
@@ -144,6 +158,25 @@ def stacked_scores(cohort, b3: dict, enc: dict, truncated: np.ndarray, n_folds: 
             y = np.concatenate([cohort.y[members[f], j] for f in others])
             intercept, w = fit_logistic(X, y, c)
             out[k][:, j] = design(xb[k][:, j], xe[k][:, j], truncated[members[k]]) @ w + intercept
+            rows.append((k, j, intercept, w))
+    return out, rows
+
+
+def stacked_scores_multi(cohort, inputs: list, truncated: np.ndarray, n_folds: int = 5, c: float = C_VALUE):
+    """As ``stacked_scores`` with any number of score inputs ({fold: (n_fold, outcomes)} each, B3 first): rank
+    features within each fold, fitted on the four other folds, scores the held-out fold."""
+    n_out = cohort.y.shape[1]
+    members = {f: np.flatnonzero(cohort.fold == f) for f in range(n_folds)}
+    xs = [{f: rank_feature(scores[f]) for f in range(n_folds)} for scores in inputs]
+    out = {f: np.empty((len(members[f]), n_out)) for f in range(n_folds)}
+    rows = []
+    for k in range(n_folds):
+        others = [f for f in range(n_folds) if f != k]
+        for j in range(n_out):
+            X = np.vstack([design_multi([x[f][:, j] for x in xs], truncated[members[f]]) for f in others])
+            y = np.concatenate([cohort.y[members[f], j] for f in others])
+            intercept, w = fit_logistic(X, y, c)
+            out[k][:, j] = design_multi([x[k][:, j] for x in xs], truncated[members[k]]) @ w + intercept
             rows.append((k, j, intercept, w))
     return out, rows
 
@@ -317,6 +350,127 @@ def run_6w(args) -> int:
     return 0
 
 
+def run_6x(args) -> int:
+    """Protocol 6x A: stacking of B3, RadBERT and ENC (frozen design of 6r with one more input; truncation flag of the
+    RadBERT tokenizer) against the stacking in force, B3 + RadBERT (6w). Same decision rule as 6w."""
+    prov = provenance()
+    prov["protocol_6x_committed"] = "## 6x." in git("show", f"HEAD:{PROTOCOL}")
+    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6x_committed"]):
+        sys.exit("Stopped: commit the tools, scripts/14 and the protocol (with section 6x) before the real run "
+                 "(protocol 6x: design recorded before any result).")
+
+    from addenda.config import load_config
+    import pandas as pd
+
+    diag = load_diag()
+    bc, ft = diag.load_tools()
+    if args.debug:
+        ft.N_BOOT = DEBUG_N_BOOT
+    processed = Path(load_config().processed)
+    out_dir = processed / "diagnostics"
+    cohort = ft.Cohort(processed, debug=False)
+    runs = {"RadBERT": diag.encoder_names(RADBERT_KEY), "ENC": diag.encoder_names(ENC_KEY)}
+    for label, (run, pattern) in runs.items():
+        for needed in [processed / "dev_checkpoints" / run] + [processed / "scores" / pattern.format(k=k) for k in range(5)]:
+            if not needed.exists():
+                sys.exit(f"{needed.name} is missing: the {label} run is not complete on this machine.")
+        print(f"{label} run: {run}")
+    for label, expected in (("RadBERT", "radbert"), ("ENC", None)):
+        meta = json.loads((processed / "dev_checkpoints" / runs[label][0] / "fold0_meta.json").read_text())
+        if meta["settings"].get("base_model") != expected:
+            sys.exit(f"{runs[label][0]} does not have the base model of {label}.")
+    print(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
+
+    b3_dir = processed / "model_runs" / diag.B3_RUN
+    bc.check_name_matches(b3_dir, cohort.fold_hash, cohort.order_hash)
+    b3 = bc.scores_from_npz(b3_dir, cohort, ft.OUTCOMES, ft.LABELS, "b3")
+    gt_dir = processed / "model_runs" / diag.GT_RUN
+    bc.check_name_matches(gt_dir, cohort.fold_hash, cohort.order_hash)
+    gt = bc.scores_from_npz(gt_dir, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
+    enc = {label: diag.encoder_scores([processed / "scores" / pattern.format(k=k) for k in range(5)], cohort, bc,
+                                      ft.LABELS) for label, (_, pattern) in runs.items()}
+    ft.apply_options(base_model="radbert")                                   # truncation flag of the encoder in force
+    truncated = diag.token_lengths(processed, cohort, ft, out_dir) > ft.MAX_LENGTH - 2
+    print(f"scores and token lengths read (truncation flag: {ft.MODEL_NAME}, more than {ft.MAX_LENGTH - 2} tokens)")
+
+    s3, s2 = "Stacking (B3+RadBERT+ENC)", "Stacking (RadBERT)"
+    stack3, coef_rows = stacked_scores_multi(cohort, [b3, enc["RadBERT"], enc["ENC"]], truncated, ft.N_FOLDS)
+    stack2, _ = stacked_scores(cohort, b3, enc["RadBERT"], truncated, ft.N_FOLDS)
+    print("stacking models fitted: three inputs (6x A) and B3 + RadBERT (6w), 5 folds x 3 outcomes each")
+
+    comps = {}
+    for label, scores in ((s3, stack3), (s2, stack2), ("RadBERT", enc["RadBERT"]), ("ENC", enc["ENC"]),
+                          ("B3", b3), ("GBM+text", gt)):
+        print(f"components: {label}")
+        comps[label] = diag.fold_components(ft, cohort, scores)
+
+    for label, file, model in (("B3", "baselines_cv.json", "B3 TF-IDF LR"), ("GBM+text", "gbm_text_cv.json", "GBM+text")):
+        problems = bc.check_against_results(bc.pooled_rates(comps[label], ft.LABELS, ft.CAPACITIES),
+                                            REPO_ROOT / "results" / "models" / file, model)
+        if problems:
+            sys.exit(f"{label} differs from {file}:\n  " + "\n  ".join(problems))
+    print("check: B3 and GBM+text match their committed results within 0.01 points")
+    keys = [k for k in bc.COMPONENT_KEYS if not (args.debug and k.startswith("boot_"))]
+    for label, (run, _) in runs.items():
+        for fold in range(5):
+            with np.load(processed / "dev_checkpoints" / run / f"fold{fold}_components.npz", allow_pickle=False) as z:
+                for key in keys:
+                    if not np.allclose(z[key], comps[label][fold][key], rtol=0, atol=1e-9):
+                        sys.exit(f"{label} fold {fold}: {key} differs from the run's components.")
+    print("check: RadBERT and ENC reproduce the components of their runs")
+    _, _, rec, _ = diag.pooled_recall(comps[s2])
+    for c, f in enumerate(ft.CAPACITIES):
+        expected = STACKING_RADBERT_REFERENCE[int(round(100 * f))]
+        if abs(rec[0, c] - expected) > 0.01:
+            sys.exit(f"Stacking (RadBERT) at {f:.0%}, reference: {rec[0, c]:.2f} instead of {expected} (protocol 6w).")
+    print("check: Stacking (RadBERT) reproduces the 6w result (reference, 3 / 5 / 10 %)")
+    problems = bc.line_up_problems(comps)
+    if problems:
+        sys.exit("components do not line up: " + "; ".join(problems))
+    print("check: components line up")
+
+    recall, paired = bc.compare_rows(comps)
+    coefficients = [{"fold": k, "outcome": ft.LABELS[j], "intercept": round(b, 4),
+                     **{f: round(float(v), 4) for f, v in zip(FEATURES_6X, w)}} for k, j, b, w in coef_rows]
+    decision = decision_6w(paired, f"{s3} - {s2}", ft.LABELS)
+    decision["metric"] = "recall at 10 %, three outcomes (protocol 6x A, rule of 6w)"
+
+    pd.set_option("display.width", 220)
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.max_rows", None)
+    for title, rows in (("recall", recall), (f"paired differences ({s3} minus each)", paired),
+                        (f"coefficients of {s3}", coefficients)):
+        print(f"\n== {title}")
+        print(pd.DataFrame(rows).to_string(index=False))
+    print("\n== decision (protocol 6x A)")
+    for k, v in decision.items():
+        print(f"  {k}: {v}")
+
+    if args.debug:
+        print(f"\nDebug run ({DEBUG_N_BOOT} draws): nothing written; intervals are rough and no decision uses them.")
+        print("Nothing about individual reports was printed.")
+        return 0
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / (f"fusion_stacking_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}_"
+                      f"stack3_enc{RADBERT_KEY}_enc{ENC_KEY}.json")
+    payload = {"provenance": prov, "protocol": "6x A",
+               "inputs": {"B3": diag.B3_RUN, "GBM+text": diag.GT_RUN, "RadBERT": runs["RadBERT"][0],
+                          "ENC": runs["ENC"][0]},
+               "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
+                            "features": list(FEATURES_6X),
+                            "design": "frozen design of protocol 6r with a third score input",
+                            "truncated": f"more than {ft.MAX_LENGTH - 2} tokens, {ft.MODEL_NAME} "
+                                         f"revision {ft.MODEL_REVISION[:12]}",
+                            "decision rule": DECISION_6W,
+                            "limitation": "training-fold scores come from base models that saw the held-out fold"},
+               "results": {"recall": recall, "paired differences": paired, "coefficients": coefficients,
+                           "decision": decision}}
+    path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+    print(f"\nwritten (local, not committed): {path}")
+    print("Nothing about individual reports was printed.")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--enc-key", default=ENC_KEY, help=f"settings key of the encoder run (default {ENC_KEY})")
@@ -325,7 +479,11 @@ def main() -> int:
     ap.add_argument("--base-model", default=DEFAULT_BASE,
                     help="protocol 6w: base model of the replacement encoder run given by --enc-key; compares its "
                          "stacking with the stacking of ENC (default: the 6r run, unchanged)")
+    ap.add_argument("--stack3", action="store_true",
+                    help="protocol 6x A: stacking of B3, RadBERT and ENC against the stacking of B3 and RadBERT")
     args = ap.parse_args()
+    if args.stack3:
+        return run_6x(args)
     if args.base_model != DEFAULT_BASE:
         return run_6w(args)
 
