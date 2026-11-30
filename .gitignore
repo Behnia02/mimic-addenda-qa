@@ -73,3 +73,5 @@ results/models/*
 
 # model code (not model files): src/addenda/models is source code
 !src/addenda/models/
+
+llm/.demo_state/

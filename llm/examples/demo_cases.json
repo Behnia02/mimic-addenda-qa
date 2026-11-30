@@ -1,0 +1,421 @@
+[
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-001",
+    "data_mode": "synthetic",
+    "exam_type": "CT Abdomen and Pelvis with contrast",
+    "exam_date": "2026-03-02",
+    "report_text": "INDICATION: Flank pain.\nFINDINGS: A 1.2 cm simple cyst is seen in the lower pole of the left kidney. No hydronephrosis. The liver, spleen and pancreas are unremarkable.\nIMPRESSION: Simple cyst in the right kidney. No acute abnormality.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 41,
+      "score": 0.231
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "laterality_mismatch"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-LAT",
+        "question": "Do the sides named in findings and impression agree?",
+        "quote": "lower pole of the left kidney",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-LAT2",
+        "question": "Do the sides named in findings and impression agree?",
+        "quote": "Simple cyst in the right kidney",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-002",
+    "data_mode": "synthetic",
+    "exam_type": "CT Chest without contrast",
+    "exam_date": "2026-03-02",
+    "report_text": "INDICATION: Follow-up of pulmonary nodule.\nCOMPARISON: Outside prior studies have been requested and are not yet available.\nFINDINGS: A 7 mm solid nodule in the right upper lobe. No pleural effusion.\nIMPRESSION: 7 mm right upper lobe nodule. Comparison with outside studies will follow in an addendum when available.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 12,
+      "score": 0.412
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "comparison_pending",
+      "prior_retrieval"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-PRIOR",
+        "question": "Is the reading waiting for prior images?",
+        "quote": "Outside prior studies have been requested and are not yet available",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-003",
+    "data_mode": "synthetic",
+    "exam_type": "Chest X-ray, PA and lateral",
+    "exam_date": "2026-03-03",
+    "report_text": "INDICATION: Cough.\nFINDINGS: The lungs are clear. The heart size is normal. No pleural effusion or pneumothorax.\nIMPRESSION: No acute cardiopulmonary process.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "random",
+      "rank_position": 18420,
+      "score": 0.004
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [],
+    "checklist": [],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-004",
+    "data_mode": "synthetic",
+    "exam_type": "Screening mammogram, bilateral",
+    "exam_date": "2026-03-03",
+    "report_text": "INDICATION: Screening.\nFINDINGS: A focal asymmetry is seen in the upper outer quadrant of the left breast on the CC view only.\nIMPRESSION: Incomplete. Additional imaging evaluation is needed. BI-RADS 0.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 27,
+      "score": 0.305
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "birads_0"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-BIRADS0",
+        "question": "Is additional imaging needed before a final assessment?",
+        "quote": "BI-RADS 0",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-005",
+    "data_mode": "synthetic",
+    "exam_type": "CT Chest with contrast",
+    "exam_date": "2026-03-04",
+    "report_text": "INDICATION: Trauma.\nFINDINGS: No acute traumatic injury. Incidental 9 mm solid nodule in the left lower lobe.\nIMPRESSION: No acute traumatic injury. Incidental 9 mm left lower lobe nodule; follow-up CT in 3 months is recommended.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 88,
+      "score": 0.162
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "recommendation"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-FU",
+        "question": "Is there a recommendation that needs follow-up tracking?",
+        "quote": "follow-up CT in 3 months is recommended",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-COMM",
+        "question": "Is an important or unexpected finding reported without a note that it was communicated?",
+        "quote": "Incidental 9 mm solid nodule in the left lower lobe",
+        "source": "llm",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-006",
+    "data_mode": "synthetic",
+    "exam_type": "CT Head without contrast",
+    "exam_date": "2026-03-04",
+    "report_text": "INDICATION: Fall.\nFINDINGS: Possible small hypodensity in the right frontal lobe, which may represent artifact. No hemorrhage. No midline shift.\nIMPRESSION: No hemorrhage. Questionable right frontal hypodensity; clinical correlation recommended.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 55,
+      "score": 0.198
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "hedging",
+      "clinical_correlation"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-HEDGE",
+        "question": "Is the impression hedged in a way that could be misunderstood?",
+        "quote": "Questionable right frontal hypodensity",
+        "source": "llm",
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-HIST",
+        "question": "Does the reading depend on clinical information that was missing?",
+        "quote": "clinical correlation recommended",
+        "source": "rule",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-007",
+    "data_mode": "synthetic",
+    "exam_type": "MRI Lumbar spine",
+    "exam_date": "2026-02-27",
+    "report_text": "INDICATION: Low back pain.\nFINDINGS: Disc protrusion at L4-L5 contacting the left L5 nerve root. Mild facet arthropathy.\nIMPRESSION: L4-L5 disc protrusion contacting the right L5 nerve root.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "queue",
+      "rank_position": 33,
+      "score": 0.266
+    },
+    "status": "forwarded",
+    "assigned_reviewer": "Reviewer A",
+    "rule_flags": [
+      "laterality_mismatch"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-LAT",
+        "question": "Do the sides named in findings and impression agree?",
+        "quote": "contacting the left L5 nerve root",
+        "source": "rule",
+        "reaction": "confirm",
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": {
+      "option": "possibly_significant",
+      "what_where": "Impression says right L5, findings say left L5",
+      "saved_at": "2026-03-01T10:12:00+00:00"
+    },
+    "findings": [
+      {
+        "finding_id": "DEMO-007-F1",
+        "what_where": "Impression: right L5 nerve root; findings: left L5",
+        "lane": "report_discrepancy",
+        "significance": "possibly_significant",
+        "urgent": false,
+        "learning_case": true,
+        "message_to_owner": "Please check the side in the impression.",
+        "owner_status": "open",
+        "owner_decision": null,
+        "resolved_at": null
+      }
+    ],
+    "final_outcome": "findings",
+    "outcome_changed": false,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": "2026-03-01T09:00:00+00:00",
+      "opened_at": "2026-03-01T10:05:00+00:00",
+      "blind_saved_at": "2026-03-01T10:12:00+00:00",
+      "submitted_at": "2026-03-01T10:20:00+00:00",
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-01T09:00:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-01T10:05:00+00:00",
+        "action": "open",
+        "by": "Reviewer A",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-01T10:12:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Reviewer A",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-01T10:20:00+00:00",
+        "action": "submit",
+        "by": "Reviewer A",
+        "from": "revealed",
+        "to": "forwarded"
+      }
+    ]
+  },
+  {
+    "schema_version": "0.1",
+    "case_id": "DEMO-008",
+    "data_mode": "synthetic",
+    "exam_type": "Ultrasound Abdomen",
+    "exam_date": "2026-02-27",
+    "report_text": "INDICATION: Abnormal liver tests.\nFINDINGS: The liver is normal in size and echotexture. The gallbladder contains no stones. The common bile duct measures 4 mm.\nIMPRESSION: Normal abdominal ultrasound.", "_guard": "guard:allow synthetic demo text written by the team, not MIMIC",
+    "selection": {
+      "source": "random",
+      "rank_position": 25103,
+      "score": 0.003
+    },
+    "status": "done",
+    "assigned_reviewer": "Reviewer B",
+    "rule_flags": [],
+    "checklist": [],
+    "u1": null,
+    "blind_verdict": {
+      "option": "no_concern",
+      "what_where": null,
+      "saved_at": "2026-03-01T11:02:00+00:00"
+    },
+    "findings": [],
+    "final_outcome": "no_issue",
+    "outcome_changed": false,
+    "change_reason": null,
+    "timestamps": {
+      "assigned_at": "2026-03-01T09:00:00+00:00",
+      "opened_at": "2026-03-01T11:00:00+00:00",
+      "blind_saved_at": "2026-03-01T11:02:00+00:00",
+      "submitted_at": "2026-03-01T11:03:00+00:00",
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-01T09:00:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-01T11:00:00+00:00",
+        "action": "open",
+        "by": "Reviewer B",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-01T11:02:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Reviewer B",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-01T11:03:00+00:00",
+        "action": "submit",
+        "by": "Reviewer B",
+        "from": "revealed",
+        "to": "done"
+      }
+    ]
+  }
+]

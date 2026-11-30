@@ -1,0 +1,220 @@
+"""State transitions of a case (C1, table D).
+
+Screens never set case["status"] themselves: they call one of the functions
+below, which checks the starting state and the required fields, changes the
+case, records the time and adds a line to case["history"]. The caller then
+saves the case with core.cases.save_case(case).
+
+Open points that belong to other tasks (C1, section F) are marked "F1/F2/F3".
+"""
+from __future__ import annotations
+
+import copy
+from datetime import datetime, timezone
+
+from core.cases import (BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS, LANES,
+                        SIGNIFICANCE, validate_case)
+
+
+class WorkflowError(ValueError):
+    """The action is not allowed in the current state or a required field is missing."""
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _require_status(case: dict, allowed: set[str], action: str) -> None:
+    if case["status"] not in allowed:
+        raise WorkflowError(f"{case['case_id']}: '{action}' not allowed in status '{case['status']}'")
+
+
+def _log(case: dict, action: str, by: str, old: str) -> None:
+    case["history"].append({"at": _now(), "action": action, "by": by,
+                            "from": old, "to": case["status"]})
+
+
+# --- Screen 1: QA manager ----------------------------------------------------------
+
+def assign_case(case: dict, reviewer: str, by: str = "qa_manager") -> dict:
+    """pending -> assigned. Also used to reassign (optional) before the blind verdict."""
+    _require_status(case, {"pending", "assigned", "in_review"}, "assign")
+    if not reviewer:
+        raise WorkflowError("select a reviewer")
+    old = case["status"]
+    case["assigned_reviewer"] = reviewer
+    case["status"] = "assigned"
+    case["timestamps"]["assigned_at"] = _now()
+    case["timestamps"]["opened_at"] = None
+    _log(case, "reassign" if old != "pending" else "assign", by, old)
+    return case
+
+
+def unassign_case(case: dict, by: str = "qa_manager") -> dict:
+    """assigned / in_review -> pending (optional)."""
+    _require_status(case, {"assigned", "in_review"}, "unassign")
+    old = case["status"]
+    case["assigned_reviewer"] = None
+    case["status"] = "pending"
+    case["timestamps"]["assigned_at"] = None
+    case["timestamps"]["opened_at"] = None
+    _log(case, "unassign", by, old)
+    return case
+
+
+# --- Screen 2: blind review ---------------------------------------------------------
+
+def _require_reviewer(case: dict, reviewer: str) -> None:
+    if case["assigned_reviewer"] != reviewer:
+        raise WorkflowError(f"{case['case_id']}: only the assigned reviewer can do this")
+
+
+def open_case(case: dict, reviewer: str) -> dict:
+    """assigned -> in_review. Opening again while in_review changes nothing."""
+    _require_status(case, {"assigned", "in_review"}, "open")
+    _require_reviewer(case, reviewer)
+    if case["status"] == "assigned":
+        case["status"] = "in_review"
+        case["timestamps"]["opened_at"] = _now()
+        _log(case, "open", reviewer, "assigned")
+    return case
+
+
+def save_blind_verdict(case: dict, reviewer: str, option: str, what_where: str | None = None) -> dict:
+    """in_review -> revealed. The verdict is locked from here on."""
+    _require_status(case, {"in_review"}, "save blind verdict")
+    _require_reviewer(case, reviewer)
+    if option not in BLIND_OPTIONS:
+        raise WorkflowError(f"unknown blind verdict option '{option}'")
+    if option != "no_concern" and not (what_where or "").strip():
+        raise WorkflowError("say what and where (required unless 'No concern')")
+    case["blind_verdict"] = {"option": option, "what_where": (what_where or "").strip() or None,
+                             "saved_at": _now()}
+    case["status"] = "revealed"
+    case["timestamps"]["blind_saved_at"] = case["blind_verdict"]["saved_at"]
+    _log(case, "save_blind_verdict", reviewer, "in_review")
+    return case
+
+
+# --- Screen 3: reveal and decision ----------------------------------------------------
+
+def react_to_checklist(case: dict, reviewer: str, item_id: str, reaction: str,
+                       comment: str | None = None) -> dict:
+    """Confirm, dismiss or comment one checklist point (status stays 'revealed')."""
+    _require_status(case, {"revealed"}, "react to checklist")
+    _require_reviewer(case, reviewer)
+    if reaction not in CHECKLIST_REACTIONS:
+        raise WorkflowError(f"unknown reaction '{reaction}'")
+    if reaction == "comment" and not (comment or "").strip():
+        raise WorkflowError("write the comment")
+    for item in case["checklist"]:
+        if item["item_id"] == item_id:
+            item["reaction"] = reaction
+            item["comment"] = (comment or "").strip() or None
+            return case
+    raise WorkflowError(f"unknown checklist item '{item_id}'")
+
+
+def new_finding(what_where: str, lane: str, significance: str | None = None,
+                urgent: bool = False, learning_case: bool = False,
+                message_to_owner: str | None = None) -> dict:
+    """Build one finding (B3, section 3). Screen 3 collects these and passes them to submit_review."""
+    return {"finding_id": None, "what_where": what_where, "lane": lane,
+            "significance": significance, "urgent": urgent, "learning_case": learning_case,
+            "message_to_owner": message_to_owner, "owner_status": "open",
+            "owner_decision": None, "resolved_at": None}
+
+
+def submit_review(case: dict, reviewer: str, findings: list[dict], outcome_changed: bool,
+                  change_reason: dict | None = None) -> dict:
+    """revealed -> done (no findings) or forwarded (findings).
+
+    outcome_changed: whether the final outcome differs from the blind verdict.
+    F2: the rule that decides this belongs to B3. Until B3 defines it, the
+    reviewer states it on screen 3; replace this argument by the B3 rule later.
+    """
+    _require_status(case, {"revealed"}, "submit")
+    _require_reviewer(case, reviewer)
+
+    unanswered = [i["item_id"] for i in case["checklist"] if i["reaction"] is None]
+    if unanswered:
+        raise WorkflowError(f"react to every checklist point first: {', '.join(unanswered)}")
+
+    if outcome_changed:
+        if not change_reason or change_reason.get("prompted_by") not in CHANGE_PROMPTS:
+            raise WorkflowError("say what prompted the change from the blind verdict")
+    else:
+        change_reason = None
+
+    clean = []
+    for n, f in enumerate(findings, start=1):
+        f = copy.deepcopy(f)
+        if not (f.get("what_where") or "").strip():
+            raise WorkflowError(f"finding {n}: say what and where")
+        if f.get("lane") not in LANES:
+            raise WorkflowError(f"finding {n}: select a lane")
+        if f["lane"] == "report_discrepancy" and f.get("significance") not in SIGNIFICANCE:
+            raise WorkflowError(f"finding {n}: choose minor or possibly significant")
+        if f["lane"] != "report_discrepancy":
+            f["significance"] = None
+        f["finding_id"] = f"{case['case_id']}-F{n}"
+        f["owner_status"], f["owner_decision"], f["resolved_at"] = "open", None, None
+        clean.append(f)
+
+    case["findings"] = clean
+    case["final_outcome"] = "findings" if clean else "no_issue"
+    case["outcome_changed"] = bool(outcome_changed)
+    case["change_reason"] = change_reason
+    case["status"] = "forwarded" if clean else "done"
+    case["timestamps"]["submitted_at"] = _now()
+    _log(case, "submit", reviewer, "revealed")
+    validate_case(case)
+    return case
+
+
+# --- Owner action (screen 4 if built, otherwise a stand-in on screen 1: F3) -----------
+
+def resolve_finding(case: dict, finding_id: str, decision: str, by: str) -> dict:
+    """Mark one finding resolved; the case becomes closed after the last one."""
+    _require_status(case, {"forwarded"}, "resolve finding")
+    if not (decision or "").strip():
+        raise WorkflowError("record the owner decision")
+    for f in case["findings"]:
+        if f["finding_id"] == finding_id:
+            if f["owner_status"] == "resolved":
+                raise WorkflowError(f"{finding_id} is already resolved")
+            f["owner_status"] = "resolved"
+            f["owner_decision"] = decision.strip()
+            f["resolved_at"] = _now()
+            break
+    else:
+        raise WorkflowError(f"unknown finding '{finding_id}'")
+    if all(f["owner_status"] == "resolved" for f in case["findings"]):
+        case["status"] = "closed"
+        case["timestamps"]["closed_at"] = _now()
+        _log(case, "close", by, "forwarded")
+    return case
+
+
+# --- Counts for the dashboard (C1, section D) -------------------------------------------
+
+def status_counts(cases: list[dict]) -> dict:
+    """First dashboard figures, counted from the states.
+    reviews_completed counts submitted reviews, including forwarded cases that
+    still wait for an owner; cases_resolved counts only done + closed."""
+    return {
+        "in_queue": sum(c["status"] == "pending" for c in cases),
+        "in_progress": sum(c["status"] in {"assigned", "in_review", "revealed"} for c in cases),
+        "reviews_completed": sum(c["status"] in {"done", "forwarded", "closed"} for c in cases),
+        "cases_resolved": sum(c["status"] in {"done", "closed"} for c in cases),
+        "open_findings": sum(f["owner_status"] == "open" for c in cases for f in c["findings"]),
+    }
+
+
+def lane_counts(cases: list[dict]) -> dict:
+    """Open and resolved findings per lane, for the lane panel."""
+    out = {lane: {"open": 0, "resolved": 0} for lane in LANES}
+    for c in cases:
+        for f in c["findings"]:
+            out[f["lane"]][f["owner_status"]] += 1
+    return out
