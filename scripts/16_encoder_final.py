@@ -29,6 +29,8 @@ A real run stops unless this script and scripts/14 are committed and unchanged. 
 Usage (repository root, encoder environment, GPU free):
     python scripts/16_encoder_final.py --pos-repeat 2 --debug-frac 0.01     # pilot, about 15 min, files get _debug
     python scripts/16_encoder_final.py --pos-repeat 2                       # final fit (several hours) and scoring
+    python scripts/16_encoder_final.py --pos-repeat 2 --base-model radbert --micro-batch 8   # protocol 6w
+Without --base-model the settings, and so the run folder and score file, are those of the ENC final fit (v0.1.0).
 
 --pos-repeat has no default: it must be the value of the adopted encoder (protocol 6i-c / 6s).
 
@@ -52,7 +54,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 FINAL_FOLD = 5                       # a fold number no report has: nothing is held out
 SPLITS = ("validation",)             # the test split is enabled only by its own protocol entry
 FILES = ["scripts/16_encoder_final.py", "scripts/14_encoder_finetune.py"]
@@ -77,6 +79,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--device", default="auto", choices=["auto", "mps", "cuda", "cpu"])
     ap.add_argument("--micro-batch", type=int, default=4, choices=[4, 8, 16],
                     help="as scripts/14; use the value of the adopted CV run")
+    ap.add_argument("--base-model", default="bioclinicalbert",
+                    help="pretrained encoder as in scripts/14 (protocol 6w); the default is ENC and keeps its run key")
     ap.add_argument("--allow-other-versions", action="store_true")
     args = ap.parse_args(argv)
     if args.debug_frac is not None and not 0 < args.debug_frac < 1:
@@ -84,13 +88,12 @@ def parse_args(argv=None) -> argparse.Namespace:
     return args
 
 
-def configure(ft, pos_repeat: int, micro_batch: int) -> dict:
-    """Set the module settings of scripts/14 as its own main() does, plus the mark of the final fit."""
-    ft.MICRO_BATCH, ft.ACCUMULATION = micro_batch, ft.EFFECTIVE_BATCH // micro_batch
-    ft.SETTINGS.update({"micro_batch": ft.MICRO_BATCH, "accumulation": ft.ACCUMULATION})
-    ft.POS_REPEAT = pos_repeat
-    if pos_repeat > 1:
-        ft.SETTINGS["pos_repeat"] = pos_repeat
+def configure(ft, pos_repeat: int, micro_batch: int, base_model: str = "bioclinicalbert") -> dict:
+    """Set the module settings of scripts/14 with its own apply_options (as its main() does), plus the mark of the
+    final fit. With the default base model the settings equal those of v0.1.0, so the ENC final fit keeps its key."""
+    if base_model not in ft.BASE_MODELS:
+        sys.exit(f"--base-model {base_model!r}: expected one of {sorted(ft.BASE_MODELS)}")
+    ft.apply_options(micro_batch=micro_batch, pos_repeat=pos_repeat, keep_weights=False, base_model=base_model)
     ft.SETTINGS["final_fit"] = "whole train split, no held-out fold"
     return ft.SETTINGS
 
@@ -192,7 +195,7 @@ def main(argv=None) -> int:
     from addenda.config import load_config
 
     ft = load_ft()
-    settings = {**configure(ft, args.pos_repeat, args.micro_batch), "debug_frac": args.debug_frac}
+    settings = {**configure(ft, args.pos_repeat, args.micro_batch, args.base_model), "debug_frac": args.debug_frac}
     processed = Path(load_config().processed)
     cohort = ft.Cohort(processed, debug)                       # train cohort, with the hash checks of the CV
     print(f"train cohort OK: {cohort.n:,} reports, order hash {cohort.order_hash[:12]}")
@@ -203,7 +206,7 @@ def main(argv=None) -> int:
     out_file = processed / "scores" / f"encoder_final_{tag}_{args.split}.parquet"
     run_dir.mkdir(parents=True, exist_ok=True)
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    print(f"run folder: {run_dir.name} | pos-repeat {ft.POS_REPEAT} | device {env.device.type} | "
+    print(f"run folder: {run_dir.name} | base model {ft.BASE_MODEL} | pos-repeat {ft.POS_REPEAT} | device {env.device.type} | "
           f"micro-batch {ft.MICRO_BATCH} x accumulation {ft.ACCUMULATION}")
     if out_file.is_file():
         print(f"{out_file.name} exists already: nothing to do.")

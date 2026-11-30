@@ -135,6 +135,10 @@ results, the five `fold<k>_components.npz` files. The components let us compute 
 3/5/10 % and the paired patient-level bootstrap against B3 (same draws as notebook 07) without moving any
 per-report score. Keep the scores parquet files on your PC.
 
+## 6. Replacement encoder (protocol 6w)
+
+Same steps 0 to 5, with `--base-model radbert` on every command (speed test, pilot, full run). The run gets its own folder (the settings key includes the base model). Before the full run: the regression test of the default path passes, and the pilot prints the truncation share of the RadBERT tokenizer. A warning that the classification head is newly initialised is expected; a warning that encoder layers are newly initialised is not: stop and report.
+
 ## Troubleshooting
 
 - `CUDA out of memory`: rerun with a smaller `--micro-batch` (same design). If a fold had already started with

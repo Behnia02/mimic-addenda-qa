@@ -30,9 +30,12 @@ A real run stops unless this script, its tests, the tools it imports (fusion_sta
 bootstrap_components), scripts/14 and src/addenda are committed and unchanged. A debug run (--debug-frac) uses a seeded
 sample of the validation reports, writes files marked ``debug`` and needs no commit. Aggregates only are printed.
 
-Usage (repository root, encoder environment: the truncation flag needs the Bio_ClinicalBERT tokenizer):
+Usage (repository root, encoder environment: the truncation flag needs the tokenizer of the encoder):
   python scripts/19_stacking_final.py --debug-frac 0.05
   python scripts/19_stacking_final.py
+  python scripts/19_stacking_final.py --base-model radbert --enc-key <CV run key> --enc-final-key <final fit key>
+      protocol 6w: the same frozen design with another encoder; the truncation flag (train and validation) is taken
+      with that encoder's tokenizer. Without --base-model the run is that of v0.1.0 (ENC, its CV run and final fit).
 """
 
 from __future__ import annotations
@@ -57,11 +60,13 @@ from addenda.models import folds as F  # noqa: E402
 from addenda.models import results as R  # noqa: E402
 from addenda.models import settings as S  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 LABELS = tuple(S.OUTCOMES.values())                       # reference, c1, c3
 GUARDED = ("scripts/19_stacking_final.py", "tests/test_stacking_final.py", "tools/fusion_stacking.py",
            "tools/encoder_diagnostics.py", "tools/bootstrap_components.py", "scripts/14_encoder_finetune.py")
 CHECK_N_BOOT = 20                                          # only point estimates are used by the checks
+DEFAULT_BASE = "bioclinicalbert"                           # scripts/14: the base model of ENC
+ENC_FINAL_KEY = "4eae0928eea5"                             # settings key of the ENC final fit (script 16 v0.1.0)
 
 
 class CheckFailed(RuntimeError):
@@ -112,6 +117,32 @@ def weights_table(fs, weights: list) -> list:
 
 
 # ---------------------------------------------------------------------------------------------------- validation inputs
+
+def encoder_final_file(processed: Path, order_hash: str, base_model: str, enc_final_key) -> Path:
+    """The encoder final-fit validation file. Default base model: the ENC final fit (key ENC_FINAL_KEY); any other base
+    model needs the key of its own final fit, because several encoder final fits can exist side by side."""
+    if enc_final_key is None:
+        if base_model != DEFAULT_BASE:
+            raise CheckFailed(f"--base-model {base_model} needs --enc-final-key (the key of its script-16 final fit)")
+        enc_final_key = ENC_FINAL_KEY
+    path = processed / "scores" / f"encoder_final_{order_hash[:12]}_{enc_final_key}_full_validation.parquet"
+    if not path.is_file():
+        raise CheckFailed(f"{path.name} is missing")
+    return path
+
+
+def check_encoder_runs(processed: Path, enc_run: str, enc_final_file: Path, base_model: str) -> None:
+    """The CV run and the final fit must both belong to the requested base model (their meta files say which)."""
+    expected = None if base_model == DEFAULT_BASE else base_model
+    cv_meta = json.loads((processed / "dev_checkpoints" / enc_run / "fold0_meta.json").read_text())
+    if cv_meta["settings"].get("base_model") != expected:
+        raise CheckFailed(f"{enc_run} was not trained with base model {base_model}")
+    final_dir = processed / "dev_checkpoints" / ("encfinal_" + enc_final_file.name[len("encoder_final_"):]
+                                                  .replace("_validation.parquet", ""))
+    final_meta = json.loads((final_dir / "final_meta.json").read_text())
+    if final_meta["settings"].get("base_model") != expected:
+        raise CheckFailed(f"{final_dir.name} was not trained with base model {base_model}")
+
 
 def find_final(processed: Path, prefix: str, order_hash: str) -> Path:
     found = sorted((processed / "scores").glob(f"{prefix}_{order_hash[:12]}_*_full_validation.parquet"))
@@ -220,9 +251,12 @@ def train_inputs(processed: Path, cohort, diag, bc, ft, enc_key: str, log=print)
     return b3, enc, truncated, enc_run
 
 
-def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: float | None = None, log=print) -> dict:
+def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: float | None = None, log=print,
+        base_model: str = DEFAULT_BASE, enc_final_key: str | None = None) -> dict:
     t0 = time.time()
     fs = load_fs()
+    if base_model != DEFAULT_BASE and not enc_key:
+        raise CheckFailed(f"--base-model {base_model} needs --enc-key (the key of its CV run)")
     enc_key = enc_key or fs.ENC_KEY
     debug = debug_frac is not None
     prov = R.provenance(repo, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/19_stacking_final.py", SCRIPT_VERSION,
@@ -233,10 +267,13 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
 
     diag = fs.load_diag()
     bc, ft = diag.load_tools()
+    if base_model != DEFAULT_BASE:
+        ft.apply_options(base_model=base_model)              # tokenizer of this encoder for the truncation flags
     cohort = ft.Cohort(processed, debug=False)
-    log(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
-    b3_file, enc_file = find_final(processed, "b3_final", cohort.order_hash), find_final(processed, "encoder_final",
-                                                                                         cohort.order_hash)
+    log(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]} | base model {base_model}")
+    b3_file = find_final(processed, "b3_final", cohort.order_hash)
+    enc_file = encoder_final_file(processed, cohort.order_hash, base_model, enc_final_key)
+    check_encoder_runs(processed, diag.encoder_names(enc_key)[0], enc_file, base_model)
     keep = None
     if debug:
         keep = debug_ids(pd.read_parquet(enc_file, columns=["note_id"])["note_id"].to_numpy(), debug_frac)
@@ -246,6 +283,8 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
     settings = {"script": "19_stacking_final", "design": "protocol 6r", "features": list(fs.FEATURES), "C": fs.C_VALUE,
                 "enc_key": enc_key, "b3_final_scores": b3_file.name, "enc_final_scores": enc_file.name,
                 "validation_order_hash": val_hash, "debug_frac": debug_frac, "truncated_above": ft.MAX_LENGTH - 2}
+    if base_model != DEFAULT_BASE:                            # only then: the ENC run keeps its settings key
+        settings.update({"base_model": base_model, "tokenizer": f"{ft.MODEL_NAME}@{ft.MODEL_REVISION[:12]}"})
     key, mode = CK.settings_key(settings), "debug" if debug else "full"
     folder = CK.run_dir(processed, "stackingfinal", cohort.fold_hash, cohort.order_hash, settings, debug)
     out_file = processed / "scores" / f"stacking_final_{cohort.order_hash[:12]}_{key}_{mode}_validation.parquet"
@@ -303,6 +342,10 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Stacked fusion of B3 and ENC: final fit, scores the validation split.")
     parser.add_argument("--enc-key", default=None, help="settings key of the encoder CV run (default: the one of 6r)")
+    parser.add_argument("--base-model", default=DEFAULT_BASE,
+                        help="base model of the encoder (protocol 6w); the default is ENC and keeps the run of v0.1.0")
+    parser.add_argument("--enc-final-key", default=None,
+                        help="settings key of the encoder final fit (script 16); required with another --base-model")
     parser.add_argument("--debug-frac", type=float, default=None,
                         help="rehearsal on this share of the validation reports; files marked debug, no commit guard")
     args = parser.parse_args(argv)
@@ -316,7 +359,8 @@ def main(argv=None) -> int:
     from addenda.config import load_config
 
     try:
-        run(Path(load_config().processed), REPO_ROOT, args.enc_key, args.debug_frac)
+        run(Path(load_config().processed), REPO_ROOT, args.enc_key, args.debug_frac,
+            base_model=args.base_model, enc_final_key=args.enc_final_key)
     except (CheckFailed, F.FoldFileMismatch, R.RefusedToWrite) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
