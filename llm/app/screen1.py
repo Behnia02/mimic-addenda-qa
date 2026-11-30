@@ -1,0 +1,207 @@
+"""Screen 1 - QA manager: dashboard, lanes, queue and assignment (C1, C2).
+
+Built from C1 (screens, states, transitions), B2 (lanes and owners),
+B3 (flags, recorded fields) and concept section 5 (KPI groups).
+Not yet included (blocked): planning / coverage / model-health KPIs (B8 and
+final model results), capacity slider (D3), "Mark resolved" (C1, F3),
+display of queue vs random share (C1, E).
+"""
+from datetime import datetime, timezone
+
+import streamlit as st
+
+from core import cases as store
+from core import workflow as wf
+
+# Cases the QA manager may (re)assign or unassign: before the blind verdict is saved (C1, D)
+ASSIGNABLE = {"pending", "assigned", "in_review"}
+UNASSIGNABLE = {"assigned", "in_review"}
+IN_PROGRESS = {"assigned", "in_review", "revealed"}
+SUBMITTED = {"done", "forwarded", "closed"}
+
+# Owner of each lane (B2, section 1)
+LANE_OWNERS = {
+    "report_discrepancy": "Original reader",
+    "pending_images": "Image import team, then the original reader",
+    "clinical_history_missing": "Original reader with the referring physician",
+    "follow_up": "Follow-up tracking (owner open)",
+    "communication": "Original reader",
+    "planned_correlation": "Existing correlation step",
+}
+
+KPI_LABELS = {
+    "in_queue": "In queue",
+    "in_progress": "In progress",
+    "reviews_completed": "Reviews completed",
+    "cases_resolved": "Cases resolved",
+    "open_findings": "Open findings",
+}
+
+
+# --- Helpers ------------------------------------------------------------------
+
+def _days_since(iso: str | None) -> float | None:
+    """Days between an ISO time stamp and now (UTC)."""
+    if not iso:
+        return None
+    delta = datetime.now(timezone.utc) - datetime.fromisoformat(iso)
+    return round(delta.total_seconds() / 86400, 1)
+
+
+def _run(action, case_id: str, *args, done_msg: str) -> None:
+    """Load a case, apply a workflow action, save, rerun. Errors are shown on screen."""
+    case = store.get_case(case_id)
+    try:
+        action(case, *args)
+        store.save_case(case)
+        st.toast(done_msg)
+        st.rerun()
+    except wf.WorkflowError as e:
+        st.error(str(e))
+
+
+# --- Sections -----------------------------------------------------------------
+
+def kpis(cases: list[dict]) -> None:
+    """Counts from the case states (C1, D) and review outcomes of this session (B3, 6)."""
+    st.subheader("Overview")
+    st.caption("Source: this session (counted from the demo cases).")
+
+    counts = wf.status_counts(cases)
+    for col, (key, label) in zip(st.columns(len(KPI_LABELS)), KPI_LABELS.items()):
+        col.metric(label, counts[key], border=True)
+
+    submitted = [c for c in cases if c["status"] in SUBMITTED]
+    findings = [f for c in cases for f in c["findings"]]
+    n_sub = len(submitted)
+    per_review = f"{len(findings) / n_sub:.1f}" if n_sub else "–"
+    changed = f"{sum(bool(c['outcome_changed']) for c in submitted) / n_sub:.0%}" if n_sub else "–"
+    urgent_open = sum(f["urgent"] and f["owner_status"] == "open" for f in findings)
+    learning = sum(bool(f["learning_case"]) for f in findings)
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Findings per review", per_review, border=True)
+    c2.metric("Outcome changed after reveal", changed, border=True,
+              help="Share of submitted reviews whose final outcome differs from the blind verdict (B3).")
+    c3.metric("Urgent findings open", urgent_open, border=True,
+              help="Possibly significant discrepancies flagged urgent: contact the original reader the same day (B3).")
+    c4.metric("Learning cases", learning, border=True,
+              help="Findings put forward for the peer-learning conference (B3).")
+
+
+def lane_panel(cases: list[dict]) -> None:
+    """Open and resolved findings per lane with owner, plus the open items and their waiting time (B2, C2)."""
+    st.subheader("Lanes")
+    counts = wf.lane_counts(cases)
+    cols = st.columns(3)
+    for i, (lane, label) in enumerate(store.LANES.items()):
+        n = counts[lane]
+        cols[i % 3].metric(label, f"{n['open']} open", f"{n['resolved']} resolved",
+                           delta_color="off", border=True,
+                           help=f"Owner: {LANE_OWNERS[lane]}")
+
+    open_items = [
+        {
+            "Finding": f["finding_id"],
+            "Case": c["case_id"],
+            "Lane": store.LANES[f["lane"]],
+            "Owner": LANE_OWNERS[f["lane"]],
+            "What and where": f["what_where"],
+            "Urgent": f["urgent"],
+            "Learning case": f["learning_case"],
+            "Waiting (days)": _days_since(c["timestamps"]["submitted_at"]),
+        }
+        for c in cases for f in c["findings"] if f["owner_status"] == "open"
+    ]
+    st.markdown("**Open items**")
+    if open_items:
+        open_items.sort(key=lambda r: (not r["Urgent"], -(r["Waiting (days)"] or 0)))
+        st.dataframe(open_items, hide_index=True, width="stretch")
+    else:
+        st.caption("No open items.")
+
+
+def follow_up(cases: list[dict]) -> None:
+    """Reviews that are assigned but not yet submitted, longest first (workflow step 3)."""
+    st.subheader("Reviews in progress")
+    rows = [
+        {
+            "Case": c["case_id"],
+            "Reviewer": c["assigned_reviewer"],
+            "Status": c["status"],
+            "Assigned (days ago)": _days_since(c["timestamps"]["assigned_at"]),
+        }
+        for c in cases if c["status"] in IN_PROGRESS
+    ]
+    if rows:
+        rows.sort(key=lambda r: -(r["Assigned (days ago)"] or 0))
+        st.dataframe(rows, hide_index=True, width="stretch")
+    else:
+        st.caption("No reviews in progress.")
+
+
+def queue(cases: list[dict]) -> None:
+    """One row per case. Queue vs random share is stored but not shown (C1, E: display open)."""
+    st.subheader("Review queue")
+    if any(c["data_mode"] == "synthetic" for c in cases):
+        st.caption("Synthetic demo cases. Score and rank are simulated.")
+
+    present = [s for s in store.STATUSES if any(c["status"] == s for c in cases)]
+    chosen = st.pills("Filter by status", present, selection_mode="multi",
+                      key="queue_status_filter", help="No selection shows all cases.")
+    if chosen:
+        cases = [c for c in cases if c["status"] in chosen]
+
+    rows = [
+        {
+            "Case": c["case_id"],
+            "Exam": c["exam_type"],
+            "Date": c["exam_date"],
+            "Status": c["status"],
+            "Reviewer": c["assigned_reviewer"] or "-",
+            "Score": c["selection"]["score"],
+            "Rank": c["selection"]["rank_position"],
+        }
+        for c in sorted(cases, key=lambda c: c["selection"]["rank_position"] or 10**9)
+    ]
+    st.dataframe(rows, hide_index=True, width="stretch",
+                 column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
+
+
+def assignment(cases: list[dict], reviewers: list[str]) -> None:
+    """Assign / reassign and unassign, only before the blind verdict (C1, D)."""
+    st.subheader("Assignment")
+    tab_assign, tab_unassign = st.tabs(["Assign or reassign", "Unassign"])
+
+    with tab_assign:
+        ids = [c["case_id"] for c in cases if c["status"] in ASSIGNABLE]
+        if not ids:
+            st.info("No case can be assigned right now.")
+        else:
+            a, b, btn = st.columns([2, 2, 1], vertical_alignment="bottom")
+            case_id = a.selectbox("Case", ids, key="assign_case")
+            reviewer = b.selectbox("Reviewer", reviewers, key="assign_reviewer")
+            if btn.button("Assign", type="primary"):
+                _run(wf.assign_case, case_id, reviewer,
+                     done_msg=f"{case_id} assigned to {reviewer}")
+
+    with tab_unassign:
+        ids = [c["case_id"] for c in cases if c["status"] in UNASSIGNABLE]
+        if not ids:
+            st.info("No assigned case without a blind verdict.")
+        else:
+            a, btn = st.columns([4, 1], vertical_alignment="bottom")
+            case_id = a.selectbox("Case", ids, key="unassign_case")
+            if btn.button("Unassign"):
+                _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
+
+
+# --- Page -----------------------------------------------------------------------
+
+def render(cases: list[dict], reviewers: list[str]) -> None:
+    st.header("Screen 1 · Dashboard and queue")
+    kpis(cases)
+    lane_panel(cases)
+    follow_up(cases)
+    queue(cases)
+    assignment(cases, reviewers)

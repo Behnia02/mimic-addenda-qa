@@ -1,0 +1,36 @@
+"""Entry point of the demo app.  Run from the llm/ folder:  streamlit run app/main.py"""
+import sys
+from pathlib import Path
+
+import streamlit as st
+
+# make "import core..." and "import screen1" work (same trick as tests/conftest.py)
+APP_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(APP_DIR.parent))
+sys.path.insert(0, str(APP_DIR))
+
+from core import cases as store  # noqa: E402
+import screen1  # noqa: E402
+
+st.set_page_config(page_title="QA Review Copilot", layout="wide")
+
+ROLES = ["QA manager", "Reviewer"]
+REVIEWERS = ["Reviewer A", "Reviewer B", "Reviewer C"]  # demo names, as in the seed and tests (C1, A)
+
+with st.sidebar:
+    st.title("QA Review Copilot")
+    role = st.radio("Role", ROLES)
+    if role == "Reviewer":
+        reviewer = st.selectbox("I am", REVIEWERS)
+    st.divider()
+    if st.button("Reset demo data"):
+        store.reset_from_seed()
+        st.rerun()
+
+cases = store.load_cases()
+
+if role == "QA manager":
+    screen1.render(cases, REVIEWERS)
+else:
+    st.header("Screen 2/3 · My cases")
+    st.write("Built later (C3/C4).")
