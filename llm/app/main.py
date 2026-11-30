@@ -11,6 +11,8 @@ sys.path.insert(0, str(APP_DIR))
 
 from core import cases as store  # noqa: E402
 import screen1  # noqa: E402
+import screen2  # noqa: E402
+import screen3  # noqa: E402
 
 st.set_page_config(page_title="QA Review Copilot", layout="wide")
 
@@ -32,5 +34,12 @@ cases = store.load_cases()
 if role == "QA manager":
     screen1.render(cases, REVIEWERS)
 else:
-    st.header("Screen 2/3 · My cases")
-    st.write("Built later (C3/C4).")
+    st.header(f"Reviewer · {reviewer}")
+    case_id = screen2.my_cases(cases, reviewer)
+    if case_id:
+        st.divider()
+        case = store.get_case(case_id)
+        if case["status"] in {"assigned", "in_review"}:
+            screen2.blind_review(case, reviewer)   # screen 2
+        elif case["status"] == "revealed":
+            screen3.render(case, reviewer)         # screen 3

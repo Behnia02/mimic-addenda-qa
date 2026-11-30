@@ -1,0 +1,99 @@
+"""Screen 2 - Reviewer: my cases and blind review (C1, C3, B3 section 2).
+
+The reviewer sees only store.blind_view(case): no score, rank, queue/random
+share, rule flags, checklist or U1. The blind verdict is locked after saving.
+"""
+import html
+
+import streamlit as st
+
+from core import cases as store
+from core import workflow as wf
+
+ACTIVE = {"assigned", "in_review", "revealed"}
+SUBMITTED = {"done", "forwarded", "closed"}
+
+BLIND_HELP = {
+    "no_concern": "The report is consistent and complete as far as you can tell.",
+    "minor_discrepancy": "E.g. a typing error or unclear wording that does not change the clinical message.",
+    "possibly_significant": "Something may change the clinical message: a missed or misdescribed finding, "
+                            "a left/right or dictation discrepancy.",
+    "information_missing": "The report cannot be fully judged, or is waiting for something "
+                           "(prior images, clinical history, pathology).",
+}
+
+
+def report_box(text: str, quotes: list[str] | None = None) -> None:
+    """Report text in a box; optional passages highlighted (used on screen 3)."""
+    body = html.escape(text)
+    for q in quotes or []:
+        if q:
+            body = body.replace(html.escape(q), f"<mark>{html.escape(q)}</mark>")
+    st.html(
+        "<div style='white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:0.9rem;"
+        "line-height:1.5;border:1px solid #ddd;border-radius:8px;padding:1rem;'>"
+        f"{body}</div>"
+    )
+
+
+def my_cases(cases: list[dict], reviewer: str) -> str | None:
+    """List of the reviewer's cases. Only blind-safe columns, sorted by case ID (not by rank)."""
+    mine = [c for c in cases if c["assigned_reviewer"] == reviewer]
+    active = sorted((c for c in mine if c["status"] in ACTIVE), key=lambda c: c["case_id"])
+    st.subheader("My cases")
+    if not active:
+        st.info("No open cases assigned to you. The QA manager assigns cases on screen 1.")
+    else:
+        st.dataframe(
+            [{"Case": c["case_id"], "Exam": c["exam_type"], "Date": c["exam_date"],
+              "Status": c["status"]} for c in active],
+            hide_index=True, width="stretch",
+        )
+    done = [c for c in mine if c["status"] in SUBMITTED]
+    if done:
+        st.caption(f"Submitted by you: {', '.join(sorted(c['case_id'] for c in done))}")
+    if not active:
+        return None
+    return st.selectbox("Open a case", [c["case_id"] for c in active], key="reviewer_case")
+
+
+def blind_review(case: dict, reviewer: str) -> None:
+    """assigned -> in_review on opening; in_review -> revealed on saving the blind verdict."""
+    if case["status"] == "assigned":
+        if st.button(f"Start blind review of {case['case_id']}", type="primary"):
+            try:
+                wf.open_case(case, reviewer)
+                store.save_case(case)
+                st.rerun()
+            except wf.WorkflowError as e:
+                st.error(str(e))
+        return
+
+    view = store.blind_view(case)
+    st.subheader(f"Blind review · {view['case_id']}")
+    st.caption(f"{view['exam_type']} · {view['exam_date']}")
+    report_box(view["report_text"])
+
+    st.markdown("**Blind verdict**")
+    option = st.radio(
+        "Your verdict",
+        list(store.BLIND_OPTIONS),
+        format_func=lambda k: store.BLIND_OPTIONS[k],
+        captions=[BLIND_HELP[k] for k in store.BLIND_OPTIONS],
+        index=None,
+        key=f"blind_option_{view['case_id']}",
+    )
+    what_where = st.text_area(
+        "What and where",
+        placeholder="E.g. 'Impression says right, findings say left (L5 nerve root)'. "
+                    "Not needed for 'No concern'.",
+        key=f"blind_ww_{view['case_id']}",
+    )
+    st.warning("The blind verdict cannot be changed after saving. The support is shown afterwards.")
+    if st.button("Save blind verdict", type="primary", disabled=option is None):
+        try:
+            wf.save_blind_verdict(case, reviewer, option, what_where)
+            store.save_case(case)
+            st.rerun()
+        except wf.WorkflowError as e:
+            st.error(str(e))
