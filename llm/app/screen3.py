@@ -22,6 +22,18 @@ LANE_HELP = {
     "planned_correlation": "A planned comparison with a pathology result after a biopsy.",
 }
 
+# One example per lane, from "Reviewer recognises it by" and the definitions in B2 (rule 5)
+LANE_EXAMPLE = {
+    "report_discrepancy": "a left/right confusion, a word misrecognised by speech recognition, "
+                          "a missed or misdescribed finding, wording that can be misunderstood",
+    "pending_images": '"comparison not available", "prior requested", or BI-RADS 0',
+    "clinical_history_missing": 'missing or very short history; "clinical correlation recommended" '
+                                "in an emergency setting",
+    "follow_up": "a recommendation for further imaging in the report",
+    "communication": "a significant or unexpected finding without a note that it was communicated",
+    "planned_correlation": "a biopsy report with an announced pathology correlation",
+}
+
 # Rule flags that may suggest a lane after the reveal (B2, "Pre-selection flags")
 FLAG_TO_LANE = {
     "comparison_pending": "pending_images",
@@ -122,6 +134,11 @@ def findings_form(view: dict) -> list[dict]:
     st.markdown("**Findings**")
     with st.expander("How to assign a lane"):
         st.markdown(HOW_TO_ASSIGN)
+        st.dataframe(
+            [{"Lane": store.LANES[k], "Definition": LANE_HELP[k], "Example": LANE_EXAMPLE[k]}
+             for k in store.LANES],
+            hide_index=True, width="stretch",
+        )
 
     # Lane suggestions from rule flags, applied only on click (B2 rule 2, B3)
     suggested = sorted({FLAG_TO_LANE[f] for f in view["rule_flags"] if f in FLAG_TO_LANE})
@@ -148,7 +165,7 @@ def findings_form(view: dict) -> list[dict]:
                                 index=lanes.index(f["lane"]) if f["lane"] else None,
                                 placeholder="Select a lane from the list", key=f"f_lane_{cid}_{uid}")
             if lane:
-                st.caption(LANE_HELP[lane])
+                st.caption(f"{LANE_HELP[lane]}  \nExample: {LANE_EXAMPLE[lane]}")
             significance, urgent = None, False
             if lane == "report_discrepancy":
                 significance = st.radio("Significance", ["minor", "possibly_significant"],
