@@ -12,6 +12,7 @@ import streamlit as st
 
 from core import cases as store
 from core import workflow as wf
+from core.demo_config import REVIEWERS
 
 # Cases the QA manager may (re)assign or unassign: before the blind verdict is saved (C1, D)
 ASSIGNABLE = {"pending", "assigned", "in_review"}
@@ -61,32 +62,86 @@ def _modality(exam_type: str) -> str:
     return "Other"
 
 
+ALL = "All"
+FILTER_KEYS = ("queue_modality", "queue_status", "queue_reviewer")
+
+
+def _chosen(values) -> set[str]:
+    """Selected values of one filter; an empty set means 'All'."""
+    if values is None or isinstance(values, str):
+        values = [values] if values else []
+    return {v for v in values if v != ALL}
+
+
 def _filter_review_cases(
     cases: list[dict],
     query: str = "",
-    modality: str = "All",
-    status: str = "All",
-    reviewer: str = "All",
+    modality=ALL,
+    status=ALL,
+    reviewer=ALL,
 ) -> list[dict]:
     """Filter dashboard rows only; do not mutate cases or change workflow state.
-    Every filter takes one value, with "All" as the default."""
+    Each filter takes one value or a list of values; "All" means no filter.
+    Values within one filter are combined with OR, different filters with AND."""
     search = query.strip().casefold()
+    modalities, statuses, reviewers = _chosen(modality), _chosen(status), _chosen(reviewer)
     filtered = []
     for case in cases:
-        if modality != "All" and _modality(case["exam_type"]) != modality:
+        if modalities and _modality(case["exam_type"]) not in modalities:
             continue
-        if status != "All" and case["status"] != status:
+        if statuses and case["status"] not in statuses:
             continue
         assigned = case["assigned_reviewer"]
-        if reviewer == "Unassigned" and assigned is not None:
-            continue
-        if reviewer not in {"All", "Unassigned"} and assigned != reviewer:
+        if reviewers and (assigned or "Unassigned") not in reviewers:
             continue
         searchable = (case["case_id"], case["exam_type"], assigned or "")
         if search and not any(search in str(value).casefold() for value in searchable):
             continue
         filtered.append(case)
     return filtered
+
+
+def _box_key(key: str, option: str) -> str:
+    return f"{key}__{option}"
+
+
+def _on_all(key: str, options: list[str]) -> None:
+    """'All' ticked: untick every option. 'All' cannot be unticked on its own."""
+    st.session_state[_box_key(key, ALL)] = True
+    for o in options:
+        st.session_state[_box_key(key, o)] = False
+    st.session_state[key] = []
+
+
+def _on_option(key: str, options: list[str]) -> None:
+    """An option ticked or unticked: 'All' is ticked only when nothing else is."""
+    chosen = [o for o in options if st.session_state.get(_box_key(key, o))]
+    st.session_state[key] = chosen
+    st.session_state[_box_key(key, ALL)] = not chosen
+
+
+def _summary(chosen: list[str], options: list[str], fmt) -> str:
+    """Text on the closed dropdown, as in Excel / Power BI."""
+    if not chosen or len(chosen) == len(options):
+        return ALL
+    if len(chosen) == 1:
+        return fmt(chosen[0])
+    return f"{len(chosen)} selected"
+
+
+def _dropdown_filter(label: str, key: str, options: list[str], fmt=str) -> list[str]:
+    """Dropdown with tick boxes: 'All' by default, one or more options otherwise.
+    Returns the chosen options; an empty list means 'All'."""
+    st.session_state.setdefault(key, [])
+    st.session_state.setdefault(_box_key(key, ALL), True)
+    chosen = [o for o in st.session_state[key] if o in options]
+    st.markdown(f"<p style='font-size:0.875rem;margin-bottom:0.25rem'>{label}</p>",
+                unsafe_allow_html=True)
+    with st.popover(_summary(chosen, options, fmt), width="stretch"):
+        st.checkbox(ALL, key=_box_key(key, ALL), on_change=_on_all, args=(key, options))
+        for o in options:
+            st.checkbox(fmt(o), key=_box_key(key, o), on_change=_on_option, args=(key, options))
+    return chosen
 
 
 def reviewer_workload(cases: list[dict], reviewers: list[str]) -> dict[str, int]:
@@ -103,9 +158,11 @@ def _clear_review_filters() -> None:
     """Button callback: set every filter back to its default value. Callbacks run
     before the widgets are drawn again, so the widgets show the cleared values."""
     st.session_state["queue_search"] = ""
-    st.session_state["queue_modality"] = "All"
-    st.session_state["queue_status"] = "All"
-    st.session_state["queue_reviewer"] = "All"
+    for key in FILTER_KEYS:
+        for box in [k for k in st.session_state if str(k).startswith(key + "__")]:
+            st.session_state[box] = False
+        st.session_state[_box_key(key, ALL)] = True
+        st.session_state[key] = []
 
 
 def _days_since(iso: str | None) -> float | None:
@@ -236,28 +293,22 @@ def queue(cases: list[dict]) -> str | None:
 
     modalities = [m for m in ("CT", "MR", "XR", "US", "MG", "Other")
                   if any(_modality(c["exam_type"]) == m for c in cases)]
-    available_reviewers = sorted({c["assigned_reviewer"] for c in cases
-                                  if c["assigned_reviewer"] is not None})
+    # all demo reviewers (alphabetical), plus any other name found in the cases
+    available_reviewers = sorted(set(REVIEWERS) | {c["assigned_reviewer"] for c in cases
+                                                   if c["assigned_reviewer"] is not None})
 
-    search_col, modality_col, status_col, reviewer_col = st.columns([2.5, 1, 1.5, 1.5])
+    search_col, modality_col, status_col, reviewer_col = st.columns([2.5, 1, 1.5, 1.5],
+                                                                    vertical_alignment="bottom")
     with search_col:
-        query = st.text_input(
-            "Search",
-            placeholder="Case ID, examination or reviewer",
-            key="queue_search",
-        )
+        query = st.text_input("Search", placeholder="Case ID, examination or reviewer",
+                              key="queue_search")
     with modality_col:
-        modality = st.selectbox("Modality", ["All", *modalities], key="queue_modality")
+        modality = _dropdown_filter("Modality", "queue_modality", modalities)
     with status_col:
-        status = st.selectbox(
-            "Status", ["All", *store.STATUSES],
-            format_func=lambda s: s if s == "All" else _status_label(s),
-            key="queue_status",
-        )
+        status = _dropdown_filter("Status", "queue_status", list(store.STATUSES), _status_label)
     with reviewer_col:
-        reviewer = st.selectbox(
-            "Reviewer", ["All", "Unassigned", *available_reviewers], key="queue_reviewer",
-        )
+        reviewer = _dropdown_filter("Reviewer", "queue_reviewer",
+                                    ["Unassigned", *available_reviewers])
 
     filtered = _filter_review_cases(cases, query, modality, status, reviewer)
     count_col, clear_col = st.columns([5, 1], vertical_alignment="center")

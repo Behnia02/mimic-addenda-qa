@@ -1,6 +1,6 @@
 """Phase 1: filters for the QA manager case list, without mutating D2 cases."""
 from core import cases as store
-from app.screen1 import _filter_review_cases, _modality, _status_label, reviewer_workload
+from app.screen1 import _filter_review_cases, _modality, _status_label, _summary, reviewer_workload
 from core import workflow as wf
 from core.demo_config import REVIEWERS
 
@@ -40,3 +40,26 @@ def test_reviewer_workload_counts_only_active_reviews():
     c = next(c for c in cases if c["case_id"] == "DEMO-001")
     wf.assign_case(c, REVIEWERS[1])
     assert reviewer_workload(cases, REVIEWERS)[REVIEWERS[1]] == 1
+
+
+def test_multiple_values_per_filter():
+    cases = store._read(store.SEED_FILE)
+    # OR within one filter
+    ids = {c["case_id"] for c in _filter_review_cases(cases, status=["forwarded", "done"])}
+    assert ids == {"DEMO-007", "DEMO-008"}
+    assert len(_filter_review_cases(cases, modality=["CT", "MR"])) == 5
+    # "All" means no filter, alone or together with nothing else
+    assert len(_filter_review_cases(cases, modality=["All"])) == len(cases)
+    assert len(_filter_review_cases(cases, status=[])) == len(cases)
+    # AND across filters, "Unassigned" combined with a reviewer
+    ids = {c["case_id"] for c in _filter_review_cases(
+        cases, modality=["MR", "US"], reviewer=["Unassigned", "Dr. Afonso João"])}
+    assert ids == {"DEMO-007"}
+
+
+def test_dropdown_summary_text():
+    opts = ["pending", "assigned", "done"]
+    assert _summary([], opts, _status_label) == "All"
+    assert _summary(opts, opts, _status_label) == "All"
+    assert _summary(["pending"], opts, _status_label) == "Pending"
+    assert _summary(["pending", "done"], opts, _status_label) == "2 selected"
