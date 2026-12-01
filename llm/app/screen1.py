@@ -8,6 +8,7 @@ final model results), capacity slider (D3), display of queue vs random share (C1
 """
 from datetime import datetime, timezone
 
+import pandas as pd
 import streamlit as st
 
 from core import cases as store
@@ -63,6 +64,7 @@ def _modality(exam_type: str) -> str:
 
 
 ALL = "All"
+UNASSIGNED = "Unassigned"
 FILTER_KEYS = ("queue_modality", "queue_status", "queue_reviewer")
 
 
@@ -327,7 +329,7 @@ def queue(cases: list[dict]) -> str | None:
             "Exam": c["exam_type"],
             "Date": c["exam_date"],
             "Status": _status_label(c["status"]),
-            "Reviewer": c["assigned_reviewer"] or "-",
+            "Reviewer": c["assigned_reviewer"] or UNASSIGNED,
             "Score": c["selection"]["score"],
             "Rank": c["selection"]["rank_position"],
         }
@@ -340,7 +342,9 @@ def queue(cases: list[dict]) -> str | None:
     table_key = "review_cases_" + "|".join(
         str(st.session_state.get(k, "")) for k in
         ("queue_search", "queue_modality", "queue_status", "queue_reviewer"))
-    event = st.dataframe(rows, hide_index=True, width="stretch", key=table_key,
+    table = pd.DataFrame(rows).style.map(
+        lambda v: "color: #8a8f98" if v == UNASSIGNED else "", subset=["Reviewer"])
+    event = st.dataframe(table, hide_index=True, width="stretch", key=table_key,
                          on_select="rerun", selection_mode="single-row",
                          column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
     picked = event.selection.rows
@@ -348,10 +352,12 @@ def queue(cases: list[dict]) -> str | None:
 
 
 def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) -> None:
-    """Panel under the table: assign, reassign or unassign the selected case (C1, D).
-    Replaces the separate Assignment section; uses the existing workflow functions."""
+    """Panel under the table for the selected case (C1, D).
+    Open cases: assign, reassign or unassign, with the history folded away.
+    Cases with a saved blind verdict: assignment is closed, the history is shown directly.
+    Replaces the separate Assignment and Case history sections."""
     if case_id is None:
-        st.caption("Select a case in the table to assign it.")
+        st.caption("Select a case in the table to assign it or see its history.")
         return
     case = next(c for c in cases if c["case_id"] == case_id)
     status = case["status"]
@@ -364,6 +370,8 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) 
 
         if status not in ASSIGNABLE:
             st.caption("Assignment is closed for this case: the blind verdict has been saved (C1).")
+            st.markdown("**History**")
+            _history(case)
             return
 
         load = reviewer_workload(cases, reviewers)
@@ -381,6 +389,9 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) 
                 "Unassign", width="stretch", key=f"unassign_btn_{case_id}"):
             _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
 
+        with st.expander("History"):
+            _history(case)
+
 
 ACTION_LABELS = {
     "assign": "Assigned", "reassign": "Reassigned", "unassign": "Unassigned",
@@ -396,19 +407,12 @@ def _minutes(start: str | None, end: str | None) -> str:
     return f"{delta.total_seconds() / 60:.0f} min"
 
 
-def case_history(cases: list[dict]) -> None:
+def _history(case: dict) -> None:
     """Timeline of one case from the recorded history and finding resolutions (audit trail)."""
-    st.subheader("Case history")
-    ids = [c["case_id"] for c in cases if c["history"] or c["findings"]]
-    if not ids:
-        st.caption("No case has a history yet.")
-        return
-    chosen = st.selectbox("Case", ids, key="history_case")
-    case = next(c for c in cases if c["case_id"] == chosen)
-
     rows = [
         {"When": h["at"][:16].replace("T", " "), "What": ACTION_LABELS.get(h["action"], h["action"]),
-         "By": h["by"], "Status": f"{_status_label(h['from'])} → {_status_label(h['to'])}"}
+         "By": "QA manager" if h["by"] == "qa_manager" else h["by"],
+         "Status": f"{_status_label(h['from'])} → {_status_label(h['to'])}"}
         for h in case["history"]
     ]
     rows += [
@@ -417,15 +421,19 @@ def case_history(cases: list[dict]) -> None:
          "By": LANE_OWNERS[f["lane"]], "Status": ""}
         for f in case["findings"] if f["resolved_at"]
     ]
+    if not rows:
+        st.caption("No actions recorded yet.")
+        return
     rows.sort(key=lambda r: r["When"])
     st.dataframe(rows, hide_index=True, width="stretch")
 
     ts = case["timestamps"]
-    a, b = st.columns(2)
-    a.metric("Time in the blind phase", _minutes(ts["opened_at"], ts["blind_saved_at"]), border=True,
-             help="From opening the case to saving the blind verdict (B3).")
-    b.metric("Time after the reveal", _minutes(ts["blind_saved_at"], ts["submitted_at"]), border=True,
-             help="From the blind verdict to submitting the outcome (B3).")
+    if ts["opened_at"]:
+        a, b = st.columns(2)
+        a.metric("Time in the blind phase", _minutes(ts["opened_at"], ts["blind_saved_at"]), border=True,
+                 help="From opening the case to saving the blind verdict (B3).")
+        b.metric("Time after the reveal", _minutes(ts["blind_saved_at"], ts["submitted_at"]), border=True,
+                 help="From the blind verdict to submitting the outcome (B3).")
 
 
 # --- Page -----------------------------------------------------------------------
@@ -437,4 +445,3 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
     follow_up(cases)
     case_id = queue(cases)
     selected_case(cases, case_id, reviewers)
-    case_history(cases)
