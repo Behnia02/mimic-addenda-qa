@@ -17,6 +17,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 SCHEMA_VERSION = "0.1"
@@ -88,9 +89,44 @@ def _write(path: Path, cases: list[dict]) -> None:
     os.replace(tmp, path)  # atomic on Windows and Linux
 
 
+def _shift_seed_dates(cases: list[dict], now: datetime | None = None) -> list[dict]:
+    """Shift seed dates so the latest exam or recorded event was yesterday.
+    The relative gaps remain unchanged. Only the working copy is shifted;
+    the committed synthetic seed remains untouched."""
+    now = now or datetime.now(timezone.utc)
+
+    def times(c):
+        ts = [v for v in c["timestamps"].values() if v]
+        ts += [h["at"] for h in c["history"]]
+        if c["blind_verdict"]:
+            ts.append(c["blind_verdict"]["saved_at"])
+        ts += [f["resolved_at"] for f in c["findings"] if f["resolved_at"]]
+        return ts
+
+    all_times = [datetime.fromisoformat(t) for c in cases for t in times(c)]
+    all_dates = [date.fromisoformat(c["exam_date"]) for c in cases]
+    latest_date = max([t.date() for t in all_times] + all_dates)
+    days = ((now - timedelta(days=1)).date() - latest_date).days
+    if days == 0:
+        return cases
+    d = timedelta(days=days)
+    sh = lambda t: (datetime.fromisoformat(t) + d).isoformat(timespec="seconds") if t else t
+
+    for c in cases:
+        c["exam_date"] = (date.fromisoformat(c["exam_date"]) + d).isoformat()
+        c["timestamps"] = {k: sh(v) for k, v in c["timestamps"].items()}
+        for h in c["history"]:
+            h["at"] = sh(h["at"])
+        if c["blind_verdict"]:
+            c["blind_verdict"]["saved_at"] = sh(c["blind_verdict"]["saved_at"])
+        for f in c["findings"]:
+            f["resolved_at"] = sh(f["resolved_at"])
+    return cases
+
+
 def reset_from_seed() -> list[dict]:
-    """Start the demo again from the seed file."""
-    cases = _read(SEED_FILE)
+    """Start the demo again from the seed file (dates moved to the present)."""
+    cases = _shift_seed_dates(_read(SEED_FILE))
     for c in cases:
         validate_case(c)
     _write(state_file(), cases)

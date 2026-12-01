@@ -122,3 +122,25 @@ def test_counts():
     assert counts["open_findings"] == 1  # DEMO-007
     assert counts["reviews_completed"] == 2 and counts["cases_resolved"] == 1
     assert wf.lane_counts(cases)["report_discrepancy"]["open"] == 1
+
+
+def test_seed_dates_moved_to_present():
+    from datetime import date, datetime, timedelta, timezone
+    seed_mtime_before = store.SEED_FILE.read_text(encoding="utf-8")
+    cases = store.reset_from_seed()
+    c7 = next(c for c in cases if c["case_id"] == "DEMO-007")
+    age = datetime.now(timezone.utc) - datetime.fromisoformat(c7["timestamps"]["submitted_at"])
+    assert 0 < age.total_seconds() <= 7 * 86400
+    # No future exam dates or recorded events in the synthetic working copy.
+    today = datetime.now(timezone.utc).date()
+    exams = [date.fromisoformat(c["exam_date"]) for c in cases]
+    assert max(exams) == today - timedelta(days=1)
+    for c in cases:
+        assert date.fromisoformat(c["exam_date"]) < today
+        for stamp in c["timestamps"].values():
+            if stamp:
+                assert datetime.fromisoformat(stamp).date() < today
+    # order of events kept
+    assert c7["timestamps"]["assigned_at"] < c7["timestamps"]["submitted_at"]
+    # seed file itself unchanged
+    assert store.SEED_FILE.read_text(encoding="utf-8") == seed_mtime_before

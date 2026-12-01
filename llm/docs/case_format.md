@@ -9,7 +9,7 @@ One **case** = one report under review. Every screen reads and writes cases in t
 | File | What it is | In git |
 |---|---|---|
 | `llm/examples/demo_cases.json` | Seed: synthetic cases (a list of cases) | Yes. Never written by the app |
-| `llm/.demo_state/cases.json` | Working copy the app reads and writes. Created from the seed on first use; `reset_from_seed()` starts again | **No.** Add `llm/.demo_state/` to `.gitignore` |
+| `llm/.demo_state/cases.json` | Working copy the app reads and writes. Created from the seed on first use; `reset_from_seed()` starts again, with all seed dates moved by whole days so the latest exam or recorded event was yesterday (the seed file keeps its dates) | **No.** Add `llm/.demo_state/` to `.gitignore` |
 | `core/cases.py` | `load_cases`, `get_case`, `save_case`, `reset_from_seed`, `blind_view`, `reveal_view`, `validate_case` | Yes |
 | `core/workflow.py` | Transitions + dashboard counts | Yes |
 
