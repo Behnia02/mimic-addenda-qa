@@ -218,7 +218,7 @@ def follow_up(cases: list[dict]) -> None:
         st.caption("No reviews in progress.")
 
 
-def queue(cases: list[dict]) -> None:
+def queue(cases: list[dict]) -> str | None:
     """Search and filter the full case list; selection source remains hidden (C1, E)."""
     st.subheader("Review cases")
     if any(c["data_mode"] == "synthetic" for c in cases):
@@ -258,7 +258,7 @@ def queue(cases: list[dict]) -> None:
 
     if not filtered:
         st.info("No cases match your filters. Try a different search or clear the filters.")
-        return
+        return None
 
     rows = [
         {
@@ -273,36 +273,49 @@ def queue(cases: list[dict]) -> None:
         for c in sorted(filtered, key=lambda c: c["selection"]["rank_position"]
                         if c["selection"]["rank_position"] is not None else 10**9)
     ]
-    st.dataframe(rows, hide_index=True, width="stretch",
-                 column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
+    # The selection is a row position in the *filtered* table. The table key includes
+    # the filters, so changing a filter starts a fresh table with no selection and a
+    # position can never point to a different case than the one that was clicked.
+    table_key = "review_cases_" + "|".join(
+        str(st.session_state.get(k, "")) for k in
+        ("queue_search", "queue_modality", "queue_status", "queue_reviewer"))
+    event = st.dataframe(rows, hide_index=True, width="stretch", key=table_key,
+                         on_select="rerun", selection_mode="single-row",
+                         column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
+    picked = event.selection.rows
+    return rows[picked[0]]["Case"] if picked and picked[0] < len(rows) else None
 
 
-def assignment(cases: list[dict], reviewers: list[str]) -> None:
-    """Assign / reassign and unassign, only before the blind verdict (C1, D)."""
-    st.subheader("Assignment")
-    tab_assign, tab_unassign = st.tabs(["Assign or reassign", "Unassign"])
+def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) -> None:
+    """Panel under the table: assign, reassign or unassign the selected case (C1, D).
+    Replaces the separate Assignment section; uses the existing workflow functions."""
+    if case_id is None:
+        st.caption("Select a case in the table to assign it.")
+        return
+    case = next(c for c in cases if c["case_id"] == case_id)
+    status = case["status"]
+    current = case["assigned_reviewer"]
 
-    with tab_assign:
-        ids = [c["case_id"] for c in cases if c["status"] in ASSIGNABLE]
-        if not ids:
-            st.info("No case can be assigned right now.")
-        else:
-            a, b, btn = st.columns([2, 2, 1], vertical_alignment="bottom")
-            case_id = a.selectbox("Case", ids, key="assign_case")
-            reviewer = b.selectbox("Reviewer", reviewers, key="assign_reviewer")
-            if btn.button("Assign", type="primary"):
-                _run(wf.assign_case, case_id, reviewer,
-                     done_msg=f"{case_id} assigned to {reviewer}")
+    with st.container(border=True):
+        st.markdown(f"**Selected case · {case_id}**  \n"
+                    f":gray[{case['exam_type']} · {_status_label(status)}"
+                    f"{' · ' + current if current else ''}]")
 
-    with tab_unassign:
-        ids = [c["case_id"] for c in cases if c["status"] in UNASSIGNABLE]
-        if not ids:
-            st.info("No assigned case without a blind verdict.")
-        else:
-            a, btn = st.columns([4, 1], vertical_alignment="bottom")
-            case_id = a.selectbox("Case", ids, key="unassign_case")
-            if btn.button("Unassign"):
-                _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
+        if status not in ASSIGNABLE:
+            st.caption("Assignment is closed for this case: the blind verdict has been saved (C1).")
+            return
+
+        pick, assign_col, unassign_col = st.columns([3, 1, 1], vertical_alignment="bottom")
+        reviewer = pick.selectbox(
+            "Reviewer", reviewers, key=f"assign_reviewer_{case_id}",
+            index=reviewers.index(current) if current in reviewers else 0)
+        label = "Assign" if status == "pending" else "Reassign"
+        if assign_col.button(label, type="primary", width="stretch",
+                             disabled=(reviewer == current), key=f"assign_btn_{case_id}"):
+            _run(wf.assign_case, case_id, reviewer, done_msg=f"{case_id} assigned to {reviewer}")
+        if status in UNASSIGNABLE and unassign_col.button(
+                "Unassign", width="stretch", key=f"unassign_btn_{case_id}"):
+            _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
 
 
 ACTION_LABELS = {
@@ -358,6 +371,6 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
     kpis(cases)
     lane_panel(cases)
     follow_up(cases)
-    queue(cases)
-    assignment(cases, reviewers)
+    case_id = queue(cases)
+    selected_case(cases, case_id, reviewers)
     case_history(cases)

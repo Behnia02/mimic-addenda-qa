@@ -12,6 +12,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from core import cases as store
+from core import workflow as wf
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "main.py")
 CASE = "DEMO-002"  # seed case with a score, a rank, rule flags and a checklist point
@@ -55,11 +56,12 @@ def test_app_opens_in_every_role(role):
 def test_blind_review_shows_no_selection_flags_or_checklist():
     case = next(c for c in store.reset_from_seed() if c["case_id"] == CASE)
 
+    # QA manager assigns the case (on screen 1 this is a row click in the table,
+    # which AppTest cannot simulate, so the same workflow function is called directly)
+    wf.assign_case(case, REVIEWER)
+    store.save_case(case)
+
     at = _app()
-    # QA manager assigns the case
-    at.selectbox(key="assign_case").set_value(CASE)
-    at.selectbox(key="assign_reviewer").set_value(REVIEWER)
-    _button(at, "Assign").click().run()
     # Reviewer opens it: screen 2
     at.sidebar.radio[0].set_value("Reviewer").run()
     at.sidebar.selectbox[0].set_value(REVIEWER).run()
