@@ -210,7 +210,21 @@ def kpis(cases: list[dict]) -> None:
     addendum = (f"{sum(f['owner_decision'] == 'Addendum written' for f in resolved) / len(resolved):.0%}"
                 if resolved else "–")
 
-    c1, c2, c3, c4, c5 = st.columns(5)
+    reacted = [p for c in submitted for p in c["checklist"] if p["reaction"]]
+    confirmed = (f"{sum(p['reaction'] == 'confirm' for p in reacted) / len(reacted):.0%}"
+                 if reacted else "–")
+
+    answered = [c["clinical_check"] for c in submitted if c.get("clinical_check")]
+    clinical = (f"{sum(a['answer'] == 'checked' for a in answered) / len(answered):.0%}"
+                if answered else "–")
+
+    urgent_all = [(c, f) for c in cases for f in c["findings"] if f["urgent"]]
+    same_day = sum(bool(f.get("contact")) and
+                   f["contact"]["at"][:10] == (c["timestamps"]["submitted_at"] or "")[:10]
+                   for c, f in urgent_all)
+    contacted = f"{same_day / len(urgent_all):.0%}" if urgent_all else "–"
+
+    c1, c2, c3, c4, c5, c6, c7, c8 = st.columns(8)
     c1.metric("Findings per review", per_review, border=True)
     c2.metric("Outcome changed after reveal", changed, border=True,
               help="Share of submitted reviews whose final outcome differs from the blind verdict (B3).")
@@ -220,6 +234,15 @@ def kpis(cases: list[dict]) -> None:
               help="Findings put forward for the peer-learning conference (B3).")
     c5.metric("Findings that led to an addendum", addendum, border=True,
               help="Share of resolved findings whose owner decision was 'Addendum written' (B3).")
+    c6.metric("Checklist points confirmed", confirmed, border=True,
+              help="Share of checklist points the reviewers confirmed rather than dismissed or commented "
+                   "(B1, for the confirm/dismiss rate in B8).")
+    c7.metric("Clinical check answered 'Checked'", clinical, border=True,
+              help="Share of submitted reviews where the fixed clinical check was answered 'Checked' "
+                   "rather than with a comment (B1, for B8).")
+    c8.metric("Urgent contacts documented same day", contacted, border=True,
+              help="Share of urgent findings whose contact with the original reader was documented "
+                   "on the day the review was submitted (B3).")
 
 
 def lane_panel(cases: list[dict]) -> None:
@@ -241,6 +264,7 @@ def lane_panel(cases: list[dict]) -> None:
             "Owner": LANE_OWNERS[f["lane"]],
             "What and where": f["what_where"],
             "Urgent": f["urgent"],
+            "Contact documented": ("yes" if f.get("contact") else "no") if f["urgent"] else "",
             "Learning case": f["learning_case"],
             "Waiting (days)": _days_since(c["timestamps"]["submitted_at"]),
         }
@@ -420,6 +444,12 @@ def _history(case: dict) -> None:
          "What": f"{f['finding_id']} resolved: {f['owner_decision']}",
          "By": LANE_OWNERS[f["lane"]], "Status": ""}
         for f in case["findings"] if f["resolved_at"]
+    ]
+    rows += [
+        {"When": f["contact"]["at"][:16].replace("T", " "),
+         "What": f"{f['finding_id']} urgent contact documented: {store.CONTACT_METHODS[f['contact']['method']]}",
+         "By": f["contact"]["by"], "Status": ""}
+        for f in case["findings"] if f.get("contact")
     ]
     if not rows:
         st.caption("No actions recorded yet.")

@@ -1,7 +1,8 @@
 """Screen 3 - Reviewer: reveal and decision (C1, C4, B2, B3 section 3).
 
 Shows store.reveal_view(case): everything except score, rank and queue/random share.
-Open: U1 panel (B9, C1 F1), final checklist content (B1), rule for
+Checklist as in B1: one card per item, cards with rule or flag support first,
+the fixed clinical check last. Open: U1 panel (B9, C1 F1), rule for
 "outcome changed" (C1 F2: for now stated by the reviewer).
 """
 import streamlit as st
@@ -51,6 +52,36 @@ HOW_TO_ASSIGN = """
 """
 
 REACTIONS = {"confirm": "Confirm", "dismiss": "Dismiss", "comment": "Comment"}
+
+# One colour per checklist item: card stripe and its passages in the report (B1 sketch)
+ITEM_COLOURS = {
+    "left_right": "#FDE68A",
+    "dictation": "#FED7AA",
+    "impression_findings": "#FBCFE8",
+    "hedging": "#E9D5FF",
+    "comparison": "#BFDBFE",
+    "recommendation": "#BBF7D0",
+    "communication": "#A5F3FC",
+}
+
+RULE_NAMES = {"left_right": "left/right check"}  # rule LAT-v1
+
+CHECKLIST_CSS = "<style>" + "".join(
+    f".st-key-cl_card_{item} {{border-left: 6px solid {colour} !important;}}"
+    for item, colour in ITEM_COLOURS.items()
+) + """
+[class*="st-key-addfind_"] button {color: #C2410C; border-color: #C2410C;}
+[class*="st-key-addfind_"] button:hover {color: #9A3412; border-color: #9A3412;}
+.st-key-clinical_box {border: 2px solid #1f3a5f !important;}
+.st-key-rules_box {background: #EEF2FA; border-radius: 8px; padding: 0.75rem 1rem;}
+</style>"""
+
+RULES = [
+    "Points are questions, not findings. You decide; dismissing a point is a valid answer.",
+    "One card per item; several hits of an item are listed in one card. "
+    "Quoted passages are checked against the report.",
+    "\"Add as finding\" opens a new finding with this text; the lane field stays empty until you choose.",
+]
 CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "The U1 explanation",
                   "own_reconsideration": "My own reconsideration", "other": "Something else"}
 
@@ -69,11 +100,15 @@ def _findings_key(case_id: str) -> str:
     return f"findings_{case_id}"
 
 
-def _add_finding(case_id: str, lane: str | None = None) -> None:
+def _add_finding(case_id: str, lane: str | None = None, what: str = "") -> None:
+    """New finding; 'what' pre-fills 'What and where' (B1 5.8: from a checklist card)."""
     lst = st.session_state.setdefault(_findings_key(case_id), [])
     st.session_state.setdefault("finding_counter", 0)
     st.session_state["finding_counter"] += 1
-    lst.append({"uid": st.session_state["finding_counter"], "lane": lane})
+    uid = st.session_state["finding_counter"]
+    lst.append({"uid": uid, "lane": lane})
+    if what:
+        st.session_state[f"f_what_{case_id}_{uid}"] = what
 
 
 def _remove_finding(case_id: str, uid: int) -> None:
@@ -82,50 +117,119 @@ def _remove_finding(case_id: str, uid: int) -> None:
 
 
 def reveal(view: dict) -> None:
-    """Blind verdict (read-only), report with highlights, U1 placeholder, checklist."""
+    """Locked blind verdict and the report. Every checklist passage is shown in its card colour;
+    the one the reviewer clicked is emphasised (B1 5.6 and sketch)."""
     bv = view["blind_verdict"]
     st.info(f"**Your blind verdict (locked):** {store.BLIND_OPTIONS[bv['option']]}"
             + (f" — {bv['what_where']}" if bv["what_where"] else ""))
 
-    # Click-to-highlight (C4): only the passage of the checklist point the reviewer clicked
     focus = st.session_state.get(_focus_key(view["case_id"]))
-    item = next((i for i in view["checklist"] if i["item_id"] == focus), None)
-    report_box(view["report_text"], [item["quote"]] if item and item["quote"] else [])
-    if item:
-        st.caption(f"Highlighted: the passage of {item['item_id']}.")
-    elif any(i["quote"] for i in view["checklist"]):
-        st.caption("Click 'Show in report' on a checklist point to highlight its passage.")
+    marks = [(p["quote"], ITEM_COLOURS[p["item"]], p["item_id"] == focus)
+             for p in view["checklist"] if p["quote"]]
+    report_box(view["report_text"], marks=marks)
+    if marks:
+        st.caption("Clicking \"Show in report\" on a passage emphasises it in the report.")
 
+
+def u1_panel() -> None:
     with st.container(border=True):
-        st.markdown("**Why in the queue (U1)**")
-        st.caption("Placeholder. Content and placement are decided in B9 (C1, F1).")
+        st.markdown("**Why in the queue**")
+        st.caption("Placeholder: the explanation of the ranking comes here (B9).")
 
 
-def checklist(view: dict) -> dict:
-    """One reaction per checklist point; returns {item_id: (reaction, comment)}."""
-    st.markdown("**Second-look checklist**")
-    st.caption("Questions for you, not findings. You decide.")
+def _card_source(item: str, points: list[dict]) -> str:
+    """Badge text, e.g. 'Rule: left/right check', 'Flag: prior retrieval', 'Flag: hedging + LLM' (B1 5.4)."""
+    parts = []
+    for p in points:
+        if p["source"] == "rule":
+            label = f"Rule: {RULE_NAMES.get(item, 'rule')}"
+        elif p["source"] == "flag":
+            label = f"Flag: {p['flag'].replace('_', ' ')}"
+        else:
+            continue
+        if label not in parts:
+            parts.append(label)
+    if any(p["source"] == "llm" for p in points):
+        parts.append("LLM")
+    return " + ".join(parts)
+
+
+def _cards(points: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Group points per item. Cards with rule or flag support first, then LLM cards,
+    each in the order of B1 section 2 (B1 5.3)."""
+    order = list(store.CHECKLIST_ITEMS)
+    by_item: dict[str, list[dict]] = {}
+    for p in points:
+        by_item.setdefault(p["item"], []).append(p)
+    supported = lambda pts: any(p["source"] in {"rule", "flag"} for p in pts)
+    return sorted(by_item.items(), key=lambda kv: (not supported(kv[1]), order.index(kv[0])))
+
+
+def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
+    """B1 checklist panel. Returns ({item: (reaction, comment)}, (clinical answer, comment))."""
+    cid = view["case_id"]
+    cards = _cards(view["checklist"])
+
+    title, count = st.columns([3, 2], vertical_alignment="bottom")
+    title.markdown("**Second-look checklist**")
+    count.caption(f"{len(cards)} of {len(store.CHECKLIST_ITEMS)} items with points")
+
     answers = {}
-    if not view["checklist"]:
-        st.caption("No checklist points for this report.")
-    for item in view["checklist"]:
-        with st.container(border=True):
-            src = "rule" if item["source"] == "rule" else "LLM"
-            st.markdown(f"{item['question']}  \n:gray[Source: {src}]")
-            if item["quote"]:
-                st.markdown(f"> {item['quote']}")
-                shown = st.session_state.get(_focus_key(view["case_id"])) == item["item_id"]
-                st.button("Hide in report" if shown else "Show in report",
-                          key=f"focus_btn_{view['case_id']}_{item['item_id']}",
-                          on_click=_toggle_focus, args=(view["case_id"], item["item_id"]))
-            reaction = st.radio("Your reaction", list(REACTIONS), format_func=REACTIONS.get,
-                                horizontal=True, index=None,
-                                key=f"react_{view['case_id']}_{item['item_id']}")
+    for item, points in cards:
+        with st.container(border=True, key=f"cl_card_{item}"):
+            name, badge = st.columns([3, 2], vertical_alignment="top")
+            name.markdown(f"**{store.CHECKLIST_ITEMS[item]}**")
+            badge.markdown(f":gray-badge[{_card_source(item, points)}]")
+            # Points with the same question are shown once, with all their passages
+            questions: dict[str, list[dict]] = {}
+            for p in points:
+                questions.setdefault(p["question"], []).append(p)
+            for question, qpoints in questions.items():
+                st.markdown(question)
+                for p in qpoints:
+                    if not p["quote"]:
+                        continue
+                    q, b = st.columns([4, 2], vertical_alignment="center")
+                    q.markdown(f"> {p['quote']}")
+                    shown = st.session_state.get(_focus_key(cid)) == p["item_id"]
+                    b.button("Hide in report" if shown else "Show in report",
+                             key=f"focus_btn_{cid}_{p['item_id']}",
+                             on_click=_toggle_focus, args=(cid, p["item_id"]))
+
+            react, add = st.columns([3, 2], vertical_alignment="center")
+            reaction = react.pills("Your reaction", list(REACTIONS), format_func=REACTIONS.get,
+                                   selection_mode="single", label_visibility="collapsed",
+                                   key=f"react_{cid}_{item}")
+            if add.button("Add as finding", key=f"addfind_{cid}_{item}"):
+                _add_finding(cid, what=points[0]["question"])
+                st.rerun()
             comment = None
             if reaction == "comment":
-                comment = st.text_input("Comment", key=f"comment_{view['case_id']}_{item['item_id']}")
-            answers[item["item_id"]] = (reaction, comment)
-    return answers
+                comment = st.text_input("Comment", key=f"comment_{cid}_{item}")
+            st.caption("Reaction required before the case can be closed.")
+            answers[item] = (reaction, comment)
+
+    # Items without a point are listed once (B1 5.9)
+    empty = [label[0].lower() + label[1:] for key, label in store.CHECKLIST_ITEMS.items() if key not in answers]
+    if empty:
+        st.success("No concern identified: " + ", ".join(empty) + ".")
+
+    # Fixed clinical check, always last and never generated (B1 section 4)
+    with st.container(border=True, key="clinical_box"):
+        st.markdown("**Clinical check** (fixed, always shown)")
+        st.markdown(store.CLINICAL_CHECK_QUESTION)
+        st.caption("Images are not available in the demo.")
+        cc = st.pills("Your answer", ["checked", "comment"], format_func=lambda a: a.capitalize(),
+                      selection_mode="single", label_visibility="collapsed", key=f"clinical_{cid}")
+        cc_comment = st.text_input("Comment", key=f"clinical_comment_{cid}") if cc == "comment" else None
+
+    return answers, (cc, cc_comment)
+
+
+def rules_box() -> None:
+    """Rules shown with the panel (B1 sketch)."""
+    with st.container(key="rules_box"):
+        st.markdown("**Rules shown with the panel**  \n" + "  \n".join(f"• {r}" for r in RULES))
 
 
 def findings_form(view: dict) -> list[dict]:
@@ -206,11 +310,15 @@ def render(case: dict, reviewer: str) -> None:
     st.subheader(f"Reveal and decision · {view['case_id']}")
     st.caption(f"{view['exam_type']} · {view['exam_date']}")
 
-    left, right = st.columns([3, 2], gap="large")
+    st.html(CHECKLIST_CSS)
+    # Report on the left; U1 then the checklist on the right (B1: checklist below U1, above the findings)
+    left, right = st.columns([1, 1], gap="large")
     with left:
         reveal(view)
     with right:
-        answers = checklist(view)
+        u1_panel()
+        answers, (cc, cc_comment) = checklist(view)
+    rules_box()
 
     st.divider()
     findings = findings_form(view)
@@ -220,10 +328,16 @@ def render(case: dict, reviewer: str) -> None:
     label = "Submit: no issue" if not findings else f"Submit {len(findings)} finding(s)"
     if st.button(label, type="primary"):
         try:
-            for item_id, (reaction, comment) in answers.items():
+            # One reaction per card, applied to every point of the item (B1 5.2, 5.7)
+            for item, (reaction, comment) in answers.items():
                 if reaction is None:
-                    raise wf.WorkflowError(f"react to every checklist point first: {item_id}")
-                wf.react_to_checklist(case, reviewer, item_id, reaction, comment)
+                    raise wf.WorkflowError(f"react to every checklist card first: {store.CHECKLIST_ITEMS[item]}")
+                for p in case["checklist"]:
+                    if p["item"] == item:
+                        wf.react_to_checklist(case, reviewer, p["item_id"], reaction, comment)
+            if cc is None:
+                raise wf.WorkflowError("answer the clinical check first")
+            wf.answer_clinical_check(case, reviewer, cc, cc_comment)
             wf.submit_review(case, reviewer, findings, changed, reason)
             store.save_case(case)
             st.session_state.pop(_findings_key(view["case_id"]), None)

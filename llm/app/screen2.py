@@ -23,12 +23,25 @@ BLIND_HELP = {
 }
 
 
-def report_box(text: str, quotes: list[str] | None = None) -> None:
-    """Report text in a box; optional passages highlighted (used on screen 3)."""
+def report_box(text: str, quotes: list[str] | None = None,
+               marks: list[tuple[str, str, bool]] | None = None) -> None:
+    """Report text in a box. 'quotes' are highlighted plainly; 'marks' are
+    (passage, colour, emphasised) and are used by the checklist on screen 3."""
     body = html.escape(text)
-    for q in quotes or []:
-        if q:
-            body = body.replace(html.escape(q), f"<mark>{html.escape(q)}</mark>")
+    spans = [(q, None, False) for q in quotes or [] if q] + [m for m in marks or [] if m[0]]
+    tokens = {}
+    for n, (q, colour, strong) in enumerate(spans):   # tokens first, so passages never nest
+        token = f"\x00{n}\x00"
+        if html.escape(q) in body:
+            body = body.replace(html.escape(q), token)
+            style = ""
+            if colour:
+                style = f"background:{colour};border-radius:3px;padding:0 2px;"
+            if strong:
+                style += "outline:2px solid #1f3a5f;font-weight:600;"
+            tokens[token] = f"<mark style='{style}'>{html.escape(q)}</mark>" if style else f"<mark>{html.escape(q)}</mark>"
+    for token, mark in tokens.items():
+        body = body.replace(token, mark)
     st.html(
         "<div style='white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:0.9rem;"
         "line-height:1.5;border:1px solid #ddd;border-radius:8px;padding:1rem;'>"
@@ -75,9 +88,16 @@ def submitted_case(case_id: str, done: list[dict]) -> None:
               "Owner": f["owner_status"], "Decision": f["owner_decision"] or "–"} for f in view["findings"]],
             hide_index=True, width="stretch",
         )
-    if view["checklist"]:
-        st.markdown("**Your checklist reactions:** " + ", ".join(
-            f"{i['item_id']}: {i['reaction'] or '–'}" for i in view["checklist"]))
+    reactions = {}
+    for p in view["checklist"]:  # one reaction per card (item)
+        reactions.setdefault(store.CHECKLIST_ITEMS[p["item"]], p["reaction"] or "–")
+    if reactions:
+        st.markdown("**Your checklist reactions:** "
+                    + ", ".join(f"{item}: {r}" for item, r in reactions.items()))
+    cc = view["clinical_check"]
+    if cc:
+        st.markdown("**Clinical check:** " + cc["answer"].capitalize()
+                    + (f" — {cc['comment']}" if cc["comment"] else ""))
     report_box(view["report_text"])
 
 
@@ -107,10 +127,12 @@ def blind_review(case: dict, reviewer: str) -> None:
         index=None,
         key=f"blind_option_{view['case_id']}",
     )
+    missing = option == "information_missing"   # B3, section 2: "What is missing" for this option
     what_where = st.text_area(
-        "What and where",
-        placeholder="E.g. 'Impression says right, findings say left (L5 nerve root)'. "
-                    "Not needed for 'No concern'.",
+        "What is missing" if missing else "What and where",
+        placeholder=("E.g. 'Outside prior studies requested, not yet available'." if missing else
+                     "E.g. 'Impression says right, findings say left (L5 nerve root)'. "
+                     "Not needed for 'No concern'."),
         key=f"blind_ww_{view['case_id']}",
     )
     st.warning("The blind verdict cannot be changed after saving. The support is shown afterwards.")

@@ -49,6 +49,7 @@ def test_happy_path_with_findings_to_closed():
     wf.save_blind_verdict(c, "Reviewer A", "possibly_significant", "Left kidney in findings, right in impression")
     for item in c["checklist"]:
         wf.react_to_checklist(c, "Reviewer A", item["item_id"], "confirm")
+    wf.answer_clinical_check(c, "Reviewer A", "checked")
     f = wf.new_finding("Side differs between findings and impression", "report_discrepancy", "possibly_significant")
     wf.submit_review(c, "Reviewer A", [f], outcome_changed=False)
     assert c["status"] == "forwarded"
@@ -63,6 +64,9 @@ def test_no_findings_gives_done():
     c = pending("DEMO-003")
     wf.assign_case(c, "Reviewer B"); wf.open_case(c, "Reviewer B")
     wf.save_blind_verdict(c, "Reviewer B", "no_concern")
+    for item in c["checklist"]:
+        wf.react_to_checklist(c, "Reviewer B", item["item_id"], "dismiss")
+    wf.answer_clinical_check(c, "Reviewer B", "checked")
     wf.submit_review(c, "Reviewer B", [], outcome_changed=False)
     assert c["status"] == "done" and c["final_outcome"] == "no_issue"
 
@@ -96,6 +100,11 @@ def test_submit_rules():
                          change_reason={"prompted_by": "checklist", "text": "CL-LAT"})
     for item in c["checklist"]:
         wf.react_to_checklist(c, "Reviewer A", item["item_id"], "confirm")
+    with pytest.raises(wf.WorkflowError):  # clinical check not answered (B1, section 4)
+        wf.submit_review(c, "Reviewer A", [f], outcome_changed=False)
+    with pytest.raises(wf.WorkflowError):  # comment needs text
+        wf.answer_clinical_check(c, "Reviewer A", "comment", "  ")
+    wf.answer_clinical_check(c, "Reviewer A", "comment", "Images not available in the demo")
     with pytest.raises(wf.WorkflowError):  # lane missing
         wf.submit_review(c, "Reviewer A", [wf.new_finding("x", None)], outcome_changed=False)
     with pytest.raises(wf.WorkflowError):  # significance missing for report discrepancy
@@ -144,3 +153,62 @@ def test_seed_dates_moved_to_present():
     assert c7["timestamps"]["assigned_at"] < c7["timestamps"]["submitted_at"]
     # seed file itself unchanged
     assert store.SEED_FILE.read_text(encoding="utf-8") == seed_mtime_before
+
+
+def test_checklist_points_use_b1_items_and_flag_names():
+    for c in store.reset_from_seed():
+        for p in c["checklist"]:
+            assert p["item"] in store.CHECKLIST_ITEMS
+            assert (p["source"] == "flag") == bool(p["flag"])
+    bad = pending("DEMO-002")
+    bad["checklist"][0]["flag"] = None  # source "flag" without a flag name
+    with pytest.raises(store.CaseFormatError):
+        store.validate_case(bad)
+
+
+def test_submitted_case_needs_clinical_check():
+    c = next(c for c in store.reset_from_seed() if c["case_id"] == "DEMO-008")
+    store.validate_case(c)
+    c["clinical_check"] = None
+    with pytest.raises(store.CaseFormatError):
+        store.validate_case(c)
+
+
+def test_verified_checklist_drops_quotes_not_in_report():
+    text = "FINDINGS: Left lower lobe opacity.\nIMPRESSION: Right lower lobe opacity."  # guard:allow synthetic test text, not MIMIC
+    points = [{"item_id": "a", "quote": "Left lower lobe opacity"},
+              {"item_id": "b", "quote": "left lower lobe opacity"},   # case differs: not word for word
+              {"item_id": "c", "quote": None}]
+    kept, dropped = store.verified_checklist(points, text)
+    assert [p["item_id"] for p in kept] == ["a", "c"] and [p["item_id"] for p in dropped] == ["b"]
+
+
+def test_seed_covers_all_checklist_items():
+    items = {p["item"] for c in store.reset_from_seed() for p in c["checklist"]}
+    assert items == set(store.CHECKLIST_ITEMS)
+
+
+def test_urgent_finding_needs_documented_contact_before_resolving():
+    c = pending("DEMO-001")
+    wf.assign_case(c, "Reviewer A"); wf.open_case(c, "Reviewer A")
+    wf.save_blind_verdict(c, "Reviewer A", "possibly_significant", "Sides differ")
+    for item in c["checklist"]:
+        wf.react_to_checklist(c, "Reviewer A", item["item_id"], "confirm")
+    wf.answer_clinical_check(c, "Reviewer A", "checked")
+    f = wf.new_finding("Side differs", "report_discrepancy", "possibly_significant", urgent=True)
+    wf.submit_review(c, "Reviewer A", [f], outcome_changed=False)
+    fid = c["findings"][0]["finding_id"]
+    with pytest.raises(wf.WorkflowError):  # urgent: contact first (B3, section 4)
+        wf.resolve_finding(c, fid, "Addendum written", by="Original reader")
+    with pytest.raises(wf.WorkflowError):  # unknown method
+        wf.document_urgent_contact(c, fid, "pigeon", by="Original reader")
+    wf.document_urgent_contact(c, fid, "phone", by="Original reader")
+    assert c["findings"][0]["contact"]["method"] == "phone"
+    with pytest.raises(wf.WorkflowError):  # only once
+        wf.document_urgent_contact(c, fid, "message", by="Original reader")
+    wf.resolve_finding(c, fid, "Addendum written", by="Original reader")
+    assert c["status"] == "closed"
+    store.validate_case(c)
+    c["findings"][0]["contact"] = None   # resolved urgent finding without contact is invalid
+    with pytest.raises(store.CaseFormatError):
+        store.validate_case(c)

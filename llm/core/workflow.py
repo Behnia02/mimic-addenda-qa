@@ -12,7 +12,8 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 
-from core.cases import (BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS, LANES,
+from core.cases import (BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS, CLINICAL_CHECK_ANSWERS,
+                        CONTACT_METHODS, LANES,
                         SIGNIFICANCE, validate_case)
 
 
@@ -115,6 +116,20 @@ def react_to_checklist(case: dict, reviewer: str, item_id: str, reaction: str,
     raise WorkflowError(f"unknown checklist item '{item_id}'")
 
 
+def answer_clinical_check(case: dict, reviewer: str, answer: str, comment: str | None = None) -> dict:
+    """Answer the fixed clinical check that closes the checklist (B1, section 4).
+    'checked' or 'comment'; required before the review can be submitted."""
+    _require_status(case, {"revealed"}, "answer the clinical check")
+    _require_reviewer(case, reviewer)
+    if answer not in CLINICAL_CHECK_ANSWERS:
+        raise WorkflowError(f"unknown clinical check answer '{answer}'")
+    if answer == "comment" and not (comment or "").strip():
+        raise WorkflowError("write the comment for the clinical check")
+    case["clinical_check"] = {"answer": answer, "comment": comment if answer == "comment" else None,
+                              "at": _now()}
+    return case
+
+
 def new_finding(what_where: str, lane: str, significance: str | None = None,
                 urgent: bool = False, learning_case: bool = False,
                 message_to_owner: str | None = None) -> dict:
@@ -122,7 +137,7 @@ def new_finding(what_where: str, lane: str, significance: str | None = None,
     return {"finding_id": None, "what_where": what_where, "lane": lane,
             "significance": significance, "urgent": urgent, "learning_case": learning_case,
             "message_to_owner": message_to_owner, "owner_status": "open",
-            "owner_decision": None, "resolved_at": None}
+            "owner_decision": None, "resolved_at": None, "contact": None}
 
 
 def submit_review(case: dict, reviewer: str, findings: list[dict], outcome_changed: bool,
@@ -139,6 +154,8 @@ def submit_review(case: dict, reviewer: str, findings: list[dict], outcome_chang
     unanswered = [i["item_id"] for i in case["checklist"] if i["reaction"] is None]
     if unanswered:
         raise WorkflowError(f"react to every checklist point first: {', '.join(unanswered)}")
+    if case["clinical_check"] is None:
+        raise WorkflowError("answer the clinical check first")
 
     if outcome_changed:
         if not change_reason or change_reason.get("prompted_by") not in CHANGE_PROMPTS:
@@ -159,6 +176,7 @@ def submit_review(case: dict, reviewer: str, findings: list[dict], outcome_chang
             f["significance"] = None
         f["finding_id"] = f"{case['case_id']}-F{n}"
         f["owner_status"], f["owner_decision"], f["resolved_at"] = "open", None, None
+        f["contact"] = None
         clean.append(f)
 
     case["findings"] = clean
@@ -174,6 +192,23 @@ def submit_review(case: dict, reviewer: str, findings: list[dict], outcome_chang
 
 # --- Owner action (screen 4 if built, otherwise a stand-in on screen 1: F3) -----------
 
+def document_urgent_contact(case: dict, finding_id: str, method: str, by: str) -> dict:
+    """Record that the original reader was contacted about an urgent finding
+    (B3, section 4: contacted the same day, and the contact is documented)."""
+    _require_status(case, {"forwarded"}, "document contact")
+    if method not in CONTACT_METHODS:
+        raise WorkflowError(f"unknown contact method '{method}'")
+    for f in case["findings"]:
+        if f["finding_id"] == finding_id:
+            if not f["urgent"]:
+                raise WorkflowError(f"{finding_id} is not urgent")
+            if f.get("contact"):
+                raise WorkflowError(f"{finding_id}: contact already documented")
+            f["contact"] = {"method": method, "at": _now(), "by": by}
+            return case
+    raise WorkflowError(f"unknown finding '{finding_id}'")
+
+
 def resolve_finding(case: dict, finding_id: str, decision: str, by: str) -> dict:
     """Mark one finding resolved; the case becomes closed after the last one."""
     _require_status(case, {"forwarded"}, "resolve finding")
@@ -183,6 +218,8 @@ def resolve_finding(case: dict, finding_id: str, decision: str, by: str) -> dict
         if f["finding_id"] == finding_id:
             if f["owner_status"] == "resolved":
                 raise WorkflowError(f"{finding_id} is already resolved")
+            if f["urgent"] and not f.get("contact"):
+                raise WorkflowError(f"{finding_id} is urgent: document the contact first")
             f["owner_status"] = "resolved"
             f["owner_decision"] = decision.strip()
             f["resolved_at"] = _now()

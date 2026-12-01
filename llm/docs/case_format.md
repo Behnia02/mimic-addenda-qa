@@ -1,6 +1,6 @@
 # D2 — Case format (data contract)
 
-Version `0.1` · draft for review by the screen owners (C2, C3).
+Version `0.2` · draft for review by the screen owners (C2, C3).
 
 One **case** = one report under review. Every screen reads and writes cases in this format, and every change of status goes through `core/workflow.py` (states and transitions as in C1, sections C and D). Screens never set `status` themselves.
 
@@ -19,7 +19,7 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 
 | Field | Type | Values / meaning | Written by |
 |---|---|---|---|
-| `schema_version` | str | `"0.1"` | seed |
+| `schema_version` | str | `"0.2"` (0.2: checklist `item` and `flag`, `clinical_check`, B1) | seed |
 | `case_id` | str | e.g. `"DEMO-001"` | seed |
 | `data_mode` | str | `synthetic` · `public` · `mimic` | seed |
 | `exam_type` | str | exam name | seed |
@@ -36,6 +36,7 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | `final_outcome` | str or null | `no_issue` · `findings` | screen 3 |
 | `outcome_changed` | bool or null | final outcome differs from the blind verdict (C1, F2: rule from B3; for now stated by the reviewer) | screen 3 |
 | `change_reason` | object or null | `prompted_by` (`checklist` · `u1` · `own_reconsideration` · `other`), `text`. Required when `outcome_changed` is true | screen 3 |
+| `clinical_check` | object or null | Fixed question after the checklist (B1, section 4): `answer` (`checked` · `comment`), `comment` (required for `comment`), `at`. Required before submitting; set from `done` on | screen 3 |
 | `timestamps` | object | `assigned_at`, `opened_at`, `blind_saved_at`, `submitted_at`, `closed_at` (ISO, UTC) | workflow |
 | `history` | list | one line per transition: `at`, `action`, `by`, `from`, `to` | workflow |
 
@@ -43,10 +44,12 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 
 | Field | Type | Values |
 |---|---|---|
-| `item_id` | str | e.g. `CL-LAT` (final IDs from B1) |
+| `item_id` | str | e.g. `CL-LAT`; unique within the case (one per point) |
+| `item` | str | one of the seven B1 items: `left_right` · `dictation` · `impression_findings` · `hedging` · `comparison` · `recommendation` · `communication`. Points of the same item are shown in one card |
 | `question` | str | phrased as a question, no diagnosis (B1) |
-| `quote` | str or null | passage of `report_text`; **must appear verbatim** in the report (checked by `validate_case`) |
-| `source` | str | `rule` · `llm` |
+| `quote` | str or null | passage of `report_text`; **must appear verbatim** in the report (checked by `validate_case`). LLM output goes through `verified_checklist(points, report_text)` first, which drops points whose quote is not found (B1 5.5) |
+| `source` | str | `rule` · `flag` · `llm` (shown as "Rule", "Flag: [name]", "LLM", B1 5.4) |
+| `flag` | str or null | name of the rule flag, set exactly when `source` is `flag` (e.g. `prior_retrieval`) |
 | `reaction` | str or null | `confirm` · `dismiss` · `comment` (every item needs one before submitting) |
 | `comment` | str or null | required when the reaction is `comment` |
 
@@ -71,6 +74,7 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | `owner_status` | str | `open` · `resolved` |
 | `owner_decision` | str or null | e.g. "addendum written", "not needed" |
 | `resolved_at` | str or null | ISO time |
+| `contact` | object or null | Urgent findings only (B3, section 4): `method` (`phone` · `in_person` · `message`), `at` (ISO), `by`. Set on screen 4 with `document_urgent_contact`; an urgent finding cannot be resolved before it. Missing counts as null |
 
 ## Functions the screens use
 
@@ -80,7 +84,9 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | 1 | `unassign_case(case)` | assigned / in_review → pending (optional) |
 | 2 | `open_case(case, reviewer)` | assigned → in_review |
 | 2 | `save_blind_verdict(case, reviewer, option, what_where)` | in_review → revealed |
-| 3 | `react_to_checklist(case, reviewer, item_id, reaction, comment)` | stays revealed |
+| 3 | `react_to_checklist(case, reviewer, item_id, reaction, comment)` | stays revealed (screen 3 reacts per card: same reaction for every point of the item) |
+| 3 | `answer_clinical_check(case, reviewer, answer, comment)` | stays revealed; required before `submit_review` |
+| 4 | `document_urgent_contact(case, finding_id, method, by)` | stays forwarded; required before resolving an urgent finding |
 | 3 | `new_finding(...)` then `submit_review(case, reviewer, findings, outcome_changed, change_reason)` | revealed → done / forwarded |
 | 1 (or 4) | `resolve_finding(case, finding_id, decision, by)` | forwarded → closed after the last finding (C1, F3) |
 | 1 | `status_counts(cases)`, `lane_counts(cases)` | first dashboard figures: `in_queue`, `in_progress`, `reviews_completed` (incl. forwarded), `cases_resolved` (done + closed), `open_findings` |

@@ -20,7 +20,7 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
 
 LLM_DIR = Path(__file__).resolve().parents[1]
 SEED_FILE = LLM_DIR / "examples" / "demo_cases.json"
@@ -57,7 +57,22 @@ LANES = {
 }
 
 SIGNIFICANCE = {"minor", "possibly_significant"}
-CHECKLIST_SOURCES = {"rule", "llm"}
+# Checklist items in the order of B1, section 2 (the fixed clinical check is separate)
+CHECKLIST_ITEMS = {
+    "left_right": "Left/right consistency",
+    "dictation": "Dictation-prone words",
+    "impression_findings": "Impression vs findings",
+    "hedging": "Hedged or unclear wording",
+    "comparison": "Missing or pending comparison",
+    "recommendation": "Recommendations",
+    "communication": "Communication of important findings",
+}
+CHECKLIST_SOURCES = {"rule", "flag", "llm"}  # "flag" needs the flag name in "flag" (B1, 5.4)
+CLINICAL_CHECK_QUESTION = ("The checklist covers only the text. Have you also checked the images "
+                           "and the interpretation for missed or misinterpreted findings?")
+CLINICAL_CHECK_ANSWERS = {"checked", "comment"}
+# How the original reader was contacted about an urgent finding (B3, section 4)
+CONTACT_METHODS = {"phone": "Phone", "in_person": "In person", "message": "Message"}
 CHECKLIST_REACTIONS = {"confirm", "dismiss", "comment"}
 CHANGE_PROMPTS = {"checklist", "u1", "own_reconsideration", "other"}
 FINAL_OUTCOMES = {"no_issue", "findings"}
@@ -100,7 +115,10 @@ def _shift_seed_dates(cases: list[dict], now: datetime | None = None) -> list[di
         ts += [h["at"] for h in c["history"]]
         if c["blind_verdict"]:
             ts.append(c["blind_verdict"]["saved_at"])
+        if c.get("clinical_check"):
+            ts.append(c["clinical_check"]["at"])
         ts += [f["resolved_at"] for f in c["findings"] if f["resolved_at"]]
+        ts += [f["contact"]["at"] for f in c["findings"] if f.get("contact")]
         return ts
 
     all_times = [datetime.fromisoformat(t) for c in cases for t in times(c)]
@@ -119,8 +137,12 @@ def _shift_seed_dates(cases: list[dict], now: datetime | None = None) -> list[di
             h["at"] = sh(h["at"])
         if c["blind_verdict"]:
             c["blind_verdict"]["saved_at"] = sh(c["blind_verdict"]["saved_at"])
+        if c.get("clinical_check"):
+            c["clinical_check"]["at"] = sh(c["clinical_check"]["at"])
         for f in c["findings"]:
             f["resolved_at"] = sh(f["resolved_at"])
+            if f.get("contact"):
+                f["contact"]["at"] = sh(f["contact"]["at"])
     return cases
 
 
@@ -183,6 +205,17 @@ def reveal_view(case: dict) -> dict:
     return view
 
 
+def verified_checklist(points: list[dict], report_text: str) -> tuple[list[dict], list[dict]]:
+    """B1 5.5: every quoted passage is checked against the report before it is shown.
+    Returns (kept, dropped): a point whose quote is not found word for word is dropped.
+    Use on LLM output (D7/D8) before it is written into a case; validate_case still
+    rejects a case that contains an unverified quote."""
+    kept, dropped = [], []
+    for p in points:
+        (kept if p.get("quote") is None or p["quote"] in report_text else dropped).append(p)
+    return kept, dropped
+
+
 # --- Checks -----------------------------------------------------------------------
 
 def _need(cond: bool, case_id: str, msg: str) -> None:
@@ -196,7 +229,7 @@ def validate_case(case: dict) -> None:
     required = ["schema_version", "case_id", "data_mode", "exam_type", "exam_date",
                 "report_text", "selection", "status", "assigned_reviewer", "rule_flags",
                 "checklist", "u1", "blind_verdict", "findings", "final_outcome",
-                "outcome_changed", "change_reason", "timestamps", "history"]
+                "outcome_changed", "change_reason", "clinical_check", "timestamps", "history"]
     for key in required:
         _need(key in case, cid, f"missing field '{key}'")
 
@@ -211,7 +244,10 @@ def validate_case(case: dict) -> None:
     text = case["report_text"]
     for item in case["checklist"]:
         iid = item.get("item_id")
+        _need(item.get("item") in CHECKLIST_ITEMS, cid, f"checklist {iid}: bad item")
         _need(item.get("source") in CHECKLIST_SOURCES, cid, f"checklist {iid}: bad source")
+        _need((item.get("source") == "flag") == bool(item.get("flag")), cid,
+              f"checklist {iid}: 'flag' is set exactly when the source is flag")
         _need(item.get("reaction") in CHECKLIST_REACTIONS | {None}, cid, f"checklist {iid}: bad reaction")
         quote = item.get("quote")
         _need(quote is None or quote in text, cid, f"checklist {iid}: quote not found in report_text")
@@ -229,11 +265,24 @@ def validate_case(case: dict) -> None:
         if f["lane"] == "report_discrepancy":
             _need(f.get("significance") in SIGNIFICANCE, cid, f"finding {fid}: significance missing")
         _need(f.get("owner_status") in OWNER_STATUSES, cid, f"finding {fid}: bad owner_status")
+        contact = f.get("contact")  # optional field: missing counts as null
+        if contact is not None:
+            _need(bool(f.get("urgent")), cid, f"finding {fid}: contact only for urgent findings")
+            _need(contact.get("method") in CONTACT_METHODS, cid, f"finding {fid}: bad contact.method")
+            _need(bool(contact.get("at")) and bool(contact.get("by")), cid, f"finding {fid}: contact needs at and by")
+        if f.get("urgent") and f.get("owner_status") == "resolved":
+            _need(contact is not None, cid, f"finding {fid}: urgent finding resolved without documented contact")
 
     _need(case["final_outcome"] in FINAL_OUTCOMES | {None}, cid, "bad final_outcome")
     cr = case["change_reason"]
     if cr is not None:
         _need(cr.get("prompted_by") in CHANGE_PROMPTS, cid, "bad change_reason.prompted_by")
+
+    cc = case["clinical_check"]
+    if cc is not None:
+        _need(cc.get("answer") in CLINICAL_CHECK_ANSWERS, cid, "bad clinical_check.answer")
+        if cc["answer"] == "comment":
+            _need(bool((cc.get("comment") or "").strip()), cid, "clinical_check comment missing")
 
     # Consistency between status and content
     st = case["status"]
@@ -242,6 +291,8 @@ def validate_case(case: dict) -> None:
           "assigned_reviewer must be set exactly when status is not pending")
     _need((bv is not None) == (st in {"revealed", "done", "forwarded", "closed"}), cid,
           "blind_verdict must be set exactly from 'revealed' on")
+    if st in {"done", "forwarded", "closed"}:
+        _need(cc is not None, cid, f"{st} needs the clinical check answered")
     if st == "done":
         _need(case["final_outcome"] == "no_issue" and not case["findings"], cid, "done needs no findings")
     if st in {"forwarded", "closed"}:

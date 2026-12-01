@@ -52,13 +52,37 @@ def finding_card(case: dict, f: dict, lane: str) -> None:
         with st.expander("Report"):
             report_box(view["report_text"])
 
+        # Urgent: the original reader is contacted the same day and the contact documented (B3, section 4)
+        contact = f.get("contact")
+        if f["urgent"]:
+            if contact:
+                st.success(f"Contact documented: {store.CONTACT_METHODS[contact['method']]}, "
+                           f"{contact['at'][:16].replace('T', ' ')} UTC")
+            else:
+                st.warning("Urgent: the original reader must be contacted the same day, "
+                           "and the contact documented before the finding can be resolved.")
+                m, mb = st.columns([3, 1], vertical_alignment="bottom")
+                method = m.selectbox("How was the original reader contacted?", list(store.CONTACT_METHODS),
+                                     format_func=store.CONTACT_METHODS.get, index=None,
+                                     placeholder="Select", key=f"cm_{f['finding_id']}")
+                if mb.button("Document contact", disabled=method is None, key=f"cb_{f['finding_id']}"):
+                    full = store.get_case(case["case_id"])
+                    try:
+                        wf.document_urgent_contact(full, f["finding_id"], method, by=LANE_OWNERS[lane])
+                        store.save_case(full)
+                        st.rerun()
+                    except wf.WorkflowError as e:
+                        st.error(str(e))
+
         if lane in ADDENDUM_LANES:
             st.caption("Catalogue pre-fill (U8) and addendum draft (U10): placeholders, designed in B4 and B5.")
 
         a, b = st.columns([3, 1], vertical_alignment="bottom")
         decision = a.selectbox("Decision", DECISIONS[lane], index=None,
                                placeholder="Select a decision", key=f"dec_{f['finding_id']}")
-        if b.button("Resolve", type="primary", disabled=decision is None, key=f"res_{f['finding_id']}"):
+        blocked = f["urgent"] and not contact
+        if b.button("Resolve", type="primary", disabled=decision is None or blocked,
+                    key=f"res_{f['finding_id']}"):
             full = store.get_case(case["case_id"])
             try:
                 wf.resolve_finding(full, f["finding_id"], decision, by=LANE_OWNERS[lane])
