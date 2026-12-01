@@ -40,6 +40,64 @@ KPI_LABELS = {
 
 # --- Helpers ------------------------------------------------------------------
 
+# Presentation-only helpers for the review-case filters (no D2/schema changes).
+def _status_label(status: str) -> str:
+    return status.replace("_", " ").capitalize()
+
+
+def _modality(exam_type: str) -> str:
+    """Group the existing exam descriptions without changing the saved cases."""
+    name = exam_type.strip().lower()
+    if "mammogram" in name or "mammography" in name:
+        return "MG"
+    if name.startswith(("mri", "mr ")):
+        return "MR"
+    if name.startswith("ct ") or name == "ct":
+        return "CT"
+    if "x-ray" in name or "xray" in name or name.startswith(("xr ", "radiograph")):
+        return "XR"
+    if name.startswith(("ultrasound", "us ")):
+        return "US"
+    return "Other"
+
+
+def _filter_review_cases(
+    cases: list[dict],
+    query: str = "",
+    modality: str = "All",
+    status: str = "All",
+    reviewer: str = "All",
+) -> list[dict]:
+    """Filter dashboard rows only; do not mutate cases or change workflow state.
+    Every filter takes one value, with "All" as the default."""
+    search = query.strip().casefold()
+    filtered = []
+    for case in cases:
+        if modality != "All" and _modality(case["exam_type"]) != modality:
+            continue
+        if status != "All" and case["status"] != status:
+            continue
+        assigned = case["assigned_reviewer"]
+        if reviewer == "Unassigned" and assigned is not None:
+            continue
+        if reviewer not in {"All", "Unassigned"} and assigned != reviewer:
+            continue
+        searchable = (case["case_id"], case["exam_type"], assigned or "")
+        if search and not any(search in str(value).casefold() for value in searchable):
+            continue
+        filtered.append(case)
+    return filtered
+
+
+def _clear_review_filters() -> None:
+    """Button callback: set every filter back to its default value. Callbacks run
+    before the widgets are drawn again, so the widgets show the cleared values."""
+    st.session_state["queue_search"] = ""
+    st.session_state["queue_modality"] = "All"
+    st.session_state["queue_status"] = "All"
+    st.session_state["queue_reviewer"] = "All"
+
+
 def _days_since(iso: str | None) -> float | None:
     """Days between an ISO time stamp and now (UTC)."""
     if not iso:
@@ -148,7 +206,7 @@ def follow_up(cases: list[dict]) -> None:
         {
             "Case": c["case_id"],
             "Reviewer": c["assigned_reviewer"],
-            "Status": c["status"],
+            "Status": _status_label(c["status"]),
             "Assigned (days ago)": _days_since(c["timestamps"]["assigned_at"]),
         }
         for c in cases if c["status"] in IN_PROGRESS
@@ -161,28 +219,59 @@ def follow_up(cases: list[dict]) -> None:
 
 
 def queue(cases: list[dict]) -> None:
-    """One row per case. Queue vs random share is stored but not shown (C1, E: display open)."""
-    st.subheader("Review queue")
+    """Search and filter the full case list; selection source remains hidden (C1, E)."""
+    st.subheader("Review cases")
     if any(c["data_mode"] == "synthetic" for c in cases):
         st.caption("Synthetic demo cases. Score and rank are simulated.")
 
-    present = [s for s in store.STATUSES if any(c["status"] == s for c in cases)]
-    chosen = st.pills("Filter by status", present, selection_mode="multi",
-                      key="queue_status_filter", help="No selection shows all cases.")
-    if chosen:
-        cases = [c for c in cases if c["status"] in chosen]
+    modalities = [m for m in ("CT", "MR", "XR", "US", "MG", "Other")
+                  if any(_modality(c["exam_type"]) == m for c in cases)]
+    available_reviewers = sorted({c["assigned_reviewer"] for c in cases
+                                  if c["assigned_reviewer"] is not None})
+
+    search_col, modality_col, status_col, reviewer_col = st.columns([2.5, 1, 1.5, 1.5])
+    with search_col:
+        query = st.text_input(
+            "Search",
+            placeholder="Case ID, examination or reviewer",
+            key="queue_search",
+        )
+    with modality_col:
+        modality = st.selectbox("Modality", ["All", *modalities], key="queue_modality")
+    with status_col:
+        status = st.selectbox(
+            "Status", ["All", *store.STATUSES],
+            format_func=lambda s: s if s == "All" else _status_label(s),
+            key="queue_status",
+        )
+    with reviewer_col:
+        reviewer = st.selectbox(
+            "Reviewer", ["All", "Unassigned", *available_reviewers], key="queue_reviewer",
+        )
+
+    filtered = _filter_review_cases(cases, query, modality, status, reviewer)
+    count_col, clear_col = st.columns([5, 1], vertical_alignment="center")
+    count_col.caption(f"Showing {len(filtered)} of {len(cases)} cases")
+    with clear_col.container(horizontal=True, horizontal_alignment="right"):
+        # always enabled; a disabled button looks clickable in the dark theme
+        st.button("Clear filters", on_click=_clear_review_filters, type="tertiary")
+
+    if not filtered:
+        st.info("No cases match your filters. Try a different search or clear the filters.")
+        return
 
     rows = [
         {
             "Case": c["case_id"],
             "Exam": c["exam_type"],
             "Date": c["exam_date"],
-            "Status": c["status"],
+            "Status": _status_label(c["status"]),
             "Reviewer": c["assigned_reviewer"] or "-",
             "Score": c["selection"]["score"],
             "Rank": c["selection"]["rank_position"],
         }
-        for c in sorted(cases, key=lambda c: c["selection"]["rank_position"] or 10**9)
+        for c in sorted(filtered, key=lambda c: c["selection"]["rank_position"]
+                        if c["selection"]["rank_position"] is not None else 10**9)
     ]
     st.dataframe(rows, hide_index=True, width="stretch",
                  column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
@@ -242,7 +331,7 @@ def case_history(cases: list[dict]) -> None:
 
     rows = [
         {"When": h["at"][:16].replace("T", " "), "What": ACTION_LABELS.get(h["action"], h["action"]),
-         "By": h["by"], "Status": f"{h['from']} → {h['to']}"}
+         "By": h["by"], "Status": f"{_status_label(h['from'])} → {_status_label(h['to'])}"}
         for h in case["history"]
     ]
     rows += [
@@ -265,7 +354,7 @@ def case_history(cases: list[dict]) -> None:
 # --- Page -----------------------------------------------------------------------
 
 def render(cases: list[dict], reviewers: list[str]) -> None:
-    st.header("Screen 1 · Dashboard and queue")
+    st.header("QA Dashboard")
     kpis(cases)
     lane_panel(cases)
     follow_up(cases)
