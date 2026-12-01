@@ -43,6 +43,16 @@ CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "The U1 explanation",
                   "own_reconsideration": "My own reconsideration", "other": "Something else"}
 
 
+def _focus_key(case_id: str) -> str:
+    return f"focus_{case_id}"
+
+
+def _toggle_focus(case_id: str, item_id: str) -> None:
+    """Callback: highlight this point's passage, or clear it if it is already highlighted."""
+    key = _focus_key(case_id)
+    st.session_state[key] = None if st.session_state.get(key) == item_id else item_id
+
+
 def _findings_key(case_id: str) -> str:
     return f"findings_{case_id}"
 
@@ -65,10 +75,14 @@ def reveal(view: dict) -> None:
     st.info(f"**Your blind verdict (locked):** {store.BLIND_OPTIONS[bv['option']]}"
             + (f" — {bv['what_where']}" if bv["what_where"] else ""))
 
-    quotes = [i["quote"] for i in view["checklist"] if i["quote"]]
-    report_box(view["report_text"], quotes)
-    if quotes:
-        st.caption("Highlighted: passages the checklist points refer to.")
+    # Click-to-highlight (C4): only the passage of the checklist point the reviewer clicked
+    focus = st.session_state.get(_focus_key(view["case_id"]))
+    item = next((i for i in view["checklist"] if i["item_id"] == focus), None)
+    report_box(view["report_text"], [item["quote"]] if item and item["quote"] else [])
+    if item:
+        st.caption(f"Highlighted: the passage of {item['item_id']}.")
+    elif any(i["quote"] for i in view["checklist"]):
+        st.caption("Click 'Show in report' on a checklist point to highlight its passage.")
 
     with st.container(border=True):
         st.markdown("**Why in the queue (U1)**")
@@ -88,6 +102,10 @@ def checklist(view: dict) -> dict:
             st.markdown(f"{item['question']}  \n:gray[Source: {src}]")
             if item["quote"]:
                 st.markdown(f"> {item['quote']}")
+                shown = st.session_state.get(_focus_key(view["case_id"])) == item["item_id"]
+                st.button("Hide in report" if shown else "Show in report",
+                          key=f"focus_btn_{view['case_id']}_{item['item_id']}",
+                          on_click=_toggle_focus, args=(view["case_id"], item["item_id"]))
             reaction = st.radio("Your reaction", list(REACTIONS), format_func=REACTIONS.get,
                                 horizontal=True, index=None,
                                 key=f"react_{view['case_id']}_{item['item_id']}")

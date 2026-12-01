@@ -216,6 +216,52 @@ def assignment(cases: list[dict], reviewers: list[str]) -> None:
                 _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
 
 
+ACTION_LABELS = {
+    "assign": "Assigned", "reassign": "Reassigned", "unassign": "Unassigned",
+    "open": "Opened", "save_blind_verdict": "Blind verdict saved",
+    "submit": "Submitted", "close": "Closed",
+}
+
+
+def _minutes(start: str | None, end: str | None) -> str:
+    if not (start and end):
+        return "–"
+    delta = datetime.fromisoformat(end) - datetime.fromisoformat(start)
+    return f"{delta.total_seconds() / 60:.0f} min"
+
+
+def case_history(cases: list[dict]) -> None:
+    """Timeline of one case from the recorded history and finding resolutions (audit trail)."""
+    st.subheader("Case history")
+    ids = [c["case_id"] for c in cases if c["history"] or c["findings"]]
+    if not ids:
+        st.caption("No case has a history yet.")
+        return
+    chosen = st.selectbox("Case", ids, key="history_case")
+    case = next(c for c in cases if c["case_id"] == chosen)
+
+    rows = [
+        {"When": h["at"][:16].replace("T", " "), "What": ACTION_LABELS.get(h["action"], h["action"]),
+         "By": h["by"], "Status": f"{h['from']} → {h['to']}"}
+        for h in case["history"]
+    ]
+    rows += [
+        {"When": f["resolved_at"][:16].replace("T", " "),
+         "What": f"{f['finding_id']} resolved: {f['owner_decision']}",
+         "By": LANE_OWNERS[f["lane"]], "Status": ""}
+        for f in case["findings"] if f["resolved_at"]
+    ]
+    rows.sort(key=lambda r: r["When"])
+    st.dataframe(rows, hide_index=True, width="stretch")
+
+    ts = case["timestamps"]
+    a, b = st.columns(2)
+    a.metric("Time in the blind phase", _minutes(ts["opened_at"], ts["blind_saved_at"]), border=True,
+             help="From opening the case to saving the blind verdict (B3).")
+    b.metric("Time after the reveal", _minutes(ts["blind_saved_at"], ts["submitted_at"]), border=True,
+             help="From the blind verdict to submitting the outcome (B3).")
+
+
 # --- Page -----------------------------------------------------------------------
 
 def render(cases: list[dict], reviewers: list[str]) -> None:
@@ -225,3 +271,4 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
     follow_up(cases)
     queue(cases)
     assignment(cases, reviewers)
+    case_history(cases)

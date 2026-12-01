@@ -49,12 +49,36 @@ def my_cases(cases: list[dict], reviewer: str) -> str | None:
               "Status": c["status"]} for c in active],
             hide_index=True, width="stretch",
         )
-    done = [c for c in mine if c["status"] in SUBMITTED]
+    done = sorted((c for c in mine if c["status"] in SUBMITTED), key=lambda c: c["case_id"])
     if done:
-        st.caption(f"Submitted by you: {', '.join(sorted(c['case_id'] for c in done))}")
+        with st.expander(f"Submitted by you ({len(done)})"):
+            submitted_case(st.selectbox("Case", [c["case_id"] for c in done], key="submitted_case"),
+                           done)
     if not active:
         return None
     return st.selectbox("Open a case", [c["case_id"] for c in active], key="reviewer_case")
+
+
+def submitted_case(case_id: str, done: list[dict]) -> None:
+    """Read-only view of a submitted case. Uses reveal_view: no score, rank or queue/random."""
+    view = store.reveal_view(next(c for c in done if c["case_id"] == case_id))
+    bv = view["blind_verdict"]
+    st.caption(f"{view['exam_type']} · {view['exam_date']} · status: {view['status']}")
+    st.markdown(f"**Blind verdict:** {store.BLIND_OPTIONS[bv['option']]}"
+                + (f" — {bv['what_where']}" if bv["what_where"] else ""))
+    outcome = "No issue" if view["final_outcome"] == "no_issue" else f"{len(view['findings'])} finding(s)"
+    st.markdown(f"**Final outcome:** {outcome}"
+                + (" (changed after the reveal)" if view["outcome_changed"] else ""))
+    if view["findings"]:
+        st.dataframe(
+            [{"Finding": f["finding_id"], "Lane": store.LANES[f["lane"]], "What and where": f["what_where"],
+              "Owner": f["owner_status"], "Decision": f["owner_decision"] or "–"} for f in view["findings"]],
+            hide_index=True, width="stretch",
+        )
+    if view["checklist"]:
+        st.markdown("**Your checklist reactions:** " + ", ".join(
+            f"{i['item_id']}: {i['reaction'] or '–'}" for i in view["checklist"]))
+    report_box(view["report_text"])
 
 
 def blind_review(case: dict, reviewer: str) -> None:
