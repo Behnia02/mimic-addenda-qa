@@ -10,6 +10,7 @@ sys.path.insert(0, str(APP_DIR.parent))
 sys.path.insert(0, str(APP_DIR))
 
 from core import cases as store  # noqa: E402
+from core.demo_config import REVIEWERS  # noqa: E402
 import screen1  # noqa: E402
 import screen2  # noqa: E402
 import screen3  # noqa: E402
@@ -18,7 +19,6 @@ import screen4  # noqa: E402
 st.set_page_config(page_title="QA Review Copilot", layout="wide")
 
 ROLES = ["QA manager", "Reviewer", "Lane owner"]
-REVIEWERS = ["Reviewer A", "Reviewer B", "Reviewer C"]  # demo names, as in the seed and tests (C1, A)
 
 with st.sidebar:
     st.title("QA Review Copilot")

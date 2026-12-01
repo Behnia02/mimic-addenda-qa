@@ -89,6 +89,16 @@ def _filter_review_cases(
     return filtered
 
 
+def reviewer_workload(cases: list[dict], reviewers: list[str]) -> dict[str, int]:
+    """Active reviews per reviewer: assigned but not yet submitted
+    (assigned, in_review, revealed). Submitted cases do not count."""
+    load = {r: 0 for r in reviewers}
+    for c in cases:
+        if c["status"] in IN_PROGRESS and c["assigned_reviewer"] in load:
+            load[c["assigned_reviewer"]] += 1
+    return load
+
+
 def _clear_review_filters() -> None:
     """Button callback: set every filter back to its default value. Callbacks run
     before the widgets are drawn again, so the widgets show the cleared values."""
@@ -305,10 +315,13 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) 
             st.caption("Assignment is closed for this case: the blind verdict has been saved (C1).")
             return
 
+        load = reviewer_workload(cases, reviewers)
         pick, assign_col, unassign_col = st.columns([3, 1, 1], vertical_alignment="bottom")
         reviewer = pick.selectbox(
             "Reviewer", reviewers, key=f"assign_reviewer_{case_id}",
-            index=reviewers.index(current) if current in reviewers else 0)
+            index=reviewers.index(current) if current in reviewers else 0,
+            format_func=lambda r: f"{r} · {load[r]} active",
+            help="Active = assigned reviews not yet submitted.")
         label = "Assign" if status == "pending" else "Reassign"
         if assign_col.button(label, type="primary", width="stretch",
                              disabled=(reviewer == current), key=f"assign_btn_{case_id}"):

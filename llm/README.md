@@ -34,7 +34,7 @@ The app starts from the synthetic seed `examples/demo_cases.json` and writes its
 ## Roles (sidebar)
 
 - **QA manager** – screen 1
-- **Reviewer** (Reviewer A/B/C) – screen 2, then screen 3 after the blind verdict
+- **Reviewer** (names in `core/demo_config.py`) – screen 2, then screen 3 after the blind verdict
 - **Lane owner** (choose a lane) – screen 4
 
 ## Not built yet (waiting for other tasks)

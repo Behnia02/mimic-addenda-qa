@@ -1,6 +1,8 @@
 """Phase 1: filters for the QA manager case list, without mutating D2 cases."""
 from core import cases as store
-from app.screen1 import _filter_review_cases, _modality, _status_label
+from app.screen1 import _filter_review_cases, _modality, _status_label, reviewer_workload
+from core import workflow as wf
+from core.demo_config import REVIEWERS
 
 
 def test_exam_modalities():
@@ -16,7 +18,7 @@ def test_filters_with_synthetic_cases():
     assert len(_filter_review_cases(cases, query="chest")) == 3
     assert len(_filter_review_cases(cases, modality="CT")) == 4
     assert [c["case_id"] for c in _filter_review_cases(cases, status="forwarded")] == ["DEMO-007"]
-    assert [c["case_id"] for c in _filter_review_cases(cases, reviewer="Reviewer A")] == ["DEMO-007"]
+    assert [c["case_id"] for c in _filter_review_cases(cases, reviewer="Dr. Afonso João")] == ["DEMO-007"]
     assert len(_filter_review_cases(cases, reviewer="Unassigned")) == 6
     assert _filter_review_cases(cases, query="not-a-case") == []
     assert [c["case_id"] for c in _filter_review_cases(cases, query="chest", modality="CT",
@@ -29,3 +31,12 @@ def test_filter_does_not_change_cases():
     _filter_review_cases(cases, query="ct", status="pending", modality="CT")
     assert [(c["case_id"], c["status"], c["assigned_reviewer"]) for c in cases] == snapshot
     assert _status_label("in_review") == "In review"
+
+
+def test_reviewer_workload_counts_only_active_reviews():
+    cases = store._read(store.SEED_FILE)
+    # seed: one forwarded and one done case, both submitted -> nobody is busy
+    assert reviewer_workload(cases, REVIEWERS) == {r: 0 for r in REVIEWERS}
+    c = next(c for c in cases if c["case_id"] == "DEMO-001")
+    wf.assign_case(c, REVIEWERS[1])
+    assert reviewer_workload(cases, REVIEWERS)[REVIEWERS[1]] == 1

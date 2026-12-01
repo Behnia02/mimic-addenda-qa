@@ -279,7 +279,7 @@
       "score": 0.266
     },
     "status": "forwarded",
-    "assigned_reviewer": "Reviewer A",
+    "assigned_reviewer": "Dr. Afonso João",
     "rule_flags": [
       "laterality_mismatch"
     ],
@@ -334,21 +334,21 @@
       {
         "at": "2026-03-01T10:05:00+00:00",
         "action": "open",
-        "by": "Reviewer A",
+        "by": "Dr. Afonso João",
         "from": "assigned",
         "to": "in_review"
       },
       {
         "at": "2026-03-01T10:12:00+00:00",
         "action": "save_blind_verdict",
-        "by": "Reviewer A",
+        "by": "Dr. Afonso João",
         "from": "in_review",
         "to": "revealed"
       },
       {
         "at": "2026-03-01T10:20:00+00:00",
         "action": "submit",
-        "by": "Reviewer A",
+        "by": "Dr. Afonso João",
         "from": "revealed",
         "to": "forwarded"
       }
@@ -367,7 +367,7 @@
       "score": 0.003
     },
     "status": "done",
-    "assigned_reviewer": "Reviewer B",
+    "assigned_reviewer": "Dr. Catarina Palma",
     "rule_flags": [],
     "checklist": [],
     "u1": null,
@@ -398,21 +398,21 @@
       {
         "at": "2026-03-01T11:00:00+00:00",
         "action": "open",
-        "by": "Reviewer B",
+        "by": "Dr. Catarina Palma",
         "from": "assigned",
         "to": "in_review"
       },
       {
         "at": "2026-03-01T11:02:00+00:00",
         "action": "save_blind_verdict",
-        "by": "Reviewer B",
+        "by": "Dr. Catarina Palma",
         "from": "in_review",
         "to": "revealed"
       },
       {
         "at": "2026-03-01T11:03:00+00:00",
         "action": "submit",
-        "by": "Reviewer B",
+        "by": "Dr. Catarina Palma",
         "from": "revealed",
         "to": "done"
       }

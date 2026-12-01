@@ -13,10 +13,11 @@ from streamlit.testing.v1 import AppTest
 
 from core import cases as store
 from core import workflow as wf
+from core.demo_config import REVIEWERS
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "main.py")
 CASE = "DEMO-002"  # seed case with a score, a rank, rule flags and a checklist point
-REVIEWER = "Reviewer A"
+REVIEWER = REVIEWERS[0]
 
 
 @pytest.fixture(autouse=True)
