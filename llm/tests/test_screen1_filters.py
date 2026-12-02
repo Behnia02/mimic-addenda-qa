@@ -18,7 +18,7 @@ def test_filters_with_synthetic_cases():
     assert len(_filter_review_cases(cases, query="chest")) == 3
     assert len(_filter_review_cases(cases, modality="CT")) == 5
     assert [c["case_id"] for c in _filter_review_cases(cases, status="forwarded")] == ["DEMO-007", "DEMO-009"]
-    assert [c["case_id"] for c in _filter_review_cases(cases, reviewer="Dr. Afonso João")] == ["DEMO-007"]
+    assert [c["case_id"] for c in _filter_review_cases(cases, reviewer="Dr. Afonso Joao")] == ["DEMO-007"]
     assert len(_filter_review_cases(cases, reviewer="Unassigned")) == 6
     assert _filter_review_cases(cases, query="not-a-case") == []
     assert [c["case_id"] for c in _filter_review_cases(cases, query="chest", modality="CT",
@@ -53,7 +53,7 @@ def test_multiple_values_per_filter():
     assert len(_filter_review_cases(cases, status=[])) == len(cases)
     # AND across filters, "Unassigned" combined with a reviewer
     ids = {c["case_id"] for c in _filter_review_cases(
-        cases, modality=["MR", "US"], reviewer=["Unassigned", "Dr. Afonso João"])}
+        cases, modality=["MR", "US"], reviewer=["Unassigned", "Dr. Afonso Joao"])}
     assert ids == {"DEMO-007"}
 
 

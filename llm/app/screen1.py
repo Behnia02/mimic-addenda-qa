@@ -521,10 +521,11 @@ def queue(cases: list[dict]) -> str | None:
             "Date": c["exam_date"],
             "Status": _status_label(c["status"]),
             "Reviewer": c["assigned_reviewer"] or UNASSIGNED,
-            "Assigned for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
-                             if c["status"] in IN_PROGRESS else ui.EMPTY),
             "Score": c["selection"]["score"],
             "Rank": c["selection"]["rank_position"],
+            # last column: text, so nothing important sits under the table's scroll bar
+            "Assigned for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
+                             if c["status"] in IN_PROGRESS else ui.EMPTY),
         }
         for c in sorted(filtered, key=lambda c: c["selection"]["rank_position"]
                         if c["selection"]["rank_position"] is not None else 10**9)
@@ -545,12 +546,19 @@ def queue(cases: list[dict]) -> str | None:
              .map(ui.status_cell_style, subset=["Status"]))
     event = st.dataframe(table, hide_index=True, width="stretch", key=table_key,
                          on_select="rerun", selection_mode="single-cell",
+                         # widths are relative: the table still fills the page, Exam gets the most room
                          column_config={
+                             "Case": st.column_config.TextColumn(width=100),
+                             "Exam": st.column_config.TextColumn(width=300),
+                             "Date": st.column_config.TextColumn(width=110),
+                             "Status": st.column_config.TextColumn(width=120),
+                             "Reviewer": st.column_config.TextColumn(width=180),
                              "Score": st.column_config.NumberColumn(
-                                 format="%.3f", help="Model score (simulated in the demo)"),
-                             "Rank": st.column_config.NumberColumn(help="Position in the ranking (simulated in the demo)"),
+                                 format="%.3f", help="Model score (simulated in the demo)", width=90),
+                             "Rank": st.column_config.NumberColumn(
+                                 help="Position in the ranking (simulated in the demo)", width=90),
                              "Assigned for": st.column_config.TextColumn(
-                                 help="How long an open review has been with the reviewer"),
+                                 help="How long an open review has been with the reviewer", width=120),
                          })
     picked = [cell[0] for cell in event.selection.cells]
     return rows[picked[0]]["Case"] if picked and picked[0] < len(rows) else None
