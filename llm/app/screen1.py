@@ -8,7 +8,6 @@ final model results), capacity slider (D3), display of queue vs random share (C1
 """
 from datetime import datetime, timezone
 
-import pandas as pd
 import streamlit as st
 
 from core import cases as store
@@ -17,8 +16,10 @@ from core.demo_config import REVIEWERS
 
 try:
     import ui                      # when run by streamlit (app/ is on the path)
+    from case_table import case_table, history_table
 except ImportError:                # when imported as app.screen1 (tests)
     from app import ui
+    from app.case_table import case_table, history_table
 
 # Cases the QA manager may (re)assign or unassign: before the blind verdict is saved (C1, D)
 ASSIGNABLE = {"pending", "assigned", "in_review"}
@@ -514,54 +515,32 @@ def queue(cases: list[dict]) -> str | None:
         st.info("No cases match your filters. Try a different search or clear the filters.")
         return None
 
-    rows = [
+    rows = _case_rows(filtered)
+    return case_table(rows, ui.STATUS_STYLE, key="review_cases_table")
+
+
+def _case_rows(cases: list[dict]) -> list[dict]:
+    """One row per case for the case table, highest priority (lowest rank) first.
+    Score and rank stay visible only to the QA manager (screen 1)."""
+    return [
         {
-            "Case": c["case_id"],
-            "Exam": c["exam_type"],
-            "Date": c["exam_date"],
-            "Status": _status_label(c["status"]),
-            "Reviewer": c["assigned_reviewer"] or UNASSIGNED,
-            "Score": c["selection"]["score"],
-            "Rank": c["selection"]["rank_position"],
-            # last column: text, so nothing important sits under the table's scroll bar
-            "Assigned for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
-                             if c["status"] in IN_PROGRESS else ui.EMPTY),
+            "case": c["case_id"],
+            "exam": c["exam_type"],
+            "date": c["exam_date"],
+            "status": _status_label(c["status"]),
+            "status_key": c["status"],
+            "status_order": store.STATUSES.index(c["status"]),
+            "reviewer": c["assigned_reviewer"],
+            "score": c["selection"]["score"],
+            "rank": c["selection"]["rank_position"],
+            "assigned_for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
+                             if c["status"] in IN_PROGRESS else None),
+            "assigned_days": (_days_since(c["timestamps"]["assigned_at"])
+                              if c["status"] in IN_PROGRESS else None),
         }
-        for c in sorted(filtered, key=lambda c: c["selection"]["rank_position"]
+        for c in sorted(cases, key=lambda c: c["selection"]["rank_position"]
                         if c["selection"]["rank_position"] is not None else 10**9)
     ]
-    # The selection is a row position in the *filtered* table. The table key includes
-    # the filters, so changing a filter starts a fresh table with no selection and a
-    # position can never point to a different case than the one that was clicked.
-    table_key = "review_cases_" + "|".join(
-        str(st.session_state.get(k, "")) for k in
-        ("queue_search", "queue_modality", "queue_status", "queue_reviewer"))
-    # Clicking any cell selects its case: no tick-box column; the whole row is highlighted.
-    previous = st.session_state.get(table_key)
-    cells = (previous or {}).get("selection", {}).get("cells") or []
-    selected_row = cells[0][0] if cells else None
-    table = (pd.DataFrame(rows).style
-             .apply(lambda row: [ui.SELECTED_ROW if row.name == selected_row else "" for _ in row], axis=1)
-             .map(lambda v: "color: #8a8f98" if v == UNASSIGNED else "", subset=["Reviewer"])
-             .map(ui.status_cell_style, subset=["Status"]))
-    event = st.dataframe(table, hide_index=True, width="stretch", key=table_key,
-                         on_select="rerun", selection_mode="single-cell",
-                         # widths are relative: the table still fills the page, Exam gets the most room
-                         column_config={
-                             "Case": st.column_config.TextColumn(width=100),
-                             "Exam": st.column_config.TextColumn(width=300),
-                             "Date": st.column_config.TextColumn(width=110),
-                             "Status": st.column_config.TextColumn(width=120),
-                             "Reviewer": st.column_config.TextColumn(width=180),
-                             "Score": st.column_config.NumberColumn(
-                                 format="%.3f", help="Model score (simulated in the demo)", width=90),
-                             "Rank": st.column_config.NumberColumn(
-                                 help="Position in the ranking (simulated in the demo)", width=90),
-                             "Assigned for": st.column_config.TextColumn(
-                                 help="How long an open review has been with the reviewer", width=120),
-                         })
-    picked = [cell[0] for cell in event.selection.cells]
-    return rows[picked[0]]["Case"] if picked and picked[0] < len(rows) else None
 
 
 def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) -> None:
@@ -659,7 +638,7 @@ def _history(case: dict) -> None:
         st.caption("No actions recorded yet.")
         return
     rows.sort(key=lambda r: (r["When"], r["What"] == "Closed"))   # a finding is resolved before its case closes
-    ui.table(rows, widths={"When": "16%", "What": "40%", "By": "22%", "Status": "22%"})
+    history_table([{k.lower(): v for k, v in r.items()} for r in rows], key=f"history_{case['case_id']}")
 
 
 

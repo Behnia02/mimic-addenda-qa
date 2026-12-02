@@ -63,3 +63,14 @@ def test_dropdown_summary_text():
     assert _summary(opts, opts, _status_label) == "All"
     assert _summary(["pending"], opts, _status_label) == "Pending"
     assert _summary(["pending", "done"], opts, _status_label) == "2 selected"
+
+
+def test_case_rows_for_the_table():
+    from app.screen1 import _case_rows
+    cases = store._read(store.SEED_FILE)
+    rows = _case_rows(cases)
+    assert [r["case"] for r in rows][:2] == ["DEMO-009", "DEMO-002"]          # lowest rank first
+    assert {"case", "exam", "date", "status", "status_key", "status_order", "reviewer", "score", "rank",
+            "assigned_for", "assigned_days"} == set(rows[0])
+    pending = next(r for r in rows if r["case"] == "DEMO-001")
+    assert pending["reviewer"] is None and pending["status"] == "Pending" and pending["assigned_for"] is None
