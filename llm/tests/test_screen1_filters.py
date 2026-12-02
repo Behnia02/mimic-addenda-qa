@@ -16,8 +16,8 @@ def test_exam_modalities():
 def test_filters_with_synthetic_cases():
     cases = store._read(store.SEED_FILE)
     assert len(_filter_review_cases(cases, query="chest")) == 3
-    assert len(_filter_review_cases(cases, modality="CT")) == 4
-    assert [c["case_id"] for c in _filter_review_cases(cases, status="forwarded")] == ["DEMO-007"]
+    assert len(_filter_review_cases(cases, modality="CT")) == 5
+    assert [c["case_id"] for c in _filter_review_cases(cases, status="forwarded")] == ["DEMO-007", "DEMO-009"]
     assert [c["case_id"] for c in _filter_review_cases(cases, reviewer="Dr. Afonso João")] == ["DEMO-007"]
     assert len(_filter_review_cases(cases, reviewer="Unassigned")) == 6
     assert _filter_review_cases(cases, query="not-a-case") == []
@@ -35,19 +35,19 @@ def test_filter_does_not_change_cases():
 
 def test_reviewer_workload_counts_only_active_reviews():
     cases = store._read(store.SEED_FILE)
-    # seed: one forwarded and one done case, both submitted -> nobody is busy
-    assert reviewer_workload(cases, REVIEWERS) == {r: 0 for r in REVIEWERS}
+    # seed: only DEMO-010 is open (in review with Dr. Catarina Palma); submitted cases do not count
+    assert reviewer_workload(cases, REVIEWERS) == {r: (1 if r == "Dr. Catarina Palma" else 0) for r in REVIEWERS}
     c = next(c for c in cases if c["case_id"] == "DEMO-001")
     wf.assign_case(c, REVIEWERS[1])
-    assert reviewer_workload(cases, REVIEWERS)[REVIEWERS[1]] == 1
+    assert reviewer_workload(cases, REVIEWERS)[REVIEWERS[1]] == 1 + (REVIEWERS[1] == "Dr. Catarina Palma")
 
 
 def test_multiple_values_per_filter():
     cases = store._read(store.SEED_FILE)
     # OR within one filter
     ids = {c["case_id"] for c in _filter_review_cases(cases, status=["forwarded", "done"])}
-    assert ids == {"DEMO-007", "DEMO-008"}
-    assert len(_filter_review_cases(cases, modality=["CT", "MR"])) == 5
+    assert ids == {"DEMO-007", "DEMO-008", "DEMO-009"}
+    assert len(_filter_review_cases(cases, modality=["CT", "MR"])) == 7
     # "All" means no filter, alone or together with nothing else
     assert len(_filter_review_cases(cases, modality=["All"])) == len(cases)
     assert len(_filter_review_cases(cases, status=[])) == len(cases)

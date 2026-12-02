@@ -1,0 +1,14 @@
+# Look of the demo app (read by `streamlit run app/main.py` from the llm/ folder)
+
+[theme]
+base = "light"
+primaryColor = "#1F3A5F"
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#EAEFF6"
+textColor = "#1B2433"
+font = "sans serif"
+dataframeHeaderBackgroundColor = "#1F3A5F"
+dataframeHeaderTextColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"   # hides "Deploy"

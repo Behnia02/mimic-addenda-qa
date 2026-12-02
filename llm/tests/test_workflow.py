@@ -128,9 +128,11 @@ def test_counts():
     cases = store.reset_from_seed()
     counts = wf.status_counts(cases)
     assert counts["in_queue"] == sum(c["status"] == "pending" for c in cases)
-    assert counts["open_findings"] == 1  # DEMO-007
-    assert counts["reviews_completed"] == 2 and counts["cases_resolved"] == 1
-    assert wf.lane_counts(cases)["report_discrepancy"]["open"] == 1
+    assert counts["open_findings"] == 2  # DEMO-007, DEMO-009 (urgent, contact documented)
+    assert counts["reviews_completed"] == 4 and counts["cases_resolved"] == 2  # + DEMO-011 (closed)
+    assert counts["in_progress"] == 1    # DEMO-010
+    assert wf.lane_counts(cases)["report_discrepancy"]["open"] == 2
+    assert wf.lane_counts(cases)["pending_images"]["resolved"] == 1    # DEMO-011
 
 
 def test_seed_dates_moved_to_present():

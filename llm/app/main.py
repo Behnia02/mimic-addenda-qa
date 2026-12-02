@@ -15,31 +15,40 @@ import screen1  # noqa: E402
 import screen2  # noqa: E402
 import screen3  # noqa: E402
 import screen4  # noqa: E402
+import ui  # noqa: E402
 
-st.set_page_config(page_title="QA Review Copilot", layout="wide")
+st.set_page_config(page_title="Report Review Assistant", layout="wide")
 
 ROLES = ["QA manager", "Reviewer", "Lane owner"]
+ROLE_HINTS = ["Dashboard, assignment and lanes", "Blind review and decision", "Act on forwarded findings"]
+
+ui.page_style()
 
 with st.sidebar:
-    st.title("QA Review Copilot")
-    role = st.radio("Role", ROLES)
+    st.markdown("### Report Review Assistant")
+    st.caption("Second-look review of radiology reports")
+    role = st.radio("View as", ROLES, captions=ROLE_HINTS)
     if role == "Reviewer":
-        reviewer = st.selectbox("I am", REVIEWERS)
+        reviewer = st.selectbox("Reviewer", REVIEWERS)
     if role == "Lane owner":
         lane = st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get)
     st.divider()
-    if st.button("Reset demo data"):
-        store.reset_from_seed()
-        st.rerun()
+    with st.expander("Demo tools"):
+        st.caption("Synthetic cases. Resetting moves all dates to the present.")
+        if st.button("Reset demo data", width="stretch"):
+            store.reset_from_seed()
+            st.rerun()
 
 cases = store.load_cases()
 
 if role == "QA manager":
+    ui.top_bar("QA manager")
     screen1.render(cases, REVIEWERS)
 elif role == "Lane owner":
+    ui.top_bar("Lane owner", store.LANES[lane])
     screen4.render(cases, lane)
 else:
-    st.header(f"Reviewer · {reviewer}")
+    ui.top_bar("Reviewer", reviewer)
     case_id = screen2.my_cases(cases, reviewer)
     if case_id:
         st.divider()

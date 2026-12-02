@@ -15,6 +15,11 @@ from core import cases as store
 from core import workflow as wf
 from core.demo_config import REVIEWERS
 
+try:
+    import ui                      # when run by streamlit (app/ is on the path)
+except ImportError:                # when imported as app.screen1 (tests)
+    from app import ui
+
 # Cases the QA manager may (re)assign or unassign: before the blind verdict is saved (C1, D)
 ASSIGNABLE = {"pending", "assigned", "in_review"}
 UNASSIGNABLE = {"assigned", "in_review"}
@@ -30,15 +35,6 @@ LANE_OWNERS = {
     "communication": "Original reader",
     "planned_correlation": "Existing correlation step",
 }
-
-KPI_LABELS = {
-    "in_queue": "In queue",
-    "in_progress": "In progress",
-    "reviews_completed": "Reviews completed",
-    "cases_resolved": "Cases resolved",
-    "open_findings": "Open findings",
-}
-
 
 # --- Helpers ------------------------------------------------------------------
 
@@ -131,14 +127,20 @@ def _summary(chosen: list[str], options: list[str], fmt) -> str:
     return f"{len(chosen)} selected"
 
 
-def _dropdown_filter(label: str, key: str, options: list[str], fmt=str) -> list[str]:
+STATUS_HELP = ("<b>Pending:</b> in the queue, no reviewer yet.<br><b>Assigned:</b> given to a reviewer, not opened yet.<br>"
+               "<b>In review:</b> opened, blind review in progress.<br><b>Revealed:</b> blind verdict saved, support shown.<br>"
+               "<b>Done:</b> submitted, nothing to forward.<br><b>Forwarded:</b> submitted, findings sent to their owners.<br>"
+               "<b>Closed:</b> all findings resolved.")
+
+
+
+def _dropdown_filter(label: str, key: str, options: list[str], fmt=str, help: str | None = None) -> list[str]:
     """Dropdown with tick boxes: 'All' by default, one or more options otherwise.
     Returns the chosen options; an empty list means 'All'."""
     st.session_state.setdefault(key, [])
     st.session_state.setdefault(_box_key(key, ALL), True)
     chosen = [o for o in st.session_state[key] if o in options]
-    st.markdown(f"<p style='font-size:0.875rem;margin-bottom:0.25rem'>{label}</p>",
-                unsafe_allow_html=True)
+    ui.label(label, help)
     with st.popover(_summary(chosen, options, fmt), width="stretch"):
         st.checkbox(ALL, key=_box_key(key, ALL), on_change=_on_all, args=(key, options))
         for o in options:
@@ -189,133 +191,296 @@ def _run(action, case_id: str, *args, done_msg: str) -> None:
 
 # --- Sections -----------------------------------------------------------------
 
-def kpis(cases: list[dict]) -> None:
-    """Counts from the case states (C1, D) and review outcomes of this session (B3, 6)."""
-    st.subheader("Overview")
-    st.caption("Source: this session (counted from the demo cases).")
-
+def headline(cases: list[dict]) -> None:
+    """Four numbers that answer 'how is the queue today?'."""
     counts = wf.status_counts(cases)
-    for col, (key, label) in zip(st.columns(len(KPI_LABELS)), KPI_LABELS.items()):
-        col.metric(label, counts[key], border=True)
+    urgent = sum(f["urgent"] and f["owner_status"] == "open" for c in cases for f in c["findings"])
+    ui.kpi_cards([
+        {"label": "In queue", "value": counts["in_queue"], "sub": "waiting for a reviewer",
+         "zero": counts["in_queue"] == 0},
+        {"label": "In review", "value": counts["in_progress"], "sub": "assigned, not yet submitted",
+         "zero": counts["in_progress"] == 0},
+        {"label": "Open findings", "value": counts["open_findings"],
+         "sub": f"{urgent} urgent" if urgent else "none urgent", "alert": urgent > 0,
+         "zero": counts["open_findings"] == 0},
+        {"label": "Completed reviews", "value": counts["reviews_completed"],
+         "sub": "submitted by the reviewer", "zero": counts["reviews_completed"] == 0},
+        {"label": "Cases resolved", "value": counts["cases_resolved"],
+         "sub": "all findings dealt with", "zero": counts["cases_resolved"] == 0},
+    ])
 
+
+def _elapsed_minutes(start: str | None, end: str | None) -> float | None:
+    if not (start and end):
+        return None
+    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() / 60
+
+
+def quality(cases: list[dict]) -> None:
+    """KPIs named in the final feature documents: B3 (section 5: findings per review, share of
+    possibly significant discrepancies, change rate, confirm/dismiss rate, urgent and learning
+    cases, share leading to an addendum, time per review) and B1 (clinical check rate).
+    Lane KPIs (B2) are on the Lanes tab. Definitions and the final set belong to B8."""
     submitted = [c for c in cases if c["status"] in SUBMITTED]
-    findings = [f for c in cases for f in c["findings"]]
-    n_sub = len(submitted)
-    per_review = f"{len(findings) / n_sub:.1f}" if n_sub else "–"
-    changed = f"{sum(bool(c['outcome_changed']) for c in submitted) / n_sub:.0%}" if n_sub else "–"
-    urgent_open = sum(f["urgent"] and f["owner_status"] == "open" for f in findings)
-    learning = sum(bool(f["learning_case"]) for f in findings)
-
+    findings = [f for c in submitted for f in c["findings"]]
+    discrepancies = [f for f in findings if f["lane"] == "report_discrepancy"]
     resolved = [f for f in findings if f["owner_status"] == "resolved"]
-    addendum = (f"{sum(f['owner_decision'] == 'Addendum written' for f in resolved) / len(resolved):.0%}"
-                if resolved else "–")
-
     reacted = [p for c in submitted for p in c["checklist"] if p["reaction"]]
-    confirmed = (f"{sum(p['reaction'] == 'confirm' for p in reacted) / len(reacted):.0%}"
-                 if reacted else "–")
-
     answered = [c["clinical_check"] for c in submitted if c.get("clinical_check")]
-    clinical = (f"{sum(a['answer'] == 'checked' for a in answered) / len(answered):.0%}"
-                if answered else "–")
+    times = sorted(t for c in submitted
+                   if (t := _elapsed_minutes(c["timestamps"]["opened_at"], c["timestamps"]["submitted_at"])) is not None)
+    median = times[len(times) // 2] if times else None
+    waits = sorted(w for c in submitted for f in c["findings"] if f["resolved_at"]
+                   if (w := _elapsed_minutes(c["timestamps"]["submitted_at"], f["resolved_at"])) is not None)
+    resolve_median = waits[len(waits) // 2] if waits else None
+    n = len(submitted)
+    confirmed = sum(p["reaction"] == "confirm" for p in reacted)
 
-    urgent_all = [(c, f) for c in cases for f in c["findings"] if f["urgent"]]
-    same_day = sum(bool(f.get("contact")) and
-                   f["contact"]["at"][:10] == (c["timestamps"]["submitted_at"] or "")[:10]
-                   for c, f in urgent_all)
-    contacted = f"{same_day / len(urgent_all):.0%}" if urgent_all else "–"
+    ui.kpi_rings(
+        "Review quality", f"this session · {n} submitted reviews",
+        rates=[
+            {"label": "Outcome changed after reveal", "unit": "reviews", "whole": n,
+             "part": sum(bool(c["outcome_changed"]) for c in submitted)},
+            {"label": "Possibly significant discrepancies", "unit": "discrepancies", "whole": len(discrepancies),
+             "part": sum(f["significance"] == "possibly_significant" for f in discrepancies)},
+            {"label": "Findings that led to an addendum", "unit": "resolved", "whole": len(resolved),
+             "part": sum(f["owner_decision"] == "Addendum written" for f in resolved)},
+            {"label": "Checklist points confirmed", "unit": "points", "whole": len(reacted), "part": confirmed},
+            {"label": "Clinical check answered 'Checked'", "unit": "reviews", "whole": len(answered),
+             "part": sum(a["answer"] == "checked" for a in answered)},
+        ],
+        figures=[
+            {"label": "Findings per review", "value": f"{len(findings) / n:.1f}" if n else "–",
+             "note": f"{len(findings)} in {n} reviews" if n else ""},
+            {"label": "Time per review", "value": f"{median:.0f} min" if median is not None else "–",
+             "note": "median"},
+            {"label": "Time to resolve", "value": ui.duration_text(resolve_median) or "–",
+             "note": "median, submitted to resolved"},
+            {"label": "Urgent cases", "value": sum(any(f["urgent"] for f in c["findings"]) for c in submitted),
+             "note": "with an urgent finding"},
+            {"label": "Learning cases", "value": sum(bool(f["learning_case"]) for f in findings),
+             "note": "for peer learning"},
+        ],
+    )
 
-    c1, c2, c3, c4, c5, c6, c7, c8 = st.columns(8)
-    c1.metric("Findings per review", per_review, border=True)
-    c2.metric("Outcome changed after reveal", changed, border=True,
-              help="Share of submitted reviews whose final outcome differs from the blind verdict (B3).")
-    c3.metric("Urgent findings open", urgent_open, border=True,
-              help="Possibly significant discrepancies flagged urgent: contact the original reader the same day (B3).")
-    c4.metric("Learning cases", learning, border=True,
-              help="Findings put forward for the peer-learning conference (B3).")
-    c5.metric("Findings that led to an addendum", addendum, border=True,
-              help="Share of resolved findings whose owner decision was 'Addendum written' (B3).")
-    c6.metric("Checklist points confirmed", confirmed, border=True,
-              help="Share of checklist points the reviewers confirmed rather than dismissed or commented "
-                   "(B1, for the confirm/dismiss rate in B8).")
-    c7.metric("Clinical check answered 'Checked'", clinical, border=True,
-              help="Share of submitted reviews where the fixed clinical check was answered 'Checked' "
-                   "rather than with a comment (B1, for B8).")
-    c8.metric("Urgent contacts documented same day", contacted, border=True,
-              help="Share of urgent findings whose contact with the original reader was documented "
-                   "on the day the review was submitted (B3).")
+
+def _found(case: dict) -> str:
+    """When the reviewer found the problem: already in the blind review, or only after the reveal
+    (blind verdict 'No concern'). Shows what the support added, case by case."""
+    bv = case.get("blind_verdict") or {}
+    return "After reveal" if bv.get("option") == "no_concern" else "Blind review"
 
 
-def lane_panel(cases: list[dict]) -> None:
-    """Open and resolved findings per lane with owner, plus the open items and their waiting time (B2, C2)."""
-    st.subheader("Lanes")
+# --- Findings tracker -----------------------------------------------------------
+
+# One-sentence definition of each finding type (B2, section 1)
+TYPE_DEFINITIONS = {
+    "report_discrepancy": "Something already in the report or images is wrong or missing.",
+    "pending_images": "Prior images or additional imaging are needed before the report can be completed.",
+    "clinical_history_missing": "The report cannot be fully judged without clinical information.",
+    "follow_up": "A recommended further examination must be tracked until it happens.",
+    "communication": "An important or unexpected finding whose communication is not documented.",
+    "planned_correlation": "A planned comparison with a pathology result after a biopsy.",
+}
+# B2 calls them "lanes"; the tracker shows them as "finding types".
+
+COMPARE = ["Any", "More than", "Less than", "Exactly"]
+FLAG_OPTIONS = ["Urgent", "Learning case", "None"]
+OPEN_KEYS = ("open_type", "open_flags")
+RESOLVED_KEYS = ("resolved_type", "resolved_decision")
+
+
+def _days_match(days: float | None, compare: str, n: int) -> bool:
+    """Day filter: whole days, as shown in the table ('today' and '16 h' count as 0)."""
+    if compare == "Any":
+        return True
+    if days is None:
+        return False
+    d = int(days)
+    return d > n if compare == "More than" else d < n if compare == "Less than" else d == n
+
+
+def _clear_findings_filters(prefix: str, dropdowns: tuple[str, ...]) -> None:
+    """Button callback: reset the search, the dropdowns and the day filter of one table."""
+    st.session_state[f"{prefix}_search"] = ""
+    st.session_state[f"{prefix}_days_compare"] = "Any"
+    st.session_state[f"{prefix}_days_n"] = 0
+    for key in dropdowns:
+        for box in [k for k in st.session_state if str(k).startswith(key + "__")]:
+            st.session_state[box] = False
+        st.session_state[_box_key(key, ALL)] = True
+        st.session_state[key] = []
+
+
+def _days_filter(label: str, prefix: str) -> tuple[str, int]:
+    """'Any / More than / Less than / Exactly' + a number + 'days'."""
+    ui.label(label)
+    compare_col, n_col, unit_col = st.columns([1.15, 0.75, 0.5], vertical_alignment="center")
+    with compare_col:
+        compare = st.selectbox(label, COMPARE, key=f"{prefix}_days_compare", label_visibility="collapsed")
+    with n_col:
+        n = st.number_input(f"{label} (days)", min_value=0, step=1, key=f"{prefix}_days_n",
+                            label_visibility="collapsed", disabled=compare == "Any")
+    with unit_col:
+        ui.unit("days")
+    return compare, int(n)
+
+
+def _findings_filters(prefix: str, third: tuple[str, str, list[str]], days_label: str) -> dict:
+    """Search, Finding type, a third dropdown, a day filter and Clear filters, in one row."""
+    type_names = list(store.LANES.values())
+    third_label, third_key, third_options = third
+    search_col, type_col, third_col, days_col, clear_col = st.columns(
+        [1.8, 1.2, 1, 1.6, 0.75], vertical_alignment="bottom")
+    with search_col:
+        ui.label("Search")
+        query = st.text_input("Search", placeholder="Finding ID or what and where",
+                              key=f"{prefix}_search", label_visibility="collapsed")
+    with type_col:
+        types = _dropdown_filter("Finding type", f"{prefix}_type", type_names)
+    with third_col:
+        third_chosen = _dropdown_filter(third_label, third_key, third_options)
+    with days_col:
+        compare, n = _days_filter(days_label, prefix)
+    with clear_col:
+        st.button("Clear filters", key=f"{prefix}_clear", width="stretch",
+                  on_click=_clear_findings_filters,
+                  args=(prefix, (f"{prefix}_type", third_key)))
+    return {"query": query.strip().casefold(), "types": set(types), "third": set(third_chosen),
+            "compare": compare, "n": n}
+
+
+def _search_hit(query: str, row: dict) -> bool:
+    return not query or any(query in str(row[k]).casefold() for k in ("Finding", "What and where"))
+
+
+def lanes(cases: list[dict]) -> None:
+    """Findings tracker: counts per finding type, then open and resolved findings, each with filters."""
     counts = wf.lane_counts(cases)
-    cols = st.columns(3)
-    for i, (lane, label) in enumerate(store.LANES.items()):
-        n = counts[lane]
-        cols[i % 3].metric(label, f"{n['open']} open", f"{n['resolved']} resolved",
-                           delta_color="off", border=True,
-                           help=f"Owner: {LANE_OWNERS[lane]}")
+    urgent_by_lane = {lane: 0 for lane in store.LANES}
+    oldest = {lane: None for lane in store.LANES}
+    for c in cases:
+        for f in c["findings"]:
+            if f["owner_status"] != "open":
+                continue
+            if f["urgent"]:
+                urgent_by_lane[f["lane"]] += 1
+            days = _days_since(c["timestamps"]["submitted_at"])
+            if days is not None and (oldest[f["lane"]] is None or days > oldest[f["lane"]]):
+                oldest[f["lane"]] = days
 
-    open_items = [
-        {
-            "Finding": f["finding_id"],
-            "Case": c["case_id"],
-            "Lane": store.LANES[f["lane"]],
-            "Owner": LANE_OWNERS[f["lane"]],
-            "What and where": f["what_where"],
-            "Urgent": f["urgent"],
-            "Contact documented": ("yes" if f.get("contact") else "no") if f["urgent"] else "",
-            "Learning case": f["learning_case"],
-            "Waiting (days)": _days_since(c["timestamps"]["submitted_at"]),
-        }
-        for c in cases for f in c["findings"] if f["owner_status"] == "open"
-    ]
-    st.markdown("**Open items**")
-    if open_items:
-        open_items.sort(key=lambda r: (not r["Urgent"], -(r["Waiting (days)"] or 0)))
-        st.dataframe(open_items, hide_index=True, width="stretch")
+    def card(lane: str, name: str) -> dict:
+        n_open, n_resolved = counts[lane]["open"], counts[lane]["resolved"]
+        pills, note = [], ""
+        if n_open:
+            if urgent_by_lane[lane]:
+                pills.append((f"urgent: {urgent_by_lane[lane]}", "urgent"))
+            pills.append((f"oldest: {ui.days_text(oldest[lane])}", "oldest"))
+        else:
+            note = "nothing waiting" if n_resolved else "no findings yet"
+        return {"key": lane, "name": name, "open": n_open, "resolved": n_resolved,
+                "pills": pills, "note": note}
+
+    ui.section_rule("Finding types", "Open and resolved findings per type",
+                    help_html=ui.type_help({k: (store.LANES[k], TYPE_DEFINITIONS[k]) for k in store.LANES}))
+    ui.type_cards([card(lane, name) for lane, name in store.LANES.items()])
+
+    type_key = {name: lane for lane, name in store.LANES.items()}
+    type_style = lambda v: ui.type_cell_style(type_key.get(v, ""))
+
+    # --- Open ---
+    open_items = []
+    for c in cases:
+        for f in c["findings"]:
+            if f["owner_status"] != "open":
+                continue
+            flags = [t for t, on in (("Urgent", f["urgent"]), ("Learning case", f["learning_case"])) if on]
+            waiting = _days_since(c["timestamps"]["submitted_at"])
+            open_items.append({
+                "Finding": f["finding_id"],
+                "Found in": _found(c),
+                "Finding type": store.LANES[f["lane"]],
+                "What and where": f["what_where"],
+                "Flags": " · ".join(flags),
+                "Contact": ("Documented" if f.get("contact") else "Missing") if f["urgent"] else "",
+                "Waiting": ui.days_text(waiting),
+                "Owner": LANE_OWNERS[f["lane"]],
+                "_urgent": f["urgent"], "_days": waiting, "_flags": set(flags) or {"None"},
+            })
+
+    ui.section_divider()
+    ui.section_rule("Open cases", "Waiting for their owner")
+    flt = _findings_filters("open", ("Flags", "open_flags", FLAG_OPTIONS), "Waiting")
+    shown = [r for r in open_items
+             if _search_hit(flt["query"], r)
+             and (not flt["types"] or r["Finding type"] in flt["types"])
+             and (not flt["third"] or r["_flags"] & flt["third"])
+             and _days_match(r["_days"], flt["compare"], flt["n"])]
+    ui.showing(f"Showing {len(shown)} of {len(open_items)} open findings")
+    if not open_items:
+        st.caption("No open findings.")
+    elif not shown:
+        st.info("No open findings match your filters. Try a different search or clear the filters.")
     else:
-        st.caption("No open items.")
+        shown.sort(key=lambda r: (not r["_urgent"], -(r["_days"] or 0)))   # urgent first, then longest waiting
+        ui.table(
+            [{k: v for k, v in r.items() if not k.startswith("_")} for r in shown],
+            styles={
+                "Finding type": type_style,
+                "Flags": lambda v: "color:#B91C1C;font-weight:600;" if "Urgent" in v else "color:#1D4ED8;",
+                "Contact": lambda v: "color:#B91C1C;font-weight:600;" if v == "Missing" else "color:#15803D;",
+            },
+            widths={"Finding": "10%", "Found in": "10%", "Finding type": "13%", "What and where": "26%",
+                    "Flags": "10%", "Contact": "9%", "Waiting": "7%", "Owner": "15%"},
+        )
 
-    resolved_items = [
-        {
-            "Finding": f["finding_id"],
-            "Lane": store.LANES[f["lane"]],
-            "Owner decision": f["owner_decision"],
-            "Resolved": (f["resolved_at"] or "")[:10],
-            "Case status": c["status"],
-        }
-        for c in cases for f in c["findings"] if f["owner_status"] == "resolved"
-    ]
-    if resolved_items:
-        st.markdown("**Resolved items**")
-        st.dataframe(resolved_items, hide_index=True, width="stretch")
+    # --- Resolved ---
+    resolved_items = []
+    for c in cases:
+        for f in c["findings"]:
+            if f["owner_status"] != "resolved":
+                continue
+            minutes = _elapsed_minutes(c["timestamps"]["submitted_at"], f["resolved_at"])
+            resolved_items.append({
+                "Finding": f["finding_id"],
+                "Found in": _found(c),
+                "Finding type": store.LANES[f["lane"]],
+                "What and where": f["what_where"],
+                "Owner": LANE_OWNERS[f["lane"]],
+                "Owner decision": f["owner_decision"],
+                "Resolved": (f["resolved_at"] or "")[:10],
+                "Time to resolve": ui.duration_text(minutes),
+                "Case status": ui.status_label(c["status"]),
+                "_days": None if minutes is None else minutes / (24 * 60),
+            })
+    decisions = sorted({r["Owner decision"] for r in resolved_items if r["Owner decision"]})
 
-
-def follow_up(cases: list[dict]) -> None:
-    """Reviews that are assigned but not yet submitted, longest first (workflow step 3)."""
-    st.subheader("Reviews in progress")
-    rows = [
-        {
-            "Case": c["case_id"],
-            "Reviewer": c["assigned_reviewer"],
-            "Status": _status_label(c["status"]),
-            "Assigned (days ago)": _days_since(c["timestamps"]["assigned_at"]),
-        }
-        for c in cases if c["status"] in IN_PROGRESS
-    ]
-    if rows:
-        rows.sort(key=lambda r: -(r["Assigned (days ago)"] or 0))
-        st.dataframe(rows, hide_index=True, width="stretch")
+    ui.section_divider()
+    ui.section_rule("Resolved cases", "Acted on by their owner")
+    flt = _findings_filters("resolved", ("Owner decision", "resolved_decision", decisions), "Time to resolve")
+    shown = [r for r in resolved_items
+             if _search_hit(flt["query"], r)
+             and (not flt["types"] or r["Finding type"] in flt["types"])
+             and (not flt["third"] or r["Owner decision"] in flt["third"])
+             and _days_match(r["_days"], flt["compare"], flt["n"])]
+    ui.showing(f"Showing {len(shown)} of {len(resolved_items)} resolved findings")
+    if not resolved_items:
+        st.caption("No resolved findings yet.")
+    elif not shown:
+        st.info("No resolved findings match your filters. Try a different search or clear the filters.")
     else:
-        st.caption("No reviews in progress.")
+        shown.sort(key=lambda r: r["Resolved"], reverse=True)              # most recently resolved first
+        ui.table([{k: v for k, v in r.items() if not k.startswith("_")} for r in shown], styles={
+            "Finding type": type_style,
+            "Case status": ui.status_cell_style,
+            "Owner decision": lambda v: "color:#15803D;font-weight:600;" if v == "Addendum written" else "",
+        }, widths={"Finding": "10%", "Found in": "9%", "Finding type": "11%", "What and where": "19%",
+                   "Owner": "14%", "Owner decision": "11%", "Resolved": "9%", "Time to resolve": "9%",
+                   "Case status": "8%"})
 
 
 def queue(cases: list[dict]) -> str | None:
     """Search and filter the full case list; selection source remains hidden (C1, E)."""
-    st.subheader("Review cases")
-    if any(c["data_mode"] == "synthetic" for c in cases):
-        st.caption("Synthetic demo cases. Score and rank are simulated.")
 
     modalities = [m for m in ("CT", "MR", "XR", "US", "MG", "Other")
                   if any(_modality(c["exam_type"]) == m for c in cases)]
@@ -323,25 +488,27 @@ def queue(cases: list[dict]) -> str | None:
     available_reviewers = sorted(set(REVIEWERS) | {c["assigned_reviewer"] for c in cases
                                                    if c["assigned_reviewer"] is not None})
 
-    search_col, modality_col, status_col, reviewer_col = st.columns([2.5, 1, 1.5, 1.5],
-                                                                    vertical_alignment="bottom")
+    search_col, modality_col, status_col, reviewer_col, clear_col = st.columns(
+        [2.5, 1, 1.3, 1.5, 0.8], vertical_alignment="bottom")
     with search_col:
+        ui.label("Search")
         query = st.text_input("Search", placeholder="Case ID, examination or reviewer",
-                              key="queue_search")
+                              key="queue_search", label_visibility="collapsed")
     with modality_col:
         modality = _dropdown_filter("Modality", "queue_modality", modalities)
     with status_col:
-        status = _dropdown_filter("Status", "queue_status", list(store.STATUSES), _status_label)
+        status = _dropdown_filter("Status", "queue_status", list(store.STATUSES), _status_label, help=STATUS_HELP)
     with reviewer_col:
         reviewer = _dropdown_filter("Reviewer", "queue_reviewer",
                                     ["Unassigned", *available_reviewers])
 
-    filtered = _filter_review_cases(cases, query, modality, status, reviewer)
-    count_col, clear_col = st.columns([5, 1], vertical_alignment="center")
-    count_col.caption(f"Showing {len(filtered)} of {len(cases)} cases")
-    with clear_col.container(horizontal=True, horizontal_alignment="right"):
+    with clear_col:
         # always enabled; a disabled button looks clickable in the dark theme
-        st.button("Clear filters", on_click=_clear_review_filters, type="tertiary")
+        st.button("Clear filters", on_click=_clear_review_filters, width="stretch")
+
+    filtered = _filter_review_cases(cases, query, modality, status, reviewer)
+    ui.table_hint("Click on a case in the table to assign it or see its history.",
+                  f"Showing {len(filtered)} of {len(cases)} cases")
 
     if not filtered:
         st.info("No cases match your filters. Try a different search or clear the filters.")
@@ -354,6 +521,8 @@ def queue(cases: list[dict]) -> str | None:
             "Date": c["exam_date"],
             "Status": _status_label(c["status"]),
             "Reviewer": c["assigned_reviewer"] or UNASSIGNED,
+            "Assigned for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
+                             if c["status"] in IN_PROGRESS else ui.EMPTY),
             "Score": c["selection"]["score"],
             "Rank": c["selection"]["rank_position"],
         }
@@ -366,12 +535,24 @@ def queue(cases: list[dict]) -> str | None:
     table_key = "review_cases_" + "|".join(
         str(st.session_state.get(k, "")) for k in
         ("queue_search", "queue_modality", "queue_status", "queue_reviewer"))
-    table = pd.DataFrame(rows).style.map(
-        lambda v: "color: #8a8f98" if v == UNASSIGNED else "", subset=["Reviewer"])
+    # Clicking any cell selects its case: no tick-box column; the whole row is highlighted.
+    previous = st.session_state.get(table_key)
+    cells = (previous or {}).get("selection", {}).get("cells") or []
+    selected_row = cells[0][0] if cells else None
+    table = (pd.DataFrame(rows).style
+             .apply(lambda row: [ui.SELECTED_ROW if row.name == selected_row else "" for _ in row], axis=1)
+             .map(lambda v: "color: #8a8f98" if v == UNASSIGNED else "", subset=["Reviewer"])
+             .map(ui.status_cell_style, subset=["Status"]))
     event = st.dataframe(table, hide_index=True, width="stretch", key=table_key,
-                         on_select="rerun", selection_mode="single-row",
-                         column_config={"Score": st.column_config.NumberColumn(format="%.3f")})
-    picked = event.selection.rows
+                         on_select="rerun", selection_mode="single-cell",
+                         column_config={
+                             "Score": st.column_config.NumberColumn(
+                                 format="%.3f", help="Model score (simulated in the demo)"),
+                             "Rank": st.column_config.NumberColumn(help="Position in the ranking (simulated in the demo)"),
+                             "Assigned for": st.column_config.TextColumn(
+                                 help="How long an open review has been with the reviewer"),
+                         })
+    picked = [cell[0] for cell in event.selection.cells]
     return rows[picked[0]]["Case"] if picked and picked[0] < len(rows) else None
 
 
@@ -381,40 +562,55 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) 
     Cases with a saved blind verdict: assignment is closed, the history is shown directly.
     Replaces the separate Assignment and Case history sections."""
     if case_id is None:
-        st.caption("Select a case in the table to assign it or see its history.")
         return
     case = next(c for c in cases if c["case_id"] == case_id)
     status = case["status"]
     current = case["assigned_reviewer"]
 
-    with st.container(border=True):
-        st.markdown(f"**Selected case · {case_id}**  \n"
-                    f":gray[{case['exam_type']} · {_status_label(status)}"
-                    f"{' · ' + current if current else ''}]")
+    with st.container(border=True, key="selected_case"):
+        ui.case_head(case_id, case["exam_type"])
+        ui.assigned_to(current)
+        ui.status_line(status, _status_sentence(case))
 
-        if status not in ASSIGNABLE:
-            st.caption("Assignment is closed for this case: the blind verdict has been saved (C1).")
-            st.markdown("**History**")
+        if status in ASSIGNABLE:
+            load = reviewer_workload(cases, reviewers)
+
+            def reviewer_option(r: str) -> str:
+                n = load[r]
+                return f"{ui.bold_text(r)} · {n} open review{'' if n == 1 else 's'}"
+
+            pick, assign_col, unassign_col, _ = st.columns([2.2, 0.8, 0.8, 2], vertical_alignment="bottom")
+            with pick:
+                ui.label("Reviewer")
+                reviewer = st.selectbox(
+                    "Reviewer", reviewers, key=f"assign_reviewer_{case_id}", label_visibility="collapsed",
+                    index=reviewers.index(current) if current in reviewers else None,
+                    placeholder="Choose a reviewer", format_func=reviewer_option)
+            label = "Assign" if status == "pending" else "Reassign"
+            if assign_col.button(label, type="primary", width="stretch",
+                                 disabled=(reviewer is None or reviewer == current), key=f"assign_btn_{case_id}"):
+                _run(wf.assign_case, case_id, reviewer, done_msg=f"{case_id} assigned to {reviewer}")
+            if status in UNASSIGNABLE and unassign_col.button(
+                    "Unassign", width="stretch", key=f"unassign_btn_{case_id}"):
+                _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
+
+        if case["history"]:
+            ui.section("History")
             _history(case)
-            return
 
-        load = reviewer_workload(cases, reviewers)
-        pick, assign_col, unassign_col = st.columns([3, 1, 1], vertical_alignment="bottom")
-        reviewer = pick.selectbox(
-            "Reviewer", reviewers, key=f"assign_reviewer_{case_id}",
-            index=reviewers.index(current) if current in reviewers else 0,
-            format_func=lambda r: f"{r} · {load[r]} active",
-            help="Active = assigned reviews not yet submitted.")
-        label = "Assign" if status == "pending" else "Reassign"
-        if assign_col.button(label, type="primary", width="stretch",
-                             disabled=(reviewer == current), key=f"assign_btn_{case_id}"):
-            _run(wf.assign_case, case_id, reviewer, done_msg=f"{case_id} assigned to {reviewer}")
-        if status in UNASSIGNABLE and unassign_col.button(
-                "Unassign", width="stretch", key=f"unassign_btn_{case_id}"):
-            _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
 
-        with st.expander("History"):
-            _history(case)
+def _status_sentence(case: dict) -> str:
+    """What the status means for this case, next to its coloured badge."""
+    who = case["assigned_reviewer"]
+    return {
+        "pending": "Waiting for a reviewer. Choose one below.",
+        "assigned": f"With {who}, not opened yet. You can still reassign or unassign it.",
+        "in_review": f"{who} is doing the blind review. You can still reassign or unassign it.",
+        "revealed": f"Blind verdict saved; {who} is deciding. Assignment is closed.",
+        "done": "Review submitted with no issue. Nothing to follow up.",
+        "forwarded": "Review submitted. Findings are with their owners; see the Findings tracker.",
+        "closed": "All findings resolved. Nothing left to do.",
+    }[case["status"]]
 
 
 ACTION_LABELS = {
@@ -454,24 +650,20 @@ def _history(case: dict) -> None:
     if not rows:
         st.caption("No actions recorded yet.")
         return
-    rows.sort(key=lambda r: r["When"])
-    st.dataframe(rows, hide_index=True, width="stretch")
+    rows.sort(key=lambda r: (r["When"], r["What"] == "Closed"))   # a finding is resolved before its case closes
+    ui.table(rows, widths={"When": "16%", "What": "40%", "By": "22%", "Status": "22%"})
 
-    ts = case["timestamps"]
-    if ts["opened_at"]:
-        a, b = st.columns(2)
-        a.metric("Time in the blind phase", _minutes(ts["opened_at"], ts["blind_saved_at"]), border=True,
-                 help="From opening the case to saving the blind verdict (B3).")
-        b.metric("Time after the reveal", _minutes(ts["blind_saved_at"], ts["submitted_at"]), border=True,
-                 help="From the blind verdict to submitting the outcome (B3).")
 
 
 # --- Page -----------------------------------------------------------------------
 
 def render(cases: list[dict], reviewers: list[str]) -> None:
-    st.header("QA Dashboard")
-    kpis(cases)
-    lane_panel(cases)
-    follow_up(cases)
-    case_id = queue(cases)
-    selected_case(cases, case_id, reviewers)
+    headline(cases)
+    quality(cases)
+    st.html("<hr class='qa-divider'>")
+    tab_cases, tab_lanes = st.tabs(["Reports and assignment", "Findings tracker"])
+    with tab_cases:
+        case_id = queue(cases)
+        selected_case(cases, case_id, reviewers)
+    with tab_lanes:
+        lanes(cases)
