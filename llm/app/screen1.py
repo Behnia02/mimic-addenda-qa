@@ -6,6 +6,7 @@ Findings are resolved by the lane owners on screen 4 (A3: all use cases built).
 Not yet included (blocked): planning / coverage / model-health KPIs (B8 and
 final model results), capacity slider (D3), display of queue vs random share (C1, E).
 """
+import html
 from datetime import datetime, timezone
 
 import streamlit as st
@@ -16,10 +17,10 @@ from core.demo_config import REVIEWERS
 
 try:
     import ui                      # when run by streamlit (app/ is on the path)
-    from case_table import case_table, history_table
+    from case_table import case_table, reviewer_picker
 except ImportError:                # when imported as app.screen1 (tests)
     from app import ui
-    from app.case_table import case_table, history_table
+    from app.case_table import case_table, reviewer_picker
 
 # Cases the QA manager may (re)assign or unassign: before the blind verdict is saved (C1, D)
 ASSIGNABLE = {"pending", "assigned", "in_review"}
@@ -142,7 +143,9 @@ def _dropdown_filter(label: str, key: str, options: list[str], fmt=str, help: st
     st.session_state.setdefault(_box_key(key, ALL), True)
     chosen = [o for o in st.session_state[key] if o in options]
     ui.label(label, help)
-    with st.popover(_summary(chosen, options, fmt), width="stretch"):
+    # Fixed key: the label changes ("All" -> "Pending"), and without a key Streamlit would treat
+    # the popover as a new element on that first change and could lose the first click.
+    with st.popover(_summary(chosen, options, fmt), width="stretch", key=f"{key}__popover"):
         st.checkbox(ALL, key=_box_key(key, ALL), on_change=_on_all, args=(key, options))
         for o in options:
             st.checkbox(fmt(o), key=_box_key(key, o), on_change=_on_option, args=(key, options))
@@ -543,61 +546,213 @@ def _case_rows(cases: list[dict]) -> list[dict]:
     ]
 
 
+CARD_CSS = """<style>
+.st-key-selected_case {padding-top:0 !important;}
+.qa-strip {background:#EEF2F8; color:#1F3A5F; font-weight:700; font-size:1rem; padding:0.65rem 1.1rem;
+  border-bottom:1px solid #E3E8EF; border-radius:9px 9px 0 0;}
+[data-testid="stElementContainer"]:has(.qa-strip) {margin:0 -15px 0.3rem -15px; width:auto !important;
+  max-width:none !important; align-self:stretch;}
+[data-testid="stElementContainer"]:has(.qa-strip) > div {width:100% !important;}
+.qa-head {display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+.qa-head .cid {font-size:1.6rem; font-weight:700; color:#1F3A5F; line-height:1.1;}
+.qa-head .exam {font-size:1.05rem; color:#1B2433;}
+.qa-badge {display:inline-flex; align-items:center; gap:6px; padding:3px 12px 3px 10px; border-radius:999px;
+  font-weight:600; font-size:0.9rem;}
+.qa-badge .dot {width:7px; height:7px; border-radius:50%; background:currentColor;}
+.qa-key {display:flex; gap:2.4rem; flex-wrap:wrap; margin-top:0.85rem;}
+.qa-key > div {display:flex; flex-direction:column; gap:2px;}
+.qa-key .k {font-size:0.82rem; color:#6B7280;}
+.qa-key .v {font-size:1rem; font-weight:650; color:#1B2433;}
+.qa-key .v.none {color:#8A93A3; font-style:italic; font-weight:500;}
+.qa-meta {font-size:0.88rem; color:#8A93A3; margin:0.55rem 0 1.1rem 0;}
+.qa-meta b {color:#4B5563; font-weight:600;}
+.st-key-case_cols > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]
+  + [data-testid="stColumn"] {border-left:1px solid #E3E8EF; padding-left:1.4rem;}
+.qa-sec {font-size:1rem; font-weight:700; color:#1B2433; margin:0.1rem 0 0.6rem 0;}
+.qa-sec span {font-weight:500; color:#6B7280;}
+.qa-f {padding:0.6rem 0 0.7rem 0;}
+.qa-f + .qa-f {border-top:1px solid #EEF1F5;}
+.qa-f .t {display:flex; align-items:center; gap:8px; font-weight:650; color:#1B2433;}
+.qa-f .ld {width:10px; height:10px; border-radius:3px;}
+.qa-f .m {font-size:0.85rem; color:#8A93A3; margin:2px 0 0 18px;}
+.qa-f .m .u {color:#B91C1C; font-weight:650;} .qa-f .m .o {color:#B45309; font-weight:650;}
+.qa-f .m .r {color:#15803D; font-weight:650;} .qa-f .m .l {color:#1F3A5F; font-weight:650;}
+.qa-f .ww {color:#374151; font-size:0.95rem; margin:4px 0 0 18px;}
+.qa-noissue {font-size:1rem; color:#15803D; font-weight:650;}
+.qa-note {font-size:0.95rem; color:#1B2433;}
+.qa-hint {font-size:0.88rem; color:#8A93A3; margin-top:0.2rem;}
+.qa-move {font-size:0.95rem; color:#4B5563;} .qa-move b {color:#1B2433;}
+.qa-who {display:flex; align-items:center; gap:12px;}
+.qa-who .av {width:36px; height:36px; border-radius:50%; background:#DCE7F7; color:#1F3A5F; font-weight:700;
+  display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex:none;}
+.qa-who .nm {font-weight:650; color:#1B2433;} .qa-who .sub {font-size:0.85rem; color:#6B7280;}
+.qa-tl {list-style:none; margin:0; padding:0;}
+.qa-tl li {display:grid; grid-template-columns:20px 1fr; column-gap:10px; position:relative; padding:0 0 0.8rem 0;}
+.qa-tl li:before {content:""; position:absolute; left:5px; top:15px; bottom:-1px; width:2px; background:#DDE3EB;}
+.qa-tl li:last-child:before {display:none;}
+.qa-tl .d {width:12px; height:12px; border-radius:50%; background:#F7F9FC; border:2px solid #A9B2BE;
+  margin-top:4px; position:relative; z-index:1; box-sizing:border-box;}
+.qa-tl li.now .d {background:#1F3A5F; border-color:#1F3A5F; box-shadow:0 0 0 4px #DCE7F7;}
+.qa-tl .what {font-size:0.95rem; color:#1B2433;}
+.qa-tl li.now .what {font-weight:650;}
+.qa-tl li.origin .what {color:#6B7280;}
+.qa-tl .sub {font-size:0.82rem; color:#8A93A3; margin-top:1px;}
+[class*="st-key-unassign_btn_"] button {color:#B91C1C !important; border-color:#F1C4C4 !important;}
+[class*="st-key-who_"] {background:#fff;}
+</style>"""
+
+
+def _esc(v) -> str:
+    return html.escape("" if v is None else str(v))
+
+
+def _badge(status: str) -> str:
+    bg, fg = ui.STATUS_STYLE[status]
+    return (f"<span class='qa-badge' style='background:{bg};color:{fg}'><span class='dot'></span>"
+            f"{_esc(_status_label(status))}</span>")
+
+
+def _next_action(case: dict) -> str:
+    """What has to happen next for this case, in a few words."""
+    who = case["assigned_reviewer"]
+    open_lanes = sorted({store.LANES[f["lane"]] for f in case["findings"] if f["owner_status"] == "open"})
+    return {
+        "pending": "Assign a reviewer",
+        "assigned": f"Waiting for {who} to open it",
+        "in_review": f"{who} is doing the blind review",
+        "revealed": f"{who} is deciding after the reveal",
+        "done": "None: no issue found",
+        "forwarded": ("Owner to act on: " + ", ".join(open_lanes)) if open_lanes else "Waiting for the owners",
+        "closed": "None: all findings resolved",
+    }[case["status"]]
+
+
+def _head_html(case: dict) -> str:
+    """Three levels: ID, exam and status; reviewer and next action; then a quiet line of details."""
+    who = case["assigned_reviewer"]
+    sel = case["selection"]
+    key = [("Reviewer", f"<span class='v'>{_esc(who)}</span>" if who else "<span class='v none'>Unassigned</span>"),
+           ("Next action", f"<span class='v'>{_esc(_next_action(case))}</span>")]
+    if case["status"] in IN_PROGRESS:
+        key.append(("Assigned for",
+                    f"<span class='v'>{_esc(ui.days_text(_days_since(case['timestamps']['assigned_at'])))}</span>"))
+    meta = [f"Signed <b>{_esc(case['exam_date'])}</b>", f"Modality <b>{_esc(_modality(case['exam_type']))}</b>"]
+    if sel["score"] is not None:
+        meta.append(f"Score <b>{sel['score']:.3f}</b>")
+    if sel["rank_position"] is not None:
+        meta.append(f"Rank <b>{sel['rank_position']}</b>")
+    return (f"<div class='qa-head'><span class='cid'>{_esc(case['case_id'])}</span>"
+            f"<span class='exam'>{_esc(case['exam_type'])}</span>{_badge(case['status'])}</div>"
+            "<div class='qa-key'>" + "".join(f"<div><span class='k'>{k}</span>{v}</div>" for k, v in key) + "</div>"
+            "<div class='qa-meta'>" + " &nbsp;·&nbsp; ".join(meta) + "</div>")
+
+
+def _outcome_html(case: dict) -> str:
+    """Left column for cases past the blind verdict: the outcome and each finding."""
+    if case["status"] == "revealed":
+        return ("<div class='qa-sec'>Review</div><div class='qa-note'>Blind verdict saved and locked. "
+                "Assignment is closed while the reviewer decides.</div>")
+    if case["status"] == "done":
+        return "<div class='qa-sec'>Outcome</div><div class='qa-noissue'>No issue found</div>"
+    n = len(case["findings"])
+    out = [f"<div class='qa-sec'>Outcome <span>· {n} finding{'' if n == 1 else 's'}</span></div>"]
+    for f in case["findings"]:
+        _, colour = ui.TYPE_COLORS.get(f["lane"], ("#EEF1F5", "#4A5568"))
+        meta = [_esc(f["finding_id"])]
+        if f["urgent"]:
+            meta.append("<span class='u'>Urgent</span>")
+        if f["learning_case"]:
+            meta.append("<span class='l'>Learning case</span>")
+        meta.append(f"<span class='r'>Resolved: {_esc(f['owner_decision'])}</span>" if f["owner_status"] == "resolved"
+                    else "<span class='o'>Open</span>")
+        out.append(f"<div class='qa-f'><div class='t'><span class='ld' style='background:{colour}'></span>"
+                   f"{_esc(store.LANES[f['lane']])}</div><div class='m'>{' · '.join(meta)}</div>"
+                   f"<div class='ww'>{_esc(f['what_where'])}</div></div>")
+    return "".join(out)
+
+
+def _timeline_html(case: dict) -> str:
+    """Full history as a connected timeline, most recent first: the event, then when and who (lighter)."""
+    rows = list(reversed(_history_rows(case)))
+    items = []
+    for i, r in enumerate(rows):
+        cls = " ".join(c for c in ("now" if i == 0 else "", "origin" if r.get("origin") else "") if c)
+        items.append(f"<li class='{cls}'><span class='d'></span><div><div class='what'>{_esc(r['What'])}</div>"
+                     f"<div class='sub'>{_esc(r['When'])} · {_esc(r['By'])}</div></div></li>")
+    return "<div class='qa-sec'>History</div><ul class='qa-tl'>" + "".join(items) + "</ul>"
+
+
+def _initials(name: str) -> str:
+    parts = [p for p in name.replace("Dr.", "").split() if p]
+    return "".join(p[0] for p in parts[:2]).upper()
+
+
+def _reviewer_dropdown(cases: list[dict], reviewers: list[str], case_id: str, current: str | None,
+                       label: str) -> str | None:
+    """'Choose a reviewer' dropdown that opens the reviewer list with each reviewer's open reviews."""
+    pick_key = f"pick_{case_id}"
+    chosen = (st.session_state.get(pick_key) or {}).get("selected")
+    shown = chosen if chosen and chosen != current else label
+    with st.popover(shown, width=260, key=f"pick_pop_{case_id}"):
+        return reviewer_picker(reviewer_workload(cases, reviewers), key=pick_key, current=current)
+
+
+def _assign_controls(cases: list[dict], reviewers: list[str], case: dict) -> None:
+    """Pending: choose a reviewer, then assign. Assigned / in review: the current reviewer first,
+    with 'Change reviewer' (same list) and 'Unassign'; a change is confirmed with Reassign."""
+    case_id, status, current = case["case_id"], case["status"], case["assigned_reviewer"]
+    if status == "pending":
+        st.html("<div class='qa-sec'>Assign</div>")
+        chosen = _reviewer_dropdown(cases, reviewers, case_id, None, "Choose a reviewer")
+        if chosen:
+            with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
+                st.html(f"<div class='qa-move'>Assign to <b>{_esc(chosen)}</b></div>")
+                st.space("stretch")
+                if st.button("Assign", type="primary", key=f"assign_btn_{case_id}"):
+                    _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} assigned to {chosen}")
+        else:
+            st.html("<div class='qa-hint'>Open reviews per reviewer are shown in the list.</div>")
+        return
+
+    st.html("<div class='qa-sec'>Reviewer</div>")
+    opened = case["timestamps"]["opened_at"]
+    since = ui.days_text(_days_since(case["timestamps"]["assigned_at"]))
+    sub = (f"Assigned {since} · blind review in progress" if opened else f"Assigned {since} · not opened yet")
+    with st.container(border=True, horizontal=True, vertical_alignment="center", key=f"who_{case_id}"):
+        st.html(f"<div class='qa-who'><span class='av'>{_esc(_initials(current))}</span>"
+                f"<div><div class='nm'>{_esc(current)}</div><div class='sub'>{_esc(sub)}</div></div></div>")
+        st.space("stretch")
+        chosen = _reviewer_dropdown(cases, reviewers, case_id, current, "Change reviewer")
+        if st.button("Unassign", key=f"unassign_btn_{case_id}"):
+            _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
+    if chosen and chosen != current:
+        with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
+            st.html(f"<div class='qa-move'>Move from <b>{_esc(current)}</b> to <b>{_esc(chosen)}</b></div>")
+            st.space("stretch")
+            if st.button("Reassign", type="primary", key=f"assign_btn_{case_id}"):
+                _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} reassigned to {chosen}")
+
+
 def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) -> None:
-    """Panel under the table for the selected case (C1, D).
-    Open cases: assign, reassign or unassign, with the history folded away.
-    Cases with a saved blind verdict: assignment is closed, the history is shown directly.
-    Replaces the separate Assignment and Case history sections."""
+    """Card under the table for the selected case (C1, D): ID, exam and status; reviewer and next
+    action; a quiet line of details; then two columns. Left (wider): assignment while still
+    possible, otherwise the outcome. Right: the history."""
     if case_id is None:
         return
     case = next(c for c in cases if c["case_id"] == case_id)
-    status = case["status"]
-    current = case["assigned_reviewer"]
 
+    st.html(CARD_CSS)
     with st.container(border=True, key="selected_case"):
-        ui.case_head(case_id, case["exam_type"])
-        ui.assigned_to(current)
-        ui.status_line(status, _status_sentence(case))
-
-        if status in ASSIGNABLE:
-            load = reviewer_workload(cases, reviewers)
-
-            def reviewer_option(r: str) -> str:
-                n = load[r]
-                return f"{ui.bold_text(r)} · {n} open review{'' if n == 1 else 's'}"
-
-            pick, assign_col, unassign_col, _ = st.columns([2.2, 0.8, 0.8, 2], vertical_alignment="bottom")
-            with pick:
-                ui.label("Reviewer")
-                reviewer = st.selectbox(
-                    "Reviewer", reviewers, key=f"assign_reviewer_{case_id}", label_visibility="collapsed",
-                    index=reviewers.index(current) if current in reviewers else None,
-                    placeholder="Choose a reviewer", format_func=reviewer_option)
-            label = "Assign" if status == "pending" else "Reassign"
-            if assign_col.button(label, type="primary", width="stretch",
-                                 disabled=(reviewer is None or reviewer == current), key=f"assign_btn_{case_id}"):
-                _run(wf.assign_case, case_id, reviewer, done_msg=f"{case_id} assigned to {reviewer}")
-            if status in UNASSIGNABLE and unassign_col.button(
-                    "Unassign", width="stretch", key=f"unassign_btn_{case_id}"):
-                _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
-
-        if case["history"]:
-            ui.section("History")
-            _history(case)
-
-
-def _status_sentence(case: dict) -> str:
-    """What the status means for this case, next to its coloured badge."""
-    who = case["assigned_reviewer"]
-    return {
-        "pending": "Waiting for a reviewer. Choose one below.",
-        "assigned": f"With {who}, not opened yet. You can still reassign or unassign it.",
-        "in_review": f"{who} is doing the blind review. You can still reassign or unassign it.",
-        "revealed": f"Blind verdict saved; {who} is deciding. Assignment is closed.",
-        "done": "Review submitted with no issue. Nothing to follow up.",
-        "forwarded": "Review submitted. Findings are with their owners; see the Findings tracker.",
-        "closed": "All findings resolved. Nothing left to do.",
-    }[case["status"]]
+        st.html("<div class='qa-strip'>Selected case</div>")
+        st.html(_head_html(case))
+        with st.container(key="case_cols"):
+            left, right = st.columns([3, 2], gap="medium")
+        with left:
+            if case["status"] in ASSIGNABLE:
+                _assign_controls(cases, reviewers, case)
+            else:
+                st.html(_outcome_html(case))
+        right.html(_timeline_html(case))
 
 
 ACTION_LABELS = {
@@ -614,8 +769,8 @@ def _minutes(start: str | None, end: str | None) -> str:
     return f"{delta.total_seconds() / 60:.0f} min"
 
 
-def _history(case: dict) -> None:
-    """Timeline of one case from the recorded history and finding resolutions (audit trail)."""
+def _history_rows(case: dict) -> list[dict]:
+    """Recorded history and finding events of one case, oldest first (audit trail)."""
     rows = [
         {"When": h["at"][:16].replace("T", " "), "What": ACTION_LABELS.get(h["action"], h["action"]),
          "By": "QA manager" if h["by"] == "qa_manager" else h["by"],
@@ -634,12 +789,11 @@ def _history(case: dict) -> None:
          "By": f["contact"]["by"], "Status": ""}
         for f in case["findings"] if f.get("contact")
     ]
-    if not rows:
-        st.caption("No actions recorded yet.")
-        return
     rows.sort(key=lambda r: (r["When"], r["What"] == "Closed"))   # a finding is resolved before its case closes
-    history_table([{k.lower(): v for k, v in r.items()} for r in rows], key=f"history_{case['case_id']}")
-
+    # where the case starts: the report was signed (date only; the time is not recorded)
+    rows.insert(0, {"When": case["exam_date"], "What": "Report signed", "By": "Original reader", "Status": "",
+                    "origin": True})
+    return rows
 
 
 # --- Page -----------------------------------------------------------------------

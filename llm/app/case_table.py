@@ -17,24 +17,25 @@ CSS = """
 :host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
 .wrap { border: 1px solid #E3E8EF; border-radius: 12px; background: #fff; overflow: hidden; }
 .scroll { max-height: var(--maxh, 520px); overflow-y: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #1B2433; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; color: #1B2433; }
 thead th { position: sticky; top: 0; background: #1F3A5F; color: #fff; font-weight: 600;
-  text-align: left; padding: 12px 14px; font-size: 13.5px; white-space: nowrap; user-select: none;
+  text-align: left; padding: 0 14px; font-size: 14.5px; white-space: nowrap; user-select: none;
   z-index: 1; cursor: pointer; }
 thead th:hover { background: #26466F; }
 thead th .arrow { margin-left: 5px; font-size: 10px; }
 thead th.num, td.num { text-align: right; }
-tbody tr { border-top: 1px solid #EEF1F5; }
+tbody tr { border-top: 1px solid #EEF1F5; height: 48px; box-sizing: border-box; }
+thead tr { height: 44px; }
 .selectable tbody tr { cursor: pointer; }
 .selectable tbody tr:hover td { background: #F7F9FC; }
 tbody tr.sel td { background: #DCE7F7; }
 tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 #1F3A5F; }
-td { padding: 11px 14px; white-space: nowrap; }
+td { padding: 0 14px; white-space: nowrap; }
 td.wrap-text { white-space: normal; }
 td.strong { font-weight: 600; }
 td.muted { color: #8A93A3; font-style: italic; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px;
-  border-radius: 999px; font-weight: 600; font-size: 13px; line-height: 1.4; }
+  border-radius: 999px; font-weight: 600; font-size: 14px; line-height: 1.4; }
 .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 """
 
@@ -150,7 +151,11 @@ HISTORY_COLUMNS = [
 ]
 
 
-def case_table(rows: list[dict], status_styles: dict, key: str, max_height: int = 520) -> str | None:
+CASE_ROWS_VISIBLE = 10   # header 44 px + 10 rows of 48 px: the table never ends on half a row
+
+
+def case_table(rows: list[dict], status_styles: dict, key: str,
+               max_height: int = 44 + 48 * CASE_ROWS_VISIBLE) -> str | None:
     """Case table of screen 1; returns the selected case ID, or None.
     rows: case, exam, date, status (label), status_key, status_order, reviewer (None =
     unassigned), score, rank, assigned_for (text) and assigned_days (number, for sorting).
@@ -163,3 +168,70 @@ def case_table(rows: list[dict], status_styles: dict, key: str, max_height: int 
 def history_table(rows: list[dict], key: str) -> None:
     """History of one case (when, what, by, status), same look, not selectable."""
     html_table(rows, HISTORY_COLUMNS, key, max_height=360)
+
+
+# --- Reviewer picker (selected-case card) -------------------------------------------------
+
+PICKER_CSS = """
+:host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
+.cap { font-size: 13px; color: #8A93A3; margin: 0 0 8px 0; }
+.picker { min-width: 520px; }
+.rv { display: grid; grid-template-columns: 18px 1fr 110px 150px; column-gap: 12px; align-items: center;
+  padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 10px; background: #fff; margin-bottom: 8px;
+  font-size: 15px; color: #1B2433; cursor: pointer; }
+.rv:hover { border-color: #B8C4D6; }
+.rv.on { border-color: #1F3A5F; background: #EEF3FA; box-shadow: inset 3px 0 0 #1F3A5F; }
+.rb { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #9AA3AF; box-sizing: border-box; }
+.rv.on .rb { border: 5px solid #1F3A5F; }
+.nm { font-weight: 650; }
+.cur { font-size: 12.5px; font-weight: 600; color: #1F3A5F; background: #DCE7F7; border-radius: 999px;
+  padding: 1px 8px; margin-left: 8px; }
+.trk { height: 6px; border-radius: 999px; background: #E9EDF3; overflow: hidden; }
+.fill { height: 100%; background: #1F3A5F; border-radius: 999px; }
+.n { font-size: 14px; color: #4B5563; text-align: right; white-space: nowrap; }
+"""
+
+PICKER_JS = """
+export default function(component) {
+  const { data, setStateValue, parentElement } = component;
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) =>
+    ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+  let root = parentElement.querySelector('.picker');
+  if (!root) { root = document.createElement('div'); root.className = 'picker'; parentElement.appendChild(root); }
+  let selected = data.selected;
+  function render() {
+    let h = '';
+    data.options.forEach((o, i) => {
+      const n = `${o.open} open review${o.open === 1 ? '' : 's'}` + (o.share === null ? '' : ` · ${o.share}%`);
+      h += `<div class="rv ${o.name === selected ? 'on' : ''}" data-i="${i}"><span class="rb"></span>`
+         + `<span class="nm">${esc(o.name)}${o.current ? '<span class="cur">current</span>' : ''}</span>`
+         + `<div class="trk"><div class="fill" style="width:${o.share || 0}%"></div></div>`
+         + `<span class="n">${esc(n)}</span></div>`;
+    });
+    root.innerHTML = h;
+    root.querySelectorAll('.rv').forEach(el => el.onclick = () => {
+      selected = data.options[Number(el.dataset.i)].name;   // name from the data, not from the HTML
+      setStateValue('selected', selected);
+      render();
+      // close the dropdown (popover) the list sits in
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+  }
+  render();
+}
+"""
+
+_picker = st.components.v2.component("qa_reviewer_picker", css=PICKER_CSS, js=PICKER_JS)
+
+
+def reviewer_picker(load: dict[str, int], key: str, current: str | None = None) -> str | None:
+    """All reviewers in one list: click a row to choose. Each row shows the reviewer's open
+    reviews and their share of all open reviews (bar), e.g. 10 open: A 5 = 50 %, B 1 = 10 %.
+    Returns the chosen name (or None). The current reviewer is marked."""
+    total = sum(load.values())
+    options = [{"name": r, "open": n, "share": round(100 * n / total) if total else None,
+                "current": r == current} for r, n in load.items()]
+    selected = (st.session_state.get(key) or {}).get("selected")
+    result = _picker(key=key, data={"options": options, "selected": selected},
+                     default={"selected": None}, on_selected_change=lambda: None)
+    return result.selected if result.selected in load else None
