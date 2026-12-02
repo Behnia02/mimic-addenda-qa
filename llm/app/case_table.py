@@ -100,7 +100,8 @@ export default function(component) {
     });
     if (data.selectable) {
       root.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => {
-        state.selected = rows[Number(tr.dataset.i)][data.id_key];   // id from the data, not from the HTML
+        const id = rows[Number(tr.dataset.i)][data.id_key];         // id from the data, not from the HTML
+        state.selected = state.selected === id ? null : id;           // click the selected row again to deselect
         setStateValue('selected', state.selected);
         render();
       });
@@ -174,21 +175,24 @@ def history_table(rows: list[dict], key: str) -> None:
 
 PICKER_CSS = """
 :host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
-.cap { font-size: 13px; color: #8A93A3; margin: 0 0 8px 0; }
-.picker { min-width: 520px; }
-.rv { display: grid; grid-template-columns: 18px 1fr 110px 150px; column-gap: 12px; align-items: center;
+.rv { display: grid; grid-template-columns: 16px 1fr minmax(128px, 45%); column-gap: 12px; align-items: center;
   padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 10px; background: #fff; margin-bottom: 8px;
   font-size: 15px; color: #1B2433; cursor: pointer; }
+.rv:last-child { margin-bottom: 0; }
 .rv:hover { border-color: #B8C4D6; }
-.rv.on { border-color: #1F3A5F; background: #EEF3FA; box-shadow: inset 3px 0 0 #1F3A5F; }
+.rv.on { border-color: #1F3A5F; background: #EEF3FA; }
+.rv.cur { cursor: default; background: #F7F9FC; }
+.rv.cur:hover { border-color: #E3E8EF; }
 .rb { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #9AA3AF; box-sizing: border-box; }
 .rv.on .rb { border: 5px solid #1F3A5F; }
-.nm { font-weight: 650; }
-.cur { font-size: 12.5px; font-weight: 600; color: #1F3A5F; background: #DCE7F7; border-radius: 999px;
-  padding: 1px 8px; margin-left: 8px; }
+.rv.cur .rb { border-color: #D5DBE3; }
+.nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 12px; font-weight: 600; color: #6B7280; margin-left: 6px; }
+.ld { display: flex; justify-content: space-between; font-size: 13px; color: #4B5563; margin-bottom: 5px;
+  white-space: nowrap; }
+.ld b { font-weight: 650; color: #1B2433; }
 .trk { height: 6px; border-radius: 999px; background: #E9EDF3; overflow: hidden; }
 .fill { height: 100%; background: #1F3A5F; border-radius: 999px; }
-.n { font-size: 14px; color: #4B5563; text-align: right; white-space: nowrap; }
 """
 
 PICKER_JS = """
@@ -198,23 +202,28 @@ export default function(component) {
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
   let root = parentElement.querySelector('.picker');
   if (!root) { root = document.createElement('div'); root.className = 'picker'; parentElement.appendChild(root); }
+  root.style.minWidth = data.close ? '430px' : '';                     // in a dropdown: wide enough for the names
   let selected = data.selected;
   function render() {
     let h = '';
     data.options.forEach((o, i) => {
-      const n = `${o.open} open review${o.open === 1 ? '' : 's'}` + (o.share === null ? '' : ` · ${o.share}%`);
-      h += `<div class="rv ${o.name === selected ? 'on' : ''}" data-i="${i}"><span class="rb"></span>`
-         + `<span class="nm">${esc(o.name)}${o.current ? '<span class="cur">current</span>' : ''}</span>`
-         + `<div class="trk"><div class="fill" style="width:${o.share || 0}%"></div></div>`
-         + `<span class="n">${esc(n)}</span></div>`;
+      const n = `${o.open} open review${o.open === 1 ? '' : 's'}`;
+      const share = o.share === null ? '' : `<b>${o.share}%</b>`;
+      const cls = o.current ? 'cur' : (o.name === selected ? 'on' : '');
+      h += `<div class="rv ${cls}" data-i="${i}"><span class="rb"></span>`
+         + `<span class="nm">${esc(o.name)}${o.current ? '<span class="tag">current</span>' : ''}</span>`
+         + `<div><div class="ld"><span>${esc(n)}</span>${share}</div>`
+         + `<div class="trk"><div class="fill" style="width:${o.share || 0}%"></div></div></div></div>`;
     });
     root.innerHTML = h;
     root.querySelectorAll('.rv').forEach(el => el.onclick = () => {
-      selected = data.options[Number(el.dataset.i)].name;   // name from the data, not from the HTML
+      const o = data.options[Number(el.dataset.i)];   // name from the data, not from the HTML
+      if (o.current) return;                          // the current reviewer cannot be chosen again
+      selected = o.name;
       setStateValue('selected', selected);
       render();
-      // close the dropdown (popover) the list sits in
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      // inside a dropdown (popover): close it after the choice
+      if (data.close) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
   }
   render();
@@ -224,14 +233,17 @@ export default function(component) {
 _picker = st.components.v2.component("qa_reviewer_picker", css=PICKER_CSS, js=PICKER_JS)
 
 
-def reviewer_picker(load: dict[str, int], key: str, current: str | None = None) -> str | None:
+def reviewer_picker(load: dict[str, int], key: str, current: str | None = None,
+                    exclude: str | None = None, close: bool = False) -> str | None:
     """All reviewers in one list: click a row to choose. Each row shows the reviewer's open
     reviews and their share of all open reviews (bar), e.g. 10 open: A 5 = 50 %, B 1 = 10 %.
-    Returns the chosen name (or None). The current reviewer is marked."""
+    Returns the chosen name (or None). The current reviewer is marked and cannot be chosen;
+    exclude leaves one reviewer out of the list (the shares still count their reviews);
+    close=True closes the dropdown the list sits in after a choice."""
     total = sum(load.values())
     options = [{"name": r, "open": n, "share": round(100 * n / total) if total else None,
-                "current": r == current} for r, n in load.items()]
+                "current": r == current} for r, n in load.items() if r != exclude]
     selected = (st.session_state.get(key) or {}).get("selected")
-    result = _picker(key=key, data={"options": options, "selected": selected},
+    result = _picker(key=key, data={"options": options, "selected": selected, "close": close},
                      default={"selected": None}, on_selected_change=lambda: None)
-    return result.selected if result.selected in load else None
+    return result.selected if result.selected in load and result.selected not in (current, exclude) else None

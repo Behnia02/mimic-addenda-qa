@@ -553,6 +553,18 @@ CARD_CSS = """<style>
 [data-testid="stElementContainer"]:has(.qa-strip) {margin:0 -15px 0.3rem -15px; width:auto !important;
   max-width:none !important; align-self:stretch;}
 [data-testid="stElementContainer"]:has(.qa-strip) > div {width:100% !important;}
+/* the content keeps a readable width instead of stretching across the screen */
+.st-key-case_body {max-width:820px;}
+.qa-gap {height:0.4rem;}
+.qa-tl details summary {list-style:none; cursor:pointer; color:#1F3A5F; font-weight:600; font-size:0.92rem;
+  margin:0.1rem 0 0.6rem 30px;}
+.qa-tl details summary::-webkit-details-marker {display:none;}
+.qa-tl details[open] {display:flex; flex-direction:column;}
+.qa-tl details[open] summary {order:1; margin:0.3rem 0 0 30px;}
+.qa-tl details summary:hover {text-decoration:underline;}
+.qa-tl details[open] summary .more {display:none;} .qa-tl details:not([open]) summary .less {display:none;}
+.qa-empty {border:1px dashed #CBD3DE; border-radius:12px; padding:3rem 1.5rem; text-align:center;
+  color:#8A93A3; font-size:0.98rem;}
 .qa-head {display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
 .qa-head .cid {font-size:1.6rem; font-weight:700; color:#1F3A5F; line-height:1.1;}
 .qa-head .exam {font-size:1.05rem; color:#1B2433;}
@@ -564,41 +576,44 @@ CARD_CSS = """<style>
 .qa-key .k {font-size:0.82rem; color:#6B7280;}
 .qa-key .v {font-size:1rem; font-weight:650; color:#1B2433;}
 .qa-key .v.none {color:#8A93A3; font-style:italic; font-weight:500;}
-.qa-meta {font-size:0.88rem; color:#8A93A3; margin:0.55rem 0 1.1rem 0;}
+.qa-meta {font-size:0.88rem; color:#8A93A3; margin-top:0.55rem;}
 .qa-meta b {color:#4B5563; font-weight:600;}
-.st-key-case_cols > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]
-  + [data-testid="stColumn"] {border-left:1px solid #E3E8EF; padding-left:1.4rem;}
-.qa-sec {font-size:1rem; font-weight:700; color:#1B2433; margin:0.1rem 0 0.6rem 0;}
+.qa-sec {font-size:1.05rem; font-weight:700; color:#1B2433; margin:0 0 0.2rem 0;}
 .qa-sec span {font-weight:500; color:#6B7280;}
-.qa-f {padding:0.6rem 0 0.7rem 0;}
-.qa-f + .qa-f {border-top:1px solid #EEF1F5;}
-.qa-f .t {display:flex; align-items:center; gap:8px; font-weight:650; color:#1B2433;}
-.qa-f .ld {width:10px; height:10px; border-radius:3px;}
-.qa-f .m {font-size:0.85rem; color:#8A93A3; margin:2px 0 0 18px;}
-.qa-f .m .u {color:#B91C1C; font-weight:650;} .qa-f .m .o {color:#B45309; font-weight:650;}
-.qa-f .m .r {color:#15803D; font-weight:650;} .qa-f .m .l {color:#1F3A5F; font-weight:650;}
-.qa-f .ww {color:#374151; font-size:0.95rem; margin:4px 0 0 18px;}
+.qa-small {font-size:0.85rem; color:#6B7280; margin:0.2rem 0 -0.2rem 0;}
+.qa-f {border:1px solid #E3E8EF; border-radius:10px; padding:0.7rem 0.9rem; margin-bottom:0.6rem;}
+.qa-f .t {display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:650; color:#1B2433;}
+.qa-f .ld {width:9px; height:9px; border-radius:50%; flex:none;}
+.qa-f .pl {font-size:0.8rem; font-weight:600; padding:1px 9px; border-radius:999px; background:#EEF1F5;
+  color:#4B5563;}
+.qa-f .pl.u {background:#FDE8E8; color:#B91C1C;} .qa-f .pl.l {background:#E4ECF7; color:#1F3A5F;}
+.qa-f .pl.o {background:#FEF3C7; color:#B45309;} .qa-f .pl.r {background:#DCFCE7; color:#15803D;}
+.qa-f .sp {flex:1;}
+.qa-f .pls {display:flex; gap:6px; flex-wrap:wrap; margin:5px 0 0 17px;}
+.qa-f .ww {color:#374151; font-size:0.95rem; margin:6px 0 0 17px;}
 .qa-noissue {font-size:1rem; color:#15803D; font-weight:650;}
 .qa-note {font-size:0.95rem; color:#1B2433;}
-.qa-hint {font-size:0.88rem; color:#8A93A3; margin-top:0.2rem;}
+.qa-hint {font-size:0.92rem; color:#8A93A3;}
 .qa-move {font-size:0.95rem; color:#4B5563;} .qa-move b {color:#1B2433;}
+[class*="st-key-assign_row_"] {border-top:1px solid #EEF1F5; padding-top:0.8rem;}
 .qa-who {display:flex; align-items:center; gap:12px;}
-.qa-who .av {width:36px; height:36px; border-radius:50%; background:#DCE7F7; color:#1F3A5F; font-weight:700;
+.qa-who .av {width:38px; height:38px; border-radius:50%; background:#DCE7F7; color:#1F3A5F; font-weight:700;
   display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex:none;}
 .qa-who .nm {font-weight:650; color:#1B2433;} .qa-who .sub {font-size:0.85rem; color:#6B7280;}
+[class*="st-key-unassign_btn_"] button {color:#B91C1C !important; border-color:#F3B4B4 !important;}
+[class*="st-key-unassign_btn_"] button:hover {color:#7F1D1D !important;}
 .qa-tl {list-style:none; margin:0; padding:0;}
 .qa-tl li {display:grid; grid-template-columns:20px 1fr; column-gap:10px; position:relative; padding:0 0 0.8rem 0;}
 .qa-tl li:before {content:""; position:absolute; left:5px; top:15px; bottom:-1px; width:2px; background:#DDE3EB;}
+.qa-tl li:last-child {padding-bottom:0;}
 .qa-tl li:last-child:before {display:none;}
-.qa-tl .d {width:12px; height:12px; border-radius:50%; background:#F7F9FC; border:2px solid #A9B2BE;
+.qa-tl .d {width:12px; height:12px; border-radius:50%; background:#fff; border:2px solid #A9B2BE;
   margin-top:4px; position:relative; z-index:1; box-sizing:border-box;}
 .qa-tl li.now .d {background:#1F3A5F; border-color:#1F3A5F; box-shadow:0 0 0 4px #DCE7F7;}
 .qa-tl .what {font-size:0.95rem; color:#1B2433;}
 .qa-tl li.now .what {font-weight:650;}
 .qa-tl li.origin .what {color:#6B7280;}
 .qa-tl .sub {font-size:0.82rem; color:#8A93A3; margin-top:1px;}
-[class*="st-key-unassign_btn_"] button {color:#B91C1C !important; border-color:#F1C4C4 !important;}
-[class*="st-key-who_"] {background:#fff;}
 </style>"""
 
 
@@ -648,38 +663,51 @@ def _head_html(case: dict) -> str:
 
 
 def _outcome_html(case: dict) -> str:
-    """Left column for cases past the blind verdict: the outcome and each finding."""
+    """Action box for cases past the blind verdict: the outcome and each finding."""
     if case["status"] == "revealed":
         return ("<div class='qa-sec'>Review</div><div class='qa-note'>Blind verdict saved and locked. "
                 "Assignment is closed while the reviewer decides.</div>")
     if case["status"] == "done":
         return "<div class='qa-sec'>Outcome</div><div class='qa-noissue'>No issue found</div>"
     n = len(case["findings"])
-    out = [f"<div class='qa-sec'>Outcome <span>· {n} finding{'' if n == 1 else 's'}</span></div>"]
+    out = [f"<div class='qa-sec' style='margin-bottom:0.7rem'>Outcome <span>· {n} finding{'' if n == 1 else 's'}"
+           "</span></div>"]
     for f in case["findings"]:
         _, colour = ui.TYPE_COLORS.get(f["lane"], ("#EEF1F5", "#4A5568"))
-        meta = [_esc(f["finding_id"])]
+        pills = [f"<span class='pl'>{_esc(f['finding_id'])}</span>"]
         if f["urgent"]:
-            meta.append("<span class='u'>Urgent</span>")
+            pills.append("<span class='pl u'>Urgent</span>")
         if f["learning_case"]:
-            meta.append("<span class='l'>Learning case</span>")
-        meta.append(f"<span class='r'>Resolved: {_esc(f['owner_decision'])}</span>" if f["owner_status"] == "resolved"
-                    else "<span class='o'>Open</span>")
+            pills.append("<span class='pl l'>Learning case</span>")
+        state = (f"<span class='pl r'>Resolved: {_esc(f['owner_decision'])}</span>" if f["owner_status"] == "resolved"
+                 else "<span class='pl o'>Open</span>")
         out.append(f"<div class='qa-f'><div class='t'><span class='ld' style='background:{colour}'></span>"
-                   f"{_esc(store.LANES[f['lane']])}</div><div class='m'>{' · '.join(meta)}</div>"
+                   f"{_esc(store.LANES[f['lane']])}<span class='sp'></span>{state}</div>"
+                   f"<div class='pls'>{''.join(pills)}</div>"
                    f"<div class='ww'>{_esc(f['what_where'])}</div></div>")
     return "".join(out)
 
 
+SHOWN_EVENTS = 2
+
+
 def _timeline_html(case: dict) -> str:
-    """Full history as a connected timeline, most recent first: the event, then when and who (lighter)."""
+    """History, most recent first: the two latest events; older ones behind 'View full history'."""
     rows = list(reversed(_history_rows(case)))
-    items = []
-    for i, r in enumerate(rows):
+
+    def item(i: int, r: dict) -> str:
         cls = " ".join(c for c in ("now" if i == 0 else "", "origin" if r.get("origin") else "") if c)
-        items.append(f"<li class='{cls}'><span class='d'></span><div><div class='what'>{_esc(r['What'])}</div>"
-                     f"<div class='sub'>{_esc(r['When'])} · {_esc(r['By'])}</div></div></li>")
-    return "<div class='qa-sec'>History</div><ul class='qa-tl'>" + "".join(items) + "</ul>"
+        return (f"<li class='{cls}'><span class='d'></span><div><div class='what'>{_esc(r['What'])}</div>"
+                f"<div class='sub'>{_esc(r['When'])} · {_esc(r['By'])}</div></div></li>")
+
+    items = [item(i, r) for i, r in enumerate(rows)]
+    html = "<div class='qa-sec' style='margin-bottom:0.5rem'>History</div><ul class='qa-tl'>" + "".join(items[:SHOWN_EVENTS])
+    rest = items[SHOWN_EVENTS:]
+    if rest:
+        n = len(rows)
+        html += (f"<details><summary><span class='more'>View full history ({n} events)</span>"
+                 f"<span class='less'>Show less</span></summary>{''.join(rest)}</details>")
+    return html + "</ul>"
 
 
 def _initials(name: str) -> str:
@@ -687,45 +715,51 @@ def _initials(name: str) -> str:
     return "".join(p[0] for p in parts[:2]).upper()
 
 
-def _reviewer_dropdown(cases: list[dict], reviewers: list[str], case_id: str, current: str | None,
-                       label: str) -> str | None:
-    """'Choose a reviewer' dropdown that opens the reviewer list with each reviewer's open reviews."""
-    pick_key = f"pick_{case_id}"
-    chosen = (st.session_state.get(pick_key) or {}).get("selected")
-    shown = chosen if chosen and chosen != current else label
-    with st.popover(shown, width=260, key=f"pick_pop_{case_id}"):
-        return reviewer_picker(reviewer_workload(cases, reviewers), key=pick_key, current=current)
+def _picker_key(case: dict) -> str:
+    # a new key after every action on the case, so nothing is chosen again afterwards
+    return f"pick_{case['case_id']}_{len(case['history'])}"
+
+
+def _change_dropdown(cases: list[dict], reviewers: list[str], case: dict) -> str | None:
+    """'Change reviewer ▾': a dropdown with the other reviewers and their open reviews."""
+    key = _picker_key(case)
+    chosen = (st.session_state.get(key) or {}).get("selected")
+    shown = chosen if chosen and chosen != case["assigned_reviewer"] else "Change reviewer"
+    with st.popover(shown, width=230, key=f"pick_pop_{case['case_id']}"):
+        return reviewer_picker(reviewer_workload(cases, reviewers), key=key,
+                               exclude=case["assigned_reviewer"], close=True)
 
 
 def _assign_controls(cases: list[dict], reviewers: list[str], case: dict) -> None:
-    """Pending: choose a reviewer, then assign. Assigned / in review: the current reviewer first,
-    with 'Change reviewer' (same list) and 'Unassign'; a change is confirmed with Reassign."""
+    """Pending: the reviewer list with open reviews, then Assign. Assigned / in review: one line
+    with the current reviewer, 'Change reviewer ▾' and Unassign; a change is confirmed with Reassign."""
     case_id, status, current = case["case_id"], case["status"], case["assigned_reviewer"]
+
     if status == "pending":
-        st.html("<div class='qa-sec'>Assign</div>")
-        chosen = _reviewer_dropdown(cases, reviewers, case_id, None, "Choose a reviewer")
-        if chosen:
-            with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
+        st.html("<div class='qa-sec'>Assign reviewer</div>")
+        chosen = reviewer_picker(reviewer_workload(cases, reviewers), key=_picker_key(case))
+        with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
+            if chosen:
                 st.html(f"<div class='qa-move'>Assign to <b>{_esc(chosen)}</b></div>")
-                st.space("stretch")
-                if st.button("Assign", type="primary", key=f"assign_btn_{case_id}"):
-                    _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} assigned to {chosen}")
-        else:
-            st.html("<div class='qa-hint'>Open reviews per reviewer are shown in the list.</div>")
+            else:
+                st.html("<div class='qa-hint'>Choose a reviewer from the list</div>")
+            st.space("stretch")
+            if st.button("Assign", type="primary", disabled=not chosen, key=f"assign_btn_{case_id}"):
+                _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} assigned to {chosen}")
         return
 
-    st.html("<div class='qa-sec'>Reviewer</div>")
     opened = case["timestamps"]["opened_at"]
     since = ui.days_text(_days_since(case["timestamps"]["assigned_at"]))
-    sub = (f"Assigned {since} · blind review in progress" if opened else f"Assigned {since} · not opened yet")
-    with st.container(border=True, horizontal=True, vertical_alignment="center", key=f"who_{case_id}"):
+    sub = f"Assigned {since} · " + ("blind review in progress" if opened else "not opened yet")
+    st.html("<div class='qa-sec'>Reviewer</div>")
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key=f"who_{case_id}"):
         st.html(f"<div class='qa-who'><span class='av'>{_esc(_initials(current))}</span>"
                 f"<div><div class='nm'>{_esc(current)}</div><div class='sub'>{_esc(sub)}</div></div></div>")
         st.space("stretch")
-        chosen = _reviewer_dropdown(cases, reviewers, case_id, current, "Change reviewer")
+        chosen = _change_dropdown(cases, reviewers, case)
         if st.button("Unassign", key=f"unassign_btn_{case_id}"):
             _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
-    if chosen and chosen != current:
+    if chosen:
         with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
             st.html(f"<div class='qa-move'>Move from <b>{_esc(current)}</b> to <b>{_esc(chosen)}</b></div>")
             st.space("stretch")
@@ -734,9 +768,10 @@ def _assign_controls(cases: list[dict], reviewers: list[str], case: dict) -> Non
 
 
 def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) -> None:
-    """Card under the table for the selected case (C1, D): ID, exam and status; reviewer and next
-    action; a quiet line of details; then two columns. Left (wider): assignment while still
-    possible, otherwise the outcome. Right: the history."""
+    """Card under the table for the selected case (C1, D), one column that grows with its content:
+    ID, exam and status; reviewer and next action; a quiet line of details; then what the case
+    needs now (assignment while still possible, otherwise the outcome); then the history
+    (two latest events, the rest on demand)."""
     if case_id is None:
         return
     case = next(c for c in cases if c["case_id"] == case_id)
@@ -744,15 +779,15 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str]) 
     st.html(CARD_CSS)
     with st.container(border=True, key="selected_case"):
         st.html("<div class='qa-strip'>Selected case</div>")
-        st.html(_head_html(case))
-        with st.container(key="case_cols"):
-            left, right = st.columns([3, 2], gap="medium")
-        with left:
+        with st.container(key="case_body"):
+            st.html(_head_html(case))
+            st.html("<div class='qa-gap'></div>")
             if case["status"] in ASSIGNABLE:
                 _assign_controls(cases, reviewers, case)
             else:
                 st.html(_outcome_html(case))
-        right.html(_timeline_html(case))
+            st.html("<div class='qa-gap'></div>")
+            st.html(_timeline_html(case))
 
 
 ACTION_LABELS = {
