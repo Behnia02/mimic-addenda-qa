@@ -38,7 +38,7 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | `change_reason` | object or null | `prompted_by` (`checklist` · `u1` · `own_reconsideration` · `other`), `text`. Required when `outcome_changed` is true | screen 3 |
 | `clinical_check` | object or null | Fixed question after the checklist (B1, section 4): `answer` (`checked` · `comment`), `comment` (required for `comment`), `at`. Required before submitting; set from `done` on | screen 3 |
 | `timestamps` | object | `assigned_at`, `opened_at`, `blind_saved_at`, `submitted_at`, `closed_at` (ISO, UTC) | workflow |
-| `history` | list | one line per transition: `at`, `action`, `by`, `from`, `to` | workflow |
+| `history` | list | one line per transition: `at`, `action`, `by`, `from`, `to`; assignments also `reviewer` (optional, missing in older lines) | workflow |
 
 ### `checklist` item
 

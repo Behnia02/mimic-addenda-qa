@@ -10,14 +10,14 @@ MUTED = "#6B7280"
 # One colour per status, the same on every screen: (background, text)
 # Soft tints with darker text. Similar steps get a paler and a stronger tint of the same
 # colour, so they are told apart without solid blocks.
-STATUS_STYLE = {
-    "pending": ("#EEF0F3", "#4B5563"),     # grey
-    "assigned": ("#EAF2FF", "#2563EB"),    # pale blue
-    "in_review": ("#C9DAFB", "#1E3A8A"),   # stronger blue
-    "revealed": ("#EDE9FE", "#5B21B6"),    # purple
-    "done": ("#E6F7EB", "#15803D"),        # pale green
-    "forwarded": ("#FEF3C7", "#92400E"),   # amber
-    "closed": ("#BFE6CC", "#14532D"),      # stronger green
+STATUS_STYLE = {                          # muted tones, same families as before
+    "pending": ("#ECEEF1", "#5B6472"),     # grey
+    "assigned": ("#E5EBF3", "#3E5878"),    # pale blue
+    "in_review": ("#DAE2EC", "#2B4566"),   # stronger blue
+    "revealed": ("#E8E5EF", "#574C73"),    # purple
+    "done": ("#E2ECE5", "#3D6249"),        # pale green
+    "forwarded": ("#F1EADC", "#7A5B2E"),   # amber
+    "closed": ("#D7E4DB", "#2F5139"),      # stronger green
 }
 
 SELECTED_ROW = "background-color: #C9D6EA; font-weight: 600;"

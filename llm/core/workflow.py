@@ -30,9 +30,10 @@ def _require_status(case: dict, allowed: set[str], action: str) -> None:
         raise WorkflowError(f"{case['case_id']}: '{action}' not allowed in status '{case['status']}'")
 
 
-def _log(case: dict, action: str, by: str, old: str) -> None:
+def _log(case: dict, action: str, by: str, old: str, **extra) -> None:
+    """One history line per transition; extra fields (e.g. the reviewer of an assignment) are added."""
     case["history"].append({"at": _now(), "action": action, "by": by,
-                            "from": old, "to": case["status"]})
+                            "from": old, "to": case["status"], **extra})
 
 
 # --- Screen 1: QA manager ----------------------------------------------------------
@@ -47,7 +48,7 @@ def assign_case(case: dict, reviewer: str, by: str = "qa_manager") -> dict:
     case["status"] = "assigned"
     case["timestamps"]["assigned_at"] = _now()
     case["timestamps"]["opened_at"] = None
-    _log(case, "reassign" if old != "pending" else "assign", by, old)
+    _log(case, "reassign" if old != "pending" else "assign", by, old, reviewer=reviewer)
     return case
 
 

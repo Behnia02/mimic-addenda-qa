@@ -15,28 +15,30 @@ import streamlit as st
 
 CSS = """
 :host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
-.wrap { border: 1px solid #E3E8EF; border-radius: 12px; background: #fff; overflow: hidden; }
+.wrap { border: 1px solid #E3E8EF; border-radius: 8px; background: #fff; overflow: hidden;
+  min-height: var(--minh, 0px); box-sizing: border-box; }
 .scroll { max-height: var(--maxh, 520px); overflow-y: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; color: #1B2433; }
-thead th { position: sticky; top: 0; background: #1F3A5F; color: #fff; font-weight: 600;
-  text-align: left; padding: 0 14px; font-size: 14.5px; white-space: nowrap; user-select: none;
-  z-index: 1; cursor: pointer; }
-thead th:hover { background: #26466F; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; color: #1B2433;
+  font-variant-numeric: tabular-nums; }
+thead th { position: sticky; top: 0; background: #F3F5F8; color: #4A5568; font-weight: 500;
+  text-align: left; padding: 0 10px; font-size: 13.5px; white-space: nowrap; user-select: none;
+  z-index: 1; cursor: pointer; border-bottom: 1px solid #E3E8EF; }
+thead th:hover { background: #EAEEF3; }
 thead th .arrow { margin-left: 5px; font-size: 10px; }
 thead th.num, td.num { text-align: right; }
-tbody tr { border-top: 1px solid #EEF1F5; height: 48px; box-sizing: border-box; }
+tbody tr { border-top: 1px solid #EEF1F5; height: 50px; box-sizing: border-box; }
 thead tr { height: 44px; }
 .selectable tbody tr { cursor: pointer; }
 .selectable tbody tr:hover td { background: #F7F9FC; }
-tbody tr.sel td { background: #DCE7F7; }
+tbody tr.sel td { background: #EEF2F7; }
 tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 #1F3A5F; }
-td { padding: 0 14px; white-space: nowrap; }
+td { padding: 0 10px; white-space: nowrap; }
 td.wrap-text { white-space: normal; }
+td .ci { max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 td.strong { font-weight: 600; }
-td.muted { color: #8A93A3; font-style: italic; }
-.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px;
-  border-radius: 999px; font-weight: 600; font-size: 14px; line-height: 1.4; }
-.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+td.muted { color: #8A95A5; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: 500; font-size: 13px;
+  line-height: 1.5; }
 """
 
 JS = """
@@ -67,17 +69,21 @@ export default function(component) {
     let v = r[c.key];
     if (c.badge) {
       const s = styles[r[c.badge]] || ['#EEF1F5', '#4B5563'];
-      return `<td><span class="badge" style="background:${esc(s[0])};color:${esc(s[1])}"><span class="dot"></span>${esc(v)}</span></td>`;
+      return `<td><span class="badge" style="background:${esc(s[0])};color:${esc(s[1])}">${esc(v)}</span></td>`;
     }
     if (empty(v) && c.empty_label) return `<td class="muted">${esc(c.empty_label)}</td>`;
     if (empty(v)) v = '–';
     else if (c.fmt === '3f' && typeof v === 'number') v = v.toFixed(3);
-    const cls = [c.num ? 'num' : '', c.strong ? 'strong' : '', c.wrap ? 'wrap-text' : ''].join(' ');
-    return `<td class="${cls}">${esc(v)}</td>`;
+    const cls = [c.num ? 'num' : '', c.strong ? 'strong' : '', c.wrap ? 'wrap-text' : '',
+                 c.clip ? 'clip' : ''].join(' ');
+    const tip = c.clip ? ` title="${esc(v)}"` : '';                    // full text on hover
+    return c.clip ? `<td class="${cls}"${tip}><div class="ci">${esc(v)}</div></td>`
+                  : `<td class="${cls}">${esc(v)}</td>`;
   }
   function render() {
     const rows = state.sort ? [...data.rows].sort(cmp) : [...data.rows];
     root.style.setProperty('--maxh', data.max_height + 'px');
+    root.style.setProperty('--minh', (data.min_height || 0) + 'px');
     let h = '<div class="scroll"><table><thead><tr>';
     for (const c of cols) {
       const active = state.sort === c.key;
@@ -116,15 +122,18 @@ _component = st.components.v2.component("qa_table", css=CSS, js=JS)
 
 def html_table(rows: list[dict], columns: list[dict], key: str, *, selectable: bool = False,
                id_key: str | None = None, status_styles: dict | None = None,
-               max_height: int = 520) -> str | None:
+               max_height: int = 520, min_height: int = 0) -> str | None:
     """Sortable table. columns: key, label and optional num, fmt ('3f'), strong, wrap, width,
     help, sort_by (row field used for sorting), empty_label (shown in grey when empty) and
-    badge (row field with the status key; the cell is drawn as a coloured badge).
+    badge (row field with the status key; the cell is drawn as a coloured badge), clip (one line,
+    cut with '…' and the full text on hover, so every row has the same height).
+    min_height keeps the white table area at least that tall, even with few rows.
     With selectable=True, returns the id_key value of the selected row (or None)."""
     selected = (st.session_state.get(key) or {}).get("selected") if selectable else None
     result = _component(key=key, data={"rows": rows, "columns": columns, "selectable": selectable,
                                        "id_key": id_key, "status_styles": status_styles or {},
-                                       "selected": selected, "max_height": max_height},
+                                       "selected": selected, "max_height": max_height,
+                                       "min_height": min_height},
                         default={"selected": None}, on_selected_change=lambda: None)
     if not selectable:
         return None
@@ -175,24 +184,19 @@ def history_table(rows: list[dict], key: str) -> None:
 
 PICKER_CSS = """
 :host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
-.rv { display: grid; grid-template-columns: 16px 1fr minmax(128px, 45%); column-gap: 12px; align-items: center;
-  padding: 10px 12px; border: 1px solid #E3E8EF; border-radius: 10px; background: #fff; margin-bottom: 8px;
-  font-size: 15px; color: #1B2433; cursor: pointer; }
-.rv:last-child { margin-bottom: 0; }
-.rv:hover { border-color: #B8C4D6; }
-.rv.on { border-color: #1F3A5F; background: #EEF3FA; }
-.rv.cur { cursor: default; background: #F7F9FC; }
-.rv.cur:hover { border-color: #E3E8EF; }
-.rb { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #9AA3AF; box-sizing: border-box; }
-.rv.on .rb { border: 5px solid #1F3A5F; }
+.rv { display: grid; grid-template-columns: 14px 1fr auto; column-gap: 12px; align-items: center;
+  padding: 5px 10px; border-radius: 6px; font-size: 13.5px; color: #1B2433; cursor: pointer; }
+.rv:hover { background: #F7F9FC; }
+.rv.on { background: #EEF2F7; }
+.rv.cur { cursor: default; color: #8A95A5; }
+.rv.cur:hover { background: transparent; }
+.rb { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #4A5568; box-sizing: border-box; }
+.rv.on .rb { border: 4px solid #1F3A5F; }
 .rv.cur .rb { border-color: #D5DBE3; }
-.nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tag { font-size: 12px; font-weight: 600; color: #6B7280; margin-left: 6px; }
-.ld { display: flex; justify-content: space-between; font-size: 13px; color: #4B5563; margin-bottom: 5px;
-  white-space: nowrap; }
-.ld b { font-weight: 650; color: #1B2433; }
-.trk { height: 6px; border-radius: 999px; background: #E9EDF3; overflow: hidden; }
-.fill { height: 100%; background: #1F3A5F; border-radius: 999px; }
+.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 11.5px; color: #6B7787; margin-top: 1px; }
+.tag { font-size: 12px; color: #8A95A5; margin-left: 6px; }
+.pc { font-size: 12px; color: #6B7787; font-variant-numeric: tabular-nums; }
 """
 
 PICKER_JS = """
@@ -202,18 +206,16 @@ export default function(component) {
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
   let root = parentElement.querySelector('.picker');
   if (!root) { root = document.createElement('div'); root.className = 'picker'; parentElement.appendChild(root); }
-  root.style.minWidth = data.close ? '430px' : '';                     // in a dropdown: wide enough for the names
+  root.style.minWidth = data.close ? '300px' : '';                     // in a dropdown: wide enough for the names
   let selected = data.selected;
   function render() {
     let h = '';
     data.options.forEach((o, i) => {
       const n = `${o.open} open review${o.open === 1 ? '' : 's'}`;
-      const share = o.share === null ? '' : `<b>${o.share}%</b>`;
       const cls = o.current ? 'cur' : (o.name === selected ? 'on' : '');
       h += `<div class="rv ${cls}" data-i="${i}"><span class="rb"></span>`
-         + `<span class="nm">${esc(o.name)}${o.current ? '<span class="tag">current</span>' : ''}</span>`
-         + `<div><div class="ld"><span>${esc(n)}</span>${share}</div>`
-         + `<div class="trk"><div class="fill" style="width:${o.share || 0}%"></div></div></div></div>`;
+         + `<div><div class="nm">${esc(o.name)}${o.current ? '<span class="tag">current</span>' : ''}</div>`
+         + `<div class="sub">${esc(n)}</div></div><span class="pc">${o.share === null ? '–' : o.share + '%'}</span></div>`;
     });
     root.innerHTML = h;
     root.querySelectorAll('.rv').forEach(el => el.onclick = () => {
