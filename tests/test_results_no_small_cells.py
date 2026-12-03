@@ -45,6 +45,18 @@ ALLOWED: dict[str, str] = {
         "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6y B (2); "
         "a design parameter, not a count of patients, reports or addenda"
     ),
+    "wp0_addendum_types_6y.json:settings.wp0_capacities[0]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:settings.wp0_capacities[1]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:capacities[0]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:capacities[1]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
 }
 
 ALLOWED_FIELDS: dict[str, str] = {
