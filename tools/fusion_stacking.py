@@ -34,6 +34,9 @@ guard and writes nothing.
 Usage (repository root, encoder environment):
     python tools/fusion_stacking.py --debug        # quick check, about 2 min, writes nothing
     python tools/fusion_stacking.py                # real run, about 15 min, no GPU
+    python tools/fusion_stacking.py --base-model modernbert --enc-key <ModernBERT run key> --ref-base-model radbert [--debug]
+        protocol 6x B: Stacking (B3 + ModernBERT) against Stacking (B3 + RadBERT), each with its own truncation flag;
+        ENC reported descriptively; decision as in 6w.
     python tools/fusion_stacking.py --stack3 [--debug]
         protocol 6x A: Stacking (B3 + RadBERT + ENC) against Stacking (B3 + RadBERT), same frozen design with one more
         input, truncation flag of the RadBERT tokenizer; decision as in 6w. About 20 min, no GPU.
@@ -61,7 +64,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.3.0"
+TOOL_VERSION = "0.3.1"
 PROTOCOL = "docs/modelling_protocol.md"
 PROTOCOL_SECTION = "## 6r."
 ENC_KEY = "76a8a3eee794"             # ENC with --pos-repeat 2 (protocol 6i-c)
@@ -69,7 +72,7 @@ C_VALUE = 1000.0                     # protocol 6r: effectively unregularised
 FEATURES = ("x_B3", "x_ENC", "truncated", "truncated * x_B3", "truncated * x_ENC")
 DEBUG_N_BOOT = 50
 DEFAULT_BASE = "bioclinicalbert"     # scripts/14: the base model of ENC
-BASE_LABELS = {"radbert": "RadBERT"}
+BASE_LABELS = {"radbert": "RadBERT", "modernbert": "ModernBERT"}
 STACKING_ENC_REFERENCE = {3: 45.95, 5: 51.54, 10: 61.09}   # protocol 6r result, recall %, reference outcome
 DECISION_6W = {"capacity_%": 10, "min_points": 1.0, "min_outcomes": 2}
 RADBERT_KEY = "db82039a5c32"         # RadBERT CV run (protocol 6w, encoder in force)
@@ -221,16 +224,31 @@ def provenance() -> dict:
             "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
+def reference_run(args) -> tuple:
+    """(base model, run key, label) of the reference stacking: ENC by default (6w), RadBERT for 6x B."""
+    ref_base = args.ref_base_model
+    if ref_base == DEFAULT_BASE:
+        return DEFAULT_BASE, args.ref_enc_key or ENC_KEY, "ENC"
+    key = args.ref_enc_key or (RADBERT_KEY if ref_base == "radbert" else None)
+    if key is None:
+        sys.exit(f"--ref-base-model {ref_base} needs --ref-enc-key (the key of its CV run).")
+    return ref_base, key, BASE_LABELS.get(ref_base, ref_base)
+
+
 def run_6w(args) -> int:
-    """Protocol 6w: stacking with a replacement encoder against the stacking with ENC (same B3, frozen design of 6r).
-    Each stacking uses the truncation flag of its own encoder's tokenizer."""
-    if args.enc_key == ENC_KEY:
-        sys.exit("--base-model needs --enc-key of the replacement encoder run, not the key of ENC.")
+    """Protocol 6w / 6x B: stacking with a new encoder against the stacking with the reference encoder (ENC for 6w,
+    RadBERT for 6x B; same B3, frozen design of 6r). Each stacking uses the truncation flag of its own encoder."""
+    ref_base, ref_key, ref_label = reference_run(args)
+    if args.enc_key in (ENC_KEY, ref_key):
+        sys.exit("--base-model needs --enc-key of the new encoder run, not the key of the reference encoder.")
+    if args.base_model == ref_base:
+        sys.exit("--base-model and --ref-base-model are the same.")
     prov = provenance()
-    prov["protocol_6w_committed"] = "## 6w." in git("show", f"HEAD:{PROTOCOL}")
-    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6w_committed"]):
-        sys.exit("Stopped: commit the tools, scripts/14 and the protocol (with section 6w) before the real run "
-                 "(protocol 6w: design recorded before any result).")
+    section = "## 6w." if ref_base == DEFAULT_BASE else "## 6x."
+    prov[f"protocol_{section[3:-1]}_committed"] = section in git("show", f"HEAD:{PROTOCOL}")
+    if not args.debug and not (prov["code_committed_and_unchanged"] and prov[f"protocol_{section[3:-1]}_committed"]):
+        sys.exit(f"Stopped: commit the tools, scripts/14 and the protocol (with section {section[3:-1]}) before the real "
+                 "run (design recorded before any result).")
 
     from addenda.config import load_config
     import pandas as pd
@@ -243,15 +261,19 @@ def run_6w(args) -> int:
     processed = Path(load_config().processed)
     out_dir = processed / "diagnostics"
     cohort = ft.Cohort(processed, debug=False)
-    runs = {"ENC": diag.encoder_names(ENC_KEY), name: diag.encoder_names(args.enc_key)}
+    runs = {ref_label: diag.encoder_names(ref_key), name: diag.encoder_names(args.enc_key)}
+    expected_base = {ref_label: None if ref_base == DEFAULT_BASE else ref_base, name: args.base_model}
+    if ref_label != "ENC":                                    # ENC reported descriptively (6x B)
+        runs["ENC"] = diag.encoder_names(ENC_KEY)
+        expected_base["ENC"] = None
     for label, (run, pattern) in runs.items():
         for needed in [processed / "dev_checkpoints" / run] + [processed / "scores" / pattern.format(k=k) for k in range(5)]:
             if not needed.exists():
                 sys.exit(f"{needed.name} is missing: the {label} run is not complete on this machine.")
+        meta = json.loads((processed / "dev_checkpoints" / run / "fold0_meta.json").read_text())
+        if meta["settings"].get("base_model") != expected_base[label]:
+            sys.exit(f"{run} was not trained with the base model of {label}.")
         print(f"{label} run: {run}")
-    meta = json.loads((processed / "dev_checkpoints" / runs[name][0] / "fold0_meta.json").read_text())
-    if meta["settings"].get("base_model") != args.base_model:
-        sys.exit(f"{runs[name][0]} was not trained with --base-model {args.base_model}.")
     print(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
 
     b3_dir = processed / "model_runs" / diag.B3_RUN
@@ -262,22 +284,27 @@ def run_6w(args) -> int:
     gt = bc.scores_from_npz(gt_dir, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
     enc = {label: diag.encoder_scores([processed / "scores" / pattern.format(k=k) for k in range(5)], cohort, bc,
                                       ft.LABELS) for label, (_, pattern) in runs.items()}
-    trunc = {"ENC": diag.token_lengths(processed, cohort, ft, out_dir) > ft.MAX_LENGTH - 2}   # ENC tokenizer
-    enc_tokenizer = (ft.MODEL_NAME, ft.MODEL_REVISION)
-    ft.apply_options(base_model=args.base_model)                                              # tokenizer of the new encoder
-    if (ft.MODEL_NAME, ft.MODEL_REVISION) == enc_tokenizer:
+    if ref_base != DEFAULT_BASE:
+        ft.apply_options(base_model=ref_base)                                   # tokenizer of the reference encoder
+    trunc = {ref_label: diag.token_lengths(processed, cohort, ft, out_dir) > ft.MAX_LENGTH - 2}
+    trunc_text = {ref_label: f"more than {ft.MAX_LENGTH - 2} tokens, {ft.MODEL_NAME} revision {ft.MODEL_REVISION[:12]}"}
+    ref_tokenizer = (ft.MODEL_NAME, ft.MODEL_REVISION)
+    ft.apply_options(base_model=args.base_model)                                # tokenizer of the new encoder
+    if (ft.MODEL_NAME, ft.MODEL_REVISION) == ref_tokenizer:
         sys.exit("The tokenizer did not change with --base-model.")
     trunc[name] = diag.token_lengths(processed, cohort, ft, out_dir) > ft.MAX_LENGTH - 2
+    trunc_text[name] = f"more than {ft.MAX_LENGTH - 2} tokens, {ft.MODEL_NAME} revision {ft.MODEL_REVISION[:12]}"
     print("scores and token lengths read (each encoder with its own tokenizer)")
 
-    stack = {label: stacked_scores(cohort, b3, enc[label], trunc[label], ft.N_FOLDS) for label in runs}
-    print("stacking models fitted for ENC and for the new encoder (5 folds x 3 outcomes each)")
+    stack = {label: stacked_scores(cohort, b3, enc[label], trunc[label], ft.N_FOLDS) for label in (ref_label, name)}
+    print(f"stacking models fitted for {ref_label} and for {name} (5 folds x 3 outcomes each)")
 
-    s_new, s_enc, f_new = f"Stacking ({name})", "Stacking (ENC)", f"Fusion 50/50 ({name})"
+    s_new, s_ref, f_new = f"Stacking ({name})", f"Stacking ({ref_label})", f"Fusion 50/50 ({name})"
     comps = {}
-    for label, scores in ((s_new, stack[name][0]), (s_enc, stack["ENC"][0]), (f_new,
-                          {f: diag.rank_fusion(b3[f], enc[name][f]) for f in range(5)}),
-                          (name, enc[name]), ("ENC", enc["ENC"]), ("B3", b3), ("GBM+text", gt)):
+    rows = [(s_new, stack[name][0]), (s_ref, stack[ref_label][0]),
+            (f_new, {f: diag.rank_fusion(b3[f], enc[name][f]) for f in range(5)})]
+    rows += [(label, enc[label]) for label in runs] + [("B3", b3), ("GBM+text", gt)]
+    for label, scores in rows:
         print(f"components: {label}")
         comps[label] = diag.fold_components(ft, cohort, scores)
 
@@ -294,35 +321,39 @@ def run_6w(args) -> int:
                 for key in keys:
                     if not np.allclose(z[key], comps[label][fold][key], rtol=0, atol=1e-9):
                         sys.exit(f"{label} fold {fold}: {key} differs from the run's components.")
-    print("check: ENC and the new encoder reproduce the components of their runs")
-    _, _, rec, _ = diag.pooled_recall(comps[s_enc])
-    for c, f in enumerate(ft.CAPACITIES):
-        expected = STACKING_ENC_REFERENCE[int(round(100 * f))]
-        if abs(rec[0, c] - expected) > 0.01:
-            sys.exit(f"Stacking (ENC) at {f:.0%}, reference: {rec[0, c]:.2f} instead of {expected} (protocol 6r).")
-    print("check: Stacking (ENC) reproduces the 6r result (reference, 3 / 5 / 10 %)")
+    print("check: every encoder reproduces the components of its run")
+    reference = STACKING_ENC_REFERENCE if ref_label == "ENC" else STACKING_RADBERT_REFERENCE if ref_base == "radbert" else None
+    _, _, rec, _ = diag.pooled_recall(comps[s_ref])
+    if reference is not None:
+        for c, f in enumerate(ft.CAPACITIES):
+            expected = reference[int(round(100 * f))]
+            if abs(rec[0, c] - expected) > 0.01:
+                sys.exit(f"{s_ref} at {f:.0%}, reference: {rec[0, c]:.2f} instead of {expected}.")
+        print(f"check: {s_ref} reproduces its recorded result (reference, 3 / 5 / 10 %)")
     problems = bc.line_up_problems(comps)
     if problems:
         sys.exit("components do not line up: " + "; ".join(problems))
     print("check: components line up")
 
-    recall, paired = bc.compare_rows({k: comps[k] for k in (s_new, s_enc, f_new, name, "ENC", "B3", "GBM+text")})
-    _, paired_encoders = bc.compare_rows({k: comps[k] for k in (name, "ENC", "B3", "GBM+text")})
+    recall, paired = bc.compare_rows({k: comps[k] for k in [s_new, s_ref, f_new] + list(runs) + ["B3", "GBM+text"]})
+    _, paired_encoders = bc.compare_rows({k: comps[k] for k in [name] + [l for l in runs if l != name] + ["B3", "GBM+text"]})
     coefficients = [{"fold": k, "outcome": ft.LABELS[j], "intercept": round(b, 4),
                      **{f: round(float(v), 4) for f, v in zip(FEATURES, w)}} for k, j, b, w in stack[name][1]]
-    truncation = {label: diag.describe_truncation(cohort, trunc[label], ft.LABELS) for label in runs}
-    decision = decision_6w(paired, f"{s_new} - {s_enc}", ft.LABELS)
+    truncation = {label: diag.describe_truncation(cohort, trunc[label], ft.LABELS) for label in (ref_label, name)}
+    decision = decision_6w(paired, f"{s_new} - {s_ref}", ft.LABELS)
+    if ref_label != "ENC":
+        decision["metric"] = "recall at 10 %, three outcomes (protocol 6x B, rule of 6w)"
 
     pd.set_option("display.width", 220)
     pd.set_option("display.max_columns", None)
     pd.set_option("display.max_rows", None)
-    for title, rows in ([("recall", recall), (f"paired differences ({s_new} minus each)", paired),
-                         (f"paired differences ({name} minus each; diagnostic)", paired_encoders),
-                         (f"coefficients of {s_new}", coefficients)]
-                        + [(f"truncation, {label} tokenizer", rows) for label, rows in truncation.items()]):
+    for title, rows_out in ([("recall", recall), (f"paired differences ({s_new} minus each)", paired),
+                             (f"paired differences ({name} minus each; diagnostic)", paired_encoders),
+                             (f"coefficients of {s_new}", coefficients)]
+                            + [(f"truncation, {label} tokenizer", r) for label, r in truncation.items()]):
         print(f"\n== {title}")
-        print(pd.DataFrame(rows).to_string(index=False))
-    print("\n== decision (protocol 6w)")
+        print(pd.DataFrame(rows_out).to_string(index=False))
+    print(f"\n== decision (protocol {'6w' if ref_label == 'ENC' else '6x B'})")
     for k, v in decision.items():
         print(f"  {k}: {v}")
 
@@ -331,15 +362,14 @@ def run_6w(args) -> int:
         print("Nothing about individual reports was printed.")
         return 0
     out_dir.mkdir(parents=True, exist_ok=True)
+    suffix = "" if ref_label == "ENC" else f"_vs_{ref_base}"
     path = out_dir / (f"fusion_stacking_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}_"
-                      f"enc{args.enc_key}_{args.base_model}.json")
-    payload = {"provenance": prov, "protocol": "6w",
-               "inputs": {"B3": diag.B3_RUN, "GBM+text": diag.GT_RUN, "ENC": runs["ENC"][0], name: runs[name][0]},
+                      f"enc{args.enc_key}_{args.base_model}{suffix}.json")
+    payload = {"provenance": prov, "protocol": "6w" if ref_label == "ENC" else "6x B",
+               "inputs": {"B3": diag.B3_RUN, "GBM+text": diag.GT_RUN, **{label: run for label, (run, _) in runs.items()}},
                "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
                             "features": list(FEATURES), "design": "frozen design of protocol 6r",
-                            "truncated": {"ENC": f"more than {ft.MAX_LENGTH - 2} tokens, {enc_tokenizer[0]}",
-                                          name: f"more than {ft.MAX_LENGTH - 2} tokens, {ft.MODEL_NAME} "
-                                                f"revision {ft.MODEL_REVISION[:12]}"},
+                            "reference stacking": s_ref, "truncated": trunc_text,
                             "decision rule": DECISION_6W,
                             "limitation": "training-fold scores come from base models that saw the held-out fold"},
                "results": {"recall": recall, "paired differences": paired, "paired encoders": paired_encoders,
@@ -479,6 +509,10 @@ def main() -> int:
     ap.add_argument("--base-model", default=DEFAULT_BASE,
                     help="protocol 6w: base model of the replacement encoder run given by --enc-key; compares its "
                          "stacking with the stacking of ENC (default: the 6r run, unchanged)")
+    ap.add_argument("--ref-base-model", default=DEFAULT_BASE,
+                    help="base model of the reference stacking (default ENC, protocol 6w); radbert for protocol 6x B")
+    ap.add_argument("--ref-enc-key", default=None,
+                    help="settings key of the reference encoder run (default: ENC 76a8a3eee794, RadBERT db82039a5c32)")
     ap.add_argument("--stack3", action="store_true",
                     help="protocol 6x A: stacking of B3, RadBERT and ENC against the stacking of B3 and RadBERT")
     args = ap.parse_args()

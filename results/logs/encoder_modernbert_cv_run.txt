@@ -1,0 +1,2282 @@
+﻿=== attempt 1 2026-11-30 18:14 extra:  ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: training sample about 141,000 reports, 77,849 micro-batches, 9,732 optimiser steps
+fold 0: training text tokenised in 0.4 min
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   5%|5         | 7/136 [00:00<00:01, 67.94it/s]
+Loading weights:  13%|#3        | 18/136 [00:00<00:01, 85.59it/s]
+Loading weights:  21%|##        | 28/136 [00:00<00:01, 89.14it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 384.73it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+Traceback (most recent call last):
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 681, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 645, in main
+    train_info.write_text(json.dumps(train_fold(fold, cohort, env, processed, run_dir, args.debug_frac)))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 448, in train_fold
+    logits = model(input_ids=input_ids, attention_mask=mask).logits
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 583, in forward
+    outputs = self.model(
+              ^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 458, in forward
+    hidden_states = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 321, in forward
+    hidden_states = hidden_states + self.mlp(self.mlp_norm(hidden_states))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 89, in forward
+    input, gate = self.Wi(hidden_states).chunk(2, dim=-1)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA driver error: device not ready
+The CUDA driver logged these messages, which may provide useful details:
+Failed to create GPU mapping
+
+=== attempt 2 2026-11-30 18:17 extra:  ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: training sample about 141,000 reports, 77,849 micro-batches, 9,732 optimiser steps
+fold 0: training text tokenised in 0.4 min
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   6%|5         | 8/136 [00:00<00:02, 63.55it/s]
+Loading weights:  15%|#4        | 20/136 [00:00<00:01, 88.73it/s]
+Loading weights:  23%|##2       | 31/136 [00:00<00:01, 96.92it/s]
+Loading weights:  30%|###       | 41/136 [00:00<00:01, 93.66it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 299.12it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+Traceback (most recent call last):
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 681, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 645, in main
+    train_info.write_text(json.dumps(train_fold(fold, cohort, env, processed, run_dir, args.debug_frac)))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\scripts\14_encoder_finetune.py", line 448, in train_fold
+    logits = model(input_ids=input_ids, attention_mask=mask).logits
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 583, in forward
+    outputs = self.model(
+              ^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\utils\output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 458, in forward
+    hidden_states = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 321, in forward
+    hidden_states = hidden_states + self.mlp(self.mlp_norm(hidden_states))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\transformers\models\modernbert\modeling_modernbert.py", line 89, in forward
+    input, gate = self.Wi(hidden_states).chunk(2, dim=-1)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pedro\venvs\encoder\Lib\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA driver error: device not ready
+The CUDA driver logged these messages, which may provide useful details:
+Failed to create GPU mapping
+
+=== attempt 3 2026-11-30 18:20 extra: --split-above-tokens 2048 --score-batch 2 ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: training sample about 141,000 reports, 77,849 micro-batches, 9,732 optimiser steps
+fold 0: training text tokenised in 0.4 min
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   7%|6         | 9/136 [00:00<00:01, 85.43it/s]
+Loading weights:  21%|##        | 28/136 [00:00<00:00, 140.30it/s]
+Loading weights:  32%|###1      | 43/136 [00:00<00:00, 134.50it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 406.58it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+  fold 0: 250/77,849 micro-batches, mean loss 0.5447, 128 s per 1,000 reports, about 5.5 h left
+  fold 0: 500/77,849 micro-batches, mean loss 0.4049, 126 s per 1,000 reports, about 5.4 h left
+  fold 0: 750/77,849 micro-batches, mean loss 0.2909, 127 s per 1,000 reports, about 5.5 h left
+  fold 0: 1,000/77,849 micro-batches, mean loss 0.2320, 128 s per 1,000 reports, about 5.5 h left
+  fold 0: 1,250/77,849 micro-batches, mean loss 0.1955, 128 s per 1,000 reports, about 5.4 h left
+  fold 0: 1,500/77,849 micro-batches, mean loss 0.1725, 128 s per 1,000 reports, about 5.4 h left
+  fold 0: 1,750/77,849 micro-batches, mean loss 0.1550, 127 s per 1,000 reports, about 5.4 h left
+  fold 0: 2,000/77,849 micro-batches, mean loss 0.1420, 127 s per 1,000 reports, about 5.4 h left
+  fold 0: checkpoint saved
+  fold 0: 2,250/77,849 micro-batches, mean loss 0.1312, 127 s per 1,000 reports, about 5.3 h left
+  fold 0: 2,500/77,849 micro-batches, mean loss 0.1226, 128 s per 1,000 reports, about 5.3 h left
+  fold 0: 2,750/77,849 micro-batches, mean loss 0.1154, 127 s per 1,000 reports, about 5.3 h left
+  fold 0: 3,000/77,849 micro-batches, mean loss 0.1100, 128 s per 1,000 reports, about 5.3 h left
+  fold 0: 3,250/77,849 micro-batches, mean loss 0.1056, 128 s per 1,000 reports, about 5.3 h left
+  fold 0: 3,500/77,849 micro-batches, mean loss 0.1014, 127 s per 1,000 reports, about 5.3 h left
+  fold 0: 3,750/77,849 micro-batches, mean loss 0.0979, 127 s per 1,000 reports, about 5.2 h left
+  fold 0: 4,000/77,849 micro-batches, mean loss 0.0946, 127 s per 1,000 reports, about 5.2 h left
+  fold 0: checkpoint saved
+  fold 0: 4,250/77,849 micro-batches, mean loss 0.0915, 130 s per 1,000 reports, about 5.3 h left
+  fold 0: 4,500/77,849 micro-batches, mean loss 0.0892, 130 s per 1,000 reports, about 5.3 h left
+  fold 0: 4,750/77,849 micro-batches, mean loss 0.0871, 130 s per 1,000 reports, about 5.3 h left
+  fold 0: 5,000/77,849 micro-batches, mean loss 0.0855, 130 s per 1,000 reports, about 5.3 h left
+  fold 0: 5,250/77,849 micro-batches, mean loss 0.0838, 130 s per 1,000 reports, about 5.3 h left
+  fold 0: 5,500/77,849 micro-batches, mean loss 0.0823, 130 s per 1,000 reports, about 5.2 h left
+  fold 0: 5,750/77,849 micro-batches, mean loss 0.0807, 130 s per 1,000 reports, about 5.2 h left
+  fold 0: 6,000/77,849 micro-batches, mean loss 0.0794, 130 s per 1,000 reports, about 5.2 h left
+  fold 0: checkpoint saved
+  fold 0: 6,250/77,849 micro-batches, mean loss 0.0782, 132 s per 1,000 reports, about 5.3 h left
+  fold 0: 6,500/77,849 micro-batches, mean loss 0.0770, 132 s per 1,000 reports, about 5.2 h left
+  fold 0: 6,750/77,849 micro-batches, mean loss 0.0757, 132 s per 1,000 reports, about 5.2 h left
+  fold 0: 7,000/77,849 micro-batches, mean loss 0.0746, 132 s per 1,000 reports, about 5.2 h left
+  fold 0: 7,250/77,849 micro-batches, mean loss 0.0736, 132 s per 1,000 reports, about 5.2 h left
+  fold 0: 7,500/77,849 micro-batches, mean loss 0.0729, 132 s per 1,000 reports, about 5.2 h left
+  fold 0: 7,750/77,849 micro-batches, mean loss 0.0723, 132 s per 1,000 reports, about 5.1 h left
+  fold 0: 8,000/77,849 micro-batches, mean loss 0.0715, 132 s per 1,000 reports, about 5.1 h left
+  fold 0: checkpoint saved
+  fold 0: 8,250/77,849 micro-batches, mean loss 0.0707, 132 s per 1,000 reports, about 5.1 h left
+  fold 0: 8,500/77,849 micro-batches, mean loss 0.0699, 131 s per 1,000 reports, about 5.1 h left
+  fold 0: 8,750/77,849 micro-batches, mean loss 0.0692, 131 s per 1,000 reports, about 5.0 h left
+  fold 0: 9,000/77,849 micro-batches, mean loss 0.0687, 131 s per 1,000 reports, about 5.0 h left
+  fold 0: 9,250/77,849 micro-batches, mean loss 0.0682, 131 s per 1,000 reports, about 5.0 h left
+  fold 0: 9,500/77,849 micro-batches, mean loss 0.0675, 131 s per 1,000 reports, about 5.0 h left
+  fold 0: 9,750/77,849 micro-batches, mean loss 0.0668, 131 s per 1,000 reports, about 5.0 h left
+  fold 0: 10,000/77,849 micro-batches, mean loss 0.0662, 131 s per 1,000 reports, about 4.9 h left
+  fold 0: checkpoint saved
+  fold 0: 10,250/77,849 micro-batches, mean loss 0.0656, 131 s per 1,000 reports, about 4.9 h left
+  fold 0: 10,500/77,849 micro-batches, mean loss 0.0653, 131 s per 1,000 reports, about 4.9 h left
+  fold 0: 10,750/77,849 micro-batches, mean loss 0.0649, 131 s per 1,000 reports, about 4.9 h left
+  fold 0: 11,000/77,849 micro-batches, mean loss 0.0645, 131 s per 1,000 reports, about 4.9 h left
+  fold 0: 11,250/77,849 micro-batches, mean loss 0.0639, 131 s per 1,000 reports, about 4.8 h left
+  fold 0: 11,500/77,849 micro-batches, mean loss 0.0635, 130 s per 1,000 reports, about 4.8 h left
+  fold 0: 11,750/77,849 micro-batches, mean loss 0.0629, 130 s per 1,000 reports, about 4.8 h left
+  fold 0: 12,000/77,849 micro-batches, mean loss 0.0625, 130 s per 1,000 reports, about 4.8 h left
+  fold 0: checkpoint saved
+  fold 0: 12,250/77,849 micro-batches, mean loss 0.0621, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 12,500/77,849 micro-batches, mean loss 0.0617, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 12,750/77,849 micro-batches, mean loss 0.0614, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 13,000/77,849 micro-batches, mean loss 0.0613, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 13,250/77,849 micro-batches, mean loss 0.0611, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 13,500/77,849 micro-batches, mean loss 0.0608, 130 s per 1,000 reports, about 4.7 h left
+  fold 0: 13,750/77,849 micro-batches, mean loss 0.0605, 130 s per 1,000 reports, about 4.6 h left
+  fold 0: 14,000/77,849 micro-batches, mean loss 0.0603, 130 s per 1,000 reports, about 4.6 h left
+  fold 0: checkpoint saved
+  fold 0: 14,250/77,849 micro-batches, mean loss 0.0601, 130 s per 1,000 reports, about 4.6 h left
+  fold 0: 14,500/77,849 micro-batches, mean loss 0.0598, 130 s per 1,000 reports, about 4.6 h left
+  fold 0: 14,750/77,849 micro-batches, mean loss 0.0595, 130 s per 1,000 reports, about 4.5 h left
+  fold 0: 15,000/77,849 micro-batches, mean loss 0.0593, 129 s per 1,000 reports, about 4.5 h left
+  fold 0: 15,250/77,849 micro-batches, mean loss 0.0590, 129 s per 1,000 reports, about 4.5 h left
+  fold 0: 15,500/77,849 micro-batches, mean loss 0.0588, 129 s per 1,000 reports, about 4.5 h left
+  fold 0: 15,750/77,849 micro-batches, mean loss 0.0586, 129 s per 1,000 reports, about 4.5 h left
+  fold 0: 16,000/77,849 micro-batches, mean loss 0.0583, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: checkpoint saved
+  fold 0: 16,250/77,849 micro-batches, mean loss 0.0582, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: 16,500/77,849 micro-batches, mean loss 0.0580, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: 16,750/77,849 micro-batches, mean loss 0.0578, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: 17,000/77,849 micro-batches, mean loss 0.0576, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: 17,250/77,849 micro-batches, mean loss 0.0575, 129 s per 1,000 reports, about 4.4 h left
+  fold 0: 17,500/77,849 micro-batches, mean loss 0.0573, 129 s per 1,000 reports, about 4.3 h left
+  fold 0: 17,750/77,849 micro-batches, mean loss 0.0572, 129 s per 1,000 reports, about 4.3 h left
+  fold 0: 18,000/77,849 micro-batches, mean loss 0.0570, 129 s per 1,000 reports, about 4.3 h left
+  fold 0: checkpoint saved
+  fold 0: 18,250/77,849 micro-batches, mean loss 0.0568, 129 s per 1,000 reports, about 4.3 h left
+  fold 0: 18,500/77,849 micro-batches, mean loss 0.0567, 129 s per 1,000 reports, about 4.3 h left
+  fold 0: 18,750/77,849 micro-batches, mean loss 0.0565, 129 s per 1,000 reports, about 4.2 h left
+  fold 0: 19,000/77,849 micro-batches, mean loss 0.0564, 129 s per 1,000 reports, about 4.2 h left
+  fold 0: 19,250/77,849 micro-batches, mean loss 0.0563, 129 s per 1,000 reports, about 4.2 h left
+  fold 0: 19,500/77,849 micro-batches, mean loss 0.0561, 129 s per 1,000 reports, about 4.2 h left
+  fold 0: 19,750/77,849 micro-batches, mean loss 0.0560, 129 s per 1,000 reports, about 4.2 h left
+  fold 0: 20,000/77,849 micro-batches, mean loss 0.0559, 129 s per 1,000 reports, about 4.1 h left
+  fold 0: checkpoint saved
+  fold 0: 20,250/77,849 micro-batches, mean loss 0.0558, 129 s per 1,000 reports, about 4.1 h left
+  fold 0: 20,500/77,849 micro-batches, mean loss 0.0557, 129 s per 1,000 reports, about 4.1 h left
+  fold 0: 20,750/77,849 micro-batches, mean loss 0.0556, 129 s per 1,000 reports, about 4.1 h left
+  fold 0: 21,000/77,849 micro-batches, mean loss 0.0554, 129 s per 1,000 reports, about 4.1 h left
+  fold 0: 21,250/77,849 micro-batches, mean loss 0.0552, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: 21,500/77,849 micro-batches, mean loss 0.0552, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: 21,750/77,849 micro-batches, mean loss 0.0552, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: 22,000/77,849 micro-batches, mean loss 0.0551, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: checkpoint saved
+  fold 0: 22,250/77,849 micro-batches, mean loss 0.0550, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: 22,500/77,849 micro-batches, mean loss 0.0548, 129 s per 1,000 reports, about 4.0 h left
+  fold 0: 22,750/77,849 micro-batches, mean loss 0.0548, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: 23,000/77,849 micro-batches, mean loss 0.0547, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: 23,250/77,849 micro-batches, mean loss 0.0546, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: 23,500/77,849 micro-batches, mean loss 0.0545, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: 23,750/77,849 micro-batches, mean loss 0.0543, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: 24,000/77,849 micro-batches, mean loss 0.0543, 129 s per 1,000 reports, about 3.9 h left
+  fold 0: checkpoint saved
+  fold 0: 24,250/77,849 micro-batches, mean loss 0.0542, 129 s per 1,000 reports, about 3.8 h left
+  fold 0: 24,500/77,849 micro-batches, mean loss 0.0542, 129 s per 1,000 reports, about 3.8 h left
+  fold 0: 24,750/77,849 micro-batches, mean loss 0.0541, 129 s per 1,000 reports, about 3.8 h left
+  fold 0: 25,000/77,849 micro-batches, mean loss 0.0540, 129 s per 1,000 reports, about 3.8 h left
+  fold 0: 25,250/77,849 micro-batches, mean loss 0.0540, 129 s per 1,000 reports, about 3.8 h left
+  fold 0: 25,500/77,849 micro-batches, mean loss 0.0539, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: 25,750/77,849 micro-batches, mean loss 0.0538, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: 26,000/77,849 micro-batches, mean loss 0.0537, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: checkpoint saved
+  fold 0: 26,250/77,849 micro-batches, mean loss 0.0537, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: 26,500/77,849 micro-batches, mean loss 0.0536, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: 26,750/77,849 micro-batches, mean loss 0.0535, 129 s per 1,000 reports, about 3.7 h left
+  fold 0: 27,000/77,849 micro-batches, mean loss 0.0534, 129 s per 1,000 reports, about 3.6 h left
+  fold 0: 27,250/77,849 micro-batches, mean loss 0.0533, 129 s per 1,000 reports, about 3.6 h left
+  fold 0: 27,500/77,849 micro-batches, mean loss 0.0532, 129 s per 1,000 reports, about 3.6 h left
+  fold 0: 27,750/77,849 micro-batches, mean loss 0.0532, 129 s per 1,000 reports, about 3.6 h left
+  fold 0: 28,000/77,849 micro-batches, mean loss 0.0531, 129 s per 1,000 reports, about 3.6 h left
+  fold 0: checkpoint saved
+  fold 0: 28,250/77,849 micro-batches, mean loss 0.0531, 129 s per 1,000 reports, about 3.5 h left
+  fold 0: 28,500/77,849 micro-batches, mean loss 0.0530, 129 s per 1,000 reports, about 3.5 h left
+  fold 0: 28,750/77,849 micro-batches, mean loss 0.0529, 129 s per 1,000 reports, about 3.5 h left
+  fold 0: 29,000/77,849 micro-batches, mean loss 0.0528, 129 s per 1,000 reports, about 3.5 h left
+  fold 0: 29,250/77,849 micro-batches, mean loss 0.0527, 129 s per 1,000 reports, about 3.5 h left
+  fold 0: 29,500/77,849 micro-batches, mean loss 0.0526, 128 s per 1,000 reports, about 3.5 h left
+  fold 0: 29,750/77,849 micro-batches, mean loss 0.0525, 128 s per 1,000 reports, about 3.4 h left
+  fold 0: 30,000/77,849 micro-batches, mean loss 0.0525, 129 s per 1,000 reports, about 3.4 h left
+  fold 0: checkpoint saved
+  fold 0: 30,250/77,849 micro-batches, mean loss 0.0523, 129 s per 1,000 reports, about 3.4 h left
+  fold 0: 30,500/77,849 micro-batches, mean loss 0.0522, 128 s per 1,000 reports, about 3.4 h left
+  fold 0: 30,750/77,849 micro-batches, mean loss 0.0521, 128 s per 1,000 reports, about 3.4 h left
+  fold 0: 31,000/77,849 micro-batches, mean loss 0.0521, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: 31,250/77,849 micro-batches, mean loss 0.0520, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: 31,500/77,849 micro-batches, mean loss 0.0520, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: 31,750/77,849 micro-batches, mean loss 0.0519, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: 32,000/77,849 micro-batches, mean loss 0.0519, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: checkpoint saved
+  fold 0: 32,250/77,849 micro-batches, mean loss 0.0518, 128 s per 1,000 reports, about 3.3 h left
+  fold 0: 32,500/77,849 micro-batches, mean loss 0.0517, 128 s per 1,000 reports, about 3.2 h left
+  fold 0: 32,750/77,849 micro-batches, mean loss 0.0516, 128 s per 1,000 reports, about 3.2 h left
+  fold 0: 33,000/77,849 micro-batches, mean loss 0.0516, 128 s per 1,000 reports, about 3.2 h left
+  fold 0: 33,250/77,849 micro-batches, mean loss 0.0515, 128 s per 1,000 reports, about 3.2 h left
+  fold 0: 33,500/77,849 micro-batches, mean loss 0.0515, 128 s per 1,000 reports, about 3.2 h left
+  fold 0: 33,750/77,849 micro-batches, mean loss 0.0514, 128 s per 1,000 reports, about 3.1 h left
+  fold 0: 34,000/77,849 micro-batches, mean loss 0.0513, 128 s per 1,000 reports, about 3.1 h left
+  fold 0: checkpoint saved
+  fold 0: 34,250/77,849 micro-batches, mean loss 0.0513, 128 s per 1,000 reports, about 3.1 h left
+  fold 0: 34,500/77,849 micro-batches, mean loss 0.0512, 128 s per 1,000 reports, about 3.1 h left
+  fold 0: 34,750/77,849 micro-batches, mean loss 0.0511, 128 s per 1,000 reports, about 3.1 h left
+  fold 0: 35,000/77,849 micro-batches, mean loss 0.0511, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: 35,250/77,849 micro-batches, mean loss 0.0510, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: 35,500/77,849 micro-batches, mean loss 0.0510, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: 35,750/77,849 micro-batches, mean loss 0.0509, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: 36,000/77,849 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: checkpoint saved
+  fold 0: 36,250/77,849 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 3.0 h left
+  fold 0: 36,500/77,849 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 2.9 h left
+  fold 0: 36,750/77,849 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 2.9 h left
+  fold 0: 37,000/77,849 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 2.9 h left
+  fold 0: 37,250/77,849 micro-batches, mean loss 0.0507, 128 s per 1,000 reports, about 2.9 h left
+  fold 0: 37,500/77,849 micro-batches, mean loss 0.0507, 128 s per 1,000 reports, about 2.9 h left
+  fold 0: 37,750/77,849 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: 38,000/77,849 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: checkpoint saved
+  fold 0: 38,250/77,849 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: 38,500/77,849 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: 38,750/77,849 micro-batches, mean loss 0.0505, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: 39,000/77,849 micro-batches, mean loss 0.0504, 128 s per 1,000 reports, about 2.8 h left
+  fold 0: 39,250/77,849 micro-batches, mean loss 0.0504, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: 39,500/77,849 micro-batches, mean loss 0.0503, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: 39,750/77,849 micro-batches, mean loss 0.0503, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: 40,000/77,849 micro-batches, mean loss 0.0503, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: checkpoint saved
+  fold 0: 40,250/77,849 micro-batches, mean loss 0.0502, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: 40,500/77,849 micro-batches, mean loss 0.0502, 128 s per 1,000 reports, about 2.7 h left
+  fold 0: 40,750/77,849 micro-batches, mean loss 0.0501, 128 s per 1,000 reports, about 2.6 h left
+  fold 0: 41,000/77,849 micro-batches, mean loss 0.0501, 128 s per 1,000 reports, about 2.6 h left
+  fold 0: 41,250/77,849 micro-batches, mean loss 0.0500, 128 s per 1,000 reports, about 2.6 h left
+  fold 0: 41,500/77,849 micro-batches, mean loss 0.0499, 128 s per 1,000 reports, about 2.6 h left
+  fold 0: 41,750/77,849 micro-batches, mean loss 0.0499, 128 s per 1,000 reports, about 2.6 h left
+  fold 0: 42,000/77,849 micro-batches, mean loss 0.0499, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: checkpoint saved
+  fold 0: 42,250/77,849 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: 42,500/77,849 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: 42,750/77,849 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: 43,000/77,849 micro-batches, mean loss 0.0497, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: 43,250/77,849 micro-batches, mean loss 0.0497, 128 s per 1,000 reports, about 2.5 h left
+  fold 0: 43,500/77,849 micro-batches, mean loss 0.0496, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: 43,750/77,849 micro-batches, mean loss 0.0496, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: 44,000/77,849 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: checkpoint saved
+  fold 0: 44,250/77,849 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: 44,500/77,849 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: 44,750/77,849 micro-batches, mean loss 0.0494, 128 s per 1,000 reports, about 2.4 h left
+  fold 0: 45,000/77,849 micro-batches, mean loss 0.0494, 128 s per 1,000 reports, about 2.3 h left
+  fold 0: 45,250/77,849 micro-batches, mean loss 0.0493, 128 s per 1,000 reports, about 2.3 h left
+  fold 0: 45,500/77,849 micro-batches, mean loss 0.0493, 128 s per 1,000 reports, about 2.3 h left
+  fold 0: 45,750/77,849 micro-batches, mean loss 0.0493, 128 s per 1,000 reports, about 2.3 h left
+  fold 0: 46,000/77,849 micro-batches, mean loss 0.0493, 128 s per 1,000 reports, about 2.3 h left
+  fold 0: checkpoint saved
+  fold 0: 46,250/77,849 micro-batches, mean loss 0.0492, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 46,500/77,849 micro-batches, mean loss 0.0492, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 46,750/77,849 micro-batches, mean loss 0.0491, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 47,000/77,849 micro-batches, mean loss 0.0491, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 47,250/77,849 micro-batches, mean loss 0.0490, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 47,500/77,849 micro-batches, mean loss 0.0490, 128 s per 1,000 reports, about 2.2 h left
+  fold 0: 47,750/77,849 micro-batches, mean loss 0.0489, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: 48,000/77,849 micro-batches, mean loss 0.0489, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: checkpoint saved
+  fold 0: 48,250/77,849 micro-batches, mean loss 0.0489, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: 48,500/77,849 micro-batches, mean loss 0.0488, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: 48,750/77,849 micro-batches, mean loss 0.0488, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: 49,000/77,849 micro-batches, mean loss 0.0487, 128 s per 1,000 reports, about 2.1 h left
+  fold 0: 49,250/77,849 micro-batches, mean loss 0.0487, 128 s per 1,000 reports, about 2.0 h left
+  fold 0: 49,500/77,849 micro-batches, mean loss 0.0487, 128 s per 1,000 reports, about 2.0 h left
+  fold 0: 49,750/77,849 micro-batches, mean loss 0.0486, 128 s per 1,000 reports, about 2.0 h left
+  fold 0: 50,000/77,849 micro-batches, mean loss 0.0486, 128 s per 1,000 reports, about 2.0 h left
+  fold 0: checkpoint saved
+  fold 0: 50,250/77,849 micro-batches, mean loss 0.0485, 128 s per 1,000 reports, about 2.0 h left
+  fold 0: 50,500/77,849 micro-batches, mean loss 0.0485, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 50,750/77,849 micro-batches, mean loss 0.0485, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 51,000/77,849 micro-batches, mean loss 0.0485, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 51,250/77,849 micro-batches, mean loss 0.0484, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 51,500/77,849 micro-batches, mean loss 0.0484, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 51,750/77,849 micro-batches, mean loss 0.0484, 128 s per 1,000 reports, about 1.9 h left
+  fold 0: 52,000/77,849 micro-batches, mean loss 0.0484, 128 s per 1,000 reports, about 1.8 h left
+  fold 0: checkpoint saved
+  fold 0: 52,250/77,849 micro-batches, mean loss 0.0483, 128 s per 1,000 reports, about 1.8 h left
+  fold 0: 52,500/77,849 micro-batches, mean loss 0.0483, 128 s per 1,000 reports, about 1.8 h left
+  fold 0: 52,750/77,849 micro-batches, mean loss 0.0483, 128 s per 1,000 reports, about 1.8 h left
+  fold 0: 53,000/77,849 micro-batches, mean loss 0.0483, 128 s per 1,000 reports, about 1.8 h left
+  fold 0: 53,250/77,849 micro-batches, mean loss 0.0483, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: 53,500/77,849 micro-batches, mean loss 0.0482, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: 53,750/77,849 micro-batches, mean loss 0.0482, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: 54,000/77,849 micro-batches, mean loss 0.0482, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: checkpoint saved
+  fold 0: 54,250/77,849 micro-batches, mean loss 0.0481, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: 54,500/77,849 micro-batches, mean loss 0.0481, 128 s per 1,000 reports, about 1.7 h left
+  fold 0: 54,750/77,849 micro-batches, mean loss 0.0481, 128 s per 1,000 reports, about 1.6 h left
+  fold 0: 55,000/77,849 micro-batches, mean loss 0.0480, 128 s per 1,000 reports, about 1.6 h left
+  fold 0: 55,250/77,849 micro-batches, mean loss 0.0480, 128 s per 1,000 reports, about 1.6 h left
+  fold 0: 55,500/77,849 micro-batches, mean loss 0.0480, 128 s per 1,000 reports, about 1.6 h left
+  fold 0: 55,750/77,849 micro-batches, mean loss 0.0479, 128 s per 1,000 reports, about 1.6 h left
+  fold 0: 56,000/77,849 micro-batches, mean loss 0.0479, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: checkpoint saved
+  fold 0: 56,250/77,849 micro-batches, mean loss 0.0479, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: 56,500/77,849 micro-batches, mean loss 0.0478, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: 56,750/77,849 micro-batches, mean loss 0.0478, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: 57,000/77,849 micro-batches, mean loss 0.0478, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: 57,250/77,849 micro-batches, mean loss 0.0477, 128 s per 1,000 reports, about 1.5 h left
+  fold 0: 57,500/77,849 micro-batches, mean loss 0.0478, 128 s per 1,000 reports, about 1.4 h left
+  fold 0: 57,750/77,849 micro-batches, mean loss 0.0477, 128 s per 1,000 reports, about 1.4 h left
+  fold 0: 58,000/77,849 micro-batches, mean loss 0.0477, 128 s per 1,000 reports, about 1.4 h left
+  fold 0: checkpoint saved
+  fold 0: 58,250/77,849 micro-batches, mean loss 0.0477, 129 s per 1,000 reports, about 1.4 h left
+  fold 0: 58,500/77,849 micro-batches, mean loss 0.0477, 129 s per 1,000 reports, about 1.4 h left
+  fold 0: 58,750/77,849 micro-batches, mean loss 0.0476, 129 s per 1,000 reports, about 1.4 h left
+  fold 0: 59,000/77,849 micro-batches, mean loss 0.0476, 130 s per 1,000 reports, about 1.4 h left
+  fold 0: 59,250/77,849 micro-batches, mean loss 0.0476, 130 s per 1,000 reports, about 1.3 h left
+  fold 0: 59,500/77,849 micro-batches, mean loss 0.0475, 131 s per 1,000 reports, about 1.3 h left
+  fold 0: 59,750/77,849 micro-batches, mean loss 0.0475, 131 s per 1,000 reports, about 1.3 h left
+  fold 0: 60,000/77,849 micro-batches, mean loss 0.0475, 131 s per 1,000 reports, about 1.3 h left
+  fold 0: checkpoint saved
+  fold 0: 60,250/77,849 micro-batches, mean loss 0.0474, 132 s per 1,000 reports, about 1.3 h left
+  fold 0: 60,500/77,849 micro-batches, mean loss 0.0474, 132 s per 1,000 reports, about 1.3 h left
+  fold 0: 60,750/77,849 micro-batches, mean loss 0.0474, 133 s per 1,000 reports, about 1.3 h left
+  fold 0: 61,000/77,849 micro-batches, mean loss 0.0474, 133 s per 1,000 reports, about 1.2 h left
+  fold 0: 61,250/77,849 micro-batches, mean loss 0.0474, 133 s per 1,000 reports, about 1.2 h left
+  fold 0: 61,500/77,849 micro-batches, mean loss 0.0473, 134 s per 1,000 reports, about 1.2 h left
+  fold 0: 61,750/77,849 micro-batches, mean loss 0.0473, 134 s per 1,000 reports, about 1.2 h left
+  fold 0: 62,000/77,849 micro-batches, mean loss 0.0473, 134 s per 1,000 reports, about 1.2 h left
+  fold 0: checkpoint saved
+  fold 0: 62,250/77,849 micro-batches, mean loss 0.0472, 134 s per 1,000 reports, about 1.2 h left
+  fold 0: 62,500/77,849 micro-batches, mean loss 0.0472, 135 s per 1,000 reports, about 1.2 h left
+  fold 0: 62,750/77,849 micro-batches, mean loss 0.0472, 135 s per 1,000 reports, about 1.1 h left
+  fold 0: 63,000/77,849 micro-batches, mean loss 0.0472, 135 s per 1,000 reports, about 1.1 h left
+  fold 0: 63,250/77,849 micro-batches, mean loss 0.0471, 135 s per 1,000 reports, about 1.1 h left
+  fold 0: 63,500/77,849 micro-batches, mean loss 0.0471, 135 s per 1,000 reports, about 1.1 h left
+  fold 0: 63,750/77,849 micro-batches, mean loss 0.0471, 135 s per 1,000 reports, about 1.1 h left
+  fold 0: 64,000/77,849 micro-batches, mean loss 0.0471, 135 s per 1,000 reports, about 1.0 h left
+  fold 0: checkpoint saved
+  fold 0: 64,250/77,849 micro-batches, mean loss 0.0471, 135 s per 1,000 reports, about 1.0 h left
+  fold 0: 64,500/77,849 micro-batches, mean loss 0.0470, 135 s per 1,000 reports, about 1.0 h left
+  fold 0: 64,750/77,849 micro-batches, mean loss 0.0470, 135 s per 1,000 reports, about 1.0 h left
+  fold 0: 65,000/77,849 micro-batches, mean loss 0.0470, 135 s per 1,000 reports, about 1.0 h left
+  fold 0: 65,250/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.9 h left
+  fold 0: 65,500/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.9 h left
+  fold 0: 65,750/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.9 h left
+  fold 0: 66,000/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.9 h left
+  fold 0: checkpoint saved
+  fold 0: 66,250/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.9 h left
+  fold 0: 66,500/77,849 micro-batches, mean loss 0.0469, 135 s per 1,000 reports, about 0.8 h left
+  fold 0: 66,750/77,849 micro-batches, mean loss 0.0468, 135 s per 1,000 reports, about 0.8 h left
+  fold 0: 67,000/77,849 micro-batches, mean loss 0.0468, 134 s per 1,000 reports, about 0.8 h left
+  fold 0: 67,250/77,849 micro-batches, mean loss 0.0468, 134 s per 1,000 reports, about 0.8 h left
+  fold 0: 67,500/77,849 micro-batches, mean loss 0.0468, 134 s per 1,000 reports, about 0.8 h left
+  fold 0: 67,750/77,849 micro-batches, mean loss 0.0467, 134 s per 1,000 reports, about 0.8 h left
+  fold 0: 68,000/77,849 micro-batches, mean loss 0.0467, 134 s per 1,000 reports, about 0.7 h left
+  fold 0: checkpoint saved
+  fold 0: 68,250/77,849 micro-batches, mean loss 0.0467, 134 s per 1,000 reports, about 0.7 h left
+  fold 0: 68,500/77,849 micro-batches, mean loss 0.0467, 134 s per 1,000 reports, about 0.7 h left
+  fold 0: 68,750/77,849 micro-batches, mean loss 0.0466, 134 s per 1,000 reports, about 0.7 h left
+  fold 0: 69,000/77,849 micro-batches, mean loss 0.0466, 134 s per 1,000 reports, about 0.7 h left
+  fold 0: 69,250/77,849 micro-batches, mean loss 0.0466, 134 s per 1,000 reports, about 0.6 h left
+  fold 0: 69,500/77,849 micro-batches, mean loss 0.0465, 134 s per 1,000 reports, about 0.6 h left
+  fold 0: 69,750/77,849 micro-batches, mean loss 0.0465, 134 s per 1,000 reports, about 0.6 h left
+  fold 0: 70,000/77,849 micro-batches, mean loss 0.0465, 134 s per 1,000 reports, about 0.6 h left
+  fold 0: checkpoint saved
+  fold 0: 70,250/77,849 micro-batches, mean loss 0.0465, 134 s per 1,000 reports, about 0.6 h left
+  fold 0: 70,500/77,849 micro-batches, mean loss 0.0464, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 70,750/77,849 micro-batches, mean loss 0.0464, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 71,000/77,849 micro-batches, mean loss 0.0464, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 71,250/77,849 micro-batches, mean loss 0.0463, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 71,500/77,849 micro-batches, mean loss 0.0463, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 71,750/77,849 micro-batches, mean loss 0.0463, 134 s per 1,000 reports, about 0.5 h left
+  fold 0: 72,000/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.4 h left
+  fold 0: checkpoint saved
+  fold 0: 72,250/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.4 h left
+  fold 0: 72,500/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.4 h left
+  fold 0: 72,750/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.4 h left
+  fold 0: 73,000/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.4 h left
+  fold 0: 73,250/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.3 h left
+  fold 0: 73,500/77,849 micro-batches, mean loss 0.0462, 134 s per 1,000 reports, about 0.3 h left
+  fold 0: 73,750/77,849 micro-batches, mean loss 0.0461, 134 s per 1,000 reports, about 0.3 h left
+  fold 0: 74,000/77,849 micro-batches, mean loss 0.0461, 134 s per 1,000 reports, about 0.3 h left
+  fold 0: checkpoint saved
+  fold 0: 74,250/77,849 micro-batches, mean loss 0.0461, 134 s per 1,000 reports, about 0.3 h left
+  fold 0: 74,500/77,849 micro-batches, mean loss 0.0461, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 74,750/77,849 micro-batches, mean loss 0.0461, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 75,000/77,849 micro-batches, mean loss 0.0460, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 75,250/77,849 micro-batches, mean loss 0.0460, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 75,500/77,849 micro-batches, mean loss 0.0460, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 75,750/77,849 micro-batches, mean loss 0.0460, 134 s per 1,000 reports, about 0.2 h left
+  fold 0: 76,000/77,849 micro-batches, mean loss 0.0460, 134 s per 1,000 reports, about 0.1 h left
+  fold 0: checkpoint saved
+  fold 0: 76,250/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.1 h left
+  fold 0: 76,500/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.1 h left
+  fold 0: 76,750/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.1 h left
+  fold 0: 77,000/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.1 h left
+  fold 0: 77,250/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.0 h left
+  fold 0: 77,500/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.0 h left
+  fold 0: 77,750/77,849 micro-batches, mean loss 0.0459, 134 s per 1,000 reports, about 0.0 h left
+  fold 0: 77,849/77,849 micro-batches, mean loss 0.0458, 134 s per 1,000 reports, about 0.0 h left
+fold 0: 4,679 micro-batches run one report at a time this session (padded size above 2,048 tokens)
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   5%|5         | 7/136 [00:00<00:02, 43.90it/s]
+Loading weights:  15%|#5        | 21/136 [00:00<00:01, 81.16it/s]
+Loading weights:  22%|##2       | 30/136 [00:00<00:01, 68.21it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 302.29it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 0: scoring about 320,000 held-out reports
+=== attempt 1 2026-12-01 09:09 extra:  ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: resuming scoring at text batch 190
+python.exe : 
+At line:8 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  12%|#2        | 17/136 [00:00<00:00, 163.39it/s]
+Loading weights:  25%|##5       | 34/136 [00:00<00:00, 143.22it/s]
+Loading weights:  36%|###6      | 49/136 [00:00<00:01, 86.03it/s] 
+Loading weights:  44%|####4     | 60/136 [00:00<00:00, 88.88it/s]
+Loading weights:  52%|#####2    | 71/136 [00:00<00:01, 54.85it/s]
+Loading weights: 100%|##########| 136/136 [00:01<00:00, 129.47it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.weight | MISSING    | 
+classifier.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 0: scoring about 320,000 held-out reports
+=== attempt 1 2026-12-01 09:11 extra: --split-above-tokens 2048 --score-batch 2 ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: resuming scoring at text batch 190
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  17%|#6        | 23/136 [00:00<00:00, 229.74it/s]
+Loading weights:  35%|###5      | 48/136 [00:00<00:00, 230.17it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 603.08it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 0: scoring about 320,000 held-out reports
+fold 0: scored in 23.7 min
+fold 0: bootstrap components (1,000 draws) in 0.5 min
+fold 0: done
+fold 1: training sample about 142,000 reports, 78,043 micro-batches, 9,756 optimiser steps
+fold 1: training text tokenised in 0.4 min
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  20%|#9        | 27/136 [00:00<00:00, 269.05it/s]
+Loading weights:  40%|###9      | 54/136 [00:00<00:00, 177.60it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 471.31it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+  fold 1: 250/78,043 micro-batches, mean loss 0.9939, 126 s per 1,000 reports, about 5.5 h left
+  fold 1: 500/78,043 micro-batches, mean loss 0.8077, 123 s per 1,000 reports, about 5.3 h left
+  fold 1: 750/78,043 micro-batches, mean loss 0.5790, 126 s per 1,000 reports, about 5.4 h left
+  fold 1: 1,000/78,043 micro-batches, mean loss 0.4460, 125 s per 1,000 reports, about 5.4 h left
+  fold 1: 1,250/78,043 micro-batches, mean loss 0.3668, 127 s per 1,000 reports, about 5.4 h left
+  fold 1: 1,500/78,043 micro-batches, mean loss 0.3139, 126 s per 1,000 reports, about 5.4 h left
+  fold 1: 1,750/78,043 micro-batches, mean loss 0.2763, 125 s per 1,000 reports, about 5.3 h left
+  fold 1: 2,000/78,043 micro-batches, mean loss 0.2470, 124 s per 1,000 reports, about 5.2 h left
+  fold 1: checkpoint saved
+  fold 1: 2,250/78,043 micro-batches, mean loss 0.2249, 125 s per 1,000 reports, about 5.3 h left
+  fold 1: 2,500/78,043 micro-batches, mean loss 0.2073, 124 s per 1,000 reports, about 5.2 h left
+  fold 1: 2,750/78,043 micro-batches, mean loss 0.1920, 124 s per 1,000 reports, about 5.2 h left
+  fold 1: 3,000/78,043 micro-batches, mean loss 0.1794, 123 s per 1,000 reports, about 5.1 h left
+  fold 1: 3,250/78,043 micro-batches, mean loss 0.1693, 124 s per 1,000 reports, about 5.2 h left
+  fold 1: 3,500/78,043 micro-batches, mean loss 0.1603, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: 3,750/78,043 micro-batches, mean loss 0.1528, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: 4,000/78,043 micro-batches, mean loss 0.1462, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: checkpoint saved
+  fold 1: 4,250/78,043 micro-batches, mean loss 0.1405, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: 4,500/78,043 micro-batches, mean loss 0.1352, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: 4,750/78,043 micro-batches, mean loss 0.1306, 124 s per 1,000 reports, about 5.1 h left
+  fold 1: 5,000/78,043 micro-batches, mean loss 0.1266, 124 s per 1,000 reports, about 5.0 h left
+  fold 1: 5,250/78,043 micro-batches, mean loss 0.1231, 124 s per 1,000 reports, about 5.0 h left
+  fold 1: 5,500/78,043 micro-batches, mean loss 0.1195, 124 s per 1,000 reports, about 5.0 h left
+  fold 1: 5,750/78,043 micro-batches, mean loss 0.1165, 124 s per 1,000 reports, about 5.0 h left
+  fold 1: 6,000/78,043 micro-batches, mean loss 0.1135, 123 s per 1,000 reports, about 4.9 h left
+  fold 1: checkpoint saved
+  fold 1: 6,250/78,043 micro-batches, mean loss 0.1111, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 6,500/78,043 micro-batches, mean loss 0.1083, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 6,750/78,043 micro-batches, mean loss 0.1062, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 7,000/78,043 micro-batches, mean loss 0.1040, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 7,250/78,043 micro-batches, mean loss 0.1019, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 7,500/78,043 micro-batches, mean loss 0.1000, 124 s per 1,000 reports, about 4.9 h left
+  fold 1: 7,750/78,043 micro-batches, mean loss 0.0985, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 8,000/78,043 micro-batches, mean loss 0.0968, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: checkpoint saved
+  fold 1: 8,250/78,043 micro-batches, mean loss 0.0952, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 8,500/78,043 micro-batches, mean loss 0.0939, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 8,750/78,043 micro-batches, mean loss 0.0926, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 9,000/78,043 micro-batches, mean loss 0.0912, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 9,250/78,043 micro-batches, mean loss 0.0899, 124 s per 1,000 reports, about 4.8 h left
+  fold 1: 9,500/78,043 micro-batches, mean loss 0.0890, 124 s per 1,000 reports, about 4.7 h left
+  fold 1: 9,750/78,043 micro-batches, mean loss 0.0879, 124 s per 1,000 reports, about 4.7 h left
+  fold 1: 10,000/78,043 micro-batches, mean loss 0.0869, 124 s per 1,000 reports, about 4.7 h left
+  fold 1: checkpoint saved
+  fold 1: 10,250/78,043 micro-batches, mean loss 0.0858, 124 s per 1,000 reports, about 4.7 h left
+  fold 1: 10,500/78,043 micro-batches, mean loss 0.0849, 124 s per 1,000 reports, about 4.7 h left
+  fold 1: 10,750/78,043 micro-batches, mean loss 0.0839, 125 s per 1,000 reports, about 4.7 h left
+  fold 1: 11,000/78,043 micro-batches, mean loss 0.0831, 125 s per 1,000 reports, about 4.6 h left
+  fold 1: 11,250/78,043 micro-batches, mean loss 0.0824, 124 s per 1,000 reports, about 4.6 h left
+  fold 1: 11,500/78,043 micro-batches, mean loss 0.0816, 124 s per 1,000 reports, about 4.6 h left
+  fold 1: 11,750/78,043 micro-batches, mean loss 0.0808, 124 s per 1,000 reports, about 4.6 h left
+  fold 1: 12,000/78,043 micro-batches, mean loss 0.0801, 124 s per 1,000 reports, about 4.6 h left
+  fold 1: checkpoint saved
+  fold 1: 12,250/78,043 micro-batches, mean loss 0.0794, 124 s per 1,000 reports, about 4.5 h left
+  fold 1: 12,500/78,043 micro-batches, mean loss 0.0787, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 12,750/78,043 micro-batches, mean loss 0.0781, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 13,000/78,043 micro-batches, mean loss 0.0774, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 13,250/78,043 micro-batches, mean loss 0.0769, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 13,500/78,043 micro-batches, mean loss 0.0763, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 13,750/78,043 micro-batches, mean loss 0.0757, 125 s per 1,000 reports, about 4.5 h left
+  fold 1: 14,000/78,043 micro-batches, mean loss 0.0750, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: checkpoint saved
+  fold 1: 14,250/78,043 micro-batches, mean loss 0.0744, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: 14,500/78,043 micro-batches, mean loss 0.0739, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: 14,750/78,043 micro-batches, mean loss 0.0735, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: 15,000/78,043 micro-batches, mean loss 0.0729, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: 15,250/78,043 micro-batches, mean loss 0.0726, 125 s per 1,000 reports, about 4.4 h left
+  fold 1: 15,500/78,043 micro-batches, mean loss 0.0721, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: 15,750/78,043 micro-batches, mean loss 0.0717, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: 16,000/78,043 micro-batches, mean loss 0.0713, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: checkpoint saved
+  fold 1: 16,250/78,043 micro-batches, mean loss 0.0709, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: 16,500/78,043 micro-batches, mean loss 0.0704, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: 16,750/78,043 micro-batches, mean loss 0.0701, 125 s per 1,000 reports, about 4.3 h left
+  fold 1: 17,000/78,043 micro-batches, mean loss 0.0698, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: 17,250/78,043 micro-batches, mean loss 0.0693, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: 17,500/78,043 micro-batches, mean loss 0.0690, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: 17,750/78,043 micro-batches, mean loss 0.0686, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: 18,000/78,043 micro-batches, mean loss 0.0683, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: checkpoint saved
+  fold 1: 18,250/78,043 micro-batches, mean loss 0.0679, 125 s per 1,000 reports, about 4.2 h left
+  fold 1: 18,500/78,043 micro-batches, mean loss 0.0676, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 18,750/78,043 micro-batches, mean loss 0.0673, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 19,000/78,043 micro-batches, mean loss 0.0669, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 19,250/78,043 micro-batches, mean loss 0.0667, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 19,500/78,043 micro-batches, mean loss 0.0663, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 19,750/78,043 micro-batches, mean loss 0.0660, 125 s per 1,000 reports, about 4.1 h left
+  fold 1: 20,000/78,043 micro-batches, mean loss 0.0657, 125 s per 1,000 reports, about 4.0 h left
+  fold 1: checkpoint saved
+  fold 1: 20,250/78,043 micro-batches, mean loss 0.0654, 125 s per 1,000 reports, about 4.0 h left
+  fold 1: 20,500/78,043 micro-batches, mean loss 0.0652, 125 s per 1,000 reports, about 4.0 h left
+  fold 1: 20,750/78,043 micro-batches, mean loss 0.0650, 125 s per 1,000 reports, about 4.0 h left
+  fold 1: 21,000/78,043 micro-batches, mean loss 0.0647, 125 s per 1,000 reports, about 4.0 h left
+  fold 1: 21,250/78,043 micro-batches, mean loss 0.0645, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: 21,500/78,043 micro-batches, mean loss 0.0643, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: 21,750/78,043 micro-batches, mean loss 0.0641, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: 22,000/78,043 micro-batches, mean loss 0.0639, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: checkpoint saved
+  fold 1: 22,250/78,043 micro-batches, mean loss 0.0637, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: 22,500/78,043 micro-batches, mean loss 0.0636, 125 s per 1,000 reports, about 3.9 h left
+  fold 1: 22,750/78,043 micro-batches, mean loss 0.0634, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: 23,000/78,043 micro-batches, mean loss 0.0632, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: 23,250/78,043 micro-batches, mean loss 0.0630, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: 23,500/78,043 micro-batches, mean loss 0.0629, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: 23,750/78,043 micro-batches, mean loss 0.0627, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: 24,000/78,043 micro-batches, mean loss 0.0624, 125 s per 1,000 reports, about 3.8 h left
+  fold 1: checkpoint saved
+  fold 1: 24,250/78,043 micro-batches, mean loss 0.0622, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 24,500/78,043 micro-batches, mean loss 0.0620, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 24,750/78,043 micro-batches, mean loss 0.0618, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 25,000/78,043 micro-batches, mean loss 0.0616, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 25,250/78,043 micro-batches, mean loss 0.0615, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 25,500/78,043 micro-batches, mean loss 0.0613, 125 s per 1,000 reports, about 3.7 h left
+  fold 1: 25,750/78,043 micro-batches, mean loss 0.0612, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: 26,000/78,043 micro-batches, mean loss 0.0610, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: checkpoint saved
+  fold 1: 26,250/78,043 micro-batches, mean loss 0.0609, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: 26,500/78,043 micro-batches, mean loss 0.0606, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: 26,750/78,043 micro-batches, mean loss 0.0606, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: 27,000/78,043 micro-batches, mean loss 0.0604, 125 s per 1,000 reports, about 3.6 h left
+  fold 1: 27,250/78,043 micro-batches, mean loss 0.0603, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: 27,500/78,043 micro-batches, mean loss 0.0601, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: 27,750/78,043 micro-batches, mean loss 0.0599, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: 28,000/78,043 micro-batches, mean loss 0.0598, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: checkpoint saved
+  fold 1: 28,250/78,043 micro-batches, mean loss 0.0597, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: 28,500/78,043 micro-batches, mean loss 0.0595, 125 s per 1,000 reports, about 3.5 h left
+  fold 1: 28,750/78,043 micro-batches, mean loss 0.0593, 125 s per 1,000 reports, about 3.4 h left
+  fold 1: 29,000/78,043 micro-batches, mean loss 0.0592, 125 s per 1,000 reports, about 3.4 h left
+  fold 1: 29,250/78,043 micro-batches, mean loss 0.0591, 125 s per 1,000 reports, about 3.4 h left
+  fold 1: 29,500/78,043 micro-batches, mean loss 0.0590, 125 s per 1,000 reports, about 3.4 h left
+  fold 1: 29,750/78,043 micro-batches, mean loss 0.0589, 125 s per 1,000 reports, about 3.4 h left
+  fold 1: 30,000/78,043 micro-batches, mean loss 0.0588, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: checkpoint saved
+  fold 1: 30,250/78,043 micro-batches, mean loss 0.0587, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: 30,500/78,043 micro-batches, mean loss 0.0585, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: 30,750/78,043 micro-batches, mean loss 0.0583, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: 31,000/78,043 micro-batches, mean loss 0.0582, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: 31,250/78,043 micro-batches, mean loss 0.0581, 125 s per 1,000 reports, about 3.3 h left
+  fold 1: 31,500/78,043 micro-batches, mean loss 0.0579, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: 31,750/78,043 micro-batches, mean loss 0.0578, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: 32,000/78,043 micro-batches, mean loss 0.0576, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: checkpoint saved
+  fold 1: 32,250/78,043 micro-batches, mean loss 0.0576, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: 32,500/78,043 micro-batches, mean loss 0.0575, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: 32,750/78,043 micro-batches, mean loss 0.0574, 125 s per 1,000 reports, about 3.2 h left
+  fold 1: 33,000/78,043 micro-batches, mean loss 0.0572, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: 33,250/78,043 micro-batches, mean loss 0.0571, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: 33,500/78,043 micro-batches, mean loss 0.0569, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: 33,750/78,043 micro-batches, mean loss 0.0568, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: 34,000/78,043 micro-batches, mean loss 0.0567, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: checkpoint saved
+  fold 1: 34,250/78,043 micro-batches, mean loss 0.0567, 125 s per 1,000 reports, about 3.1 h left
+  fold 1: 34,500/78,043 micro-batches, mean loss 0.0566, 125 s per 1,000 reports, about 3.0 h left
+  fold 1: 34,750/78,043 micro-batches, mean loss 0.0565, 125 s per 1,000 reports, about 3.0 h left
+  fold 1: 35,000/78,043 micro-batches, mean loss 0.0564, 125 s per 1,000 reports, about 3.0 h left
+  fold 1: 35,250/78,043 micro-batches, mean loss 0.0563, 125 s per 1,000 reports, about 3.0 h left
+  fold 1: 35,500/78,043 micro-batches, mean loss 0.0562, 125 s per 1,000 reports, about 3.0 h left
+  fold 1: 35,750/78,043 micro-batches, mean loss 0.0561, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: 36,000/78,043 micro-batches, mean loss 0.0560, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: checkpoint saved
+  fold 1: 36,250/78,043 micro-batches, mean loss 0.0559, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: 36,500/78,043 micro-batches, mean loss 0.0558, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: 36,750/78,043 micro-batches, mean loss 0.0557, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: 37,000/78,043 micro-batches, mean loss 0.0556, 125 s per 1,000 reports, about 2.9 h left
+  fold 1: 37,250/78,043 micro-batches, mean loss 0.0555, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: 37,500/78,043 micro-batches, mean loss 0.0554, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: 37,750/78,043 micro-batches, mean loss 0.0553, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: 38,000/78,043 micro-batches, mean loss 0.0552, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: checkpoint saved
+  fold 1: 38,250/78,043 micro-batches, mean loss 0.0551, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: 38,500/78,043 micro-batches, mean loss 0.0550, 125 s per 1,000 reports, about 2.8 h left
+  fold 1: 38,750/78,043 micro-batches, mean loss 0.0550, 125 s per 1,000 reports, about 2.7 h left
+  fold 1: 39,000/78,043 micro-batches, mean loss 0.0549, 125 s per 1,000 reports, about 2.7 h left
+  fold 1: 39,250/78,043 micro-batches, mean loss 0.0548, 125 s per 1,000 reports, about 2.7 h left
+  fold 1: 39,500/78,043 micro-batches, mean loss 0.0548, 126 s per 1,000 reports, about 2.7 h left
+  fold 1: 39,750/78,043 micro-batches, mean loss 0.0546, 126 s per 1,000 reports, about 2.7 h left
+  fold 1: 40,000/78,043 micro-batches, mean loss 0.0546, 126 s per 1,000 reports, about 2.7 h left
+  fold 1: checkpoint saved
+  fold 1: 40,250/78,043 micro-batches, mean loss 0.0545, 126 s per 1,000 reports, about 2.6 h left
+  fold 1: 40,500/78,043 micro-batches, mean loss 0.0544, 126 s per 1,000 reports, about 2.6 h left
+  fold 1: 40,750/78,043 micro-batches, mean loss 0.0544, 126 s per 1,000 reports, about 2.6 h left
+  fold 1: 41,000/78,043 micro-batches, mean loss 0.0543, 126 s per 1,000 reports, about 2.6 h left
+  fold 1: 41,250/78,043 micro-batches, mean loss 0.0542, 126 s per 1,000 reports, about 2.6 h left
+  fold 1: 41,500/78,043 micro-batches, mean loss 0.0542, 126 s per 1,000 reports, about 2.5 h left
+  fold 1: 41,750/78,043 micro-batches, mean loss 0.0541, 125 s per 1,000 reports, about 2.5 h left
+  fold 1: 42,000/78,043 micro-batches, mean loss 0.0540, 125 s per 1,000 reports, about 2.5 h left
+  fold 1: checkpoint saved
+  fold 1: 42,250/78,043 micro-batches, mean loss 0.0539, 126 s per 1,000 reports, about 2.5 h left
+  fold 1: 42,500/78,043 micro-batches, mean loss 0.0539, 126 s per 1,000 reports, about 2.5 h left
+  fold 1: 42,750/78,043 micro-batches, mean loss 0.0538, 126 s per 1,000 reports, about 2.5 h left
+  fold 1: 43,000/78,043 micro-batches, mean loss 0.0537, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: 43,250/78,043 micro-batches, mean loss 0.0536, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: 43,500/78,043 micro-batches, mean loss 0.0536, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: 43,750/78,043 micro-batches, mean loss 0.0535, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: 44,000/78,043 micro-batches, mean loss 0.0534, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: checkpoint saved
+  fold 1: 44,250/78,043 micro-batches, mean loss 0.0533, 126 s per 1,000 reports, about 2.4 h left
+  fold 1: 44,500/78,043 micro-batches, mean loss 0.0532, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 44,750/78,043 micro-batches, mean loss 0.0532, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 45,000/78,043 micro-batches, mean loss 0.0531, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 45,250/78,043 micro-batches, mean loss 0.0531, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 45,500/78,043 micro-batches, mean loss 0.0531, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 45,750/78,043 micro-batches, mean loss 0.0530, 126 s per 1,000 reports, about 2.3 h left
+  fold 1: 46,000/78,043 micro-batches, mean loss 0.0530, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: checkpoint saved
+  fold 1: 46,250/78,043 micro-batches, mean loss 0.0529, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: 46,500/78,043 micro-batches, mean loss 0.0528, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: 46,750/78,043 micro-batches, mean loss 0.0527, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: 47,000/78,043 micro-batches, mean loss 0.0527, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: 47,250/78,043 micro-batches, mean loss 0.0526, 126 s per 1,000 reports, about 2.2 h left
+  fold 1: 47,500/78,043 micro-batches, mean loss 0.0526, 126 s per 1,000 reports, about 2.1 h left
+  fold 1: 47,750/78,043 micro-batches, mean loss 0.0525, 126 s per 1,000 reports, about 2.1 h left
+  fold 1: 48,000/78,043 micro-batches, mean loss 0.0524, 126 s per 1,000 reports, about 2.1 h left
+  fold 1: checkpoint saved
+  fold 1: 48,250/78,043 micro-batches, mean loss 0.0523, 126 s per 1,000 reports, about 2.1 h left
+  fold 1: 48,500/78,043 micro-batches, mean loss 0.0523, 126 s per 1,000 reports, about 2.1 h left
+  fold 1: 48,750/78,043 micro-batches, mean loss 0.0523, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: 49,000/78,043 micro-batches, mean loss 0.0522, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: 49,250/78,043 micro-batches, mean loss 0.0522, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: 49,500/78,043 micro-batches, mean loss 0.0521, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: 49,750/78,043 micro-batches, mean loss 0.0521, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: 50,000/78,043 micro-batches, mean loss 0.0520, 126 s per 1,000 reports, about 2.0 h left
+  fold 1: checkpoint saved
+  fold 1: 50,250/78,043 micro-batches, mean loss 0.0519, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 50,500/78,043 micro-batches, mean loss 0.0519, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 50,750/78,043 micro-batches, mean loss 0.0518, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 51,000/78,043 micro-batches, mean loss 0.0518, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 51,250/78,043 micro-batches, mean loss 0.0518, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 51,500/78,043 micro-batches, mean loss 0.0517, 126 s per 1,000 reports, about 1.9 h left
+  fold 1: 51,750/78,043 micro-batches, mean loss 0.0516, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: 52,000/78,043 micro-batches, mean loss 0.0516, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: checkpoint saved
+  fold 1: 52,250/78,043 micro-batches, mean loss 0.0515, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: 52,500/78,043 micro-batches, mean loss 0.0515, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: 52,750/78,043 micro-batches, mean loss 0.0514, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: 53,000/78,043 micro-batches, mean loss 0.0514, 126 s per 1,000 reports, about 1.8 h left
+  fold 1: 53,250/78,043 micro-batches, mean loss 0.0513, 126 s per 1,000 reports, about 1.7 h left
+  fold 1: 53,500/78,043 micro-batches, mean loss 0.0513, 126 s per 1,000 reports, about 1.7 h left
+  fold 1: 53,750/78,043 micro-batches, mean loss 0.0512, 126 s per 1,000 reports, about 1.7 h left
+  fold 1: 54,000/78,043 micro-batches, mean loss 0.0512, 126 s per 1,000 reports, about 1.7 h left
+  fold 1: checkpoint saved
+  fold 1: 54,250/78,043 micro-batches, mean loss 0.0511, 126 s per 1,000 reports, about 1.7 h left
+  fold 1: 54,500/78,043 micro-batches, mean loss 0.0511, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 54,750/78,043 micro-batches, mean loss 0.0510, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 55,000/78,043 micro-batches, mean loss 0.0510, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 55,250/78,043 micro-batches, mean loss 0.0510, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 55,500/78,043 micro-batches, mean loss 0.0509, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 55,750/78,043 micro-batches, mean loss 0.0509, 126 s per 1,000 reports, about 1.6 h left
+  fold 1: 56,000/78,043 micro-batches, mean loss 0.0509, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: checkpoint saved
+  fold 1: 56,250/78,043 micro-batches, mean loss 0.0508, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: 56,500/78,043 micro-batches, mean loss 0.0508, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: 56,750/78,043 micro-batches, mean loss 0.0508, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: 57,000/78,043 micro-batches, mean loss 0.0507, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: 57,250/78,043 micro-batches, mean loss 0.0506, 126 s per 1,000 reports, about 1.5 h left
+  fold 1: 57,500/78,043 micro-batches, mean loss 0.0506, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: 57,750/78,043 micro-batches, mean loss 0.0506, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: 58,000/78,043 micro-batches, mean loss 0.0505, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: checkpoint saved
+  fold 1: 58,250/78,043 micro-batches, mean loss 0.0505, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: 58,500/78,043 micro-batches, mean loss 0.0504, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: 58,750/78,043 micro-batches, mean loss 0.0504, 126 s per 1,000 reports, about 1.4 h left
+  fold 1: 59,000/78,043 micro-batches, mean loss 0.0503, 126 s per 1,000 reports, about 1.3 h left
+  fold 1: 59,250/78,043 micro-batches, mean loss 0.0503, 126 s per 1,000 reports, about 1.3 h left
+  fold 1: 59,500/78,043 micro-batches, mean loss 0.0503, 126 s per 1,000 reports, about 1.3 h left
+  fold 1: 59,750/78,043 micro-batches, mean loss 0.0502, 126 s per 1,000 reports, about 1.3 h left
+  fold 1: 60,000/78,043 micro-batches, mean loss 0.0502, 126 s per 1,000 reports, about 1.3 h left
+  fold 1: checkpoint saved
+  fold 1: 60,250/78,043 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 60,500/78,043 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 60,750/78,043 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 61,000/78,043 micro-batches, mean loss 0.0500, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 61,250/78,043 micro-batches, mean loss 0.0500, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 61,500/78,043 micro-batches, mean loss 0.0500, 126 s per 1,000 reports, about 1.2 h left
+  fold 1: 61,750/78,043 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: 62,000/78,043 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: checkpoint saved
+  fold 1: 62,250/78,043 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: 62,500/78,043 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: 62,750/78,043 micro-batches, mean loss 0.0498, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: 63,000/78,043 micro-batches, mean loss 0.0498, 126 s per 1,000 reports, about 1.1 h left
+  fold 1: 63,250/78,043 micro-batches, mean loss 0.0498, 126 s per 1,000 reports, about 1.0 h left
+  fold 1: 63,500/78,043 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 1.0 h left
+  fold 1: 63,750/78,043 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 1.0 h left
+  fold 1: 64,000/78,043 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 1.0 h left
+  fold 1: checkpoint saved
+  fold 1: 64,250/78,043 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 1.0 h left
+  fold 1: 64,500/78,043 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 64,750/78,043 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 65,000/78,043 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 65,250/78,043 micro-batches, mean loss 0.0495, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 65,500/78,043 micro-batches, mean loss 0.0495, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 65,750/78,043 micro-batches, mean loss 0.0494, 126 s per 1,000 reports, about 0.9 h left
+  fold 1: 66,000/78,043 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: checkpoint saved
+  fold 1: 66,250/78,043 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: 66,500/78,043 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: 66,750/78,043 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: 67,000/78,043 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: 67,250/78,043 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 0.8 h left
+  fold 1: 67,500/78,043 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: 67,750/78,043 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: 68,000/78,043 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: checkpoint saved
+  fold 1: 68,250/78,043 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: 68,500/78,043 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: 68,750/78,043 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 0.7 h left
+  fold 1: 69,000/78,043 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 0.6 h left
+  fold 1: 69,250/78,043 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 0.6 h left
+  fold 1: 69,500/78,043 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 0.6 h left
+  fold 1: 69,750/78,043 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 0.6 h left
+  fold 1: 70,000/78,043 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 0.6 h left
+  fold 1: checkpoint saved
+  fold 1: 70,250/78,043 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 70,500/78,043 micro-batches, mean loss 0.0488, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 70,750/78,043 micro-batches, mean loss 0.0488, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 71,000/78,043 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 71,250/78,043 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 71,500/78,043 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 0.5 h left
+  fold 1: 71,750/78,043 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: 72,000/78,043 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: checkpoint saved
+  fold 1: 72,250/78,043 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: 72,500/78,043 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: 72,750/78,043 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: 73,000/78,043 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 0.4 h left
+  fold 1: 73,250/78,043 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 0.3 h left
+  fold 1: 73,500/78,043 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 0.3 h left
+  fold 1: 73,750/78,043 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 0.3 h left
+  fold 1: 74,000/78,043 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.3 h left
+  fold 1: checkpoint saved
+  fold 1: 74,250/78,043 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.3 h left
+  fold 1: 74,500/78,043 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 74,750/78,043 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 75,000/78,043 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 75,250/78,043 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 75,500/78,043 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 75,750/78,043 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 0.2 h left
+  fold 1: 76,000/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: checkpoint saved
+  fold 1: 76,250/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: 76,500/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: 76,750/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: 77,000/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: 77,250/78,043 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.1 h left
+  fold 1: 77,500/78,043 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.0 h left
+  fold 1: 77,750/78,043 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.0 h left
+  fold 1: 78,000/78,043 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.0 h left
+  fold 1: checkpoint saved
+  fold 1: 78,043/78,043 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.0 h left
+fold 1: 4,759 micro-batches run one report at a time this session (padded size above 2,048 tokens)
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   8%|8         | 11/136 [00:00<00:01, 100.87it/s]
+Loading weights:  16%|#6        | 22/136 [00:00<00:01, 88.19it/s] 
+Loading weights:  23%|##2       | 31/136 [00:00<00:01, 80.29it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 314.44it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 1: scoring about 320,000 held-out reports
+fold 1: scored in 143.3 min
+fold 1: bootstrap components (1,000 draws) in 0.5 min
+fold 1: done
+fold 2: training sample about 142,000 reports, 78,172 micro-batches, 9,772 optimiser steps
+fold 2: training text tokenised in 0.4 min
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   5%|5         | 7/136 [00:00<00:01, 67.81it/s]
+Loading weights:  10%|#         | 14/136 [00:00<00:01, 65.42it/s]
+Loading weights:  18%|#7        | 24/136 [00:00<00:01, 78.89it/s]
+Loading weights:  25%|##5       | 34/136 [00:00<00:01, 85.43it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 281.53it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+  fold 2: 250/78,172 micro-batches, mean loss 0.5880, 116 s per 1,000 reports, about 5.0 h left
+  fold 2: 500/78,172 micro-batches, mean loss 0.4456, 121 s per 1,000 reports, about 5.2 h left
+  fold 2: 750/78,172 micro-batches, mean loss 0.3206, 123 s per 1,000 reports, about 5.3 h left
+  fold 2: 1,000/78,172 micro-batches, mean loss 0.2516, 124 s per 1,000 reports, about 5.3 h left
+  fold 2: 1,250/78,172 micro-batches, mean loss 0.2111, 124 s per 1,000 reports, about 5.3 h left
+  fold 2: 1,500/78,172 micro-batches, mean loss 0.1827, 124 s per 1,000 reports, about 5.3 h left
+  fold 2: 1,750/78,172 micro-batches, mean loss 0.1648, 124 s per 1,000 reports, about 5.3 h left
+  fold 2: 2,000/78,172 micro-batches, mean loss 0.1500, 124 s per 1,000 reports, about 5.2 h left
+  fold 2: checkpoint saved
+  fold 2: 2,250/78,172 micro-batches, mean loss 0.1390, 125 s per 1,000 reports, about 5.3 h left
+  fold 2: 2,500/78,172 micro-batches, mean loss 0.1300, 125 s per 1,000 reports, about 5.2 h left
+  fold 2: 2,750/78,172 micro-batches, mean loss 0.1224, 125 s per 1,000 reports, about 5.2 h left
+  fold 2: 3,000/78,172 micro-batches, mean loss 0.1166, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 3,250/78,172 micro-batches, mean loss 0.1110, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 3,500/78,172 micro-batches, mean loss 0.1063, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 3,750/78,172 micro-batches, mean loss 0.1025, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 4,000/78,172 micro-batches, mean loss 0.0989, 125 s per 1,000 reports, about 5.2 h left
+  fold 2: checkpoint saved
+  fold 2: 4,250/78,172 micro-batches, mean loss 0.0962, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 4,500/78,172 micro-batches, mean loss 0.0934, 126 s per 1,000 reports, about 5.2 h left
+  fold 2: 4,750/78,172 micro-batches, mean loss 0.0911, 126 s per 1,000 reports, about 5.1 h left
+  fold 2: 5,000/78,172 micro-batches, mean loss 0.0888, 126 s per 1,000 reports, about 5.1 h left
+  fold 2: 5,250/78,172 micro-batches, mean loss 0.0864, 126 s per 1,000 reports, about 5.1 h left
+  fold 2: 5,500/78,172 micro-batches, mean loss 0.0845, 126 s per 1,000 reports, about 5.1 h left
+  fold 2: 5,750/78,172 micro-batches, mean loss 0.0831, 127 s per 1,000 reports, about 5.1 h left
+  fold 2: 6,000/78,172 micro-batches, mean loss 0.0814, 127 s per 1,000 reports, about 5.1 h left
+  fold 2: checkpoint saved
+  fold 2: 6,250/78,172 micro-batches, mean loss 0.0802, 127 s per 1,000 reports, about 5.1 h left
+  fold 2: 6,500/78,172 micro-batches, mean loss 0.0791, 127 s per 1,000 reports, about 5.1 h left
+  fold 2: 6,750/78,172 micro-batches, mean loss 0.0779, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: 7,000/78,172 micro-batches, mean loss 0.0766, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: 7,250/78,172 micro-batches, mean loss 0.0756, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: 7,500/78,172 micro-batches, mean loss 0.0747, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: 7,750/78,172 micro-batches, mean loss 0.0738, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: 8,000/78,172 micro-batches, mean loss 0.0730, 127 s per 1,000 reports, about 5.0 h left
+  fold 2: checkpoint saved
+  fold 2: 8,250/78,172 micro-batches, mean loss 0.0723, 127 s per 1,000 reports, about 4.9 h left
+  fold 2: 8,500/78,172 micro-batches, mean loss 0.0714, 128 s per 1,000 reports, about 4.9 h left
+  fold 2: 8,750/78,172 micro-batches, mean loss 0.0708, 128 s per 1,000 reports, about 4.9 h left
+  fold 2: 9,000/78,172 micro-batches, mean loss 0.0701, 128 s per 1,000 reports, about 4.9 h left
+  fold 2: 9,250/78,172 micro-batches, mean loss 0.0695, 128 s per 1,000 reports, about 4.9 h left
+  fold 2: 9,500/78,172 micro-batches, mean loss 0.0688, 127 s per 1,000 reports, about 4.9 h left
+  fold 2: 9,750/78,172 micro-batches, mean loss 0.0684, 127 s per 1,000 reports, about 4.8 h left
+  fold 2: 10,000/78,172 micro-batches, mean loss 0.0678, 127 s per 1,000 reports, about 4.8 h left
+  fold 2: checkpoint saved
+  fold 2: 10,250/78,172 micro-batches, mean loss 0.0674, 127 s per 1,000 reports, about 4.8 h left
+  fold 2: 10,500/78,172 micro-batches, mean loss 0.0668, 127 s per 1,000 reports, about 4.8 h left
+  fold 2: 10,750/78,172 micro-batches, mean loss 0.0663, 128 s per 1,000 reports, about 4.8 h left
+  fold 2: 11,000/78,172 micro-batches, mean loss 0.0660, 128 s per 1,000 reports, about 4.8 h left
+  fold 2: 11,250/78,172 micro-batches, mean loss 0.0653, 127 s per 1,000 reports, about 4.7 h left
+  fold 2: 11,500/78,172 micro-batches, mean loss 0.0648, 127 s per 1,000 reports, about 4.7 h left
+  fold 2: 11,750/78,172 micro-batches, mean loss 0.0645, 127 s per 1,000 reports, about 4.7 h left
+  fold 2: 12,000/78,172 micro-batches, mean loss 0.0641, 128 s per 1,000 reports, about 4.7 h left
+  fold 2: checkpoint saved
+  fold 2: 12,250/78,172 micro-batches, mean loss 0.0637, 128 s per 1,000 reports, about 4.7 h left
+  fold 2: 12,500/78,172 micro-batches, mean loss 0.0633, 128 s per 1,000 reports, about 4.7 h left
+  fold 2: 12,750/78,172 micro-batches, mean loss 0.0629, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: 13,000/78,172 micro-batches, mean loss 0.0626, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: 13,250/78,172 micro-batches, mean loss 0.0624, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: 13,500/78,172 micro-batches, mean loss 0.0620, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: 13,750/78,172 micro-batches, mean loss 0.0617, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: 14,000/78,172 micro-batches, mean loss 0.0615, 128 s per 1,000 reports, about 4.6 h left
+  fold 2: checkpoint saved
+  fold 2: 14,250/78,172 micro-batches, mean loss 0.0613, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 14,500/78,172 micro-batches, mean loss 0.0609, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 14,750/78,172 micro-batches, mean loss 0.0607, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 15,000/78,172 micro-batches, mean loss 0.0604, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 15,250/78,172 micro-batches, mean loss 0.0602, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 15,500/78,172 micro-batches, mean loss 0.0597, 128 s per 1,000 reports, about 4.5 h left
+  fold 2: 15,750/78,172 micro-batches, mean loss 0.0595, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: 16,000/78,172 micro-batches, mean loss 0.0593, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: checkpoint saved
+  fold 2: 16,250/78,172 micro-batches, mean loss 0.0590, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: 16,500/78,172 micro-batches, mean loss 0.0588, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: 16,750/78,172 micro-batches, mean loss 0.0585, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: 17,000/78,172 micro-batches, mean loss 0.0584, 128 s per 1,000 reports, about 4.4 h left
+  fold 2: 17,250/78,172 micro-batches, mean loss 0.0581, 128 s per 1,000 reports, about 4.3 h left
+  fold 2: 17,500/78,172 micro-batches, mean loss 0.0580, 128 s per 1,000 reports, about 4.3 h left
+  fold 2: 17,750/78,172 micro-batches, mean loss 0.0578, 128 s per 1,000 reports, about 4.3 h left
+  fold 2: 18,000/78,172 micro-batches, mean loss 0.0575, 128 s per 1,000 reports, about 4.3 h left
+  fold 2: checkpoint saved
+  fold 2: 18,250/78,172 micro-batches, mean loss 0.0574, 128 s per 1,000 reports, about 4.3 h left
+  fold 2: 18,500/78,172 micro-batches, mean loss 0.0571, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 18,750/78,172 micro-batches, mean loss 0.0570, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 19,000/78,172 micro-batches, mean loss 0.0568, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 19,250/78,172 micro-batches, mean loss 0.0566, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 19,500/78,172 micro-batches, mean loss 0.0564, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 19,750/78,172 micro-batches, mean loss 0.0563, 128 s per 1,000 reports, about 4.2 h left
+  fold 2: 20,000/78,172 micro-batches, mean loss 0.0562, 128 s per 1,000 reports, about 4.1 h left
+  fold 2: checkpoint saved
+  fold 2: 20,250/78,172 micro-batches, mean loss 0.0559, 128 s per 1,000 reports, about 4.1 h left
+  fold 2: 20,500/78,172 micro-batches, mean loss 0.0558, 128 s per 1,000 reports, about 4.1 h left
+  fold 2: 20,750/78,172 micro-batches, mean loss 0.0557, 128 s per 1,000 reports, about 4.1 h left
+  fold 2: 21,000/78,172 micro-batches, mean loss 0.0555, 128 s per 1,000 reports, about 4.1 h left
+  fold 2: 21,250/78,172 micro-batches, mean loss 0.0554, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: 21,500/78,172 micro-batches, mean loss 0.0553, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: 21,750/78,172 micro-batches, mean loss 0.0552, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: 22,000/78,172 micro-batches, mean loss 0.0550, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: checkpoint saved
+  fold 2: 22,250/78,172 micro-batches, mean loss 0.0549, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: 22,500/78,172 micro-batches, mean loss 0.0548, 128 s per 1,000 reports, about 4.0 h left
+  fold 2: 22,750/78,172 micro-batches, mean loss 0.0547, 128 s per 1,000 reports, about 3.9 h left
+  fold 2: 23,000/78,172 micro-batches, mean loss 0.0546, 128 s per 1,000 reports, about 3.9 h left
+  fold 2: 23,250/78,172 micro-batches, mean loss 0.0545, 128 s per 1,000 reports, about 3.9 h left
+  fold 2: 23,500/78,172 micro-batches, mean loss 0.0543, 128 s per 1,000 reports, about 3.9 h left
+  fold 2: 23,750/78,172 micro-batches, mean loss 0.0542, 128 s per 1,000 reports, about 3.9 h left
+  fold 2: 24,000/78,172 micro-batches, mean loss 0.0542, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: checkpoint saved
+  fold 2: 24,250/78,172 micro-batches, mean loss 0.0540, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: 24,500/78,172 micro-batches, mean loss 0.0539, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: 24,750/78,172 micro-batches, mean loss 0.0538, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: 25,000/78,172 micro-batches, mean loss 0.0537, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: 25,250/78,172 micro-batches, mean loss 0.0537, 128 s per 1,000 reports, about 3.8 h left
+  fold 2: 25,500/78,172 micro-batches, mean loss 0.0536, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: 25,750/78,172 micro-batches, mean loss 0.0535, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: 26,000/78,172 micro-batches, mean loss 0.0534, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: checkpoint saved
+  fold 2: 26,250/78,172 micro-batches, mean loss 0.0533, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: 26,500/78,172 micro-batches, mean loss 0.0533, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: 26,750/78,172 micro-batches, mean loss 0.0533, 128 s per 1,000 reports, about 3.7 h left
+  fold 2: 27,000/78,172 micro-batches, mean loss 0.0533, 128 s per 1,000 reports, about 3.6 h left
+  fold 2: 27,250/78,172 micro-batches, mean loss 0.0532, 128 s per 1,000 reports, about 3.6 h left
+  fold 2: 27,500/78,172 micro-batches, mean loss 0.0531, 128 s per 1,000 reports, about 3.6 h left
+  fold 2: 27,750/78,172 micro-batches, mean loss 0.0530, 128 s per 1,000 reports, about 3.6 h left
+  fold 2: 28,000/78,172 micro-batches, mean loss 0.0530, 128 s per 1,000 reports, about 3.6 h left
+  fold 2: checkpoint saved
+  fold 2: 28,250/78,172 micro-batches, mean loss 0.0529, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 28,500/78,172 micro-batches, mean loss 0.0529, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 28,750/78,172 micro-batches, mean loss 0.0528, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 29,000/78,172 micro-batches, mean loss 0.0527, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 29,250/78,172 micro-batches, mean loss 0.0527, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 29,500/78,172 micro-batches, mean loss 0.0526, 128 s per 1,000 reports, about 3.5 h left
+  fold 2: 29,750/78,172 micro-batches, mean loss 0.0525, 128 s per 1,000 reports, about 3.4 h left
+  fold 2: 30,000/78,172 micro-batches, mean loss 0.0524, 128 s per 1,000 reports, about 3.4 h left
+  fold 2: checkpoint saved
+  fold 2: 30,250/78,172 micro-batches, mean loss 0.0523, 128 s per 1,000 reports, about 3.4 h left
+  fold 2: 30,500/78,172 micro-batches, mean loss 0.0523, 128 s per 1,000 reports, about 3.4 h left
+  fold 2: 30,750/78,172 micro-batches, mean loss 0.0523, 128 s per 1,000 reports, about 3.4 h left
+  fold 2: 31,000/78,172 micro-batches, mean loss 0.0522, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: 31,250/78,172 micro-batches, mean loss 0.0521, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: 31,500/78,172 micro-batches, mean loss 0.0521, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: 31,750/78,172 micro-batches, mean loss 0.0520, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: 32,000/78,172 micro-batches, mean loss 0.0519, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: checkpoint saved
+  fold 2: 32,250/78,172 micro-batches, mean loss 0.0519, 128 s per 1,000 reports, about 3.3 h left
+  fold 2: 32,500/78,172 micro-batches, mean loss 0.0518, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 32,750/78,172 micro-batches, mean loss 0.0518, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 33,000/78,172 micro-batches, mean loss 0.0517, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 33,250/78,172 micro-batches, mean loss 0.0516, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 33,500/78,172 micro-batches, mean loss 0.0515, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 33,750/78,172 micro-batches, mean loss 0.0514, 128 s per 1,000 reports, about 3.2 h left
+  fold 2: 34,000/78,172 micro-batches, mean loss 0.0513, 128 s per 1,000 reports, about 3.1 h left
+  fold 2: checkpoint saved
+  fold 2: 34,250/78,172 micro-batches, mean loss 0.0512, 128 s per 1,000 reports, about 3.1 h left
+  fold 2: 34,500/78,172 micro-batches, mean loss 0.0511, 128 s per 1,000 reports, about 3.1 h left
+  fold 2: 34,750/78,172 micro-batches, mean loss 0.0511, 128 s per 1,000 reports, about 3.1 h left
+  fold 2: 35,000/78,172 micro-batches, mean loss 0.0510, 128 s per 1,000 reports, about 3.1 h left
+  fold 2: 35,250/78,172 micro-batches, mean loss 0.0510, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: 35,500/78,172 micro-batches, mean loss 0.0509, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: 35,750/78,172 micro-batches, mean loss 0.0509, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: 36,000/78,172 micro-batches, mean loss 0.0509, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: checkpoint saved
+  fold 2: 36,250/78,172 micro-batches, mean loss 0.0508, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: 36,500/78,172 micro-batches, mean loss 0.0507, 128 s per 1,000 reports, about 3.0 h left
+  fold 2: 36,750/78,172 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.9 h left
+  fold 2: 37,000/78,172 micro-batches, mean loss 0.0506, 128 s per 1,000 reports, about 2.9 h left
+  fold 2: 37,250/78,172 micro-batches, mean loss 0.0505, 128 s per 1,000 reports, about 2.9 h left
+  fold 2: 37,500/78,172 micro-batches, mean loss 0.0505, 128 s per 1,000 reports, about 2.9 h left
+  fold 2: 37,750/78,172 micro-batches, mean loss 0.0505, 128 s per 1,000 reports, about 2.9 h left
+  fold 2: 38,000/78,172 micro-batches, mean loss 0.0504, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: checkpoint saved
+  fold 2: 38,250/78,172 micro-batches, mean loss 0.0503, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: 38,500/78,172 micro-batches, mean loss 0.0503, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: 38,750/78,172 micro-batches, mean loss 0.0502, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: 39,000/78,172 micro-batches, mean loss 0.0501, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: 39,250/78,172 micro-batches, mean loss 0.0501, 128 s per 1,000 reports, about 2.8 h left
+  fold 2: 39,500/78,172 micro-batches, mean loss 0.0500, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: 39,750/78,172 micro-batches, mean loss 0.0500, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: 40,000/78,172 micro-batches, mean loss 0.0499, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: checkpoint saved
+  fold 2: 40,250/78,172 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: 40,500/78,172 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: 40,750/78,172 micro-batches, mean loss 0.0498, 128 s per 1,000 reports, about 2.7 h left
+  fold 2: 41,000/78,172 micro-batches, mean loss 0.0497, 128 s per 1,000 reports, about 2.6 h left
+  fold 2: 41,250/78,172 micro-batches, mean loss 0.0497, 128 s per 1,000 reports, about 2.6 h left
+  fold 2: 41,500/78,172 micro-batches, mean loss 0.0496, 128 s per 1,000 reports, about 2.6 h left
+  fold 2: 41,750/78,172 micro-batches, mean loss 0.0496, 128 s per 1,000 reports, about 2.6 h left
+  fold 2: 42,000/78,172 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.6 h left
+  fold 2: checkpoint saved
+  fold 2: 42,250/78,172 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.5 h left
+  fold 2: 42,500/78,172 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.5 h left
+  fold 2: 42,750/78,172 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.5 h left
+  fold 2: 43,000/78,172 micro-batches, mean loss 0.0495, 128 s per 1,000 reports, about 2.5 h left
+  fold 2: 43,250/78,172 micro-batches, mean loss 0.0494, 128 s per 1,000 reports, about 2.5 h left
+  fold 2: 43,500/78,172 micro-batches, mean loss 0.0494, 127 s per 1,000 reports, about 2.5 h left
+  fold 2: 43,750/78,172 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 2.4 h left
+  fold 2: 44,000/78,172 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 2.4 h left
+  fold 2: checkpoint saved
+  fold 2: 44,250/78,172 micro-batches, mean loss 0.0492, 127 s per 1,000 reports, about 2.4 h left
+  fold 2: 44,500/78,172 micro-batches, mean loss 0.0491, 128 s per 1,000 reports, about 2.4 h left
+  fold 2: 44,750/78,172 micro-batches, mean loss 0.0491, 127 s per 1,000 reports, about 2.4 h left
+  fold 2: 45,000/78,172 micro-batches, mean loss 0.0491, 128 s per 1,000 reports, about 2.3 h left
+  fold 2: 45,250/78,172 micro-batches, mean loss 0.0490, 127 s per 1,000 reports, about 2.3 h left
+  fold 2: 45,500/78,172 micro-batches, mean loss 0.0490, 127 s per 1,000 reports, about 2.3 h left
+  fold 2: 45,750/78,172 micro-batches, mean loss 0.0490, 127 s per 1,000 reports, about 2.3 h left
+  fold 2: 46,000/78,172 micro-batches, mean loss 0.0490, 127 s per 1,000 reports, about 2.3 h left
+  fold 2: checkpoint saved
+  fold 2: 46,250/78,172 micro-batches, mean loss 0.0489, 127 s per 1,000 reports, about 2.3 h left
+  fold 2: 46,500/78,172 micro-batches, mean loss 0.0488, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 46,750/78,172 micro-batches, mean loss 0.0488, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 47,000/78,172 micro-batches, mean loss 0.0488, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 47,250/78,172 micro-batches, mean loss 0.0487, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 47,500/78,172 micro-batches, mean loss 0.0487, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 47,750/78,172 micro-batches, mean loss 0.0487, 127 s per 1,000 reports, about 2.2 h left
+  fold 2: 48,000/78,172 micro-batches, mean loss 0.0486, 127 s per 1,000 reports, about 2.1 h left
+  fold 2: checkpoint saved
+  fold 2: 48,250/78,172 micro-batches, mean loss 0.0486, 127 s per 1,000 reports, about 2.1 h left
+  fold 2: 48,500/78,172 micro-batches, mean loss 0.0486, 127 s per 1,000 reports, about 2.1 h left
+  fold 2: 48,750/78,172 micro-batches, mean loss 0.0485, 127 s per 1,000 reports, about 2.1 h left
+  fold 2: 49,000/78,172 micro-batches, mean loss 0.0485, 127 s per 1,000 reports, about 2.1 h left
+  fold 2: 49,250/78,172 micro-batches, mean loss 0.0485, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: 49,500/78,172 micro-batches, mean loss 0.0484, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: 49,750/78,172 micro-batches, mean loss 0.0484, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: 50,000/78,172 micro-batches, mean loss 0.0483, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: checkpoint saved
+  fold 2: 50,250/78,172 micro-batches, mean loss 0.0483, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: 50,500/78,172 micro-batches, mean loss 0.0483, 127 s per 1,000 reports, about 2.0 h left
+  fold 2: 50,750/78,172 micro-batches, mean loss 0.0483, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: 51,000/78,172 micro-batches, mean loss 0.0482, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: 51,250/78,172 micro-batches, mean loss 0.0482, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: 51,500/78,172 micro-batches, mean loss 0.0481, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: 51,750/78,172 micro-batches, mean loss 0.0480, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: 52,000/78,172 micro-batches, mean loss 0.0480, 127 s per 1,000 reports, about 1.9 h left
+  fold 2: checkpoint saved
+  fold 2: 52,250/78,172 micro-batches, mean loss 0.0479, 127 s per 1,000 reports, about 1.8 h left
+  fold 2: 52,500/78,172 micro-batches, mean loss 0.0479, 127 s per 1,000 reports, about 1.8 h left
+  fold 2: 52,750/78,172 micro-batches, mean loss 0.0479, 127 s per 1,000 reports, about 1.8 h left
+  fold 2: 53,000/78,172 micro-batches, mean loss 0.0478, 127 s per 1,000 reports, about 1.8 h left
+  fold 2: 53,250/78,172 micro-batches, mean loss 0.0478, 127 s per 1,000 reports, about 1.8 h left
+  fold 2: 53,500/78,172 micro-batches, mean loss 0.0478, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: 53,750/78,172 micro-batches, mean loss 0.0478, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: 54,000/78,172 micro-batches, mean loss 0.0477, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: checkpoint saved
+  fold 2: 54,250/78,172 micro-batches, mean loss 0.0477, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: 54,500/78,172 micro-batches, mean loss 0.0476, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: 54,750/78,172 micro-batches, mean loss 0.0476, 127 s per 1,000 reports, about 1.7 h left
+  fold 2: 55,000/78,172 micro-batches, mean loss 0.0476, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: 55,250/78,172 micro-batches, mean loss 0.0476, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: 55,500/78,172 micro-batches, mean loss 0.0475, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: 55,750/78,172 micro-batches, mean loss 0.0475, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: 56,000/78,172 micro-batches, mean loss 0.0475, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: checkpoint saved
+  fold 2: 56,250/78,172 micro-batches, mean loss 0.0474, 127 s per 1,000 reports, about 1.6 h left
+  fold 2: 56,500/78,172 micro-batches, mean loss 0.0474, 127 s per 1,000 reports, about 1.5 h left
+  fold 2: 56,750/78,172 micro-batches, mean loss 0.0474, 127 s per 1,000 reports, about 1.5 h left
+  fold 2: 57,000/78,172 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 1.5 h left
+  fold 2: 57,250/78,172 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 1.5 h left
+  fold 2: 57,500/78,172 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 1.5 h left
+  fold 2: 57,750/78,172 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: 58,000/78,172 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: checkpoint saved
+  fold 2: 58,250/78,172 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: 58,500/78,172 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: 58,750/78,172 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: 59,000/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.4 h left
+  fold 2: 59,250/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: 59,500/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: 59,750/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: 60,000/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: checkpoint saved
+  fold 2: 60,250/78,172 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: 60,500/78,172 micro-batches, mean loss 0.0470, 127 s per 1,000 reports, about 1.3 h left
+  fold 2: 60,750/78,172 micro-batches, mean loss 0.0470, 127 s per 1,000 reports, about 1.2 h left
+  fold 2: 61,000/78,172 micro-batches, mean loss 0.0470, 127 s per 1,000 reports, about 1.2 h left
+  fold 2: 61,250/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.2 h left
+  fold 2: 61,500/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.2 h left
+  fold 2: 61,750/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.2 h left
+  fold 2: 62,000/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: checkpoint saved
+  fold 2: 62,250/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: 62,500/78,172 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: 62,750/78,172 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: 63,000/78,172 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: 63,250/78,172 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 1.1 h left
+  fold 2: 63,500/78,172 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 1.0 h left
+  fold 2: 63,750/78,172 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 1.0 h left
+  fold 2: 64,000/78,172 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 1.0 h left
+  fold 2: checkpoint saved
+  fold 2: 64,250/78,172 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 1.0 h left
+  fold 2: 64,500/78,172 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 1.0 h left
+  fold 2: 64,750/78,172 micro-batches, mean loss 0.0466, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: 65,000/78,172 micro-batches, mean loss 0.0466, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: 65,250/78,172 micro-batches, mean loss 0.0466, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: 65,500/78,172 micro-batches, mean loss 0.0466, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: 65,750/78,172 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: 66,000/78,172 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.9 h left
+  fold 2: checkpoint saved
+  fold 2: 66,250/78,172 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 66,500/78,172 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 66,750/78,172 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 67,000/78,172 micro-batches, mean loss 0.0463, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 67,250/78,172 micro-batches, mean loss 0.0463, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 67,500/78,172 micro-batches, mean loss 0.0463, 127 s per 1,000 reports, about 0.8 h left
+  fold 2: 67,750/78,172 micro-batches, mean loss 0.0463, 127 s per 1,000 reports, about 0.7 h left
+  fold 2: 68,000/78,172 micro-batches, mean loss 0.0463, 127 s per 1,000 reports, about 0.7 h left
+  fold 2: checkpoint saved
+  fold 2: 68,250/78,172 micro-batches, mean loss 0.0462, 127 s per 1,000 reports, about 0.7 h left
+  fold 2: 68,500/78,172 micro-batches, mean loss 0.0462, 127 s per 1,000 reports, about 0.7 h left
+  fold 2: 68,750/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.7 h left
+  fold 2: 69,000/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: 69,250/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: 69,500/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: 69,750/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: 70,000/78,172 micro-batches, mean loss 0.0461, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: checkpoint saved
+  fold 2: 70,250/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.6 h left
+  fold 2: 70,500/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 70,750/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 71,000/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 71,250/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 71,500/78,172 micro-batches, mean loss 0.0460, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 71,750/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.5 h left
+  fold 2: 72,000/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.4 h left
+  fold 2: checkpoint saved
+  fold 2: 72,250/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.4 h left
+  fold 2: 72,500/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.4 h left
+  fold 2: 72,750/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.4 h left
+  fold 2: 73,000/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.4 h left
+  fold 2: 73,250/78,172 micro-batches, mean loss 0.0459, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: 73,500/78,172 micro-batches, mean loss 0.0458, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: 73,750/78,172 micro-batches, mean loss 0.0458, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: 74,000/78,172 micro-batches, mean loss 0.0458, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: checkpoint saved
+  fold 2: 74,250/78,172 micro-batches, mean loss 0.0458, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: 74,500/78,172 micro-batches, mean loss 0.0457, 127 s per 1,000 reports, about 0.3 h left
+  fold 2: 74,750/78,172 micro-batches, mean loss 0.0457, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: 75,000/78,172 micro-batches, mean loss 0.0457, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: 75,250/78,172 micro-batches, mean loss 0.0457, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: 75,500/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: 75,750/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: 76,000/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.2 h left
+  fold 2: checkpoint saved
+  fold 2: 76,250/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.1 h left
+  fold 2: 76,500/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.1 h left
+  fold 2: 76,750/78,172 micro-batches, mean loss 0.0456, 127 s per 1,000 reports, about 0.1 h left
+  fold 2: 77,000/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.1 h left
+  fold 2: 77,250/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.1 h left
+  fold 2: 77,500/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.0 h left
+  fold 2: 77,750/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.0 h left
+  fold 2: 78,000/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.0 h left
+  fold 2: checkpoint saved
+  fold 2: 78,172/78,172 micro-batches, mean loss 0.0455, 127 s per 1,000 reports, about 0.0 h left
+fold 2: 4,720 micro-batches run one report at a time this session (padded size above 2,048 tokens)
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   4%|3         | 5/136 [00:00<00:02, 48.73it/s]
+Loading weights:  12%|#1        | 16/136 [00:00<00:01, 82.22it/s]
+Loading weights:  19%|#9        | 26/136 [00:00<00:01, 89.20it/s]
+Loading weights:  26%|##5       | 35/136 [00:00<00:01, 86.12it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 320.92it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 2: scoring about 317,000 held-out reports
+fold 2: scored in 140.0 min
+fold 2: bootstrap components (1,000 draws) in 0.5 min
+fold 2: done
+fold 3: training sample about 141,000 reports, 77,858 micro-batches, 9,733 optimiser steps
+fold 3: training text tokenised in 0.4 min
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   4%|4         | 6/136 [00:00<00:02, 59.53it/s]
+Loading weights:   9%|8         | 12/136 [00:00<00:02, 57.48it/s]
+Loading weights:  15%|#5        | 21/136 [00:00<00:01, 68.03it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 338.45it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+  fold 3: 250/77,858 micro-batches, mean loss 0.8102, 125 s per 1,000 reports, about 5.4 h left
+  fold 3: 500/77,858 micro-batches, mean loss 0.6176, 126 s per 1,000 reports, about 5.4 h left
+  fold 3: 750/77,858 micro-batches, mean loss 0.4398, 126 s per 1,000 reports, about 5.4 h left
+  fold 3: 1,000/77,858 micro-batches, mean loss 0.3427, 123 s per 1,000 reports, about 5.2 h left
+  fold 3: 1,250/77,858 micro-batches, mean loss 0.2851, 123 s per 1,000 reports, about 5.2 h left
+  fold 3: 1,500/77,858 micro-batches, mean loss 0.2458, 124 s per 1,000 reports, about 5.3 h left
+  fold 3: 1,750/77,858 micro-batches, mean loss 0.2188, 125 s per 1,000 reports, about 5.3 h left
+  fold 3: 2,000/77,858 micro-batches, mean loss 0.1974, 126 s per 1,000 reports, about 5.3 h left
+  fold 3: checkpoint saved
+  fold 3: 2,250/77,858 micro-batches, mean loss 0.1813, 126 s per 1,000 reports, about 5.3 h left
+  fold 3: 2,500/77,858 micro-batches, mean loss 0.1682, 127 s per 1,000 reports, about 5.3 h left
+  fold 3: 2,750/77,858 micro-batches, mean loss 0.1576, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: 3,000/77,858 micro-batches, mean loss 0.1485, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: 3,250/77,858 micro-batches, mean loss 0.1401, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: 3,500/77,858 micro-batches, mean loss 0.1332, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: 3,750/77,858 micro-batches, mean loss 0.1275, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: 4,000/77,858 micro-batches, mean loss 0.1225, 128 s per 1,000 reports, about 5.3 h left
+  fold 3: checkpoint saved
+  fold 3: 4,250/77,858 micro-batches, mean loss 0.1185, 129 s per 1,000 reports, about 5.3 h left
+  fold 3: 4,500/77,858 micro-batches, mean loss 0.1146, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 4,750/77,858 micro-batches, mean loss 0.1115, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 5,000/77,858 micro-batches, mean loss 0.1086, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 5,250/77,858 micro-batches, mean loss 0.1058, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 5,500/77,858 micro-batches, mean loss 0.1031, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 5,750/77,858 micro-batches, mean loss 0.1005, 129 s per 1,000 reports, about 5.2 h left
+  fold 3: 6,000/77,858 micro-batches, mean loss 0.0982, 130 s per 1,000 reports, about 5.2 h left
+  fold 3: checkpoint saved
+  fold 3: 6,250/77,858 micro-batches, mean loss 0.0961, 130 s per 1,000 reports, about 5.2 h left
+  fold 3: 6,500/77,858 micro-batches, mean loss 0.0942, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 6,750/77,858 micro-batches, mean loss 0.0926, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 7,000/77,858 micro-batches, mean loss 0.0909, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 7,250/77,858 micro-batches, mean loss 0.0891, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 7,500/77,858 micro-batches, mean loss 0.0876, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 7,750/77,858 micro-batches, mean loss 0.0862, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: 8,000/77,858 micro-batches, mean loss 0.0850, 130 s per 1,000 reports, about 5.1 h left
+  fold 3: checkpoint saved
+  fold 3: 8,250/77,858 micro-batches, mean loss 0.0840, 130 s per 1,000 reports, about 5.0 h left
+  fold 3: 8,500/77,858 micro-batches, mean loss 0.0827, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 8,750/77,858 micro-batches, mean loss 0.0816, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 9,000/77,858 micro-batches, mean loss 0.0805, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 9,250/77,858 micro-batches, mean loss 0.0798, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 9,500/77,858 micro-batches, mean loss 0.0789, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 9,750/77,858 micro-batches, mean loss 0.0784, 131 s per 1,000 reports, about 5.0 h left
+  fold 3: 10,000/77,858 micro-batches, mean loss 0.0775, 131 s per 1,000 reports, about 4.9 h left
+  fold 3: checkpoint saved
+  fold 3: 10,250/77,858 micro-batches, mean loss 0.0767, 131 s per 1,000 reports, about 4.9 h left
+  fold 3: 10,500/77,858 micro-batches, mean loss 0.0760, 131 s per 1,000 reports, about 4.9 h left
+  fold 3: 10,750/77,858 micro-batches, mean loss 0.0752, 131 s per 1,000 reports, about 4.9 h left
+=== attempt 1 2026-12-02 10:19 extra: --split-above-tokens 2048 --score-batch 2 ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: already complete, skipped
+fold 1: already complete, skipped
+fold 2: already complete, skipped
+fold 3: training sample about 141,000 reports, 77,858 micro-batches, 9,733 optimiser steps
+fold 3: training text tokenised in 0.4 min
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:   5%|5         | 7/136 [00:00<00:01, 65.73it/s]
+Loading weights:  15%|#4        | 20/136 [00:00<00:01, 97.52it/s]
+Loading weights:  27%|##7       | 37/136 [00:00<00:00, 116.71it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 333.72it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+fold 3: resuming training after 10,000 of 77,858 micro-batches
+  fold 3: 10,250/77,858 micro-batches, mean loss 0.0767, 130 s per 1,000 reports, about 4.9 h left
+  fold 3: 10,500/77,858 micro-batches, mean loss 0.0760, 129 s per 1,000 reports, about 4.8 h left
+  fold 3: 10,750/77,858 micro-batches, mean loss 0.0752, 127 s per 1,000 reports, about 4.7 h left
+  fold 3: 11,000/77,858 micro-batches, mean loss 0.0748, 126 s per 1,000 reports, about 4.7 h left
+  fold 3: 11,250/77,858 micro-batches, mean loss 0.0741, 127 s per 1,000 reports, about 4.7 h left
+  fold 3: 11,500/77,858 micro-batches, mean loss 0.0734, 127 s per 1,000 reports, about 4.7 h left
+  fold 3: 11,750/77,858 micro-batches, mean loss 0.0728, 126 s per 1,000 reports, about 4.6 h left
+  fold 3: 12,000/77,858 micro-batches, mean loss 0.0721, 126 s per 1,000 reports, about 4.6 h left
+  fold 3: checkpoint saved
+  fold 3: 12,250/77,858 micro-batches, mean loss 0.0716, 126 s per 1,000 reports, about 4.6 h left
+  fold 3: 12,500/77,858 micro-batches, mean loss 0.0711, 126 s per 1,000 reports, about 4.6 h left
+  fold 3: 12,750/77,858 micro-batches, mean loss 0.0708, 126 s per 1,000 reports, about 4.6 h left
+  fold 3: 13,000/77,858 micro-batches, mean loss 0.0704, 126 s per 1,000 reports, about 4.5 h left
+  fold 3: 13,250/77,858 micro-batches, mean loss 0.0700, 126 s per 1,000 reports, about 4.5 h left
+  fold 3: 13,500/77,858 micro-batches, mean loss 0.0696, 126 s per 1,000 reports, about 4.5 h left
+  fold 3: 13,750/77,858 micro-batches, mean loss 0.0691, 126 s per 1,000 reports, about 4.5 h left
+  fold 3: 14,000/77,858 micro-batches, mean loss 0.0688, 127 s per 1,000 reports, about 4.5 h left
+  fold 3: checkpoint saved
+  fold 3: 14,250/77,858 micro-batches, mean loss 0.0684, 127 s per 1,000 reports, about 4.5 h left
+  fold 3: 14,500/77,858 micro-batches, mean loss 0.0681, 126 s per 1,000 reports, about 4.4 h left
+  fold 3: 14,750/77,858 micro-batches, mean loss 0.0677, 126 s per 1,000 reports, about 4.4 h left
+  fold 3: 15,000/77,858 micro-batches, mean loss 0.0674, 126 s per 1,000 reports, about 4.4 h left
+  fold 3: 15,250/77,858 micro-batches, mean loss 0.0670, 126 s per 1,000 reports, about 4.4 h left
+  fold 3: 15,500/77,858 micro-batches, mean loss 0.0666, 126 s per 1,000 reports, about 4.4 h left
+  fold 3: 15,750/77,858 micro-batches, mean loss 0.0662, 126 s per 1,000 reports, about 4.3 h left
+  fold 3: 16,000/77,858 micro-batches, mean loss 0.0659, 125 s per 1,000 reports, about 4.3 h left
+  fold 3: checkpoint saved
+  fold 3: 16,250/77,858 micro-batches, mean loss 0.0655, 125 s per 1,000 reports, about 4.3 h left
+  fold 3: 16,500/77,858 micro-batches, mean loss 0.0652, 126 s per 1,000 reports, about 4.3 h left
+  fold 3: 16,750/77,858 micro-batches, mean loss 0.0649, 126 s per 1,000 reports, about 4.3 h left
+  fold 3: 17,000/77,858 micro-batches, mean loss 0.0647, 126 s per 1,000 reports, about 4.2 h left
+  fold 3: 17,250/77,858 micro-batches, mean loss 0.0643, 126 s per 1,000 reports, about 4.2 h left
+  fold 3: 17,500/77,858 micro-batches, mean loss 0.0640, 125 s per 1,000 reports, about 4.2 h left
+  fold 3: 17,750/77,858 micro-batches, mean loss 0.0638, 125 s per 1,000 reports, about 4.2 h left
+  fold 3: 18,000/77,858 micro-batches, mean loss 0.0635, 125 s per 1,000 reports, about 4.2 h left
+  fold 3: checkpoint saved
+  fold 3: 18,250/77,858 micro-batches, mean loss 0.0632, 125 s per 1,000 reports, about 4.2 h left
+  fold 3: 18,500/77,858 micro-batches, mean loss 0.0629, 125 s per 1,000 reports, about 4.1 h left
+  fold 3: 18,750/77,858 micro-batches, mean loss 0.0628, 125 s per 1,000 reports, about 4.1 h left
+  fold 3: 19,000/77,858 micro-batches, mean loss 0.0626, 125 s per 1,000 reports, about 4.1 h left
+  fold 3: 19,250/77,858 micro-batches, mean loss 0.0624, 125 s per 1,000 reports, about 4.1 h left
+  fold 3: 19,500/77,858 micro-batches, mean loss 0.0622, 125 s per 1,000 reports, about 4.1 h left
+  fold 3: 19,750/77,858 micro-batches, mean loss 0.0619, 125 s per 1,000 reports, about 4.0 h left
+  fold 3: 20,000/77,858 micro-batches, mean loss 0.0617, 125 s per 1,000 reports, about 4.0 h left
+  fold 3: checkpoint saved
+  fold 3: 20,250/77,858 micro-batches, mean loss 0.0615, 125 s per 1,000 reports, about 4.0 h left
+  fold 3: 20,500/77,858 micro-batches, mean loss 0.0614, 125 s per 1,000 reports, about 4.0 h left
+  fold 3: 20,750/77,858 micro-batches, mean loss 0.0612, 125 s per 1,000 reports, about 4.0 h left
+  fold 3: 21,000/77,858 micro-batches, mean loss 0.0609, 126 s per 1,000 reports, about 4.0 h left
+  fold 3: 21,250/77,858 micro-batches, mean loss 0.0607, 125 s per 1,000 reports, about 3.9 h left
+  fold 3: 21,500/77,858 micro-batches, mean loss 0.0606, 126 s per 1,000 reports, about 3.9 h left
+  fold 3: 21,750/77,858 micro-batches, mean loss 0.0604, 126 s per 1,000 reports, about 3.9 h left
+  fold 3: 22,000/77,858 micro-batches, mean loss 0.0602, 126 s per 1,000 reports, about 3.9 h left
+  fold 3: checkpoint saved
+  fold 3: 22,250/77,858 micro-batches, mean loss 0.0601, 126 s per 1,000 reports, about 3.9 h left
+  fold 3: 22,500/77,858 micro-batches, mean loss 0.0599, 126 s per 1,000 reports, about 3.9 h left
+  fold 3: 22,750/77,858 micro-batches, mean loss 0.0597, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: 23,000/77,858 micro-batches, mean loss 0.0596, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: 23,250/77,858 micro-batches, mean loss 0.0594, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: 23,500/77,858 micro-batches, mean loss 0.0593, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: 23,750/77,858 micro-batches, mean loss 0.0591, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: 24,000/77,858 micro-batches, mean loss 0.0589, 126 s per 1,000 reports, about 3.8 h left
+  fold 3: checkpoint saved
+  fold 3: 24,250/77,858 micro-batches, mean loss 0.0588, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 24,500/77,858 micro-batches, mean loss 0.0586, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 24,750/77,858 micro-batches, mean loss 0.0584, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 25,000/77,858 micro-batches, mean loss 0.0583, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 25,250/77,858 micro-batches, mean loss 0.0580, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 25,500/77,858 micro-batches, mean loss 0.0579, 126 s per 1,000 reports, about 3.7 h left
+  fold 3: 25,750/77,858 micro-batches, mean loss 0.0577, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: 26,000/77,858 micro-batches, mean loss 0.0576, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: checkpoint saved
+  fold 3: 26,250/77,858 micro-batches, mean loss 0.0575, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: 26,500/77,858 micro-batches, mean loss 0.0573, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: 26,750/77,858 micro-batches, mean loss 0.0572, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: 27,000/77,858 micro-batches, mean loss 0.0571, 126 s per 1,000 reports, about 3.6 h left
+  fold 3: 27,250/77,858 micro-batches, mean loss 0.0570, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: 27,500/77,858 micro-batches, mean loss 0.0569, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: 27,750/77,858 micro-batches, mean loss 0.0568, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: 28,000/77,858 micro-batches, mean loss 0.0566, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: checkpoint saved
+  fold 3: 28,250/77,858 micro-batches, mean loss 0.0564, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: 28,500/77,858 micro-batches, mean loss 0.0563, 126 s per 1,000 reports, about 3.5 h left
+  fold 3: 28,750/77,858 micro-batches, mean loss 0.0561, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: 29,000/77,858 micro-batches, mean loss 0.0560, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: 29,250/77,858 micro-batches, mean loss 0.0559, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: 29,500/77,858 micro-batches, mean loss 0.0558, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: 29,750/77,858 micro-batches, mean loss 0.0558, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: 30,000/77,858 micro-batches, mean loss 0.0556, 126 s per 1,000 reports, about 3.4 h left
+  fold 3: checkpoint saved
+  fold 3: 30,250/77,858 micro-batches, mean loss 0.0555, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 30,500/77,858 micro-batches, mean loss 0.0555, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 30,750/77,858 micro-batches, mean loss 0.0554, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 31,000/77,858 micro-batches, mean loss 0.0552, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 31,250/77,858 micro-batches, mean loss 0.0551, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 31,500/77,858 micro-batches, mean loss 0.0550, 126 s per 1,000 reports, about 3.3 h left
+  fold 3: 31,750/77,858 micro-batches, mean loss 0.0550, 126 s per 1,000 reports, about 3.2 h left
+  fold 3: 32,000/77,858 micro-batches, mean loss 0.0549, 127 s per 1,000 reports, about 3.2 h left
+  fold 3: checkpoint saved
+  fold 3: 32,250/77,858 micro-batches, mean loss 0.0547, 127 s per 1,000 reports, about 3.2 h left
+  fold 3: 32,500/77,858 micro-batches, mean loss 0.0546, 127 s per 1,000 reports, about 3.2 h left
+  fold 3: 32,750/77,858 micro-batches, mean loss 0.0545, 127 s per 1,000 reports, about 3.2 h left
+  fold 3: 33,000/77,858 micro-batches, mean loss 0.0544, 127 s per 1,000 reports, about 3.2 h left
+  fold 3: 33,250/77,858 micro-batches, mean loss 0.0543, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: 33,500/77,858 micro-batches, mean loss 0.0542, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: 33,750/77,858 micro-batches, mean loss 0.0541, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: 34,000/77,858 micro-batches, mean loss 0.0540, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: checkpoint saved
+  fold 3: 34,250/77,858 micro-batches, mean loss 0.0540, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: 34,500/77,858 micro-batches, mean loss 0.0539, 127 s per 1,000 reports, about 3.1 h left
+  fold 3: 34,750/77,858 micro-batches, mean loss 0.0539, 127 s per 1,000 reports, about 3.0 h left
+  fold 3: 35,000/77,858 micro-batches, mean loss 0.0538, 127 s per 1,000 reports, about 3.0 h left
+  fold 3: 35,250/77,858 micro-batches, mean loss 0.0537, 127 s per 1,000 reports, about 3.0 h left
+  fold 3: 35,500/77,858 micro-batches, mean loss 0.0536, 127 s per 1,000 reports, about 3.0 h left
+  fold 3: 35,750/77,858 micro-batches, mean loss 0.0535, 127 s per 1,000 reports, about 3.0 h left
+  fold 3: 36,000/77,858 micro-batches, mean loss 0.0534, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: checkpoint saved
+  fold 3: 36,250/77,858 micro-batches, mean loss 0.0533, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: 36,500/77,858 micro-batches, mean loss 0.0532, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: 36,750/77,858 micro-batches, mean loss 0.0531, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: 37,000/77,858 micro-batches, mean loss 0.0530, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: 37,250/77,858 micro-batches, mean loss 0.0529, 127 s per 1,000 reports, about 2.9 h left
+  fold 3: 37,500/77,858 micro-batches, mean loss 0.0529, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: 37,750/77,858 micro-batches, mean loss 0.0528, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: 38,000/77,858 micro-batches, mean loss 0.0528, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: checkpoint saved
+  fold 3: 38,250/77,858 micro-batches, mean loss 0.0528, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: 38,500/77,858 micro-batches, mean loss 0.0527, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: 38,750/77,858 micro-batches, mean loss 0.0526, 127 s per 1,000 reports, about 2.8 h left
+  fold 3: 39,000/77,858 micro-batches, mean loss 0.0525, 127 s per 1,000 reports, about 2.7 h left
+  fold 3: 39,250/77,858 micro-batches, mean loss 0.0525, 127 s per 1,000 reports, about 2.7 h left
+  fold 3: 39,500/77,858 micro-batches, mean loss 0.0524, 127 s per 1,000 reports, about 2.7 h left
+  fold 3: 39,750/77,858 micro-batches, mean loss 0.0524, 127 s per 1,000 reports, about 2.7 h left
+  fold 3: 40,000/77,858 micro-batches, mean loss 0.0523, 127 s per 1,000 reports, about 2.7 h left
+  fold 3: checkpoint saved
+  fold 3: 40,250/77,858 micro-batches, mean loss 0.0522, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 40,500/77,858 micro-batches, mean loss 0.0522, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 40,750/77,858 micro-batches, mean loss 0.0521, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 41,000/77,858 micro-batches, mean loss 0.0521, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 41,250/77,858 micro-batches, mean loss 0.0521, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 41,500/77,858 micro-batches, mean loss 0.0520, 127 s per 1,000 reports, about 2.6 h left
+  fold 3: 41,750/77,858 micro-batches, mean loss 0.0519, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: 42,000/77,858 micro-batches, mean loss 0.0519, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: checkpoint saved
+  fold 3: 42,250/77,858 micro-batches, mean loss 0.0518, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: 42,500/77,858 micro-batches, mean loss 0.0517, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: 42,750/77,858 micro-batches, mean loss 0.0516, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: 43,000/77,858 micro-batches, mean loss 0.0516, 127 s per 1,000 reports, about 2.5 h left
+  fold 3: 43,250/77,858 micro-batches, mean loss 0.0516, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: 43,500/77,858 micro-batches, mean loss 0.0515, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: 43,750/77,858 micro-batches, mean loss 0.0515, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: 44,000/77,858 micro-batches, mean loss 0.0515, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: checkpoint saved
+  fold 3: 44,250/77,858 micro-batches, mean loss 0.0515, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: 44,500/77,858 micro-batches, mean loss 0.0514, 127 s per 1,000 reports, about 2.4 h left
+  fold 3: 44,750/77,858 micro-batches, mean loss 0.0513, 127 s per 1,000 reports, about 2.3 h left
+  fold 3: 45,000/77,858 micro-batches, mean loss 0.0512, 127 s per 1,000 reports, about 2.3 h left
+  fold 3: 45,250/77,858 micro-batches, mean loss 0.0512, 127 s per 1,000 reports, about 2.3 h left
+  fold 3: 45,500/77,858 micro-batches, mean loss 0.0511, 127 s per 1,000 reports, about 2.3 h left
+  fold 3: 45,750/77,858 micro-batches, mean loss 0.0510, 127 s per 1,000 reports, about 2.3 h left
+  fold 3: 46,000/77,858 micro-batches, mean loss 0.0509, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: checkpoint saved
+  fold 3: 46,250/77,858 micro-batches, mean loss 0.0509, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: 46,500/77,858 micro-batches, mean loss 0.0508, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: 46,750/77,858 micro-batches, mean loss 0.0507, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: 47,000/77,858 micro-batches, mean loss 0.0507, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: 47,250/77,858 micro-batches, mean loss 0.0506, 127 s per 1,000 reports, about 2.2 h left
+  fold 3: 47,500/77,858 micro-batches, mean loss 0.0506, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: 47,750/77,858 micro-batches, mean loss 0.0505, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: 48,000/77,858 micro-batches, mean loss 0.0505, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: checkpoint saved
+  fold 3: 48,250/77,858 micro-batches, mean loss 0.0504, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: 48,500/77,858 micro-batches, mean loss 0.0504, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: 48,750/77,858 micro-batches, mean loss 0.0503, 127 s per 1,000 reports, about 2.1 h left
+  fold 3: 49,000/77,858 micro-batches, mean loss 0.0503, 127 s per 1,000 reports, about 2.0 h left
+  fold 3: 49,250/77,858 micro-batches, mean loss 0.0503, 127 s per 1,000 reports, about 2.0 h left
+  fold 3: 49,500/77,858 micro-batches, mean loss 0.0503, 127 s per 1,000 reports, about 2.0 h left
+  fold 3: 49,750/77,858 micro-batches, mean loss 0.0502, 127 s per 1,000 reports, about 2.0 h left
+  fold 3: 50,000/77,858 micro-batches, mean loss 0.0502, 127 s per 1,000 reports, about 2.0 h left
+  fold 3: checkpoint saved
+  fold 3: 50,250/77,858 micro-batches, mean loss 0.0501, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 50,500/77,858 micro-batches, mean loss 0.0501, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 50,750/77,858 micro-batches, mean loss 0.0500, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 51,000/77,858 micro-batches, mean loss 0.0500, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 51,250/77,858 micro-batches, mean loss 0.0500, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 51,500/77,858 micro-batches, mean loss 0.0500, 127 s per 1,000 reports, about 1.9 h left
+  fold 3: 51,750/77,858 micro-batches, mean loss 0.0499, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: 52,000/77,858 micro-batches, mean loss 0.0499, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: checkpoint saved
+  fold 3: 52,250/77,858 micro-batches, mean loss 0.0498, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: 52,500/77,858 micro-batches, mean loss 0.0498, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: 52,750/77,858 micro-batches, mean loss 0.0498, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: 53,000/77,858 micro-batches, mean loss 0.0497, 127 s per 1,000 reports, about 1.8 h left
+  fold 3: 53,250/77,858 micro-batches, mean loss 0.0497, 127 s per 1,000 reports, about 1.7 h left
+  fold 3: 53,500/77,858 micro-batches, mean loss 0.0497, 127 s per 1,000 reports, about 1.7 h left
+  fold 3: 53,750/77,858 micro-batches, mean loss 0.0496, 127 s per 1,000 reports, about 1.7 h left
+  fold 3: 54,000/77,858 micro-batches, mean loss 0.0496, 127 s per 1,000 reports, about 1.7 h left
+  fold 3: checkpoint saved
+  fold 3: 54,250/77,858 micro-batches, mean loss 0.0496, 127 s per 1,000 reports, about 1.7 h left
+  fold 3: 54,500/77,858 micro-batches, mean loss 0.0495, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 54,750/77,858 micro-batches, mean loss 0.0495, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 55,000/77,858 micro-batches, mean loss 0.0495, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 55,250/77,858 micro-batches, mean loss 0.0494, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 55,500/77,858 micro-batches, mean loss 0.0494, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 55,750/77,858 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 1.6 h left
+  fold 3: 56,000/77,858 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 1.5 h left
+  fold 3: checkpoint saved
+  fold 3: 56,250/77,858 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 1.5 h left
+  fold 3: 56,500/77,858 micro-batches, mean loss 0.0493, 127 s per 1,000 reports, about 1.5 h left
+  fold 3: 56,750/77,858 micro-batches, mean loss 0.0492, 127 s per 1,000 reports, about 1.5 h left
+  fold 3: 57,000/77,858 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 1.5 h left
+  fold 3: 57,250/77,858 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: 57,500/77,858 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: 57,750/77,858 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: 58,000/77,858 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: checkpoint saved
+  fold 3: 58,250/77,858 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: 58,500/77,858 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.4 h left
+  fold 3: 58,750/77,858 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 1.3 h left
+  fold 3: 59,000/77,858 micro-batches, mean loss 0.0489, 127 s per 1,000 reports, about 1.3 h left
+  fold 3: 59,250/77,858 micro-batches, mean loss 0.0489, 127 s per 1,000 reports, about 1.3 h left
+  fold 3: 59,500/77,858 micro-batches, mean loss 0.0488, 127 s per 1,000 reports, about 1.3 h left
+  fold 3: 59,750/77,858 micro-batches, mean loss 0.0488, 126 s per 1,000 reports, about 1.3 h left
+  fold 3: 60,000/77,858 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 1.3 h left
+  fold 3: checkpoint saved
+  fold 3: 60,250/77,858 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 1.2 h left
+  fold 3: 60,500/77,858 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 1.2 h left
+  fold 3: 60,750/77,858 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.2 h left
+  fold 3: 61,000/77,858 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.2 h left
+  fold 3: 61,250/77,858 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.2 h left
+  fold 3: 61,500/77,858 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: 61,750/77,858 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: 62,000/77,858 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: checkpoint saved
+  fold 3: 62,250/77,858 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: 62,500/77,858 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: 62,750/77,858 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.1 h left
+  fold 3: 63,000/77,858 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: 63,250/77,858 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: 63,500/77,858 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: 63,750/77,858 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: 64,000/77,858 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: checkpoint saved
+  fold 3: 64,250/77,858 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 1.0 h left
+  fold 3: 64,500/77,858 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.9 h left
+  fold 3: 64,750/77,858 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.9 h left
+  fold 3: 65,000/77,858 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 0.9 h left
+  fold 3: 65,250/77,858 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 0.9 h left
+  fold 3: 65,500/77,858 micro-batches, mean loss 0.0482, 127 s per 1,000 reports, about 0.9 h left
+  fold 3: 65,750/77,858 micro-batches, mean loss 0.0482, 127 s per 1,000 reports, about 0.9 h left
+  fold 3: 66,000/77,858 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.8 h left
+  fold 3: checkpoint saved
+  fold 3: 66,250/77,858 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.8 h left
+  fold 3: 66,500/77,858 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.8 h left
+  fold 3: 66,750/77,858 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 0.8 h left
+  fold 3: 67,000/77,858 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.8 h left
+  fold 3: 67,250/77,858 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: 67,500/77,858 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: 67,750/77,858 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: 68,000/77,858 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: checkpoint saved
+  fold 3: 68,250/77,858 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: 68,500/77,858 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 0.7 h left
+  fold 3: 68,750/77,858 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: 69,000/77,858 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: 69,250/77,858 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: 69,500/77,858 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: 69,750/77,858 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: 70,000/77,858 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 0.6 h left
+  fold 3: checkpoint saved
+  fold 3: 70,250/77,858 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 0.5 h left
+  fold 3: 70,500/77,858 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 0.5 h left
+  fold 3: 70,750/77,858 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 0.5 h left
+  fold 3: 71,000/77,858 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 0.5 h left
+  fold 3: 71,250/77,858 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 0.5 h left
+  fold 3: 71,500/77,858 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: 71,750/77,858 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: 72,000/77,858 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: checkpoint saved
+  fold 3: 72,250/77,858 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: 72,500/77,858 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: 72,750/77,858 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.4 h left
+  fold 3: 73,000/77,858 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: 73,250/77,858 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: 73,500/77,858 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: 73,750/77,858 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: 74,000/77,858 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: checkpoint saved
+  fold 3: 74,250/77,858 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.3 h left
+  fold 3: 74,500/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.2 h left
+  fold 3: 74,750/77,858 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.2 h left
+  fold 3: 75,000/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.2 h left
+  fold 3: 75,250/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.2 h left
+  fold 3: 75,500/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.2 h left
+  fold 3: 75,750/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: 76,000/77,858 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: checkpoint saved
+  fold 3: 76,250/77,858 micro-batches, mean loss 0.0472, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: 76,500/77,858 micro-batches, mean loss 0.0472, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: 76,750/77,858 micro-batches, mean loss 0.0472, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: 77,000/77,858 micro-batches, mean loss 0.0472, 126 s per 1,000 reports, about 0.1 h left
+  fold 3: 77,250/77,858 micro-batches, mean loss 0.0471, 126 s per 1,000 reports, about 0.0 h left
+  fold 3: 77,500/77,858 micro-batches, mean loss 0.0471, 126 s per 1,000 reports, about 0.0 h left
+  fold 3: 77,750/77,858 micro-batches, mean loss 0.0471, 126 s per 1,000 reports, about 0.0 h left
+  fold 3: 77,858/77,858 micro-batches, mean loss 0.0471, 126 s per 1,000 reports, about 0.0 h left
+fold 3: 4,089 micro-batches run one report at a time this session (padded size above 2,048 tokens)
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  12%|#1        | 16/136 [00:00<00:00, 149.28it/s]
+Loading weights:  23%|##2       | 31/136 [00:00<00:01, 78.92it/s] 
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 367.25it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 3: scoring about 323,000 held-out reports
+fold 3: scored in 143.3 min
+fold 3: bootstrap components (1,000 draws) in 0.5 min
+fold 3: done
+fold 4: training sample about 141,000 reports, 77,647 micro-batches, 9,706 optimiser steps
+fold 4: training text tokenised in 0.4 min
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  10%|9         | 13/136 [00:00<00:00, 127.46it/s]
+Loading weights:  19%|#9        | 26/136 [00:00<00:00, 120.39it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 453.05it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: ModernBertForSequenceClassification, attention sdpa, 150M parameters, max length 2048
+  fold 4: 250/77,647 micro-batches, mean loss 0.7342, 126 s per 1,000 reports, about 5.4 h left
+  fold 4: 500/77,647 micro-batches, mean loss 0.5479, 127 s per 1,000 reports, about 5.5 h left
+  fold 4: 750/77,647 micro-batches, mean loss 0.3892, 126 s per 1,000 reports, about 5.4 h left
+  fold 4: 1,000/77,647 micro-batches, mean loss 0.3064, 126 s per 1,000 reports, about 5.4 h left
+  fold 4: 1,250/77,647 micro-batches, mean loss 0.2556, 127 s per 1,000 reports, about 5.4 h left
+  fold 4: 1,500/77,647 micro-batches, mean loss 0.2227, 127 s per 1,000 reports, about 5.4 h left
+  fold 4: 1,750/77,647 micro-batches, mean loss 0.1981, 126 s per 1,000 reports, about 5.3 h left
+  fold 4: 2,000/77,647 micro-batches, mean loss 0.1789, 125 s per 1,000 reports, about 5.3 h left
+  fold 4: checkpoint saved
+  fold 4: 2,250/77,647 micro-batches, mean loss 0.1648, 125 s per 1,000 reports, about 5.2 h left
+  fold 4: 2,500/77,647 micro-batches, mean loss 0.1531, 125 s per 1,000 reports, about 5.2 h left
+  fold 4: 2,750/77,647 micro-batches, mean loss 0.1438, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: 3,000/77,647 micro-batches, mean loss 0.1359, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: 3,250/77,647 micro-batches, mean loss 0.1296, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: 3,500/77,647 micro-batches, mean loss 0.1239, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: 3,750/77,647 micro-batches, mean loss 0.1191, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: 4,000/77,647 micro-batches, mean loss 0.1149, 126 s per 1,000 reports, about 5.2 h left
+  fold 4: checkpoint saved
+  fold 4: 4,250/77,647 micro-batches, mean loss 0.1112, 127 s per 1,000 reports, about 5.2 h left
+  fold 4: 4,500/77,647 micro-batches, mean loss 0.1076, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 4,750/77,647 micro-batches, mean loss 0.1044, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 5,000/77,647 micro-batches, mean loss 0.1015, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 5,250/77,647 micro-batches, mean loss 0.0989, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 5,500/77,647 micro-batches, mean loss 0.0963, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 5,750/77,647 micro-batches, mean loss 0.0940, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: 6,000/77,647 micro-batches, mean loss 0.0921, 127 s per 1,000 reports, about 5.1 h left
+  fold 4: checkpoint saved
+  fold 4: 6,250/77,647 micro-batches, mean loss 0.0902, 127 s per 1,000 reports, about 5.0 h left
+  fold 4: 6,500/77,647 micro-batches, mean loss 0.0882, 126 s per 1,000 reports, about 5.0 h left
+  fold 4: 6,750/77,647 micro-batches, mean loss 0.0867, 126 s per 1,000 reports, about 5.0 h left
+  fold 4: 7,000/77,647 micro-batches, mean loss 0.0852, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: 7,250/77,647 micro-batches, mean loss 0.0841, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: 7,500/77,647 micro-batches, mean loss 0.0830, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: 7,750/77,647 micro-batches, mean loss 0.0818, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: 8,000/77,647 micro-batches, mean loss 0.0805, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: checkpoint saved
+  fold 4: 8,250/77,647 micro-batches, mean loss 0.0792, 126 s per 1,000 reports, about 4.9 h left
+  fold 4: 8,500/77,647 micro-batches, mean loss 0.0782, 126 s per 1,000 reports, about 4.8 h left
+  fold 4: 8,750/77,647 micro-batches, mean loss 0.0775, 126 s per 1,000 reports, about 4.8 h left
+  fold 4: 9,000/77,647 micro-batches, mean loss 0.0766, 126 s per 1,000 reports, about 4.8 h left
+  fold 4: 9,250/77,647 micro-batches, mean loss 0.0759, 126 s per 1,000 reports, about 4.8 h left
+  fold 4: 9,500/77,647 micro-batches, mean loss 0.0751, 126 s per 1,000 reports, about 4.8 h left
+  fold 4: 9,750/77,647 micro-batches, mean loss 0.0744, 125 s per 1,000 reports, about 4.7 h left
+  fold 4: 10,000/77,647 micro-batches, mean loss 0.0736, 125 s per 1,000 reports, about 4.7 h left
+  fold 4: checkpoint saved
+  fold 4: 10,250/77,647 micro-batches, mean loss 0.0729, 125 s per 1,000 reports, about 4.7 h left
+  fold 4: 10,500/77,647 micro-batches, mean loss 0.0723, 125 s per 1,000 reports, about 4.7 h left
+  fold 4: 10,750/77,647 micro-batches, mean loss 0.0715, 125 s per 1,000 reports, about 4.7 h left
+  fold 4: 11,000/77,647 micro-batches, mean loss 0.0708, 125 s per 1,000 reports, about 4.6 h left
+  fold 4: 11,250/77,647 micro-batches, mean loss 0.0704, 125 s per 1,000 reports, about 4.6 h left
+  fold 4: 11,500/77,647 micro-batches, mean loss 0.0698, 125 s per 1,000 reports, about 4.6 h left
+  fold 4: 11,750/77,647 micro-batches, mean loss 0.0692, 125 s per 1,000 reports, about 4.6 h left
+  fold 4: 12,000/77,647 micro-batches, mean loss 0.0687, 125 s per 1,000 reports, about 4.6 h left
+  fold 4: checkpoint saved
+  fold 4: 12,250/77,647 micro-batches, mean loss 0.0682, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 12,500/77,647 micro-batches, mean loss 0.0679, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 12,750/77,647 micro-batches, mean loss 0.0674, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 13,000/77,647 micro-batches, mean loss 0.0671, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 13,250/77,647 micro-batches, mean loss 0.0665, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 13,500/77,647 micro-batches, mean loss 0.0661, 125 s per 1,000 reports, about 4.5 h left
+  fold 4: 13,750/77,647 micro-batches, mean loss 0.0658, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: 14,000/77,647 micro-batches, mean loss 0.0655, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: checkpoint saved
+  fold 4: 14,250/77,647 micro-batches, mean loss 0.0652, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: 14,500/77,647 micro-batches, mean loss 0.0648, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: 14,750/77,647 micro-batches, mean loss 0.0645, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: 15,000/77,647 micro-batches, mean loss 0.0641, 125 s per 1,000 reports, about 4.4 h left
+  fold 4: 15,250/77,647 micro-batches, mean loss 0.0638, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: 15,500/77,647 micro-batches, mean loss 0.0634, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: 15,750/77,647 micro-batches, mean loss 0.0630, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: 16,000/77,647 micro-batches, mean loss 0.0627, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: checkpoint saved
+  fold 4: 16,250/77,647 micro-batches, mean loss 0.0624, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: 16,500/77,647 micro-batches, mean loss 0.0622, 125 s per 1,000 reports, about 4.3 h left
+  fold 4: 16,750/77,647 micro-batches, mean loss 0.0620, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: 17,000/77,647 micro-batches, mean loss 0.0617, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: 17,250/77,647 micro-batches, mean loss 0.0614, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: 17,500/77,647 micro-batches, mean loss 0.0611, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: 17,750/77,647 micro-batches, mean loss 0.0609, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: 18,000/77,647 micro-batches, mean loss 0.0606, 126 s per 1,000 reports, about 4.2 h left
+  fold 4: checkpoint saved
+  fold 4: 18,250/77,647 micro-batches, mean loss 0.0604, 126 s per 1,000 reports, about 4.1 h left
+  fold 4: 18,500/77,647 micro-batches, mean loss 0.0602, 125 s per 1,000 reports, about 4.1 h left
+  fold 4: 18,750/77,647 micro-batches, mean loss 0.0600, 125 s per 1,000 reports, about 4.1 h left
+  fold 4: 19,000/77,647 micro-batches, mean loss 0.0599, 125 s per 1,000 reports, about 4.1 h left
+  fold 4: 19,250/77,647 micro-batches, mean loss 0.0597, 125 s per 1,000 reports, about 4.1 h left
+  fold 4: 19,500/77,647 micro-batches, mean loss 0.0595, 125 s per 1,000 reports, about 4.1 h left
+  fold 4: 19,750/77,647 micro-batches, mean loss 0.0593, 125 s per 1,000 reports, about 4.0 h left
+  fold 4: 20,000/77,647 micro-batches, mean loss 0.0592, 126 s per 1,000 reports, about 4.0 h left
+  fold 4: checkpoint saved
+  fold 4: 20,250/77,647 micro-batches, mean loss 0.0590, 126 s per 1,000 reports, about 4.0 h left
+  fold 4: 20,500/77,647 micro-batches, mean loss 0.0589, 126 s per 1,000 reports, about 4.0 h left
+  fold 4: 20,750/77,647 micro-batches, mean loss 0.0588, 126 s per 1,000 reports, about 4.0 h left
+  fold 4: 21,000/77,647 micro-batches, mean loss 0.0587, 126 s per 1,000 reports, about 4.0 h left
+  fold 4: 21,250/77,647 micro-batches, mean loss 0.0586, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: 21,500/77,647 micro-batches, mean loss 0.0584, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: 21,750/77,647 micro-batches, mean loss 0.0582, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: 22,000/77,647 micro-batches, mean loss 0.0581, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: checkpoint saved
+  fold 4: 22,250/77,647 micro-batches, mean loss 0.0579, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: 22,500/77,647 micro-batches, mean loss 0.0577, 126 s per 1,000 reports, about 3.9 h left
+  fold 4: 22,750/77,647 micro-batches, mean loss 0.0575, 126 s per 1,000 reports, about 3.8 h left
+  fold 4: 23,000/77,647 micro-batches, mean loss 0.0573, 126 s per 1,000 reports, about 3.8 h left
+  fold 4: 23,250/77,647 micro-batches, mean loss 0.0571, 126 s per 1,000 reports, about 3.8 h left
+  fold 4: 23,500/77,647 micro-batches, mean loss 0.0570, 126 s per 1,000 reports, about 3.8 h left
+  fold 4: 23,750/77,647 micro-batches, mean loss 0.0567, 126 s per 1,000 reports, about 3.8 h left
+  fold 4: 24,000/77,647 micro-batches, mean loss 0.0566, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: checkpoint saved
+  fold 4: 24,250/77,647 micro-batches, mean loss 0.0564, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: 24,500/77,647 micro-batches, mean loss 0.0562, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: 24,750/77,647 micro-batches, mean loss 0.0561, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: 25,000/77,647 micro-batches, mean loss 0.0560, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: 25,250/77,647 micro-batches, mean loss 0.0559, 126 s per 1,000 reports, about 3.7 h left
+  fold 4: 25,500/77,647 micro-batches, mean loss 0.0557, 125 s per 1,000 reports, about 3.6 h left
+  fold 4: 25,750/77,647 micro-batches, mean loss 0.0556, 125 s per 1,000 reports, about 3.6 h left
+  fold 4: 26,000/77,647 micro-batches, mean loss 0.0555, 125 s per 1,000 reports, about 3.6 h left
+  fold 4: checkpoint saved
+  fold 4: 26,250/77,647 micro-batches, mean loss 0.0554, 126 s per 1,000 reports, about 3.6 h left
+  fold 4: 26,500/77,647 micro-batches, mean loss 0.0553, 126 s per 1,000 reports, about 3.6 h left
+  fold 4: 26,750/77,647 micro-batches, mean loss 0.0552, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: 27,000/77,647 micro-batches, mean loss 0.0550, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: 27,250/77,647 micro-batches, mean loss 0.0549, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: 27,500/77,647 micro-batches, mean loss 0.0548, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: 27,750/77,647 micro-batches, mean loss 0.0547, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: 28,000/77,647 micro-batches, mean loss 0.0546, 125 s per 1,000 reports, about 3.5 h left
+  fold 4: checkpoint saved
+  fold 4: 28,250/77,647 micro-batches, mean loss 0.0545, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 28,500/77,647 micro-batches, mean loss 0.0544, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 28,750/77,647 micro-batches, mean loss 0.0543, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 29,000/77,647 micro-batches, mean loss 0.0542, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 29,250/77,647 micro-batches, mean loss 0.0542, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 29,500/77,647 micro-batches, mean loss 0.0541, 125 s per 1,000 reports, about 3.4 h left
+  fold 4: 29,750/77,647 micro-batches, mean loss 0.0540, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: 30,000/77,647 micro-batches, mean loss 0.0539, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: checkpoint saved
+  fold 4: 30,250/77,647 micro-batches, mean loss 0.0538, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: 30,500/77,647 micro-batches, mean loss 0.0537, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: 30,750/77,647 micro-batches, mean loss 0.0536, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: 31,000/77,647 micro-batches, mean loss 0.0536, 125 s per 1,000 reports, about 3.3 h left
+  fold 4: 31,250/77,647 micro-batches, mean loss 0.0535, 125 s per 1,000 reports, about 3.2 h left
+  fold 4: 31,500/77,647 micro-batches, mean loss 0.0535, 125 s per 1,000 reports, about 3.2 h left
+  fold 4: 31,750/77,647 micro-batches, mean loss 0.0535, 125 s per 1,000 reports, about 3.2 h left
+  fold 4: 32,000/77,647 micro-batches, mean loss 0.0534, 125 s per 1,000 reports, about 3.2 h left
+  fold 4: checkpoint saved
+  fold 4: 32,250/77,647 micro-batches, mean loss 0.0534, 125 s per 1,000 reports, about 3.2 h left
+  fold 4: 32,500/77,647 micro-batches, mean loss 0.0533, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 32,750/77,647 micro-batches, mean loss 0.0532, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 33,000/77,647 micro-batches, mean loss 0.0532, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 33,250/77,647 micro-batches, mean loss 0.0531, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 33,500/77,647 micro-batches, mean loss 0.0530, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 33,750/77,647 micro-batches, mean loss 0.0530, 125 s per 1,000 reports, about 3.1 h left
+  fold 4: 34,000/77,647 micro-batches, mean loss 0.0529, 125 s per 1,000 reports, about 3.0 h left
+  fold 4: checkpoint saved
+  fold 4: 34,250/77,647 micro-batches, mean loss 0.0529, 126 s per 1,000 reports, about 3.0 h left
+  fold 4: 34,500/77,647 micro-batches, mean loss 0.0529, 126 s per 1,000 reports, about 3.0 h left
+  fold 4: 34,750/77,647 micro-batches, mean loss 0.0528, 126 s per 1,000 reports, about 3.0 h left
+  fold 4: 35,000/77,647 micro-batches, mean loss 0.0527, 126 s per 1,000 reports, about 3.0 h left
+  fold 4: 35,250/77,647 micro-batches, mean loss 0.0527, 126 s per 1,000 reports, about 3.0 h left
+  fold 4: 35,500/77,647 micro-batches, mean loss 0.0526, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: 35,750/77,647 micro-batches, mean loss 0.0526, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: 36,000/77,647 micro-batches, mean loss 0.0525, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: checkpoint saved
+  fold 4: 36,250/77,647 micro-batches, mean loss 0.0524, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: 36,500/77,647 micro-batches, mean loss 0.0524, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: 36,750/77,647 micro-batches, mean loss 0.0523, 126 s per 1,000 reports, about 2.9 h left
+  fold 4: 37,000/77,647 micro-batches, mean loss 0.0522, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: 37,250/77,647 micro-batches, mean loss 0.0521, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: 37,500/77,647 micro-batches, mean loss 0.0521, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: 37,750/77,647 micro-batches, mean loss 0.0520, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: 38,000/77,647 micro-batches, mean loss 0.0520, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: checkpoint saved
+  fold 4: 38,250/77,647 micro-batches, mean loss 0.0519, 126 s per 1,000 reports, about 2.8 h left
+  fold 4: 38,500/77,647 micro-batches, mean loss 0.0518, 126 s per 1,000 reports, about 2.7 h left
+  fold 4: 38,750/77,647 micro-batches, mean loss 0.0517, 126 s per 1,000 reports, about 2.7 h left
+  fold 4: 39,000/77,647 micro-batches, mean loss 0.0516, 126 s per 1,000 reports, about 2.7 h left
+  fold 4: 39,250/77,647 micro-batches, mean loss 0.0516, 126 s per 1,000 reports, about 2.7 h left
+  fold 4: 39,500/77,647 micro-batches, mean loss 0.0516, 126 s per 1,000 reports, about 2.7 h left
+  fold 4: 39,750/77,647 micro-batches, mean loss 0.0515, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: 40,000/77,647 micro-batches, mean loss 0.0514, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: checkpoint saved
+  fold 4: 40,250/77,647 micro-batches, mean loss 0.0514, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: 40,500/77,647 micro-batches, mean loss 0.0513, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: 40,750/77,647 micro-batches, mean loss 0.0513, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: 41,000/77,647 micro-batches, mean loss 0.0512, 126 s per 1,000 reports, about 2.6 h left
+  fold 4: 41,250/77,647 micro-batches, mean loss 0.0512, 126 s per 1,000 reports, about 2.5 h left
+  fold 4: 41,500/77,647 micro-batches, mean loss 0.0511, 126 s per 1,000 reports, about 2.5 h left
+  fold 4: 41,750/77,647 micro-batches, mean loss 0.0511, 126 s per 1,000 reports, about 2.5 h left
+  fold 4: 42,000/77,647 micro-batches, mean loss 0.0510, 126 s per 1,000 reports, about 2.5 h left
+  fold 4: checkpoint saved
+  fold 4: 42,250/77,647 micro-batches, mean loss 0.0510, 126 s per 1,000 reports, about 2.5 h left
+  fold 4: 42,500/77,647 micro-batches, mean loss 0.0509, 125 s per 1,000 reports, about 2.5 h left
+  fold 4: 42,750/77,647 micro-batches, mean loss 0.0509, 125 s per 1,000 reports, about 2.4 h left
+  fold 4: 43,000/77,647 micro-batches, mean loss 0.0508, 125 s per 1,000 reports, about 2.4 h left
+  fold 4: 43,250/77,647 micro-batches, mean loss 0.0508, 125 s per 1,000 reports, about 2.4 h left
+  fold 4: 43,500/77,647 micro-batches, mean loss 0.0507, 125 s per 1,000 reports, about 2.4 h left
+  fold 4: 43,750/77,647 micro-batches, mean loss 0.0506, 125 s per 1,000 reports, about 2.4 h left
+  fold 4: 44,000/77,647 micro-batches, mean loss 0.0506, 126 s per 1,000 reports, about 2.3 h left
+  fold 4: checkpoint saved
+  fold 4: 44,250/77,647 micro-batches, mean loss 0.0505, 126 s per 1,000 reports, about 2.3 h left
+  fold 4: 44,500/77,647 micro-batches, mean loss 0.0505, 126 s per 1,000 reports, about 2.3 h left
+  fold 4: 44,750/77,647 micro-batches, mean loss 0.0504, 126 s per 1,000 reports, about 2.3 h left
+  fold 4: 45,000/77,647 micro-batches, mean loss 0.0503, 125 s per 1,000 reports, about 2.3 h left
+  fold 4: 45,250/77,647 micro-batches, mean loss 0.0503, 125 s per 1,000 reports, about 2.3 h left
+  fold 4: 45,500/77,647 micro-batches, mean loss 0.0502, 125 s per 1,000 reports, about 2.2 h left
+  fold 4: 45,750/77,647 micro-batches, mean loss 0.0502, 126 s per 1,000 reports, about 2.2 h left
+  fold 4: 46,000/77,647 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 2.2 h left
+  fold 4: checkpoint saved
+  fold 4: 46,250/77,647 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 2.2 h left
+  fold 4: 46,500/77,647 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 2.2 h left
+  fold 4: 46,750/77,647 micro-batches, mean loss 0.0501, 126 s per 1,000 reports, about 2.2 h left
+  fold 4: 47,000/77,647 micro-batches, mean loss 0.0500, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: 47,250/77,647 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: 47,500/77,647 micro-batches, mean loss 0.0499, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: 47,750/77,647 micro-batches, mean loss 0.0498, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: 48,000/77,647 micro-batches, mean loss 0.0498, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: checkpoint saved
+  fold 4: 48,250/77,647 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 2.1 h left
+  fold 4: 48,500/77,647 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 48,750/77,647 micro-batches, mean loss 0.0497, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 49,000/77,647 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 49,250/77,647 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 49,500/77,647 micro-batches, mean loss 0.0496, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 49,750/77,647 micro-batches, mean loss 0.0495, 126 s per 1,000 reports, about 2.0 h left
+  fold 4: 50,000/77,647 micro-batches, mean loss 0.0495, 126 s per 1,000 reports, about 1.9 h left
+  fold 4: checkpoint saved
+  fold 4: 50,250/77,647 micro-batches, mean loss 0.0494, 126 s per 1,000 reports, about 1.9 h left
+  fold 4: 50,500/77,647 micro-batches, mean loss 0.0494, 126 s per 1,000 reports, about 1.9 h left
+  fold 4: 50,750/77,647 micro-batches, mean loss 0.0494, 126 s per 1,000 reports, about 1.9 h left
+  fold 4: 51,000/77,647 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 1.9 h left
+  fold 4: 51,250/77,647 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: 51,500/77,647 micro-batches, mean loss 0.0493, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: 51,750/77,647 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: 52,000/77,647 micro-batches, mean loss 0.0492, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: checkpoint saved
+  fold 4: 52,250/77,647 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: 52,500/77,647 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.8 h left
+  fold 4: 52,750/77,647 micro-batches, mean loss 0.0491, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: 53,000/77,647 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: 53,250/77,647 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: 53,500/77,647 micro-batches, mean loss 0.0490, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: 53,750/77,647 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: 54,000/77,647 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 1.7 h left
+  fold 4: checkpoint saved
+  fold 4: 54,250/77,647 micro-batches, mean loss 0.0489, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 54,500/77,647 micro-batches, mean loss 0.0488, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 54,750/77,647 micro-batches, mean loss 0.0488, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 55,000/77,647 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 55,250/77,647 micro-batches, mean loss 0.0487, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 55,500/77,647 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.6 h left
+  fold 4: 55,750/77,647 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.5 h left
+  fold 4: 56,000/77,647 micro-batches, mean loss 0.0486, 126 s per 1,000 reports, about 1.5 h left
+  fold 4: checkpoint saved
+  fold 4: 56,250/77,647 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.5 h left
+  fold 4: 56,500/77,647 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.5 h left
+  fold 4: 56,750/77,647 micro-batches, mean loss 0.0485, 126 s per 1,000 reports, about 1.5 h left
+  fold 4: 57,000/77,647 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: 57,250/77,647 micro-batches, mean loss 0.0484, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: 57,500/77,647 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: 57,750/77,647 micro-batches, mean loss 0.0483, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: 58,000/77,647 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: checkpoint saved
+  fold 4: 58,250/77,647 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 1.4 h left
+  fold 4: 58,500/77,647 micro-batches, mean loss 0.0482, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 58,750/77,647 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 59,000/77,647 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 59,250/77,647 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 59,500/77,647 micro-batches, mean loss 0.0481, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 59,750/77,647 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 1.3 h left
+  fold 4: 60,000/77,647 micro-batches, mean loss 0.0480, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: checkpoint saved
+  fold 4: 60,250/77,647 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: 60,500/77,647 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: 60,750/77,647 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: 61,000/77,647 micro-batches, mean loss 0.0479, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: 61,250/77,647 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 1.2 h left
+  fold 4: 61,500/77,647 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 1.1 h left
+  fold 4: 61,750/77,647 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 1.1 h left
+  fold 4: 62,000/77,647 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 1.1 h left
+  fold 4: checkpoint saved
+  fold 4: 62,250/77,647 micro-batches, mean loss 0.0478, 126 s per 1,000 reports, about 1.1 h left
+  fold 4: 62,500/77,647 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 1.1 h left
+  fold 4: 62,750/77,647 micro-batches, mean loss 0.0477, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: 63,000/77,647 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: 63,250/77,647 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: 63,500/77,647 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: 63,750/77,647 micro-batches, mean loss 0.0476, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: 64,000/77,647 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 1.0 h left
+  fold 4: checkpoint saved
+  fold 4: 64,250/77,647 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 64,500/77,647 micro-batches, mean loss 0.0475, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 64,750/77,647 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 65,000/77,647 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 65,250/77,647 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 65,500/77,647 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.9 h left
+  fold 4: 65,750/77,647 micro-batches, mean loss 0.0474, 126 s per 1,000 reports, about 0.8 h left
+  fold 4: 66,000/77,647 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.8 h left
+  fold 4: checkpoint saved
+  fold 4: 66,250/77,647 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.8 h left
+  fold 4: 66,500/77,647 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 0.8 h left
+  fold 4: 66,750/77,647 micro-batches, mean loss 0.0473, 126 s per 1,000 reports, about 0.8 h left
+  fold 4: 67,000/77,647 micro-batches, mean loss 0.0473, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: 67,250/77,647 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: 67,500/77,647 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: 67,750/77,647 micro-batches, mean loss 0.0472, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: 68,000/77,647 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: checkpoint saved
+  fold 4: 68,250/77,647 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 0.7 h left
+  fold 4: 68,500/77,647 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 0.6 h left
+  fold 4: 68,750/77,647 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 0.6 h left
+  fold 4: 69,000/77,647 micro-batches, mean loss 0.0471, 127 s per 1,000 reports, about 0.6 h left
+  fold 4: 69,250/77,647 micro-batches, mean loss 0.0470, 127 s per 1,000 reports, about 0.6 h left
+  fold 4: 69,500/77,647 micro-batches, mean loss 0.0470, 127 s per 1,000 reports, about 0.6 h left
+  fold 4: 69,750/77,647 micro-batches, mean loss 0.0470, 126 s per 1,000 reports, about 0.6 h left
+  fold 4: 70,000/77,647 micro-batches, mean loss 0.0470, 126 s per 1,000 reports, about 0.5 h left
+  fold 4: checkpoint saved
+  fold 4: 70,250/77,647 micro-batches, mean loss 0.0469, 126 s per 1,000 reports, about 0.5 h left
+  fold 4: 70,500/77,647 micro-batches, mean loss 0.0469, 126 s per 1,000 reports, about 0.5 h left
+  fold 4: 70,750/77,647 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 0.5 h left
+  fold 4: 71,000/77,647 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 0.5 h left
+  fold 4: 71,250/77,647 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: 71,500/77,647 micro-batches, mean loss 0.0469, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: 71,750/77,647 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: 72,000/77,647 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: checkpoint saved
+  fold 4: 72,250/77,647 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: 72,500/77,647 micro-batches, mean loss 0.0468, 127 s per 1,000 reports, about 0.4 h left
+  fold 4: 72,750/77,647 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 0.3 h left
+  fold 4: 73,000/77,647 micro-batches, mean loss 0.0467, 127 s per 1,000 reports, about 0.3 h left
+  fold 4: 73,250/77,647 micro-batches, mean loss 0.0467, 126 s per 1,000 reports, about 0.3 h left
+  fold 4: 73,500/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.3 h left
+  fold 4: 73,750/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.3 h left
+  fold 4: 74,000/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.3 h left
+  fold 4: checkpoint saved
+  fold 4: 74,250/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.2 h left
+  fold 4: 74,500/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.2 h left
+  fold 4: 74,750/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.2 h left
+  fold 4: 75,000/77,647 micro-batches, mean loss 0.0466, 126 s per 1,000 reports, about 0.2 h left
+  fold 4: 75,250/77,647 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.2 h left
+  fold 4: 75,500/77,647 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.2 h left
+  fold 4: 75,750/77,647 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.1 h left
+  fold 4: 76,000/77,647 micro-batches, mean loss 0.0465, 127 s per 1,000 reports, about 0.1 h left
+  fold 4: checkpoint saved
+  fold 4: 76,250/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.1 h left
+  fold 4: 76,500/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.1 h left
+  fold 4: 76,750/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.1 h left
+  fold 4: 77,000/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.0 h left
+  fold 4: 77,250/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.0 h left
+  fold 4: 77,500/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.0 h left
+  fold 4: 77,647/77,647 micro-batches, mean loss 0.0464, 127 s per 1,000 reports, about 0.0 h left
+fold 4: 4,653 micro-batches run one report at a time this session (padded size above 2,048 tokens)
+
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  10%|9         | 13/136 [00:00<00:00, 127.44it/s]
+Loading weights:  19%|#9        | 26/136 [00:00<00:01, 105.21it/s]
+Loading weights:  27%|##7       | 37/136 [00:00<00:01, 77.80it/s] 
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 283.36it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.bias   | MISSING    | 
+classifier.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 4: scoring about 325,000 held-out reports
+=== attempt 1 2026-12-03 09:39 extra: --split-above-tokens 2048 --score-batch 2 ===
+cohort OK: 1,604,666 train reports, fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+run folder: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full | base model modernbert | folds here: [0, 1, 2, 3, 4] | device cuda | micro-batch 2 x accumulation 8 | torch 2.14.1+cu132, transformers 5.20.2
+fold 0: already complete, skipped
+fold 1: already complete, skipped
+fold 2: already complete, skipped
+fold 3: already complete, skipped
+fold 4: resuming scoring at text batch 30
+python.exe : 
+At line:7 char:5
++     & ~\venvs\encoder\Scripts\python.exe scripts/14_encoder_finetune. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/136 [00:00<?, ?it/s]
+Loading weights:  17%|#6        | 23/136 [00:00<00:00, 218.96it/s]
+Loading weights:  35%|###4      | 47/136 [00:00<00:00, 202.22it/s]
+Loading weights:  59%|#####8    | 80/136 [00:00<00:00, 234.16it/s]
+Loading weights: 100%|##########| 136/136 [00:00<00:00, 346.59it/s]
+[transformers] [1mModernBertForSequenceClassification LOAD REPORT[0m from: thomas-sounack/BioClinical-ModernBERT-base
+Key               | Status     | 
+------------------+------------+-
+decoder.bias      | UNEXPECTED | 
+classifier.weight | MISSING    | 
+classifier.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+fold 4: scoring about 325,000 held-out reports
+fold 4: scored in 123.7 min
+fold 4: bootstrap components (1,000 draws) in 0.5 min
+fold 4: done
+Nothing about individual reports was printed.

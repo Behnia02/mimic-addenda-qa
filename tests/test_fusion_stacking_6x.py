@@ -63,3 +63,11 @@ def test_multi_three_inputs_shapes_and_cross_fitting():
 def test_6x_constants():
     m = load()
     assert m.RADBERT_KEY == "db82039a5c32" and m.STACKING_RADBERT_REFERENCE == {3: 47.00, 5: 52.82, 10: 62.34}
+
+
+def test_reference_run_defaults():
+    m = load()
+    ns = lambda **k: SimpleNamespace(**{"ref_base_model": m.DEFAULT_BASE, "ref_enc_key": None, **k})
+    assert m.reference_run(ns()) == (m.DEFAULT_BASE, "76a8a3eee794", "ENC")
+    assert m.reference_run(ns(ref_base_model="radbert")) == ("radbert", "db82039a5c32", "RadBERT")
+    assert m.BASE_LABELS["modernbert"] == "ModernBERT"
