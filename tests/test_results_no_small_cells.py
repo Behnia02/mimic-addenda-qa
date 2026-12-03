@@ -37,6 +37,10 @@ ALLOWED: dict[str, str] = {
         "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6x B (2); "
         "a design parameter, not a count of patients, reports or addenda"
     ),
+    "fusion_stacking_stack3_modernbert.json:settings.decision rule.min_outcomes": (
+        "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6x E (2); "
+        "a design parameter, not a count of patients, reports or addenda"
+    ),
 }
 
 ALLOWED_FIELDS: dict[str, str] = {
