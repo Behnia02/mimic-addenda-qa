@@ -22,6 +22,7 @@ UNINFORMATIVE_LEVELS = ("not_recorded", "no_admission", "unknown", "missing", "M
 NB_WEIGHTS = (0.01, 0.02, 0.05, 0.1, 0.2)
 CURVE_CAPACITIES = tuple(range(1, 21))
 CALIBRATION_BINS = 10
+RISK_THRESHOLDS = (0.01, 0.02, 0.03, 0.05, 0.10)
 
 
 def rank_order(score, seed: int) -> np.ndarray:
@@ -235,3 +236,20 @@ def expected_in_queue(pred, y, score, seed: int, capacities) -> list:
         rows.append({"capacity_%": int(round(100 * f)), "expected": hide(expected), "observed": hide(observed),
                      "expected_over_observed": round(float(expected / observed), 3) if observed >= MIN_CELL else "not shown"})
     return rows
+
+
+# ---------------------------------------------------------------- threshold rule (protocol 6y D, descriptive)
+
+def threshold_rates(pred, y, w, thresholds=RISK_THRESHOLDS) -> dict:
+    """Share of reports reviewed, recall and precision (%) when every report with a calibrated risk of at least the
+    threshold is reviewed (protocol 6y D); weighted by the bootstrap weights ``w``."""
+    pred, y, w = (np.asarray(a, dtype=np.float64) for a in (pred, y, w))
+    out = {"share_reviewed": np.empty(len(thresholds)), "recall": np.empty(len(thresholds)),
+           "precision": np.empty(len(thresholds))}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for i, t in enumerate(thresholds):
+            sel = w * (pred >= t)
+            out["share_reviewed"][i] = 100 * sel.sum() / w.sum()
+            out["recall"][i] = 100 * (sel * y).sum() / (w * y).sum()
+            out["precision"][i] = 100 * (sel * y).sum() / sel.sum() if sel.sum() > 0 else np.nan
+    return out

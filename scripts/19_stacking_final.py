@@ -36,6 +36,10 @@ Usage (repository root, encoder environment: the truncation flag needs the token
   python scripts/19_stacking_final.py --base-model radbert --enc-key <CV run key> --enc-final-key <final fit key>
       protocol 6w: the same frozen design with another encoder; the truncation flag (train and validation) is taken
       with that encoder's tokenizer. Without --base-model the run is that of v0.1.0 (ENC, its CV run and final fit).
+  python scripts/19_stacking_final.py --with-b1 --base-model radbert --enc-key <CV run key> --enc-final-key <final key>
+      protocol 6y B, only if it is accepted: the same design with x_B1 (exam rate; out of fold on train, learned on all
+      of train for the validation reports), no interaction of x_B1 with the truncation flag. Its own settings key, so
+      it is written next to the stacking without x_B1.
 """
 
 from __future__ import annotations
@@ -60,7 +64,7 @@ from addenda.models import folds as F  # noqa: E402
 from addenda.models import results as R  # noqa: E402
 from addenda.models import settings as S  # noqa: E402
 
-SCRIPT_VERSION = "0.2.0"
+SCRIPT_VERSION = "0.3.0"
 LABELS = tuple(S.OUTCOMES.values())                       # reference, c1, c3
 GUARDED = ("scripts/19_stacking_final.py", "tests/test_stacking_final.py", "tools/fusion_stacking.py",
            "tools/encoder_diagnostics.py", "tools/bootstrap_components.py", "scripts/14_encoder_finetune.py")
@@ -111,8 +115,51 @@ def apply_weights(fs, weights: list, b3: np.ndarray, enc: np.ndarray, truncated:
     return out
 
 
-def weights_table(fs, weights: list) -> list:
-    return [{"outcome": LABELS[j], "intercept": round(b, 4), **{n: round(float(v), 4) for n, v in zip(fs.FEATURES, w)}}
+def fit_weights_b1(fs, b3: dict, enc: dict, b1: dict, truncated: np.ndarray, fold: np.ndarray, y: np.ndarray,
+                   n_folds: int = 5, c: float = None) -> list:
+    """As ``fit_weights`` with the design of protocol 6y B (x_B1 added, no interaction with the truncation flag)."""
+    c = fs.C_VALUE if c is None else c
+    members = {f: np.flatnonzero(fold == f) for f in range(n_folds)}
+    xb = {f: fs.rank_feature(b3[f]) for f in range(n_folds)}
+    xe = {f: fs.rank_feature(enc[f]) for f in range(n_folds)}
+    x1 = {f: fs.rank_feature(b1[f]) for f in range(n_folds)}
+    weights = []
+    for j in range(y.shape[1]):
+        X = np.vstack([fs.design_b1(xb[f][:, j], xe[f][:, j], x1[f][:, j], truncated[members[f]]) for f in range(n_folds)])
+        target = np.concatenate([y[members[f], j] for f in range(n_folds)])
+        intercept, w = fs.fit_logistic(X, target, c)
+        weights.append((float(intercept), np.asarray(w, dtype=np.float64)))
+    return weights
+
+
+def apply_weights_b1(fs, weights: list, b3: np.ndarray, enc: np.ndarray, b1: np.ndarray, truncated: np.ndarray) -> np.ndarray:
+    xb, xe, x1 = fs.rank_feature(b3), fs.rank_feature(enc), fs.rank_feature(b1)
+    out = np.empty((len(b3), len(weights)))
+    for j, (intercept, w) in enumerate(weights):
+        out[:, j] = fs.design_b1(xb[:, j], xe[:, j], x1[:, j], truncated) @ w + intercept
+    return out
+
+
+def exam_names(processed: Path, ids) -> np.ndarray:
+    table = pd.read_parquet(processed / "dataset.parquet", columns=["note_id", "main_exam_name"])
+    table = table.assign(note_id=table["note_id"].astype(str)).set_index("note_id")["main_exam_name"]
+    ids = pd.Index(np.asarray(ids).astype(str))
+    if not ids.isin(table.index).all():
+        raise CheckFailed("dataset.parquet does not cover every report")
+    return table.reindex(ids).to_numpy(dtype=object)
+
+
+def b1_split_scores(exam_train: np.ndarray, y_train: np.ndarray, exam_split: np.ndarray) -> np.ndarray:
+    """B1 for the scored split: smoothed exam rates (P7, m = 20) learned on all of train, one column per outcome."""
+    from addenda.models.design import as_category, smoothed_rate
+
+    fit, target = as_category(pd.Series(exam_train)), as_category(pd.Series(exam_split))
+    return np.column_stack([smoothed_rate(fit, pd.Series(y_train[:, j]), target) for j in range(y_train.shape[1])])
+
+
+def weights_table(fs, weights: list, features=None) -> list:
+    features = fs.FEATURES if features is None else features
+    return [{"outcome": LABELS[j], "intercept": round(b, 4), **{n: round(float(v), 4) for n, v in zip(features, w)}}
             for j, (b, w) in enumerate(weights)]
 
 
@@ -252,7 +299,7 @@ def train_inputs(processed: Path, cohort, diag, bc, ft, enc_key: str, log=print)
 
 
 def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: float | None = None, log=print,
-        base_model: str = DEFAULT_BASE, enc_final_key: str | None = None) -> dict:
+        base_model: str = DEFAULT_BASE, enc_final_key: str | None = None, with_b1: bool = False) -> dict:
     t0 = time.time()
     fs = load_fs()
     if base_model != DEFAULT_BASE and not enc_key:
@@ -280,11 +327,15 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
     ids, b3_val, enc_val = validation_inputs(b3_file, enc_file, keep)
     val_hash = F.order_hash(pd.Series(ids))
 
-    settings = {"script": "19_stacking_final", "design": "protocol 6r", "features": list(fs.FEATURES), "C": fs.C_VALUE,
+    features = fs.FEATURES_6Y if with_b1 else fs.FEATURES
+    settings = {"script": "19_stacking_final", "design": "protocol 6y B" if with_b1 else "protocol 6r",
+                "features": list(features), "C": fs.C_VALUE,
                 "enc_key": enc_key, "b3_final_scores": b3_file.name, "enc_final_scores": enc_file.name,
                 "validation_order_hash": val_hash, "debug_frac": debug_frac, "truncated_above": ft.MAX_LENGTH - 2}
     if base_model != DEFAULT_BASE:                            # only then: the ENC run keeps its settings key
         settings.update({"base_model": base_model, "tokenizer": f"{ft.MODEL_NAME}@{ft.MODEL_REVISION[:12]}"})
+    if with_b1:
+        settings["b1"] = "smoothed exam rate (P7, m = 20): out of fold on train, learned on all of train for the split"
     key, mode = CK.settings_key(settings), "debug" if debug else "full"
     folder = CK.run_dir(processed, "stackingfinal", cohort.fold_hash, cohort.order_hash, settings, debug)
     out_file = processed / "scores" / f"stacking_final_{cohort.order_hash[:12]}_{key}_{mode}_validation.parquet"
@@ -299,12 +350,19 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
     out_file.unlink(missing_ok=True)
 
     b3_oof, enc_oof, truncated_train, enc_run = train_inputs(processed, cohort, diag, bc, ft, enc_key, log)
-    weights = fit_weights(fs, b3_oof, enc_oof, truncated_train, cohort.fold, cohort.y, ft.N_FOLDS)
-    table = weights_table(fs, weights)
+    if with_b1:
+        exam_train = exam_names(processed, cohort.note_id)
+        b1_oof = fs.b1_out_of_fold(exam_train, cohort.y, cohort.fold, ft.N_FOLDS)
+        b1_val = b1_split_scores(exam_train, cohort.y, exam_names(processed, ids))
+        weights = fit_weights_b1(fs, b3_oof, enc_oof, b1_oof, truncated_train, cohort.fold, cohort.y, ft.N_FOLDS)
+    else:
+        weights = fit_weights(fs, b3_oof, enc_oof, truncated_train, cohort.fold, cohort.y, ft.N_FOLDS)
+    table = weights_table(fs, weights, features)
     log(pd.DataFrame(table).to_string(index=False))
     truncated_val = validation_truncated(diag, processed, ft, ids, processed / "diagnostics")
     log(f"truncated reports: {100 * truncated_train.mean():.2f} % of train, {100 * truncated_val.mean():.2f} % of validation")
-    scores = apply_weights(fs, weights, b3_val, enc_val, truncated_val)
+    scores = (apply_weights_b1(fs, weights, b3_val, enc_val, b1_val, truncated_val) if with_b1
+              else apply_weights(fs, weights, b3_val, enc_val, truncated_val))
     if not np.isfinite(scores).all():
         raise CheckFailed("some stacking scores are not finite")
 
@@ -316,7 +374,7 @@ def run(processed: Path, repo: Path, enc_key: str | None = None, debug_frac: flo
     partial.replace(out_file)
     read_scores(out_file)
     (folder / "stacking_weights.json").write_text(json.dumps(
-        {"features": list(fs.FEATURES), "weights": table, "C": fs.C_VALUE,
+        {"features": list(features), "weights": table, "C": fs.C_VALUE,
          "note": "rank features within the scored split; linear predictor"}, indent=2), encoding="utf-8")
 
     from scipy.stats import spearmanr
@@ -346,6 +404,8 @@ def parse_args(argv=None) -> argparse.Namespace:
                         help="base model of the encoder (protocol 6w); the default is ENC and keeps the run of v0.1.0")
     parser.add_argument("--enc-final-key", default=None,
                         help="settings key of the encoder final fit (script 16); required with another --base-model")
+    parser.add_argument("--with-b1", action="store_true",
+                        help="protocol 6y B (only if accepted): the stacking with the exam rate as one more input")
     parser.add_argument("--debug-frac", type=float, default=None,
                         help="rehearsal on this share of the validation reports; files marked debug, no commit guard")
     args = parser.parse_args(argv)
@@ -360,7 +420,7 @@ def main(argv=None) -> int:
 
     try:
         run(Path(load_config().processed), REPO_ROOT, args.enc_key, args.debug_frac,
-            base_model=args.base_model, enc_final_key=args.enc_final_key)
+            base_model=args.base_model, enc_final_key=args.enc_final_key, with_b1=args.with_b1)
     except (CheckFailed, F.FoldFileMismatch, R.RefusedToWrite) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
