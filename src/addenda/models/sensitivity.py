@@ -1,4 +1,4 @@
-"""Sensitivity analyses on train CV (protocol section 6f): S1, S4, S8 for B3, S3 for B2 selected and GBM structured.
+"""Sensitivity analyses on train CV (protocol section 6f): S1, S4, S8, S12 for B3, S3 for B2 selected and GBM structured.
 
 A sensitivity run changes exactly one thing against the main run and keeps everything else: the same train cohort
 (cohort of the main run, R1 addendum-only exclusion), folds, seeds, selected B2 set, settings and negative samples.
@@ -7,10 +7,12 @@ A sensitivity run changes exactly one thing against the main run and keeps every
   ``text_features_R2.parquet``. Outcomes are unchanged (c3 stays the R1-based outcome definition).
 - S4: section input instead of full text (IMPRESSION, else FINDINGS, else full text; ``addenda.sections``).
 - S8: workflow keywords masked (``S8_MASK_PATTERN`` replaced by a space before vectorising).
+- S12: Reiner report-text triggers masked (``S12_MASK_PATTERN``: critical findings, hedging, recommendation,
+  technical limitation; protocol 6y A) replaced by a space before vectorising.
 - S3: the care-setting / admission columns with role "sensitivity_only" in the data build added as categorical inputs
   (missing = own level) to B2 selected and to GBM structured.
 
-Transformed texts (S4, S8) are written once to a local parquet under the run folder (processed/model_runs, never
+Transformed texts (S4, S8, S12) are written once to a local parquet under the run folder (processed/model_runs, never
 committed) and read in batches like the main text; S1 reads the R2 file directly.
 """
 
@@ -28,18 +30,25 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 
 from addenda.sections import section_input
+from addenda.text_features import LANGUAGE_FAMILY_PATTERNS
+from addenda.wp8_candidates import CRITICAL
 
 from . import data as D
 from .design import as_category, design
 from .settings import RARE_EXAM_MIN
 
-TEXT_SENSITIVITIES = ("S1", "S4", "S8")
+TEXT_SENSITIVITIES = ("S1", "S4", "S8", "S12")
 STRUCTURED_SENSITIVITIES = ("S3",)
 SENSITIVITY_VERSION = "S-v1"
 
 # S8: word family "addend..." (addendum, addenda, addended) and the attending-review header phrase (protocol 6f)
 S8_MASK_PATTERN = r"\baddend\w*|\battending\s+review\b"
 _S8_RE = re.compile(S8_MASK_PATTERN, flags=re.IGNORECASE)
+
+S12_MASK_PATTERN = "|".join(f"(?:{p})" for p in (CRITICAL.pattern, LANGUAGE_FAMILY_PATTERNS["hedging"],
+                                                 LANGUAGE_FAMILY_PATTERNS["recommendation"],
+                                                 LANGUAGE_FAMILY_PATTERNS["technical_limitation"]))
+_S12_RE = re.compile(S12_MASK_PATTERN, flags=re.IGNORECASE)
 
 # S3: columns with role "sensitivity_only" in scripts/01_build_dataset.py (COLUMN_ROLES)
 S3_COLUMNS = ["has_hadm_id", "exam_during_stay", "exam_in_ed", "has_ed_timestamps", "exam_before_admission",
@@ -50,6 +59,8 @@ DESCRIPTIONS = {
     "S3": "admission / care-setting columns (role sensitivity_only) added as categorical inputs",
     "S4": "section input (IMPRESSION -> FINDINGS -> full text) instead of the full text",
     "S8": f"workflow keywords masked: regex {S8_MASK_PATTERN!r}, case-insensitive, replaced by a space",
+    "S12": "Reiner report-text triggers masked (critical findings, hedging, recommendation, technical limitation; "
+           "protocol 6y A), case-insensitive, replaced by a space",
 }
 
 
@@ -57,6 +68,8 @@ def sensitivity_settings(name: str) -> dict:
     out = {"sensitivity": name, "sensitivity_version": SENSITIVITY_VERSION, "description": DESCRIPTIONS[name]}
     if name == "S8":
         out["s8_mask_pattern"] = S8_MASK_PATTERN
+    if name == "S12":
+        out["s12_mask_pattern"] = S12_MASK_PATTERN
     if name == "S3":
         out["s3_columns"] = S3_COLUMNS
     return out
@@ -66,11 +79,15 @@ def mask_keywords(text: str) -> str:
     return _S8_RE.sub(" ", text)
 
 
+def mask_reiner_triggers(text: str) -> str:
+    return _S12_RE.sub(" ", text)
+
+
 def section_text(text: str) -> str:
     return section_input(text)[0] if text else text
 
 
-TRANSFORMS = {"S4": section_text, "S8": mask_keywords}
+TRANSFORMS = {"S4": section_text, "S8": mask_keywords, "S12": mask_reiner_triggers}
 
 
 def _transform_batch(name: str, note_ids, texts) -> pa.Table:

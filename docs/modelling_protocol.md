@@ -751,6 +751,52 @@ One round 2 (§6u) after A and B are decided (or B is not run or stopped), plann
 **Disclosure.** Designed after validation round 1 and the 6w result were known. No validation result is used; this is a procedural rule that code cannot enforce.
 
 
+## 6y. Post-draft additions: term subgroups, stacking with the exam rate, addendum types, threshold rule (amendment under §6u R3)
+
+Decided 2026-12-03, before any run of the parts below. The designs cite only train-CV results and earlier train-only analyses; no result of validation round 1 (§6t) or of the descriptive analyses (§6v) is used (R3 (c)). Only part B can change the final model. Parts A, C and D select nothing.
+
+### A. Term subgroups of B3 and Reiner-trigger masking (interpretation, train only)
+
+**Question.** The term-weight check of B3 (notebook 05, 5.3) sorts the 100 strongest terms towards an addendum into workflow, exam / technique and a residual group "wording and findings" that carries 68 to 77 % of the weight. Which kinds of language make up the residual, and how much of the lead of B3 over B1 comes from the report-text triggers named by Reiner (2017, 658)?
+
+**Subgroups.** Workflow and exam / technique are assigned first, as in 5.3. Every remaining word term goes to the first subgroup, in this order, whose pattern matches inside the term (case-insensitive): (1) critical findings, `CRITICAL` of `src/addenda/wp8_candidates.py` (N5) without its negation window; (2) hedging, (3) recommendation, (4) technical limitation, (5) communication, (6) clinical correlation, (7) preliminary read, each the F4 pattern of `src/addenda/text_features.py`; (8) laterality, the words left / right (LAT-v1); (9) rest. Subgroups 1 to 4 are the Reiner triggers. Character n-grams form their own group and are not mapped to words. Single words that are only part of a phrase pattern do not match, so subgroup shares are lower bounds. No pattern is changed after the weights are seen.
+
+**Part A1, weight shares.** The fold-0 refit of B3 as in notebook 05, 5.3 (same settings), one per outcome; weight share and number of terms per subgroup among the 100 strongest terms towards an addendum, and among the 500 strongest as robustness. Only aggregates leave the machine; the terms stay local.
+
+**Part A2, S12.** A new sensitivity variant built like S8: the union of the patterns of subgroups 1 to 4 is replaced by a space before vectorising (`src/addenda/models/sensitivity.py`, `scripts/11_baselines.py --sensitivity S12`). B3 with the settings, folds, seeds and negative samples of the main run, three outcomes. Reported: recall at 3 / 5 / 10 % (10 % read first), B3 [S12] − B3 and B3 [S12] − B1 with the paired patient bootstrap (P11), and the share of reports and of positives with at least one masked match. Reading, descriptive: if B3 [S12] keeps a lead over B1 with the interval above 0 at 10 % in all three outcomes, the language signal goes beyond the Reiner triggers; B3 − B3 [S12] shows how much of the lead they carry.
+
+### B. Stacking with the exam rate (train CV; can change the final model)
+
+**Question.** The stacking of §6r uses only the B3 score, the encoder score and the truncation flag. Does the exam rate (B1), the strongest single structured signal, add to it?
+
+**Design.** The frozen design of §6r applied to the stacking in force at the time of the run, with one more input: x_B1, the within-fold rank percentile of the B1 score (−ln(1 − u), as §6r; average ranks for ties). No interaction of x_B1 with the truncation flag. The B1 score of each report is out of fold: the exam rates for fold k are learned on the other folds only (P7, m = 20). Logistic regression with intercept, L2 with C = 1,000, one model per outcome, cross-fitted on the four other folds (§6r). One variant, no tuning.
+
+**Checks before any result.** As §6w and §6x A; the stacking in force is reproduced within 0.01 points at 3 / 5 / 10 %, reference; B1 out-of-fold reproduces `results/models/baselines_cv.json` within 0.01 points.
+
+**Decisive comparison.** Stacking in force + x_B1 − stacking in force, same folds and draws (P11). Reported, never decisive: 3 % and 5 %, the coefficients per fold, the difference to B1.
+
+**Acceptance rule (as §6w).** Accepted only if the decisive difference at recall at 10 % is at least 1 point with the paired 95 % CI above 0 in at least 2 of the 3 outcomes. If accepted, the final fit uses `scripts/19_stacking_final.py` with the same input (B1 learned on all of train, P7) and the stacking with x_B1 replaces the stacking in force in the next validation round. If a later encoder becomes the encoder in force (§6x B), B is recomputed on its stacking under the same rule before that round. Otherwise nothing changes and B is reported as tested and not adopted.
+
+**Interpretation, fixed now.** If B is adopted, the selected model uses the exam type, so selected model − B1 measures the value of the text on top of the exam type; the pure text effect stays B3 − B1 and encoder − B1.
+
+**Limitations fixed in advance.** The training-fold scores come from base models that saw the held-out fold (§6r). B1 has many ties. A further comparison on the same train CV raises the chance of a gain by chance; the 1-point threshold and the validation round guard against that.
+
+### C. Addendum types as an evaluation lens (train CV and test; selects nothing)
+
+Recall per WP0 type (`src/addenda/addendum_types.py`, WP0-types-v0.3) for B1, B3, GBM+text, the encoder in force and the stacking in force; ENC and RadBERT descriptively where their scores exist. 10 % read first, 3 % and 5 % reported. Exploratory outcome **error-type addenda (narrow)**: positives are addenda of primary type correction, dictation or laterality; all other reports are negatives. It describes how well a queue finds this type; it does not define which addenda are relevant for quality assurance. Reported next to the reference outcome, never decisive.
+
+Where: train CV on the out-of-fold scores, and the test set once after closure (§6u). Validation is not used. Cells < 10 suppressed.
+
+### D. Threshold rule instead of a fixed review share (test only; selects nothing)
+
+On the calibrated scores of the model named in the closing record (isotonic calibration fitted on the train out-of-fold scores, as §6v), for risk thresholds of 1, 2, 3, 5 and 10 %: share of reports reviewed, recall and precision, three outcomes; and the spread of the reviewed share by exam period and by modality. Run once on test after closure, together with S6, S7, S10 and S11. Train CV is not used (the calibration is fitted on the same scores) and validation is not used. A threshold is reported as an operating rule, not as a validated rule.
+
+### E. Not covered here
+
+The design of S5 (temporal validation, §6f) is fixed in its own amendment before the test run.
+
+**Disclosure.** Designed after validation round 1 and the §6w and §6x results were known. No validation result is used; this is a procedural rule that code cannot enforce.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -825,3 +871,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.9 | 2026-11-30 | §6x before validation round 2: (A) stacking of B3, RadBERT and ENC (frozen design of 6r with a third input, RadBERT truncation flag) against Stacking (B3 + RadBERT), rule of 6w; (B) step 2 of 6w specified: BioClinical ModernBERT-base (fixed revision) at 2,048 tokens, exclusion of MIMIC-IV-pretrained encoders lifted with the supervisor's approval and a contamination disclosure, pilot with go / no-go, same rule against Stacking (B3 + RadBERT), time limit 2026-12-07; (C) one validation round 2 after both, other models descriptive; fixed before any run of either part |
 | 1.9a | 2026-11-30 | §6x A result recorded under the pre-specified rule: Stacking (B3 + RadBERT + ENC) − Stacking (B3 + RadBERT) at recall at 10 % −0.07 / +0.12 / −0.10 points, all intervals include 0; not adopted, Stacking (B3 + RadBERT) stays in force; no rule changed |
 | 1.9b | 2026-11-30 | §6x D after the pilot of B (micro-batch 2 fits; 412 s per 1,000 training items; about 109 h for five folds, about 6.8 days without night runs) and before the five-fold run: completion date 2026-12-08 23:59 (all of B by 2026-12-10); validation round 2 now with RadBERT and Stacking (B3 + RadBERT), round 3 only if ModernBERT is accepted (last round of the budget); night stops and crash resumes from checkpoints; memory fallback (`tools/encoder_memory_check.py`, `--split-above-tokens`, `--score-batch`; same loss, not in the settings); no rule changed after a result |
+| 1.9c | 2026-12-03 | §6y before any of its runs: (A) term subgroups of B3 (F4, N5 and LAT-v1 patterns, fixed order) and S12 (Reiner triggers masked, built like S8); (B) stacking in force + exam rate (x_B1, out-of-fold, rank percentile, no truncation interaction), rule of §6w; (C) recall per WP0 type and the exploratory outcome error-type addenda (narrow), train CV and test; (D) threshold rule on test only; S5 design in its own amendment; no rule changed after a result |
