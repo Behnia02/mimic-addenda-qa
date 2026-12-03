@@ -36,9 +36,14 @@ td { padding: 0 10px; white-space: nowrap; }
 td.wrap-text { white-space: normal; }
 td .ci { max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 td.strong { font-weight: 600; }
+td.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px;
+  color: #4A5A70; }
 td.muted { color: #8A95A5; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: 500; font-size: 13px;
-  line-height: 1.5; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 9px; border-radius: 999px;
+  font-weight: 600; font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+td .main { font-weight: 600; color: #1B2433; }
+td .under { font-size: 12px; color: #6B7787; margin-top: 2px; }
 """
 
 JS = """
@@ -69,12 +74,15 @@ export default function(component) {
     let v = r[c.key];
     if (c.badge) {
       const s = styles[r[c.badge]] || ['#EEF1F5', '#4B5563'];
-      return `<td><span class="badge" style="background:${esc(s[0])};color:${esc(s[1])}">${esc(v)}</span></td>`;
+      return `<td><span class="badge" style="background:${esc(s[0])};color:${esc(s[1])}"><span class="dot"></span>${esc(v)}</span></td>`;
+    }
+    if (c.under) {                                       // two lines: the value, a small line under it
+      return `<td><div class="main">${esc(v)}</div><div class="under">${esc(r[c.under] || '')}</div></td>`;
     }
     if (empty(v) && c.empty_label) return `<td class="muted">${esc(c.empty_label)}</td>`;
     if (empty(v)) v = '–';
     else if (c.fmt === '3f' && typeof v === 'number') v = v.toFixed(3);
-    const cls = [c.num ? 'num' : '', c.strong ? 'strong' : '', c.wrap ? 'wrap-text' : '',
+    const cls = [c.num ? 'num' : '', c.strong ? 'strong' : '', c.mono ? 'mono' : '', c.wrap ? 'wrap-text' : '',
                  c.clip ? 'clip' : ''].join(' ');
     const tip = c.clip ? ` title="${esc(v)}"` : '';                    // full text on hover
     return c.clip ? `<td class="${cls}"${tip}><div class="ci">${esc(v)}</div></td>`
@@ -126,7 +134,8 @@ def html_table(rows: list[dict], columns: list[dict], key: str, *, selectable: b
     """Sortable table. columns: key, label and optional num, fmt ('3f'), strong, wrap, width,
     help, sort_by (row field used for sorting), empty_label (shown in grey when empty) and
     badge (row field with the status key; the cell is drawn as a coloured badge), clip (one line,
-    cut with '…' and the full text on hover, so every row has the same height).
+    cut with '…' and the full text on hover, so every row has the same height), under (row field
+    shown as a small second line under the value), mono (fixed-width font, for IDs).
     min_height keeps the white table area at least that tall, even with few rows.
     With selectable=True, returns the id_key value of the selected row (or None)."""
     selected = (st.session_state.get(key) or {}).get("selected") if selectable else None

@@ -40,11 +40,11 @@ LANE_OWNERS = {
 
 # Columns of the case table (list on the left, selected case on the right)
 QUEUE_COLUMNS = [
-    {"key": "case", "label": "Case", "strong": True},
-    {"key": "exam", "label": "Examination", "clip": True},
+    {"key": "case", "label": "Case", "mono": True},                     # note_id in MIMIC mode
+    {"key": "exam", "label": "Examination"},                             # main_exam_name in MIMIC mode
     {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order"},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
-    {"key": "signed", "label": "Signed", "sort_by": "date"},
+    {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
     {"key": "score", "label": "Score", "num": True, "fmt": "3f", "help": "Model score (simulated in the demo)"},
     {"key": "rank", "label": "Rank", "num": True, "help": "Position in the ranking (simulated in the demo)"},
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
@@ -749,7 +749,7 @@ def _summary_html(case: dict) -> str:
 
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
             f"<div class='qa-p-exam'>{_esc(case['exam_type'])}</div>"
-            f"<div class='qa-p-sub'>Signed {_esc(_date(case['exam_date']))} · {_esc(_modality(case['exam_type']))}</div>"
+            f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality(case['exam_type']))}</div>"
             "<div class='qa-p-stats' title='Score and rank are simulated in the demo'>"
             + stat("Score", f"{sel['score']:.3f}" if sel["score"] is not None else None)
             + stat("Rank", sel["rank_position"])
@@ -977,8 +977,8 @@ def _history_rows(case: dict) -> list[dict]:
         for f in case["findings"] if f.get("contact")
     ]
     rows.sort(key=lambda r: (r["_at"], r["What"] == "Closed"))   # a finding is resolved before its case closes
-    # where the case starts: the report was signed (date only; the time is not recorded)
-    rows.insert(0, {"When": _date(case["exam_date"]), "What": "Report signed", "By": "Original reader",
+    # where the case starts: the exam (date only; charttime in MIMIC mode)
+    rows.insert(0, {"When": _date(case["exam_date"]), "What": "Exam performed", "By": "",
                     "Status": "", "origin": True, "_at": case["exam_date"]})
     return rows
 
