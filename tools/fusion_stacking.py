@@ -37,7 +37,7 @@ Usage (repository root, encoder environment):
     python tools/fusion_stacking.py --base-model modernbert --enc-key <ModernBERT run key> --ref-base-model radbert [--debug]
         protocol 6x B: Stacking (B3 + ModernBERT) against Stacking (B3 + RadBERT), each with its own truncation flag;
         ENC reported descriptively; decision as in 6w.
-    python tools/fusion_stacking.py --stack3 [--debug]
+    python tools/fusion_stacking.py --stack3 [--third modernbert] [--debug]
         protocol 6x A: Stacking (B3 + RadBERT + ENC) against Stacking (B3 + RadBERT), same frozen design with one more
         input, truncation flag of the RadBERT tokenizer; decision as in 6w. About 20 min, no GPU.
     python tools/fusion_stacking.py --base-model radbert --enc-key <key of the RadBERT run> [--debug]
@@ -64,7 +64,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.3.1"
+TOOL_VERSION = "0.3.2"
 PROTOCOL = "docs/modelling_protocol.md"
 PROTOCOL_SECTION = "## 6r."
 ENC_KEY = "76a8a3eee794"             # ENC with --pos-repeat 2 (protocol 6i-c)
@@ -79,6 +79,12 @@ RADBERT_KEY = "db82039a5c32"         # RadBERT CV run (protocol 6w, encoder in f
 STACKING_RADBERT_REFERENCE = {3: 47.00, 5: 52.82, 10: 62.34}   # protocol 6w result, recall %, reference outcome
 FEATURES_6X = ("x_B3", "x_RadBERT", "x_ENC", "truncated", "truncated * x_B3", "truncated * x_RadBERT",
                "truncated * x_ENC")    # protocol 6x A: the frozen design of 6r with one more encoder input
+MODERNBERT_KEY = "1a068e2da9e4"        # protocol 6x B: ModernBERT CV run (not accepted)
+
+
+def features_6x(third: str = "ENC") -> tuple:
+    """Feature names of the three-input design (6x A with ENC, 6x E with ModernBERT)."""
+    return tuple(f.replace("ENC", third) for f in FEATURES_6X)
 
 
 def load_diag():
@@ -338,7 +344,8 @@ def run_6w(args) -> int:
     recall, paired = bc.compare_rows({k: comps[k] for k in [s_new, s_ref, f_new] + list(runs) + ["B3", "GBM+text"]})
     _, paired_encoders = bc.compare_rows({k: comps[k] for k in [name] + [l for l in runs if l != name] + ["B3", "GBM+text"]})
     coefficients = [{"fold": k, "outcome": ft.LABELS[j], "intercept": round(b, 4),
-                     **{f: round(float(v), 4) for f, v in zip(FEATURES, w)}} for k, j, b, w in stack[name][1]]
+                     **{f.replace("ENC", name): round(float(v), 4) for f, v in zip(FEATURES, w)}}
+                    for k, j, b, w in stack[name][1]]
     truncation = {label: diag.describe_truncation(cohort, trunc[label], ft.LABELS) for label in (ref_label, name)}
     decision = decision_6w(paired, f"{s_new} - {s_ref}", ft.LABELS)
     if ref_label != "ENC":
@@ -380,14 +387,21 @@ def run_6w(args) -> int:
     return 0
 
 
+THIRD_INPUTS = {"enc": ("ENC", None, ENC_KEY, "6x A"), "modernbert": ("ModernBERT", "modernbert", MODERNBERT_KEY, "6x E")}
+
+
 def run_6x(args) -> int:
-    """Protocol 6x A: stacking of B3, RadBERT and ENC (frozen design of 6r with one more input; truncation flag of the
-    RadBERT tokenizer) against the stacking in force, B3 + RadBERT (6w). Same decision rule as 6w."""
+    """Protocol 6x A / 6x E: stacking of B3, RadBERT and a third encoder (ENC for 6x A, ModernBERT for 6x E; frozen
+    design of 6r with one more input; truncation flag of the RadBERT tokenizer) against the stacking in force,
+    B3 + RadBERT (6w). Same decision rule as 6w."""
+    third, third_base, third_key, part = THIRD_INPUTS[args.third]
     prov = provenance()
     prov["protocol_6x_committed"] = "## 6x." in git("show", f"HEAD:{PROTOCOL}")
-    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6x_committed"]):
-        sys.exit("Stopped: commit the tools, scripts/14 and the protocol (with section 6x) before the real run "
-                 "(protocol 6x: design recorded before any result).")
+    prov[f"protocol_{part.replace(' ', '_')}_committed"] = part in git("show", f"HEAD:{PROTOCOL}")
+    if not args.debug and not (prov["code_committed_and_unchanged"] and prov["protocol_6x_committed"]
+                               and prov[f"protocol_{part.replace(' ', '_')}_committed"]):
+        sys.exit(f"Stopped: commit the tools, scripts/14 and the protocol (with {part}) before the real run "
+                 "(design recorded before any result).")
 
     from addenda.config import load_config
     import pandas as pd
@@ -399,13 +413,13 @@ def run_6x(args) -> int:
     processed = Path(load_config().processed)
     out_dir = processed / "diagnostics"
     cohort = ft.Cohort(processed, debug=False)
-    runs = {"RadBERT": diag.encoder_names(RADBERT_KEY), "ENC": diag.encoder_names(ENC_KEY)}
+    runs = {"RadBERT": diag.encoder_names(RADBERT_KEY), third: diag.encoder_names(third_key)}
     for label, (run, pattern) in runs.items():
         for needed in [processed / "dev_checkpoints" / run] + [processed / "scores" / pattern.format(k=k) for k in range(5)]:
             if not needed.exists():
                 sys.exit(f"{needed.name} is missing: the {label} run is not complete on this machine.")
         print(f"{label} run: {run}")
-    for label, expected in (("RadBERT", "radbert"), ("ENC", None)):
+    for label, expected in (("RadBERT", "radbert"), (third, third_base)):
         meta = json.loads((processed / "dev_checkpoints" / runs[label][0] / "fold0_meta.json").read_text())
         if meta["settings"].get("base_model") != expected:
             sys.exit(f"{runs[label][0]} does not have the base model of {label}.")
@@ -423,13 +437,14 @@ def run_6x(args) -> int:
     truncated = diag.token_lengths(processed, cohort, ft, out_dir) > ft.MAX_LENGTH - 2
     print(f"scores and token lengths read (truncation flag: {ft.MODEL_NAME}, more than {ft.MAX_LENGTH - 2} tokens)")
 
-    s3, s2 = "Stacking (B3+RadBERT+ENC)", "Stacking (RadBERT)"
-    stack3, coef_rows = stacked_scores_multi(cohort, [b3, enc["RadBERT"], enc["ENC"]], truncated, ft.N_FOLDS)
+    s3, s2 = f"Stacking (B3+RadBERT+{third})", "Stacking (RadBERT)"
+    stack3, coef_rows = stacked_scores_multi(cohort, [b3, enc["RadBERT"], enc[third]], truncated, ft.N_FOLDS)
     stack2, _ = stacked_scores(cohort, b3, enc["RadBERT"], truncated, ft.N_FOLDS)
-    print("stacking models fitted: three inputs (6x A) and B3 + RadBERT (6w), 5 folds x 3 outcomes each")
+    print(f"stacking models fitted: three inputs ({part}) and B3 + RadBERT (6w), 5 folds x 3 outcomes each")
+    features = features_6x(third)
 
     comps = {}
-    for label, scores in ((s3, stack3), (s2, stack2), ("RadBERT", enc["RadBERT"]), ("ENC", enc["ENC"]),
+    for label, scores in ((s3, stack3), (s2, stack2), ("RadBERT", enc["RadBERT"]), (third, enc[third]),
                           ("B3", b3), ("GBM+text", gt)):
         print(f"components: {label}")
         comps[label] = diag.fold_components(ft, cohort, scores)
@@ -447,7 +462,7 @@ def run_6x(args) -> int:
                 for key in keys:
                     if not np.allclose(z[key], comps[label][fold][key], rtol=0, atol=1e-9):
                         sys.exit(f"{label} fold {fold}: {key} differs from the run's components.")
-    print("check: RadBERT and ENC reproduce the components of their runs")
+    print(f"check: RadBERT and {third} reproduce the components of their runs")
     _, _, rec, _ = diag.pooled_recall(comps[s2])
     for c, f in enumerate(ft.CAPACITIES):
         expected = STACKING_RADBERT_REFERENCE[int(round(100 * f))]
@@ -461,9 +476,9 @@ def run_6x(args) -> int:
 
     recall, paired = bc.compare_rows(comps)
     coefficients = [{"fold": k, "outcome": ft.LABELS[j], "intercept": round(b, 4),
-                     **{f: round(float(v), 4) for f, v in zip(FEATURES_6X, w)}} for k, j, b, w in coef_rows]
+                     **{f: round(float(v), 4) for f, v in zip(features, w)}} for k, j, b, w in coef_rows]
     decision = decision_6w(paired, f"{s3} - {s2}", ft.LABELS)
-    decision["metric"] = "recall at 10 %, three outcomes (protocol 6x A, rule of 6w)"
+    decision["metric"] = f"recall at 10 %, three outcomes (protocol {part}, rule of 6w)"
 
     pd.set_option("display.width", 220)
     pd.set_option("display.max_columns", None)
@@ -472,7 +487,7 @@ def run_6x(args) -> int:
                         (f"coefficients of {s3}", coefficients)):
         print(f"\n== {title}")
         print(pd.DataFrame(rows).to_string(index=False))
-    print("\n== decision (protocol 6x A)")
+    print(f"\n== decision (protocol {part})")
     for k, v in decision.items():
         print(f"  {k}: {v}")
 
@@ -482,12 +497,12 @@ def run_6x(args) -> int:
         return 0
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / (f"fusion_stacking_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}_"
-                      f"stack3_enc{RADBERT_KEY}_enc{ENC_KEY}.json")
-    payload = {"provenance": prov, "protocol": "6x A",
+                      f"stack3_enc{RADBERT_KEY}_enc{third_key}.json")
+    payload = {"provenance": prov, "protocol": part,
                "inputs": {"B3": diag.B3_RUN, "GBM+text": diag.GT_RUN, "RadBERT": runs["RadBERT"][0],
-                          "ENC": runs["ENC"][0]},
+                          third: runs[third][0]},
                "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
-                            "features": list(FEATURES_6X),
+                            "features": list(features),
                             "design": "frozen design of protocol 6r with a third score input",
                             "truncated": f"more than {ft.MAX_LENGTH - 2} tokens, {ft.MODEL_NAME} "
                                          f"revision {ft.MODEL_REVISION[:12]}",
@@ -513,6 +528,8 @@ def main() -> int:
                     help="base model of the reference stacking (default ENC, protocol 6w); radbert for protocol 6x B")
     ap.add_argument("--ref-enc-key", default=None,
                     help="settings key of the reference encoder run (default: ENC 76a8a3eee794, RadBERT db82039a5c32)")
+    ap.add_argument("--third", choices=sorted(THIRD_INPUTS), default="enc",
+                    help="with --stack3: third encoder input (enc: protocol 6x A; modernbert: protocol 6x E)")
     ap.add_argument("--stack3", action="store_true",
                     help="protocol 6x A: stacking of B3, RadBERT and ENC against the stacking of B3 and RadBERT")
     args = ap.parse_args()

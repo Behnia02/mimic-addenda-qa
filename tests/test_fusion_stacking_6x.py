@@ -71,3 +71,12 @@ def test_reference_run_defaults():
     assert m.reference_run(ns()) == (m.DEFAULT_BASE, "76a8a3eee794", "ENC")
     assert m.reference_run(ns(ref_base_model="radbert")) == ("radbert", "db82039a5c32", "RadBERT")
     assert m.BASE_LABELS["modernbert"] == "ModernBERT"
+
+
+def test_three_input_options():
+    m = load()
+    assert m.features_6x() == m.FEATURES_6X
+    assert m.features_6x("ModernBERT") == ("x_B3", "x_RadBERT", "x_ModernBERT", "truncated", "truncated * x_B3",
+                                           "truncated * x_RadBERT", "truncated * x_ModernBERT")
+    assert m.THIRD_INPUTS["enc"][2] == "76a8a3eee794" and m.THIRD_INPUTS["enc"][3] == "6x A"
+    assert m.THIRD_INPUTS["modernbert"][1:] == ("modernbert", "1a068e2da9e4", "6x E")

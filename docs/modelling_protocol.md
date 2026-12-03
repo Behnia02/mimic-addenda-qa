@@ -750,6 +750,9 @@ One round 2 (§6u) after A and B are decided (or B is not run or stopped), plann
 
 **Disclosure.** Designed after validation round 1 and the 6w result were known. No validation result is used; this is a procedural rule that code cannot enforce.
 
+**6x B result (3 Dec 2026).** ModernBERT CV run 1a068e2da9e4 (BioClinical ModernBERT-base, revision c3648aa8, 2,048 tokens; 0.06 % of reports truncated against 17.31 % with RadBERT). Stacking (B3 + ModernBERT) − Stacking (B3 + RadBERT), recall at 10 %: reference +0.03 [−0.35; 0.45], C1 +0.16 [−0.37; 0.61], C3 +0.43 [−0.05; 0.98]. No outcome reaches +1 point with CI above 0: **not accepted**; RadBERT remains the encoder in force and no ModernBERT final fit is made. Descriptive: ModernBERT alone exceeds RadBERT alone at 10 % (+0.50 / +0.73 / +0.62), but the gain largely disappears inside the stacking, where B3 and the truncation flag already compensate for RadBERT's truncation. Output: `results/models/fusion_stacking_modernbert.json`; log `results/logs/fusion_stacking_modernbert_run.txt`.
+
+**6x E (recorded 3 Dec 2026, after the 6x B result).** Exploratory hypothesis agreed with the supervisor: ModernBERT may be complementary to RadBERT because it reads almost the full report (0.06 % truncated against 17.31 %). Stacking of B3, RadBERT and ModernBERT (frozen design of 6r with one more input, truncation flag of the RadBERT tokenizer, as in 6x A; `tools/fusion_stacking.py` v0.3.2, `--stack3 --third modernbert`) against Stacking (B3 + RadBERT). Same decision rule as 6w: at least +1 point at recall@10 % with CI above 0 in 2 of 3 outcomes. Recorded after 6x B was seen; reported as such. If accepted, ModernBERT needs a final fit and a three-input stacking final fit before validation round 2; otherwise nothing changes.
 
 ## 7. Provenance in every results JSON
 
