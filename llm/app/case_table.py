@@ -184,19 +184,22 @@ def history_table(rows: list[dict], key: str) -> None:
 
 PICKER_CSS = """
 :host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
-.rv { display: grid; grid-template-columns: 14px 1fr auto; column-gap: 12px; align-items: center;
-  padding: 5px 10px; border-radius: 6px; font-size: 13.5px; color: #1B2433; cursor: pointer; }
-.rv:hover { background: #F7F9FC; }
-.rv.on { background: #EEF2F7; }
-.rv.cur { cursor: default; color: #8A95A5; }
-.rv.cur:hover { background: transparent; }
-.rb { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #4A5568; box-sizing: border-box; }
-.rv.on .rb { border: 4px solid #1F3A5F; }
-.rv.cur .rb { border-color: #D5DBE3; }
-.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sub { font-size: 11.5px; color: #6B7787; margin-top: 1px; }
-.tag { font-size: 12px; color: #8A95A5; margin-left: 6px; }
-.pc { font-size: 12px; color: #6B7787; font-variant-numeric: tabular-nums; }
+.rv { display: grid; grid-template-columns: 30px 1fr 64px; column-gap: 10px; align-items: center;
+  padding: 8px 10px; border: 1px solid #E3E8EF; border-radius: 8px; margin-bottom: 6px;
+  font-size: 14px; color: #1B2433; cursor: pointer; background: #fff; }
+.rv:last-child { margin-bottom: 0; }
+.rv:hover { border-color: #B9C6D8; }
+.rv.on { border-color: #1F3A5F; background: #F1F5FA; box-shadow: inset 0 0 0 1px #1F3A5F; }
+.rv.cur { cursor: default; opacity: 0.6; }
+.av { width: 30px; height: 30px; border-radius: 50%; background: #DCE6F3; color: #1F3A5F; font-weight: 700;
+  font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.rv.on .av { background: #1F3A5F; color: #fff; }
+.nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 12px; color: #6B7787; margin-top: 1px; }
+.tag { font-size: 11.5px; color: #8A95A5; margin-left: 6px; font-weight: 400; }
+.ld { text-align: right; font-size: 12px; color: #4A5A70; font-variant-numeric: tabular-nums; }
+.trk { height: 4px; border-radius: 999px; background: #E9EDF3; margin-top: 4px; overflow: hidden; }
+.fill { height: 100%; background: #1F3A5F; border-radius: 999px; }
 """
 
 PICKER_JS = """
@@ -204,6 +207,8 @@ export default function(component) {
   const { data, setStateValue, parentElement } = component;
   const esc = (v) => String(v).replace(/[&<>"']/g, (ch) =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+  const initials = (n) => n.replace(/\./g, ' ').split(/\s+/)
+    .filter(p => p && !['dr', 'dra', 'prof'].includes(p.toLowerCase())).slice(0, 2).map(p => p[0]).join('').toUpperCase();
   let root = parentElement.querySelector('.picker');
   if (!root) { root = document.createElement('div'); root.className = 'picker'; parentElement.appendChild(root); }
   root.style.minWidth = data.close ? '300px' : '';                     // in a dropdown: wide enough for the names
@@ -213,9 +218,11 @@ export default function(component) {
     data.options.forEach((o, i) => {
       const n = `${o.open} open review${o.open === 1 ? '' : 's'}`;
       const cls = o.current ? 'cur' : (o.name === selected ? 'on' : '');
-      h += `<div class="rv ${cls}" data-i="${i}"><span class="rb"></span>`
-         + `<div><div class="nm">${esc(o.name)}${o.current ? '<span class="tag">current</span>' : ''}</div>`
-         + `<div class="sub">${esc(n)}</div></div><span class="pc">${o.share === null ? '–' : o.share + '%'}</span></div>`;
+      const pct = o.share === null ? '–' : o.share + '%';
+      h += `<div class="rv ${cls}" data-i="${i}"><span class="av">${esc(initials(o.name))}</span>`
+         + `<div style="min-width:0"><div class="nm">${esc(o.name)}${o.current ? '<span class="tag">current</span>' : ''}</div>`
+         + `<div class="sub">${esc(n)}</div></div>`
+         + `<div class="ld">${pct}<div class="trk"><div class="fill" style="width:${o.share || 0}%"></div></div></div></div>`;
     });
     root.innerHTML = h;
     root.querySelectorAll('.rv').forEach(el => el.onclick = () => {

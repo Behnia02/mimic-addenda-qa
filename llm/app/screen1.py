@@ -619,50 +619,65 @@ CARD_CSS = """<style>
 .st-key-queue_search input {background:#fff !important;}
 .st-key-queue_search [data-baseweb="input"] {background:#fff !important; border:1px solid rgba(27,36,51,0.2) !important;}
 .qa-empty {border:1px dashed #CBD3DE; border-radius:8px; padding:3rem 1.5rem; text-align:center;
-  color:#8A95A5; font-size:0.95rem;}
+  color:#6B7787; font-size:0.95rem;}
 .st-key-selected_case {background:#fff; border-color:#E3E8EF !important; border-radius:8px !important;
   overflow-y:auto;}
-.st-key-selected_case > *:has([class*="st-key-hist_box_"]), .st-key-selected_case > [class*="st-key-hist_box_"] {margin-top:auto !important;}
-.st-key-selected_case [data-testid="stVerticalBlock"] {gap:0.4rem;}
+.st-key-selected_case [data-testid="stVerticalBlock"] {gap:0.55rem;}
+/* header */
 .qa-p-top {display:flex; justify-content:space-between; align-items:center;}
-.qa-p-cid {font-size:0.8rem; font-weight:600; color:#3E4A5C; letter-spacing:0.02em;}
-.qa-p-badge {display:inline-block; font-size:0.76rem; font-weight:500; border-radius:3px; padding:2px 8px;
-  line-height:1.5;}
-.qa-p-exam {font-size:1.25rem; font-weight:600; color:#1B2433; margin:0.5rem 0 0.15rem 0; line-height:1.3;}
-.qa-p-sub {font-size:0.75rem; color:#6B7787;}
-.qa-p-hr {height:1px; background:#EEF1F5; margin:0.55rem 0;}
-.qa-p-facts {display:grid; grid-template-columns:1fr 1fr 1fr; row-gap:0.75rem; column-gap:0.75rem;}
-.qa-p-facts .wide {grid-column:span 2;}
-.qa-p-facts .l {font-size:0.7rem; color:#6B7787; margin-bottom:2px;}
-.qa-p-facts .v {font-size:0.88rem; color:#1B2433;}
-.qa-p-facts .v.none {color:#8A95A5;}
-.qa-p-na {background:#F8F9FB; border-radius:4px; padding:0.55rem 0.75rem;}
-.qa-p-na .l {font-size:0.72rem; color:#8A95A5; margin-bottom:1px;}
-.qa-p-na .v {font-size:0.86rem; font-weight:500; color:#3E4A5C; line-height:1.35;}
-.qa-p-sec {font-size:0.75rem; font-weight:500; color:#3E4A5C; margin-top:0.35rem;}
-.qa-p-sec.big {font-size:0.95rem; font-weight:600; color:#1B2433;}
-.st-key-selected_case button p {font-size:0.82rem;}
+.qa-p-cid {font-size:0.78rem; font-weight:600; color:#6B7787; letter-spacing:0.06em; text-transform:uppercase;}
+.qa-p-badge {display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600;
+  border-radius:999px; padding:3px 10px 3px 9px; line-height:1.4;}
+.qa-p-badge .dot {width:7px; height:7px; border-radius:50%; background:currentColor;}
+.qa-p-exam {font-size:1.3rem; font-weight:650; color:#1B2433; margin:0.35rem 0 0.15rem 0; line-height:1.25;}
+.qa-p-sub {font-size:0.85rem; color:#6B7787;}
+/* score / rank / assigned for */
+.qa-p-stats {display:grid; grid-template-columns:repeat(3, 1fr); border:1px solid #E3E8EF; border-radius:8px;
+  margin-top:0.85rem;}
+.qa-p-stats > div {padding:0.55rem 0.75rem;}
+.qa-p-stats > div + div {border-left:1px solid #EEF1F5;}
+.qa-p-stats .l {font-size:0.75rem; color:#6B7787;}
+.qa-p-stats .v {font-size:1.05rem; font-weight:650; color:#1B2433; margin-top:1px; font-variant-numeric:tabular-nums;}
+.qa-p-stats .v.none {color:#A3ADBA; font-weight:500;}
+.qa-p-na {background:#F3F6FA; border-left:3px solid #1F3A5F; border-radius:0 6px 6px 0; padding:0.6rem 0.85rem;
+  margin-top:0.75rem;}
+.qa-p-na .l {font-size:0.75rem; color:#4A5A70; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;}
+.qa-p-na .v {font-size:0.95rem; font-weight:600; color:#1B2433; line-height:1.35; margin-top:2px;}
+/* sections */
+.qa-p-sec {display:flex; align-items:baseline; justify-content:space-between; border-top:1px solid #EEF1F5;
+  padding-top:0.9rem; margin-top:0.35rem; font-size:1rem; font-weight:650; color:#1B2433;}
+.qa-p-sec small {font-size:0.8rem; font-weight:500; color:#6B7787;}
+.qa-p-lbl {font-size:0.8rem; font-weight:600; color:#4A5A70; margin-top:0.2rem;}
+.qa-p-who {display:flex; align-items:center; gap:10px; border:1px solid #E3E8EF; border-radius:8px; padding:0.6rem 0.75rem;}
+.qa-p-who .av, .qa-av {width:34px; height:34px; border-radius:50%; background:#DCE6F3; color:#1F3A5F; font-weight:700;
+  font-size:0.82rem; display:flex; align-items:center; justify-content:center; flex:none;}
+.qa-p-who .nm {font-size:0.95rem; font-weight:600; color:#1B2433;}
+.qa-p-who .s {font-size:0.8rem; color:#6B7787;}
+.st-key-selected_case button p {font-size:0.9rem;}
 .st-key-selected_case [data-testid="stBaseButton-primary"] p {font-weight:600;}
-.qa-p-sec small {display:block; font-weight:400; color:#6B7787; font-size:0.75rem; margin-top:4px;}
-.qa-p-text {font-size:0.9rem; color:#1B2433;}
-.qa-p-note {background:#F8F9FB; border:1px solid #E3E8EF; border-radius:4px; padding:0.45rem 0.65rem;
-  font-size:0.78rem; color:#6B7787; margin-top:0.5rem;}
-.qa-p-f {border:1px solid #E3E8EF; border-radius:4px; padding:0.6rem 0.75rem; margin-bottom:0.45rem;}
+[class*="st-key-unassign_btn_"] button {border-color:#E7B9B5 !important; color:#9B3A33 !important;}
+[class*="st-key-unassign_btn_"] button p {color:#9B3A33 !important;}
+[class*="st-key-unassign_btn_"] button:hover {background:#FBF1F0 !important;}
+/* outcome */
+.qa-p-text {font-size:0.95rem; color:#1B2433;}
+.qa-p-hr {height:1px; background:#EEF1F5; margin:0.6rem 0;}
+.qa-p-note {background:#F8F9FB; border:1px solid #E3E8EF; border-radius:6px; padding:0.5rem 0.7rem;
+  font-size:0.85rem; color:#4A5A70; margin-top:0.5rem;}
+.qa-p-f {border:1px solid #E3E8EF; border-radius:8px; padding:0.7rem 0.8rem; margin-top:0.5rem;}
 .qa-p-f .t {display:flex; justify-content:space-between; align-items:center; gap:8px;}
-.qa-p-f .tag {font-size:0.75rem; font-weight:600; border-radius:3px; padding:1px 6px;}
-.qa-p-f .flag {font-size:0.75rem; font-weight:600;}
-.qa-p-f .id {font-size:0.72rem; color:#6B7787; margin-top:0.35rem;}
-.qa-p-f .d {font-size:0.83rem; color:#1B2433; margin-top:0.2rem; line-height:1.4;}
-.qa-p-f .m {font-size:0.75rem; color:#6B7787; margin-top:0.35rem; line-height:1.5;}
-.qa-p-hist {border-top:1px solid #EEF1F5; padding-top:1rem; margin-top:0.2rem;}
-.qa-p-hist .h {font-size:0.82rem; font-weight:600; color:#1B2433;}
-.qa-p-hist .lat {font-size:0.75rem; color:#6B7787; margin-top:2px;}
-[class*="st-key-hist_btn_"] button {padding:0; min-height:0; color:#1F3A5F; font-size:0.8rem;}
-[class*="st-key-hist_row_"] {align-items:center;}
-[class*="st-key-unassign_btn_"] button {padding:0; min-height:0; color:#9B3A33 !important; font-size:0.84rem;}
-[class*="st-key-unassign_btn_"] button:hover {color:#7F1D1D !important;}
-.qa-tl {list-style:none; margin:0.4rem 0 0 0; padding:0;}
-.qa-tl li {display:grid; grid-template-columns:16px 1fr; column-gap:10px; position:relative; padding:0 0 0.75rem 0;}
+.qa-p-f .tag {font-size:0.8rem; font-weight:600; border-radius:4px; padding:2px 8px; white-space:nowrap;}
+.qa-p-f .flags {display:flex; gap:6px;}
+.qa-p-f .flag {font-size:0.75rem; font-weight:600; border-radius:999px; padding:1px 8px; white-space:nowrap; margin-right:4px;}
+.qa-p-f .d {font-size:0.92rem; color:#1B2433; margin-top:0.45rem; line-height:1.4;}
+.qa-p-f .m {font-size:0.8rem; color:#6B7787; margin-top:0.35rem; line-height:1.5;}
+/* activity */
+[class*="st-key-hist_row_"] {align-items:baseline; border-top:1px solid #EEF1F5; padding-top:0.9rem; margin-top:0.35rem;}
+[class*="st-key-hist_btn_"] button {padding:0; min-height:0; color:#1F3A5F;}
+[class*="st-key-hist_btn_"] button p {font-size:0.85rem !important; font-weight:600;}
+.qa-p-h {font-size:1rem; font-weight:650; color:#1B2433;}
+.qa-tl {list-style:none; margin:0.2rem 0 0 0 !important; padding:0 !important;}
+.qa-tl li {margin:0 !important;}
+.qa-tl li {display:grid; grid-template-columns:16px 1fr; column-gap:10px; position:relative; padding:0 0 0.7rem 0;}
 .qa-tl li:before {content:""; position:absolute; left:4px; top:14px; bottom:-1px; width:1px; background:#DDE3EA;}
 .qa-tl li:last-child {padding-bottom:0;}
 .qa-tl li:last-child:before {display:none;}
@@ -671,7 +686,7 @@ CARD_CSS = """<style>
 .qa-tl li.now .d {background:#1F3A5F; border-color:#1F3A5F;}
 .qa-tl .what {font-size:0.9rem; color:#1B2433;}
 .qa-tl li.now .what {font-weight:600;}
-.qa-tl .sub {font-size:0.76rem; color:#6B7787; margin-top:1px;}
+.qa-tl .sub {font-size:0.78rem; color:#6B7787; margin-top:1px;}
 </style>"""
 
 
@@ -695,7 +710,8 @@ def _when(iso: str | None) -> str:
 
 def _badge(status: str) -> str:
     bg, fg = ui.STATUS_STYLE[status]
-    return f"<span class='qa-p-badge' style='background:{bg};color:{fg}'>{_esc(_status_label(status))}</span>"
+    return (f"<span class='qa-p-badge' style='background:{bg};color:{fg}'><span class='dot'></span>"
+            f"{_esc(_status_label(status))}</span>")
 
 
 def _next_action(case: dict) -> str:
@@ -714,59 +730,79 @@ def _next_action(case: dict) -> str:
     }[case["status"]]
 
 
+def _initials(name: str | None) -> str:
+    """'BG' for 'Dr. Behnia Ghadiani' (title left out)."""
+    parts = [p for p in (name or "").replace(".", " ").split() if p.lower() not in ("dr", "dra", "prof")]
+    return "".join(p[0] for p in parts[:2]).upper()
+
+
 def _summary_html(case: dict) -> str:
-    """Case ID and status; the examination as title; signed date; the key facts; next action."""
-    who = case["assigned_reviewer"]
+    """Case ID and status; the examination as title; signed date and modality; score, rank and how
+    long it has been assigned; the next action. The reviewer is shown in the section below."""
     sel = case["selection"]
     assigned_for = (ui.days_text(_days_since(case["timestamps"]["assigned_at"]))
-                    if case["status"] in IN_PROGRESS else "–")
-    fact = lambda label, value, cls="": (f"<div class='{cls}'><div class='l'>{label}</div>"
-                                         f"<div class='v'>{value}</div></div>")
-    reviewer = _esc(who) if who else "<span class='none'>Unassigned</span>"
+                    if case["status"] in IN_PROGRESS else None)
+
+    def stat(label, value):
+        cls = "v" if value not in (None, "") else "v none"
+        return f"<div><div class='l'>{label}</div><div class='{cls}'>{_esc(value) if value not in (None, '') else '–'}</div></div>"
+
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
             f"<div class='qa-p-exam'>{_esc(case['exam_type'])}</div>"
-            f"<div class='qa-p-sub'>Signed {_esc(_date(case['exam_date']))}</div>"
-            "<div class='qa-p-hr'></div><div class='qa-p-facts'>"
-            + fact("Reviewer", reviewer, "wide") + fact("Assigned for", _esc(assigned_for))
-            + fact("Modality", _esc(_modality(case["exam_type"])))
-            + fact("Score", f"{sel['score']:.3f}" if sel["score"] is not None else "–")
-            + fact("Rank", _esc(sel["rank_position"]) if sel["rank_position"] is not None else "–")
-            + "</div><div class='qa-p-hr'></div>"
+            f"<div class='qa-p-sub'>Signed {_esc(_date(case['exam_date']))} · {_esc(_modality(case['exam_type']))}</div>"
+            "<div class='qa-p-stats' title='Score and rank are simulated in the demo'>"
+            + stat("Score", f"{sel['score']:.3f}" if sel["score"] is not None else None)
+            + stat("Rank", sel["rank_position"])
+            + stat("Assigned for", assigned_for)
+            + "</div>"
             f"<div class='qa-p-na'><div class='l'>Next action</div><div class='v'>{_esc(_next_action(case))}</div></div>")
 
 
+def _who_html(name: str, sub: str) -> str:
+    """Reviewer card: initials, name and one line under it."""
+    return (f"<div class='qa-p-who'><span class='av'>{_esc(_initials(name))}</span>"
+            f"<div><div class='nm'>{_esc(name)}</div><div class='s'>{_esc(sub)}</div></div></div>")
+
+
 def _outcome_html(case: dict) -> str:
-    """For cases past the blind verdict: the verdict, the outcome or each finding."""
+    """For cases past the blind verdict: who reviewed it, then the verdict, the outcome or each finding."""
     bv = case["blind_verdict"]
     verdict = store.BLIND_OPTIONS[bv["option"]] if bv else "–"
+    who = case["assigned_reviewer"]
     if case["status"] == "revealed":
-        return (f"<div class='qa-p-sec'>Blind verdict</div><div class='qa-p-text'>{_esc(verdict)}</div>"
-                "<div class='qa-p-note'>Saved. The reviewer can no longer be changed.</div>")
+        return ("<div class='qa-p-sec'>Reviewer</div>"
+                + _who_html(who, "Blind verdict saved · deciding")
+                + f"<div class='qa-p-lbl' style='margin-top:0.7rem'>Blind verdict</div>"
+                f"<div class='qa-p-text'>{_esc(verdict)}</div>"
+                "<div class='qa-p-note'>The reviewer can no longer be changed.</div>")
+    took = _minutes(case["timestamps"]["opened_at"], case["timestamps"]["submitted_at"])
+    head = "<div style='height:0.35rem'></div>" + _who_html(who, f"Reviewer · reviewed in {took}")
     if case["status"] == "done":
-        took = _minutes(case["timestamps"]["opened_at"], case["timestamps"]["submitted_at"])
-        return ("<div class='qa-p-sec'>Outcome</div><div class='qa-p-text'>No issue</div>"
-                f"<div class='qa-p-sub'>Blind verdict: {_esc(verdict)} · Reviewed in {_esc(took)}</div>")
+        return (head + "<div class='qa-p-sec'>Outcome</div>"
+                "<div class='qa-p-text' style='font-weight:600;color:#3D6249'>No issue found</div>"
+                f"<div class='qa-p-sub'>Blind verdict: {_esc(verdict)}</div>")
     n = len(case["findings"])
-    out = [f"<div class='qa-p-sec'>Outcome · {n} finding{'' if n == 1 else 's'}</div>"]
+    out = [head, f"<div class='qa-p-sec'>Outcome<small>{n} finding{'' if n == 1 else 's'}</small></div>"]
     for f in case["findings"]:
         bg, fg = ui.TYPE_COLORS.get(f["lane"], ("#EEF1F5", "#4A5568"))
         flags = []
         if f["urgent"]:
-            flags.append("<span class='flag' style='color:#9B3A33'>Urgent</span>")
+            flags.append("<span class='flag' style='background:#FBEAEA;color:#9B3A33'>Urgent</span>")
         if f["learning_case"]:
-            flags.append("<span class='flag' style='color:#3E5878'>Learning case</span>")
+            flags.append("<span class='flag' style='background:#E5EBF3;color:#3E5878'>Learning case</span>")
         if f["owner_status"] == "resolved":
-            flags.append("<span class='flag' style='color:#3D6249'>Resolved</span>")
-            took = _days_between(case["timestamps"]["submitted_at"], f["resolved_at"])
-            meta = f"{_esc(f['owner_decision'])} · in {_esc(took)}<br>Owner · {_esc(LANE_OWNERS[f['lane']])}"
+            state = "<span class='flag' style='background:#E2ECE5;color:#3D6249'>Resolved</span>"
+            took_f = _days_between(case["timestamps"]["submitted_at"], f["resolved_at"])
+            meta = f"{_esc(f['owner_decision'])} · in {_esc(took_f)} · Owner: {_esc(LANE_OWNERS[f['lane']])}"
         else:
+            state = "<span class='flag' style='background:#F1EADC;color:#7A5B2E'>Open</span>"
             waiting = ui.days_text(_days_since(case["timestamps"]["submitted_at"]))
             since = "since today" if waiting == "today" else f"waiting {waiting}"
-            meta = f"Open · {_esc(since)}<br>Owner · {_esc(LANE_OWNERS[f['lane']])}"
+            meta = f"{_esc(since)} · Owner: {_esc(LANE_OWNERS[f['lane']])}"
         out.append(f"<div class='qa-p-f'><div class='t'><span class='tag' style='background:{bg};color:{fg}'>"
-                   f"{_esc(store.LANES[f['lane']])}</span><span>{' · '.join(flags)}</span></div>"
-                   f"<div class='id'>{_esc(f['finding_id'])}</div><div class='d'>{_esc(f['what_where'])}</div>"
-                   f"<div class='m'>{meta}</div></div>")
+                   f"{_esc(store.LANES[f['lane']])}</span>{state}</div>"
+                   f"<div class='d'>{_esc(f['what_where'])}</div>"
+                   f"<div class='m'>{_esc(f['finding_id'])}{' · ' if flags else ''}{''.join(flags)}<br>{meta}</div></div>")
     return "".join(out)
 
 
@@ -806,22 +842,21 @@ def _history_view(case: dict) -> None:
             "<div class='qa-p-hr'></div>" + _timeline_html(rows))
 
 
+SHOWN_EVENTS = 2
+
+
 def _history_footer(case: dict) -> None:
-    """'History', a link to the full history, and the latest event."""
+    """'Activity': the two latest events, and a link to the full history."""
     rows = _history_rows(case)
-    last = rows[-1]
-    with st.container(key=f"hist_box_{case['case_id']}"):
-        st.html("<div class='qa-p-hist'></div>")
-        with st.container(horizontal=True, key=f"hist_row_{case['case_id']}"):
-            st.html("<div class='qa-p-hist' style='border:none;padding:0;margin:0'><div class='h'>History</div></div>")
-            st.space("stretch")
-            n = len(rows)
-            if st.button(f"View history · {n} event{'' if n == 1 else 's'}", type="tertiary",
-                         key=f"hist_btn_{case['case_id']}"):
-                st.session_state[_history_key(case["case_id"])] = True
-                st.rerun()
-        st.html(f"<div class='qa-p-hist' style='border:none;padding:0;margin-top:0'><div class='lat'>"
-                f"Latest · {_esc(last['What'])} · {_esc(last['When'])}</div></div>")
+    with st.container(horizontal=True, key=f"hist_row_{case['case_id']}"):
+        st.html("<div class='qa-p-h'>Activity</div>")
+        st.space("stretch")
+        n = len(rows)
+        if n > SHOWN_EVENTS and st.button(f"View full history ({n})", type="tertiary",
+                                          key=f"hist_btn_{case['case_id']}"):
+            st.session_state[_history_key(case["case_id"])] = True
+            st.rerun()
+    st.html(_timeline_html(rows[-SHOWN_EVENTS:]))
 
 
 def _picker_key(case: dict) -> str:
@@ -840,26 +875,29 @@ def _change_dropdown(cases: list[dict], reviewers: list[str], case: dict) -> str
 
 
 def _assign_controls(cases: list[dict], reviewers: list[str], case: dict) -> None:
-    """Pending: the reviewers with their share of open reviews, then Assign reviewer.
-    Assigned / in review: Change reviewer + Reassign, and Unassign."""
+    """Pending: the reviewers with their open reviews, then Assign reviewer (full width).
+    Assigned / in review: the current reviewer; Change reviewer and Unassign on one line;
+    once another reviewer is chosen, 'Reassign to X'."""
     case_id, status, current = case["case_id"], case["status"], case["assigned_reviewer"]
 
     if status == "pending":
-        st.html("<div class='qa-p-sec big'>Assign a reviewer<small>Open-review workload</small></div>")
+        st.html("<div class='qa-p-sec'>Assign a reviewer<small>open reviews now</small></div>")
         chosen = reviewer_picker(reviewer_workload(cases, reviewers), key=_picker_key(case))
-        if st.button("Assign reviewer", type="primary", disabled=not chosen, width="stretch",
-                     key=f"assign_btn_{case_id}"):
+        label = f"Assign to {chosen}" if chosen else "Assign reviewer"
+        if st.button(label, type="primary", disabled=not chosen, width="stretch", key=f"assign_btn_{case_id}"):
             _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} assigned to {chosen}")
         return
 
-    st.html("<div class='qa-p-sec'>Change assignment</div>")
-    chosen = _change_dropdown(cases, reviewers, case)
-    with st.container(horizontal=True, vertical_alignment="center", key=f"assign_row_{case_id}"):
-        if st.button("Reassign", disabled=not chosen, key=f"assign_btn_{case_id}"):
-            _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} reassigned to {chosen}")
-        st.space("stretch")
-        if st.button("Unassign", type="tertiary", key=f"unassign_btn_{case_id}"):
+    opened = case["timestamps"]["opened_at"]
+    since = ui.days_text(_days_since(case["timestamps"]["assigned_at"]))
+    sub = f"Assigned {since} · " + ("blind review in progress" if opened else "not opened yet")
+    st.html("<div class='qa-p-sec'>Reviewer</div>" + _who_html(current, sub))
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key=f"assign_row_{case_id}"):
+        chosen = _change_dropdown(cases, reviewers, case)
+        if st.button("Unassign", key=f"unassign_btn_{case_id}"):
             _run(wf.unassign_case, case_id, done_msg=f"{case_id} back to the queue")
+    if chosen and st.button(f"Reassign to {chosen}", type="primary", width="stretch", key=f"assign_btn_{case_id}"):
+        _run(wf.assign_case, case_id, chosen, done_msg=f"{case_id} reassigned to {chosen}")
 
 
 def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str], n_rows: int = 0) -> None:
