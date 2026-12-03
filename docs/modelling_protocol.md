@@ -785,17 +785,33 @@ Decided 2026-12-03, before any run of the parts below. The designs cite only tra
 
 Recall per WP0 type (`src/addenda/addendum_types.py`, WP0-types-v0.3) for B1, B3, GBM+text, the encoder in force and the stacking in force; ENC and RadBERT descriptively where their scores exist. 10 % read first, 3 % and 5 % reported. Exploratory outcome **error-type addenda (narrow)**: positives are addenda of primary type correction, dictation or laterality; all other reports are negatives. It describes how well a queue finds this type; it does not define which addenda are relevant for quality assurance. Reported next to the reference outcome, never decisive.
 
-Where: train CV on the out-of-fold scores, and the test set once after closure (§6u). Validation is not used. Cells < 10 suppressed.
+Where: train CV on the out-of-fold scores (`tools/wp0_addendum_types.py types6y`), and the test set once after closure (§6u; `scripts/21_validation_analyses.py --split test`). Validation is not used. Cells < 10 suppressed.
 
 ### D. Threshold rule instead of a fixed review share (test only; selects nothing)
 
-On the calibrated scores of the model named in the closing record (isotonic calibration fitted on the train out-of-fold scores, as §6v), for risk thresholds of 1, 2, 3, 5 and 10 %: share of reports reviewed, recall and precision, three outcomes; and the spread of the reviewed share by exam period and by modality. Run once on test after closure, together with S6, S7, S10 and S11. Train CV is not used (the calibration is fitted on the same scores) and validation is not used. A threshold is reported as an operating rule, not as a validated rule.
+On the calibrated scores of the model named in the closing record (isotonic calibration fitted on the train out-of-fold scores, as §6v), for risk thresholds of 1, 2, 3, 5 and 10 %: share of reports reviewed, recall and precision, three outcomes; and the spread of the reviewed share by exam period and by modality. Run once on test after closure, together with S6, S7, S10 and S11 (`scripts/21_validation_analyses.py --split test`; the same tool runs C and D in its train-only dry run). Train CV is not used (the calibration is fitted on the same scores) and validation is not used. A threshold is reported as an operating rule, not as a validated rule.
 
 ### E. Not covered here
 
-The design of S5 (temporal validation, §6f) is fixed in its own amendment before the test run.
+The design of S5 (temporal validation, §6f) is fixed in its own amendment (§6z).
 
 **Disclosure.** Designed after validation round 1 and the §6w and §6x results were known. No validation result is used; this is a procedural rule that code cannot enforce.
+
+## 6z. S5, temporal validation: design (amendment under §6u R3)
+
+Decided 2026-12-03, before any S5 run and before the test run. S5 is the sensitivity analysis of §6f ("train on early periods, evaluate on late periods"; final candidate; train / test; after the validation selection). It selects nothing.
+
+**Periods.** Exam periods of `addenda.periods` (periods-v1, from `approx_exam_year`, ± 1 year). Early: "<=2010" and "2011-2013". Late: "2014-2016", "2017-2019" and ">=2020". Reports without an approximate exam year are left out. The cut follows the period bins and is not chosen on any result; it puts the template change around 2012–13 inside the early training data.
+
+**Models trained on the early train reports.** B1 (P7, m = 20); B3 with the settings of its final fit (scripts/17, seed SEED + 7); the encoder in force with the training code and settings of its final fit (scripts/14 and 16; the late reports are never in the training sample); the stacking of the closed model, with weights fitted on the early reports of the train out-of-fold scores (ranks within each fold) and applied to the early models' scores (x_B1 included if §6y B was adopted). Limitation fixed now: those out-of-fold scores come from base models trained on all periods.
+
+**Size-matched reference.** B1 and B3 refitted on a seeded random sample of all train reports with an exam period (seed SEED + 9), of the same size as the early training set. It separates the effect of older training data from that of a smaller training set. No size-matched encoder (it would need another GPU fit).
+
+**Evaluation.** The late test reports, once, after the closure of validation and with the single test run. Recall and precision at 3 / 5 / 10 % (10 % read first), three outcomes, paired patient bootstrap (P11). Pairs: early − all periods for B1, B3, the encoder and the stacking (all-period scores: the final models' test scores); early − size-matched for B1 and B3; B3 early − B1 early and stacking early − B3 early. Reading, descriptive: the early − all-period difference is the loss from training on older reports; the size-matched comparison shows how much of it the smaller training set explains; B3 early − B1 early shows whether the lead of the text model holds when the model is trained on the past.
+
+**Timing and fallback.** The early fits may start once the model is closed (they read no test report); the test reports are scored only after closure. If the early encoder fit is not finished in time, S5 is reported for B1 and B3 only and the stacking and encoder rows are named as not done. A rehearsal on train only (early reports of folds 1 to 4, late reports of fold 0) checks the pipeline before the real run and is not reported.
+
+**Code.** `tools/s5_temporal.py` (classic, encoder, evaluate; `--rehearsal`); output `results/test/s5_temporal.json`.
 
 ## 7. Provenance in every results JSON
 
@@ -872,3 +888,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.9a | 2026-11-30 | §6x A result recorded under the pre-specified rule: Stacking (B3 + RadBERT + ENC) − Stacking (B3 + RadBERT) at recall at 10 % −0.07 / +0.12 / −0.10 points, all intervals include 0; not adopted, Stacking (B3 + RadBERT) stays in force; no rule changed |
 | 1.9b | 2026-11-30 | §6x D after the pilot of B (micro-batch 2 fits; 412 s per 1,000 training items; about 109 h for five folds, about 6.8 days without night runs) and before the five-fold run: completion date 2026-12-08 23:59 (all of B by 2026-12-10); validation round 2 now with RadBERT and Stacking (B3 + RadBERT), round 3 only if ModernBERT is accepted (last round of the budget); night stops and crash resumes from checkpoints; memory fallback (`tools/encoder_memory_check.py`, `--split-above-tokens`, `--score-batch`; same loss, not in the settings); no rule changed after a result |
 | 1.9c | 2026-12-03 | §6y before any of its runs: (A) term subgroups of B3 (F4, N5 and LAT-v1 patterns, fixed order) and S12 (Reiner triggers masked, built like S8); (B) stacking in force + exam rate (x_B1, out-of-fold, rank percentile, no truncation interaction), rule of §6w; (C) recall per WP0 type and the exploratory outcome error-type addenda (narrow), train CV and test; (D) threshold rule on test only; S5 design in its own amendment; no rule changed after a result |
+| 1.9d | 2026-12-03 | §6z before any S5 run and before the test run: S5 design (early periods <= 2013 train, late periods >= 2014 test; B1, B3, encoder in force and stacking refitted on early train; size-matched B1 / B3; evaluation once after closure; fallback to B1 / B3); code for §6y C and D on test (scripts/21) and for §6y B final fit (scripts/19 --with-b1) |
