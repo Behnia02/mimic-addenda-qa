@@ -69,7 +69,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.models import settings as S  # noqa: E402
 from addenda.models import validation_analyses as A  # noqa: E402
 
-SCRIPT_VERSION = "0.2.0"
+SCRIPT_VERSION = "0.3.0"
 AMENDMENT_MARKER = "| 1.8w |"
 AMENDMENT_6Y = "| 1.9c |"
 NARROW_TYPES = ("correction", "dictation", "laterality")
@@ -142,8 +142,8 @@ def main_analysis(data: Data, models: list, n_boot: int, seed: int) -> dict:
                              **{f"{key}_%" if key != "lift" else key: A.cell(point[key][i, o, k], draws[key][:, i, o, k])
                                 for key in ("recall", "precision", "lift")}})
     pairs = [(data.final, B1), ("B3", B1), (data.final, "B3")]
-    if "ENC" in models:
-        pairs.append(("ENC", B1))
+    if V20.ENCODER_NAME in models:
+        pairs.append((V20.ENCODER_NAME, B1))
     paired = []
     for a, b in pairs:
         ia, ib = models.index(a), models.index(b)
@@ -608,18 +608,8 @@ def b1_scores(train, target) -> np.ndarray:
 
 
 def train_oof(processed: Path) -> tuple:
-    """Train out-of-fold scores of B3, GBM+text, ENC and Stacking per fold, as scripts/20 --dry-run."""
-    diag = load_module("encoder_diagnostics", REPO_ROOT / "tools" / "encoder_diagnostics.py")
-    stack_tool = load_module("fusion_stacking", REPO_ROOT / "tools" / "fusion_stacking.py")
-    bc, ft = diag.load_tools()
-    cohort = ft.Cohort(processed, debug=False)
-    b3 = bc.scores_from_npz(processed / "model_runs" / diag.B3_RUN, cohort, ft.OUTCOMES, ft.LABELS, "b3")
-    gbm = bc.scores_from_npz(processed / "model_runs" / diag.GT_RUN, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
-    _, enc_files = diag.encoder_names(V20.TRAIN_ENC_KEY)
-    enc = diag.encoder_scores([processed / "scores" / enc_files.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
-    lengths = diag.token_lengths(processed, cohort, ft, processed / "diagnostics")
-    stack, _ = stack_tool.stacked_scores(cohort, b3, enc, lengths > ft.MAX_LENGTH - 2, ft.N_FOLDS)
-    return cohort, {"B3": b3, "GBM+text": gbm, "ENC": enc, "Stacking": stack}, ft.N_FOLDS
+    """Train out-of-fold scores of the four candidates per fold, exactly as scripts/20 --dry-run (same function)."""
+    return V20.train_oof_scores(processed)
 
 
 def pooled(per_fold: dict, cohort, folds) -> tuple[np.ndarray, np.ndarray]:
@@ -683,7 +673,7 @@ def build_data(processed: Path, split: str, final: str, calibration_folds=None, 
     y = frame[list(OUTCOME_COLUMNS.values())].to_numpy(dtype=np.float64)
     b1 = b1_scores(b1_train, frame)
     scores[B1] = b1[:, :3]
-    scores[DESCRIPTIVE_FUSION] = V20.rank_fusion(scores["B3"], scores["ENC"])
+    scores[DESCRIPTIVE_FUSION] = V20.rank_fusion(scores["B3"], scores[V20.ENCODER_NAME])
     c3b = c3b_labels(frame)
     c3b_scores = {m: scores[m][:, 2] for m in scores if m != B1}
     c3b_scores[B1] = b1[:, 3]

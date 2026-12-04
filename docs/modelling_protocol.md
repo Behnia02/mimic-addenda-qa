@@ -820,6 +820,34 @@ Decided 2026-12-03, before any S5 run and before the test run. S5 is the sensiti
 
 **Code.** `tools/s5_temporal.py` (classic, encoder, evaluate; `--rehearsal`); output `results/test/s5_temporal.json`.
 
+## Block 1: protocol (`docs/modelling_protocol.md`), new section immediately before `## 7. Provenance in every results JSON`
+
+## 6aa. Validation round 2: candidates, one round and closure (amendment under §6u R3)
+
+**Recorded 4 Dec 2026, after validation round 1 and the train-CV results of §6w, §6x and §6y; before any round-2 label is read.**
+
+**Train-CV decisions that fix the candidates.** RadBERT replaced ENC as the encoder in force (§6w). Not adopted, each under the rule of §6w: three-input stacking with ENC (§6x A), ModernBERT as replacement (§6x B), three-input stacking with ModernBERT (§6x E; consistent gain of about +0.5 points at recall@10 %, below the +1 threshold) and the exam rate in the stacking (§6y B).
+
+**Candidates of round 2, in tie-rule order (§6t):**
+1. B3 (final fit 308acb8807b1)
+2. GBM+text (final fit 13d4659c5991)
+3. RadBERT (final fit abf19e48ca06; train CV db82039a5c32)
+4. Stacking (B3 + RadBERT) (final fit 7f1a0f767292; frozen design of §6r, RadBERT truncation flag)
+
+**Descriptive only** (reported, never in the selection, the adoption check or the guard): ENC (final fit 4eae0928eea5) and Stacking (B3 + ENC) (final fit 168167e0d1fe), the round-1 candidates; the 50/50 fusion of B3 and RadBERT.
+
+**Rules unchanged.** Selection at recall@10 %, reference outcome, sequential rule of §6t; adoption check reported, not binding; fairness guard binding (§5); 1,000 paired patient-level draws, seed 20261021. Recall over rounds is optimistic (R7).
+
+**One round 2, then closure.** This replaces the plan of §6x D ("round 2 now, round 3 only if ModernBERT is accepted"): ModernBERT was not accepted, so round 2 is the last planned round. Round 3 stays in the budget only for a documented technical incident in round 2 (for example a wrong score file or a code error), never for a new or changed candidate. After round 2 the validation is closed (`--close-validation`); the closing step declares the models of the single test run (§6u test rule): the final model, B3 as paired comparator, and the descriptive models.
+
+**Encoder text input (P12).** P12 fixed the section input (IMPRESSION, then FINDINGS, then full text) for the encoder, with the truncated full text as S4. All encoder runs (ENC, RadBERT, ModernBERT) use the head and tail of the full text instead (decision log, 24 Oct). The section-input variant was not run; it is reported as a limitation.
+
+**Checks before the test.** The rehearsals of the new test-side code passed on train only: `scripts/21_validation_analyses.py --dry-run` (including the threshold rule of §6y D and the addendum types of §6y C) and `tools/s5_temporal.py classic --rehearsal` and `evaluate --rehearsal` (fallback to B1 and B3 without an early encoder).
+
+**Code.** `scripts/20_validation_evaluation.py` v0.2.0 (round-2 candidates and descriptive models; a real round needs 1.9h in the committed protocol; the dry run reproduces the committed CV recall of RadBERT and Stacking (B3 + RadBERT) from `results/models/fusion_stacking_radbert.json`), `scripts/21_validation_analyses.py` v0.3.0 (same train out-of-fold scores as script 20; encoder candidate RadBERT), `tests/test_validation_round2.py`.
+
+**Disclosure.** Designed after round 1 and after the train-CV results above were known. No validation result of round 2 is used.
+
 ## 7. Provenance in every results JSON
 
 Data tag, code commit, branch, clean working tree (files outside `notebooks/` and `results/`), output of `tools/check_local_data.py` (return code), all `*_version` columns and `provisional` of the loaded files, split salt, fold-assignment hash, seed, outcome, text variant, settings, protocol version. Expected versions: `rules_version` C1-v2.3, `sections_version` C3-v1, `relative_length_version` F1-v1, `text_features_version` F2-F5-v2, `features_version` F6-F7-v1, `provisional` 0. A mismatch stops the run; a dirty tree stops a full run before any model is fitted.
@@ -899,3 +927,4 @@ Aggregates only; a rate only if numerator and denominator are ≥ 10; two rates 
 | 1.9e | 2026-12-03 | §6x B result recorded under the pre-specified rule: Stacking (B3 + ModernBERT) − Stacking (B3 + RadBERT) at recall at 10 % +0.03 / +0.16 / +0.43 points, none reaches +1; not accepted, RadBERT stays the encoder in force, no ModernBERT final fit; §6x E recorded before its run (exploratory, after 6x B was seen, agreed with the supervisor): Stacking (B3 + RadBERT + ModernBERT) against Stacking (B3 + RadBERT), rule of 6w; `tools/fusion_stacking.py` v0.3.2; no rule changed |
 | 1.9f | 2026-12-03 | §6x E result recorded under the pre-specified rule: +0.44 / +0.66 / +0.55 points at recall at 10 %, CI above 0 in all three outcomes, none reaches +1; not adopted, Stacking (B3 + RadBERT) stays in force; reported as a consistent gain below the threshold; no rule changed |
 | 1.9g | 2026-12-03 | §6y B result recorded under the pre-specified rule: Stacking (B3 + RadBERT) + x_B1 − Stacking (B3 + RadBERT) at recall at 10 % −0.03 / +0.08 / +0.03 points, all intervals include 0; not adopted, Stacking (B3 + RadBERT) stays the model in force, no final fit with x_B1; no rule changed |
+| 1.9h | 2026-12-04 | §6aa: validation round 2 with B3, GBM+text, RadBERT and Stacking (B3 + RadBERT) as candidates (ENC and Stacking (B3 + ENC) descriptive); one round 2, round 3 only for a technical incident, then closure; P12 deviation recorded as a limitation; scripts/20 v0.2.0 and scripts/21 v0.3.0; recorded before any round-2 label is read |
