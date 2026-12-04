@@ -57,6 +57,9 @@ ALLOWED: dict[str, str] = {
     "wp0_addendum_types_6y.json:capacities[1]": (
         "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
     ),
+    "validation_closed.json:closed_after_round": (
+        "number of the last validation round (2), recorded at closure; a design parameter (protocol 6u), not a count"
+    ),
 }
 
 ALLOWED_FIELDS: dict[str, str] = {
