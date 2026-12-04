@@ -1,0 +1,15 @@
+﻿round 2: 343,715 reports, 35,645 patients, candidates ['B3', 'GBM+text', 'RadBERT', 'Stacking', 'ENC', 'Stacking (B3 + ENC)', 'Fusion 50/50']
+  bootstrap 100/1000
+  bootstrap 200/1000
+  bootstrap 300/1000
+  bootstrap 400/1000
+  bootstrap 500/1000
+  bootstrap 600/1000
+  bootstrap 700/1000
+  bootstrap 800/1000
+  bootstrap 900/1000
+  bootstrap 1000/1000
+written: validation_round2.json
+written: C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\results\validation\validation_round2.json
+Review the JSON and run tests/test_results_no_small_cells.py before committing it.
+Nothing about individual reports was printed.
