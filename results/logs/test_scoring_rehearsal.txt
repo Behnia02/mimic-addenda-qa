@@ -1,0 +1,104 @@
+﻿rehearsal on validation: 6,874 sampled reports (B3, GBM+text, encoder); all reports (stacking)
+fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+B3 validation: scored 135 reports after 0.3 min
+B3 validation: scored 279 reports after 0.6 min
+B3 validation: scored 411 reports after 0.8 min
+B3 validation: scored 565 reports after 1.0 min
+B3 validation: scored 712 reports after 1.1 min
+B3 validation: scored 875 reports after 1.3 min
+B3 validation: scored 1,025 reports after 1.6 min
+B3 validation: scored 1,183 reports after 1.8 min
+B3 validation: scored 1,362 reports after 1.9 min
+B3 validation: scored 1,503 reports after 2.1 min
+B3 validation: scored 1,628 reports after 2.4 min
+B3 validation: scored 1,789 reports after 2.6 min
+B3 validation: scored 1,958 reports after 2.8 min
+B3 validation: scored 2,100 reports after 3.0 min
+B3 validation: scored 2,259 reports after 3.2 min
+B3 validation: scored 2,417 reports after 3.4 min
+B3 validation: scored 2,556 reports after 3.5 min
+B3 validation: scored 2,703 reports after 3.6 min
+B3 validation: scored 2,839 reports after 3.6 min
+B3 validation: scored 2,978 reports after 3.6 min
+B3 validation: scored 3,120 reports after 3.6 min
+B3 validation: scored 3,252 reports after 3.6 min
+B3 validation: scored 3,395 reports after 3.6 min
+B3 validation: scored 3,554 reports after 3.6 min
+B3 validation: scored 3,730 reports after 3.6 min
+B3 validation: scored 3,884 reports after 3.6 min
+B3 validation: scored 4,016 reports after 3.6 min
+B3 validation: scored 4,179 reports after 3.6 min
+B3 validation: scored 4,334 reports after 3.6 min
+B3 validation: scored 4,471 reports after 3.6 min
+B3 validation: scored 4,639 reports after 3.6 min
+B3 validation: scored 4,798 reports after 3.6 min
+B3 validation: scored 4,953 reports after 3.6 min
+B3 validation: scored 5,090 reports after 3.6 min
+B3 validation: scored 5,240 reports after 3.7 min
+B3 validation: scored 5,373 reports after 3.7 min
+B3 validation: scored 5,500 reports after 3.7 min
+B3 validation: scored 5,641 reports after 3.7 min
+B3 validation: scored 5,780 reports after 3.7 min
+B3 validation: scored 5,949 reports after 3.7 min
+B3 validation: scored 6,085 reports after 3.7 min
+B3 validation: scored 6,250 reports after 3.7 min
+B3 validation: scored 6,410 reports after 3.7 min
+B3 validation: scored 6,595 reports after 3.7 min
+B3 validation: scored 6,738 reports after 3.7 min
+B3 validation: scored 6,874 reports after 3.7 min
+check: B3 max |difference| 0.0e+00
+fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+GBM+text validation: 6,874 reports scored
+check: GBM+text max |difference| 0.0e+00
+python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+At line:1 char:1
++ & ~\venvs\encoder\Scripts\python.exe -u scripts/22_test_scoring.py -- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 197/197 [00:00<00:00, 28104.69it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: UCSD-VA-health/RadBERT-RoBERTa-4m
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.decoder.weight     | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.decoder.bias       | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+rehearsal: scoring about 7,000 reports
+rehearsal: scored in 3.1 min
+encoder validation: 6,874 reports scored
+check: encoder max |difference| 1.5e-05
+token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+train scores and token lengths read
+fold 0: bootstrap components (20 draws) in 0.0 min
+fold 1: bootstrap components (20 draws) in 0.0 min
+fold 2: bootstrap components (20 draws) in 0.0 min
+fold 3: bootstrap components (20 draws) in 0.0 min
+fold 4: bootstrap components (20 draws) in 0.0 min
+fold 0: bootstrap components (20 draws) in 0.0 min
+fold 1: bootstrap components (20 draws) in 0.0 min
+fold 2: bootstrap components (20 draws) in 0.0 min
+fold 3: bootstrap components (20 draws) in 0.0 min
+fold 4: bootstrap components (20 draws) in 0.0 min
+check: out-of-fold B3 matches baselines_cv.json; out-of-fold ENC reproduces the encoder run (point estimates)
+token lengths read from token_lengths_e7415119ac3a_7162dace6aaa_ac24033fc771.npy
+Stacking validation: 343,715 reports scored (17.26 % truncated)
+check: Stacking max |difference| 0.0e+00
+Rehearsal passed: the test path reproduces the validation scores of the final models. Nothing was written.
+Nothing about individual reports was printed.
