@@ -30,6 +30,13 @@ results JSON with:
                 scores (never on evaluation labels), reliability table, Brier score, expected versus observed addenda
                 in the queue. Calibration does not change the ranking, so it changes no recall.
 
+  Only on test and in the dry run (protocol 6y; never on validation):
+  threshold_rule_6y_D   every report with a calibrated risk of at least 1 / 2 / 3 / 5 / 10 % is reviewed: share of
+                reports reviewed, recall and precision with intervals, and the reviewed share by period and modality
+  addendum_types_6y_C   recall per WP0 addendum type (primary type, rules of src/addenda/addendum_types.py) at 3 / 5 /
+                10 % for the selected model, the other candidates and B1, and the exploratory outcome error-type
+                addenda (narrow: correction, dictation, laterality) with intervals
+
 Modes (repository root, encoder environment, on the machine that holds the scores):
     python scripts/21_validation_analyses.py --dry-run
         Train only: fold 0 of the train out-of-fold scores plays the evaluation split (B1 rates and the calibration
@@ -62,8 +69,10 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.models import settings as S  # noqa: E402
 from addenda.models import validation_analyses as A  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.3.0"
 AMENDMENT_MARKER = "| 1.8w |"
+AMENDMENT_6Y = "| 1.9c |"
+NARROW_TYPES = ("correction", "dictation", "laterality")
 LABELS = A.LABELS
 OUTCOME_COLUMNS = {"reference": "has_addendum", "c1": "has_unplanned_addendum", "c3": "has_unannounced_unplanned_addendum"}
 CAPACITIES = tuple(S.CAPACITIES)
@@ -133,8 +142,8 @@ def main_analysis(data: Data, models: list, n_boot: int, seed: int) -> dict:
                              **{f"{key}_%" if key != "lift" else key: A.cell(point[key][i, o, k], draws[key][:, i, o, k])
                                 for key in ("recall", "precision", "lift")}})
     pairs = [(data.final, B1), ("B3", B1), (data.final, "B3")]
-    if "ENC" in models:
-        pairs.append(("ENC", B1))
+    if V20.ENCODER_NAME in models:
+        pairs.append((V20.ENCODER_NAME, B1))
     paired = []
     for a, b in pairs:
         ia, ib = models.index(a), models.index(b)
@@ -427,7 +436,79 @@ def calibration_analysis(data: Data) -> dict:
     return out
 
 
-def run_all(data: Data, candidates: list, n_boot: int, seed: int, log=print) -> dict:
+def threshold_analysis(data: Data, n_boot: int, seed: int) -> dict:
+    """Protocol 6y D: review every report whose calibrated risk (isotonic, fitted on the train out-of-fold scores of
+    the selected model) reaches a threshold. Descriptive; no threshold is chosen."""
+    thresholds = A.RISK_THRESHOLDS
+    preds = []
+    for o in range(len(LABELS)):
+        model = A.fit_isotonic(data.calibration["score"][:, o], data.calibration["y"][:, o])
+        preds.append(model.predict(data.scores[data.final][:, o]))
+
+    def fn(w):
+        parts = [A.threshold_rates(preds[o], data.y[:, o], w, thresholds) for o in range(len(LABELS))]
+        return {key: np.stack([p[key] for p in parts]) for key in ("share_reviewed", "recall", "precision")}
+
+    point, draws = A.bootstrap(fn, data.subject_code, n_boot, seed)
+    rows = []
+    for o, label in enumerate(LABELS):
+        for i, t in enumerate(thresholds):
+            reviewed = float((preds[o] >= t).sum())
+            rows.append({"outcome": label, "risk_threshold_%": round(100 * t, 1), "reports_reviewed": A.hide(reviewed),
+                         **{f"{key}_%": A.cell(point[key][o, i], draws[key][:, o, i])
+                            for key in ("share_reviewed", "recall", "precision")}})
+    spread = []
+    for group, column in S5_GROUPS.items():
+        values = data.frame[column].astype(str).to_numpy()
+        for level in sorted(set(values)):
+            mask = values == level
+            for o, label in enumerate(LABELS):
+                for t in thresholds:
+                    spread.append({"grouping": group, "level": level, "outcome": label,
+                                   "risk_threshold_%": round(100 * t, 1), "reports": A.hide(mask.sum()),
+                                   "share_reviewed_%": round(100 * float((preds[o][mask] >= t).mean()), 2)
+                                   if mask.sum() >= A.MIN_CELL else A.SUPPRESSED})
+    return {"model": data.final, "calibration": "isotonic regression on the train out-of-fold scores of the model",
+            "reading": "an operating rule, not a validated rule; each threshold corresponds to some review share",
+            "rows": rows, "share_reviewed_by_level": spread}
+
+
+def types_analysis(data: Data, models: list, n_boot: int, seed: int) -> dict:
+    """Protocol 6y C: recall per WP0 primary type, and the exploratory outcome error-type addenda (narrow)."""
+    types = data.types
+    y_ref = data.y[:, 0]
+    rows = []
+    for m in models:
+        q = A.Queue(data.scores[m][:, 0], data.tie_seed)
+        for t in sorted(set(types[y_ref == 1])):
+            y_t = ((types == t) & (y_ref == 1)).astype(np.float64)
+            c = q.counts(y_t, np.ones(data.n), CAPACITIES)
+            for k, f in enumerate(CAPACITIES):
+                found, n = float(c["tp"][k]), float(c["positives"])
+                hidden = any(0 < round(v) < A.MIN_CELL for v in (found, n - found))
+                rows.append({"model": m, "type": t, "capacity_%": int(round(100 * f)), "positives": A.hide(n),
+                             "found": A.SUPPRESSED if hidden else A.hide(found),
+                             "recall_in_type_%": A.SUPPRESSED if hidden else round(100 * found / n, 2)})
+    narrow = (np.isin(types, NARROW_TYPES) & (y_ref == 1)).astype(np.float64)
+    queues_ref = {m: A.Queue(data.scores[m][:, 0], data.tie_seed) for m in models}
+
+    def fn(w):
+        rec = np.empty((len(models), len(CAPACITIES)))
+        for i, m in enumerate(models):
+            rec[i] = A.rates(queues_ref[m].counts(narrow, w, CAPACITIES))["recall"]
+        return {"recall": rec}
+
+    point, draws = A.bootstrap(fn, data.subject_code, n_boot, seed)
+    narrow_rows = [{"model": m, "capacity_%": int(round(100 * f)), "positives": A.hide(narrow.sum()),
+                    "recall_%": A.cell(point["recall"][i, k], draws["recall"][:, i, k])}
+                   for i, m in enumerate(models) for k, f in enumerate(CAPACITIES)]
+    return {"scores": "reference-trained scores of every model", "types_version": data.types_version,
+            "narrow_definition": "linked addendum whose primary type is " + ", ".join(NARROW_TYPES),
+            "status": "exploratory; never decisive; describes how well a queue finds this type",
+            "per_type": rows, "error_type_narrow": narrow_rows}
+
+
+def run_all(data: Data, candidates: list, n_boot: int, seed: int, log=print, extras: bool = False) -> dict:
     t0 = time.time()
     models = [data.final] + [c for c in candidates if c != data.final] + [DESCRIPTIVE_FUSION, B1]
     models = [m for m in models if m in data.scores]
@@ -445,6 +526,10 @@ def run_all(data: Data, candidates: list, n_boot: int, seed: int, log=print) -> 
              ("S11_c3b", lambda: s11_analysis(data, n_boot, seed)),
              ("S10_decision_curve", lambda: s10_analysis(data, n_boot, seed)),
              ("calibration", lambda: calibration_analysis(data)))
+    if extras:
+        steps += (("threshold_rule_6y_D", lambda: threshold_analysis(data, n_boot, seed)),
+                  ("addendum_types_6y_C", lambda: types_analysis(data, [m for m in models if m != DESCRIPTIVE_FUSION],
+                                                                 n_boot, seed)))
     for name, step in steps:
         ts = time.time()
         payload[name] = step()
@@ -523,18 +608,8 @@ def b1_scores(train, target) -> np.ndarray:
 
 
 def train_oof(processed: Path) -> tuple:
-    """Train out-of-fold scores of B3, GBM+text, ENC and Stacking per fold, as scripts/20 --dry-run."""
-    diag = load_module("encoder_diagnostics", REPO_ROOT / "tools" / "encoder_diagnostics.py")
-    stack_tool = load_module("fusion_stacking", REPO_ROOT / "tools" / "fusion_stacking.py")
-    bc, ft = diag.load_tools()
-    cohort = ft.Cohort(processed, debug=False)
-    b3 = bc.scores_from_npz(processed / "model_runs" / diag.B3_RUN, cohort, ft.OUTCOMES, ft.LABELS, "b3")
-    gbm = bc.scores_from_npz(processed / "model_runs" / diag.GT_RUN, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
-    _, enc_files = diag.encoder_names(V20.TRAIN_ENC_KEY)
-    enc = diag.encoder_scores([processed / "scores" / enc_files.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
-    lengths = diag.token_lengths(processed, cohort, ft, processed / "diagnostics")
-    stack, _ = stack_tool.stacked_scores(cohort, b3, enc, lengths > ft.MAX_LENGTH - 2, ft.N_FOLDS)
-    return cohort, {"B3": b3, "GBM+text": gbm, "ENC": enc, "Stacking": stack}, ft.N_FOLDS
+    """Train out-of-fold scores of the four candidates per fold, exactly as scripts/20 --dry-run (same function)."""
+    return V20.train_oof_scores(processed)
 
 
 def pooled(per_fold: dict, cohort, folds) -> tuple[np.ndarray, np.ndarray]:
@@ -598,7 +673,7 @@ def build_data(processed: Path, split: str, final: str, calibration_folds=None, 
     y = frame[list(OUTCOME_COLUMNS.values())].to_numpy(dtype=np.float64)
     b1 = b1_scores(b1_train, frame)
     scores[B1] = b1[:, :3]
-    scores[DESCRIPTIVE_FUSION] = V20.rank_fusion(scores["B3"], scores["ENC"])
+    scores[DESCRIPTIVE_FUSION] = V20.rank_fusion(scores["B3"], scores[V20.ENCODER_NAME])
     c3b = c3b_labels(frame)
     c3b_scores = {m: scores[m][:, 2] for m in scores if m != B1}
     c3b_scores[B1] = b1[:, 3]
@@ -611,6 +686,28 @@ def build_data(processed: Path, split: str, final: str, calibration_folds=None, 
 
 # ---------------------------------------------------------------- modes
 
+def attach_types(processed: Path, data: Data, log=print) -> None:
+    """Primary WP0 type of every positive of the evaluation split (negatives: "none"); addendum text only in memory."""
+    wp0 = load_module("wp0_addendum_types", REPO_ROOT / "tools" / "wp0_addendum_types.py")
+    from addenda import addendum_types as AT
+
+    ids = data.frame["note_id"].astype(str).to_numpy()
+    positives = set(ids[data.y[:, 0] == 1])
+    typed = wp0.load_types(processed, positives, refresh=False, debug=True, log=log)
+    lookup = dict(zip(typed["note_id"].astype(str), typed["primary_type"]))
+    data.types = np.array([lookup.get(i, "none") if y == 1 else "none" for i, y in zip(ids, data.y[:, 0])], dtype=object)
+    data.types_version = AT.TYPES_VERSION
+    untyped = int(sum(1 for i, y in zip(ids, data.y[:, 0]) if y == 1 and i not in lookup))
+    if untyped:
+        raise SystemExit(f"{A.hide(untyped)} positives have no addendum type (no addendum text?)")
+
+
+def extras_committed() -> bool:
+    text = subprocess.run(["git", "show", f"HEAD:{V20.PROTOCOL_FILE}"], cwd=REPO_ROOT, capture_output=True,
+                          text=True, encoding="utf-8").stdout
+    return AMENDMENT_6Y in text
+
+
 def amendment_committed() -> bool:
     text = subprocess.run(["git", "show", f"HEAD:{V20.PROTOCOL_FILE}"], cwd=REPO_ROOT, capture_output=True,
                           text=True, encoding="utf-8").stdout
@@ -620,7 +717,8 @@ def amendment_committed() -> bool:
 def mode_dry_run(processed: Path) -> int:
     data = build_data(processed, "train", "Stacking", eval_fold=0)
     print(f"dry run on train fold 0: {data.n:,} reports, {int(data.subject_code.max()) + 1:,} patients")
-    payload = run_all(data, [c["name"] for c in V20.CANDIDATES], DRY_BOOT, S.SEED)
+    attach_types(processed, data)
+    payload = run_all(data, [c["name"] for c in V20.CANDIDATES], DRY_BOOT, S.SEED, extras=True)
     json.dumps(payload, default=float)
     main = {(r["model"], r["outcome"], r["capacity_%"]): r["recall_%"] for r in payload["main"]["rows"]}
     print(f"check: Stacking recall at 3 %, reference, on fold 0 = {main[('Stacking', 'reference', 3)][0]} %")
@@ -647,11 +745,16 @@ def mode_evaluate(args, processed: Path) -> int:
         sys.exit(f"{out.name} exists already; it is never overwritten.")
     if not amendment_committed():
         sys.exit("Stopped: amendment 1.8w (protocol section 6v) is not in the committed protocol.")
+    extras = args.split == "test"
+    if extras and not extras_committed():
+        sys.exit("Stopped: amendment 1.9c (protocol section 6y) is not in the committed protocol.")
     prov = R.provenance(REPO_ROOT, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/21_validation_analyses.py", SCRIPT_VERSION)
     R.assert_full_run_allowed(prov)
     data = build_data(processed, args.split, final)
     print(f"{args.split}: {data.n:,} reports, final model {final}")
-    payload = run_all(data, [c["name"] for c in V20.CANDIDATES], S.N_BOOT, S.SEED)
+    if extras:
+        attach_types(processed, data)
+    payload = run_all(data, [c["name"] for c in V20.CANDIDATES], S.N_BOOT, S.SEED, extras=extras)
     payload = {"split": args.split, "round": args.round if args.split == "validation" else None, "final_model": final,
                "descriptive_only": True,
                "evaluation_set": {"reports": data.n, "patients": int(data.subject_code.max()) + 1,

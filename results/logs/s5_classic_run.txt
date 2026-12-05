@@ -1,0 +1,104 @@
+﻿fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+early training reports: 759,959 | size-matched: 759,959 | evaluation reports: 183,907
+b1_early: written
+b1_matched: written
+b3_early: 82,557 training reports vectorised after 1.6 min
+b3_early: models fitted after 6.9 min
+b3_early: scored 4,215 reports after 0.3 min
+b3_early: scored 8,086 reports after 0.5 min
+b3_early: scored 12,268 reports after 0.8 min
+b3_early: scored 16,000 reports after 1.1 min
+b3_early: scored 19,884 reports after 1.4 min
+b3_early: scored 24,479 reports after 1.6 min
+b3_early: scored 28,490 reports after 1.9 min
+b3_early: scored 32,022 reports after 2.2 min
+b3_early: scored 35,882 reports after 2.4 min
+b3_early: scored 39,889 reports after 2.6 min
+b3_early: scored 43,888 reports after 2.6 min
+b3_early: scored 47,374 reports after 2.6 min
+b3_early: scored 51,056 reports after 2.6 min
+b3_early: scored 55,311 reports after 2.6 min
+b3_early: scored 59,149 reports after 2.6 min
+b3_early: scored 63,426 reports after 2.6 min
+b3_early: scored 67,841 reports after 2.6 min
+b3_early: scored 71,832 reports after 2.6 min
+b3_early: scored 75,835 reports after 2.6 min
+b3_early: scored 79,778 reports after 2.6 min
+b3_early: scored 84,021 reports after 2.7 min
+b3_early: scored 88,251 reports after 2.7 min
+b3_early: scored 92,505 reports after 2.7 min
+b3_early: scored 96,519 reports after 2.7 min
+b3_early: scored 100,374 reports after 2.7 min
+b3_early: scored 104,506 reports after 2.7 min
+b3_early: scored 108,591 reports after 2.7 min
+b3_early: scored 112,280 reports after 2.7 min
+b3_early: scored 115,978 reports after 2.7 min
+b3_early: scored 119,782 reports after 2.7 min
+b3_early: scored 123,232 reports after 2.7 min
+b3_early: scored 127,120 reports after 2.8 min
+b3_early: scored 131,002 reports after 2.8 min
+b3_early: scored 134,980 reports after 2.8 min
+b3_early: scored 139,268 reports after 2.8 min
+b3_early: scored 143,869 reports after 2.8 min
+b3_early: scored 147,529 reports after 2.8 min
+b3_early: scored 152,170 reports after 2.8 min
+b3_early: scored 156,105 reports after 2.8 min
+b3_early: scored 159,952 reports after 2.8 min
+b3_early: scored 164,157 reports after 2.8 min
+b3_early: scored 168,420 reports after 2.9 min
+b3_early: scored 172,598 reports after 2.9 min
+b3_early: scored 176,350 reports after 2.9 min
+b3_early: scored 180,319 reports after 2.9 min
+b3_early: scored 183,907 reports after 2.9 min
+b3_early: written after 11.7 min
+b3_matched: 83,624 training reports vectorised after 2.1 min
+b3_matched: models fitted after 7.1 min
+b3_matched: scored 4,215 reports after 0.3 min
+b3_matched: scored 8,086 reports after 0.6 min
+b3_matched: scored 12,268 reports after 1.0 min
+b3_matched: scored 16,000 reports after 1.3 min
+b3_matched: scored 19,884 reports after 1.6 min
+b3_matched: scored 24,479 reports after 1.9 min
+b3_matched: scored 28,490 reports after 2.2 min
+b3_matched: scored 32,022 reports after 2.4 min
+b3_matched: scored 35,882 reports after 2.7 min
+b3_matched: scored 39,889 reports after 2.7 min
+b3_matched: scored 43,888 reports after 2.7 min
+b3_matched: scored 47,374 reports after 2.7 min
+b3_matched: scored 51,056 reports after 2.7 min
+b3_matched: scored 55,311 reports after 2.8 min
+b3_matched: scored 59,149 reports after 2.8 min
+b3_matched: scored 63,426 reports after 2.8 min
+b3_matched: scored 67,841 reports after 2.8 min
+b3_matched: scored 71,832 reports after 2.8 min
+b3_matched: scored 75,835 reports after 2.8 min
+b3_matched: scored 79,778 reports after 2.8 min
+b3_matched: scored 84,021 reports after 2.8 min
+b3_matched: scored 88,251 reports after 2.8 min
+b3_matched: scored 92,505 reports after 2.8 min
+b3_matched: scored 96,519 reports after 2.8 min
+b3_matched: scored 100,374 reports after 2.9 min
+b3_matched: scored 104,506 reports after 2.9 min
+b3_matched: scored 108,591 reports after 2.9 min
+b3_matched: scored 112,280 reports after 2.9 min
+b3_matched: scored 115,978 reports after 2.9 min
+b3_matched: scored 119,782 reports after 2.9 min
+b3_matched: scored 123,232 reports after 2.9 min
+b3_matched: scored 127,120 reports after 2.9 min
+b3_matched: scored 131,002 reports after 2.9 min
+b3_matched: scored 134,980 reports after 2.9 min
+b3_matched: scored 139,268 reports after 2.9 min
+b3_matched: scored 143,869 reports after 3.0 min
+b3_matched: scored 147,529 reports after 3.0 min
+b3_matched: scored 152,170 reports after 3.0 min
+b3_matched: scored 156,105 reports after 3.0 min
+b3_matched: scored 159,952 reports after 3.0 min
+b3_matched: scored 164,157 reports after 3.0 min
+b3_matched: scored 168,420 reports after 3.0 min
+b3_matched: scored 172,598 reports after 3.0 min
+b3_matched: scored 176,350 reports after 3.0 min
+b3_matched: scored 180,319 reports after 3.0 min
+b3_matched: scored 183,907 reports after 3.0 min
+b3_matched: written after 21.9 min
+Nothing about individual reports was printed.

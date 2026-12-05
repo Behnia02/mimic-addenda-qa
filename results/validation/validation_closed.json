@@ -1,0 +1,126 @@
+{
+  "provenance": {
+    "script": "scripts/20_validation_evaluation.py",
+    "script_version": "0.2.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "7fd16f7727f6391a25cc895b70c3a7c1e7c62312",
+    "branch": "afonso-tests",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-12-04T17:07:02+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1"
+  },
+  "data_versions": {},
+  "fold_assignment_sha256": "7b4d7ed69a978ca4",
+  "closed_after_round": 2,
+  "date_utc": "2026-12-04",
+  "final_decision": {
+    "selected_by_performance": "Stacking",
+    "retained_after_adoption": "Stacking",
+    "adoption_changed_the_selection": false,
+    "guard_binding": true,
+    "guard_failures_of_retained": [
+      "age_group=80+"
+    ],
+    "final": "Stacking",
+    "guard_passed": false,
+    "unresolved_fairness_violations": [
+      "age_group=80+"
+    ],
+    "outcome": "no candidate within the interval passes the guard; the retained one stays and the failure is reported as a finding"
+  },
+  "candidates": [
+    {
+      "name": "B3",
+      "family": "B3",
+      "file": "b3_final_133ff4e0639e_308acb8807b1_full_validation.parquet"
+    },
+    {
+      "name": "GBM+text",
+      "family": "GBM",
+      "file": "gbm_text_final_133ff4e0639e_13d4659c5991_full_validation.parquet"
+    },
+    {
+      "name": "RadBERT",
+      "family": "ENC",
+      "file": "encoder_final_133ff4e0639e_abf19e48ca06_full_validation.parquet"
+    },
+    {
+      "name": "Stacking",
+      "family": "FUS",
+      "file": "stacking_final_133ff4e0639e_7f1a0f767292_full_validation.parquet"
+    }
+  ]
+}

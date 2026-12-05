@@ -61,7 +61,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from addenda.config import load_config  # noqa: E402
 from addenda.text import RULES_VERSION  # noqa: E402
 
-SCRIPT_VERSION = "0.4.0"
+SCRIPT_VERSION = "0.4.1"
 DESIGN_VERSION = "ENC-FT-v1"
 BASE_MODELS = {   # protocol 6w; the default is ENC and keeps its settings and run key
     "bioclinicalbert": ("emilyalsentzer/Bio_ClinicalBERT", "d5892b39a4adaed74b92212a44081509db72f87b"),
@@ -135,6 +135,13 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--base-model", default=DEFAULT_BASE, choices=sorted(BASE_MODELS),
                     help="pretrained encoder (protocol 6w); any other than the default adds base_model, model and "
                          "revision to the settings, so the run gets its own folder and score files")
+    ap.add_argument("--split-above-tokens", type=int, default=0,
+                    help="memory fallback (protocol 6x B, 1.9b): a micro-batch whose padded size (longest report x "
+                         "reports) exceeds this number is run one report at a time, with the gradients summed before "
+                         "the optimiser step (the same loss); 0 = never. Not part of the settings: the run key and "
+                         "folder do not change")
+    ap.add_argument("--score-batch", type=int, default=None,
+                    help="reports per scoring forward pass (memory only; not part of the settings)")
     ap.add_argument("--allow-other-versions", action="store_true",
                     help=f"run although torch/transformers differ from {EXPECTED_VERSIONS}")
     args = ap.parse_args()
@@ -357,6 +364,15 @@ def save_atomic(torch, obj, path: Path) -> None:
 
 POS_REPEAT = 1                       # --pos-repeat; 1 = the design ENC-FT-v1 unchanged
 GRAD_CHECKPOINTING = False           # --grad-checkpointing (protocol 6x B)
+SPLIT_ABOVE_TOKENS = 0               # --split-above-tokens; 0 = never split a micro-batch (memory fallback, 1.9b)
+
+
+def micro_parts(idx: np.ndarray, lengths: list, split_above: int) -> list:
+    """The micro-batch itself, or one part per report if its padded size (longest x reports) exceeds split_above.
+    The loss of the parts adds up to the loss of the whole micro-batch (it is a sum over reports / a fixed norm)."""
+    if not split_above or len(idx) == 1 or max(lengths) * len(idx) <= split_above:
+        return [idx]
+    return [idx[i:i + 1] for i in range(len(idx))]
 
 
 def training_items(sample: np.ndarray, y_ref: np.ndarray, repeat: int) -> np.ndarray:
@@ -421,17 +437,21 @@ def train_fold(fold: int, cohort: Cohort, env: Env, processed: Path, run_dir: Pa
         del state
     model.train()
     opt.zero_grad(set_to_none=True)
+    n_split = 0
     t0 = time.time()
     for m in range(start, n_micro):
         idx = order[m * MICRO_BATCH:(m + 1) * MICRO_BATCH]
-        input_ids, mask = env.batch([tokens[i] for i in idx])
-        logits = model(input_ids=input_ids, attention_mask=mask).logits
-        y = torch.from_numpy(cohort.y[idx]).to(env.device)
-        w = torch.from_numpy(weight[idx]).to(env.device)
-        per_report = torch.nn.functional.binary_cross_entropy_with_logits(logits, y, reduction="none").mean(dim=1)
-        loss = (w * per_report).sum() / norm
-        (loss / ACCUMULATION).backward()
-        loss_sum += float(loss.item())
+        parts = micro_parts(idx, [len(tokens[i]) for i in idx], SPLIT_ABOVE_TOKENS)
+        n_split += len(parts) > 1
+        for part in parts:
+            input_ids, mask = env.batch([tokens[i] for i in part])
+            logits = model(input_ids=input_ids, attention_mask=mask).logits
+            y = torch.from_numpy(cohort.y[part]).to(env.device)
+            w = torch.from_numpy(weight[part]).to(env.device)
+            per_report = torch.nn.functional.binary_cross_entropy_with_logits(logits, y, reduction="none").mean(dim=1)
+            loss = (w * per_report).sum() / norm
+            (loss / ACCUMULATION).backward()
+            loss_sum += float(loss.item())
         if (m + 1) % ACCUMULATION == 0 or m + 1 == n_micro:
             torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP_NORM)
             opt.step()
@@ -452,7 +472,11 @@ def train_fold(fold: int, cohort: Cohort, env: Env, processed: Path, run_dir: Pa
     ckpt.unlink(missing_ok=True)
     del model, opt, sched, tokens
     env.empty_cache()
-    return {"training_rows": int(len(sample)), "micro_batches": n_micro, "optimiser_steps": n_opt,
+    if SPLIT_ABOVE_TOKENS:
+        print(f"fold {fold}: {n_split:,} micro-batches run one report at a time this session "
+              f"(padded size above {SPLIT_ABOVE_TOKENS:,} tokens)")
+    return {"split_above_tokens": SPLIT_ABOVE_TOKENS, "micro_batches_split_this_session": int(n_split),
+            "training_rows": int(len(sample)), "micro_batches": n_micro, "optimiser_steps": n_opt,
             "mean_training_loss": round(loss_sum / n_micro, 5), "training_minutes_this_session": round(minutes, 1)}
 
 
@@ -581,6 +605,10 @@ def run_key(debug_frac) -> tuple[dict, str]:
 def main() -> int:
     args = parse_args()
     apply_options(args.micro_batch, args.pos_repeat, args.keep_weights, args.base_model, args.grad_checkpointing)
+    global SPLIT_ABOVE_TOKENS, SCORE_BATCH
+    SPLIT_ABOVE_TOKENS = args.split_above_tokens       # memory only: not in the settings, the run key is unchanged
+    if args.score_batch:
+        SCORE_BATCH = args.score_batch
     debug = args.debug_frac is not None
     processed = Path(load_config().processed)
     cohort = Cohort(processed, debug)
@@ -635,6 +663,7 @@ def main() -> int:
                 "fold": fold, "fold_hash": cohort.fold_hash, "order_hash": cohort.order_hash,
                 "subject_hash": cohort.subject_hash, **info,
                 "fold_minutes_this_session": round((time.time() - t_fold) / 60, 1),
+                "score_batch_this_session": SCORE_BATCH,
                 "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "local_only": "never commit; scores and components stay on this laptop unless agreed"}
         meta_path.write_text(json.dumps(meta, indent=2))

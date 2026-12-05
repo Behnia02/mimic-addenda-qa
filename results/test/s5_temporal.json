@@ -1,0 +1,2369 @@
+{
+  "provenance": {
+    "script": "tools/s5_temporal.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "c8e14c222e53dc0e44b44cbe2f621884ba4f0087",
+    "branch": "afonso-tests",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-12-05T12:00:17+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1"
+  },
+  "data_versions": {},
+  "fold_assignment_sha256": "7b4d7ed69a978ca4",
+  "protocol": "6f S5, design 6z",
+  "tool_version": "0.1.0",
+  "rehearsal": false,
+  "early_periods": [
+    "<=2010",
+    "2011-2013"
+  ],
+  "late_periods": [
+    "2014-2016",
+    "2017-2019",
+    ">=2020"
+  ],
+  "evaluation": {
+    "reports": 183907,
+    "patients": 21251,
+    "positives": {
+      "reference": 2210,
+      "c1": 1632,
+      "c3": 1503
+    }
+  },
+  "encoder": {
+    "base_model": "radbert",
+    "enc_key": "db82039a5c32",
+    "early_fit_done": true,
+    "stacking_weights_from": "encft_7b4d7ed69a97_133ff4e0639e_db82039a5c32_full"
+  },
+  "reading": "descriptive; early minus all periods shows the loss from training on older reports; early minus size-matched separates it from the smaller training set",
+  "rows": [
+    {
+      "model": "B1 early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        29.95,
+        27.83,
+        32.33
+      ],
+      "precision_%": [
+        12.0,
+        10.86,
+        13.37
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        33.12,
+        30.96,
+        35.49
+      ],
+      "precision_%": [
+        7.96,
+        7.23,
+        8.81
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        39.55,
+        37.26,
+        41.76
+      ],
+      "precision_%": [
+        4.75,
+        4.38,
+        5.17
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        11.21,
+        9.66,
+        12.83
+      ],
+      "precision_%": [
+        3.32,
+        2.83,
+        3.83
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        15.44,
+        13.56,
+        17.25
+      ],
+      "precision_%": [
+        2.74,
+        2.38,
+        3.12
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        24.33,
+        22.09,
+        26.39
+      ],
+      "precision_%": [
+        2.16,
+        1.94,
+        2.39
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        8.85,
+        7.32,
+        10.21
+      ],
+      "precision_%": [
+        2.41,
+        1.95,
+        2.83
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        12.51,
+        10.86,
+        14.33
+      ],
+      "precision_%": [
+        2.04,
+        1.73,
+        2.35
+      ]
+    },
+    {
+      "model": "B1 early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        22.42,
+        20.39,
+        24.56
+      ],
+      "precision_%": [
+        1.83,
+        1.64,
+        2.04
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        35.75,
+        33.53,
+        38.1
+      ],
+      "precision_%": [
+        14.32,
+        13.11,
+        15.7
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        39.37,
+        37.21,
+        41.74
+      ],
+      "precision_%": [
+        9.46,
+        8.7,
+        10.32
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        49.64,
+        47.41,
+        52.09
+      ],
+      "precision_%": [
+        5.96,
+        5.55,
+        6.45
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        15.69,
+        13.94,
+        17.69
+      ],
+      "precision_%": [
+        4.64,
+        4.08,
+        5.29
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        20.89,
+        18.76,
+        22.94
+      ],
+      "precision_%": [
+        3.71,
+        3.28,
+        4.13
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        32.29,
+        29.72,
+        34.59
+      ],
+      "precision_%": [
+        2.87,
+        2.6,
+        3.12
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        15.83,
+        13.76,
+        17.81
+      ],
+      "precision_%": [
+        4.31,
+        3.73,
+        4.91
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        20.16,
+        17.93,
+        22.32
+      ],
+      "precision_%": [
+        3.3,
+        2.89,
+        3.68
+      ]
+    },
+    {
+      "model": "B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        29.27,
+        27.01,
+        32.04
+      ],
+      "precision_%": [
+        2.39,
+        2.19,
+        2.66
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        40.46,
+        38.12,
+        42.9
+      ],
+      "precision_%": [
+        16.21,
+        14.84,
+        17.75
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        45.61,
+        43.24,
+        48.1
+      ],
+      "precision_%": [
+        10.96,
+        10.12,
+        11.92
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        53.89,
+        51.48,
+        56.16
+      ],
+      "precision_%": [
+        6.48,
+        6.01,
+        6.94
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        24.39,
+        22.19,
+        26.66
+      ],
+      "precision_%": [
+        7.21,
+        6.52,
+        7.99
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        29.84,
+        27.6,
+        32.22
+      ],
+      "precision_%": [
+        5.3,
+        4.81,
+        5.79
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        40.07,
+        37.57,
+        42.48
+      ],
+      "precision_%": [
+        3.56,
+        3.27,
+        3.82
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        19.36,
+        17.19,
+        21.6
+      ],
+      "precision_%": [
+        5.27,
+        4.66,
+        5.96
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        24.02,
+        21.69,
+        26.33
+      ],
+      "precision_%": [
+        3.93,
+        3.5,
+        4.38
+      ]
+    },
+    {
+      "model": "B3 early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        35.33,
+        32.68,
+        37.85
+      ],
+      "precision_%": [
+        2.89,
+        2.62,
+        3.15
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        46.52,
+        44.16,
+        48.85
+      ],
+      "precision_%": [
+        18.63,
+        17.23,
+        20.04
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        51.54,
+        49.28,
+        54.13
+      ],
+      "precision_%": [
+        12.39,
+        11.53,
+        13.35
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        60.18,
+        57.96,
+        62.46
+      ],
+      "precision_%": [
+        7.23,
+        6.76,
+        7.73
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        28.62,
+        26.24,
+        30.86
+      ],
+      "precision_%": [
+        8.46,
+        7.64,
+        9.25
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        35.05,
+        32.58,
+        37.56
+      ],
+      "precision_%": [
+        6.22,
+        5.69,
+        6.76
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        46.45,
+        43.84,
+        48.87
+      ],
+      "precision_%": [
+        4.12,
+        3.81,
+        4.4
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        24.09,
+        21.78,
+        26.46
+      ],
+      "precision_%": [
+        6.56,
+        5.84,
+        7.29
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        30.74,
+        28.11,
+        33.19
+      ],
+      "precision_%": [
+        5.02,
+        4.54,
+        5.49
+      ]
+    },
+    {
+      "model": "B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        42.38,
+        39.74,
+        45.01
+      ],
+      "precision_%": [
+        3.46,
+        3.18,
+        3.73
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        39.64,
+        37.43,
+        42.22
+      ],
+      "precision_%": [
+        15.88,
+        14.54,
+        17.4
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        45.16,
+        42.92,
+        47.7
+      ],
+      "precision_%": [
+        10.85,
+        10.02,
+        11.78
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        56.38,
+        54.19,
+        58.82
+      ],
+      "precision_%": [
+        6.78,
+        6.31,
+        7.25
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        23.35,
+        21.12,
+        25.35
+      ],
+      "precision_%": [
+        6.91,
+        6.15,
+        7.57
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        29.66,
+        27.26,
+        31.92
+      ],
+      "precision_%": [
+        5.26,
+        4.78,
+        5.74
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        42.52,
+        39.89,
+        44.9
+      ],
+      "precision_%": [
+        3.77,
+        3.46,
+        4.05
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        17.76,
+        15.67,
+        19.68
+      ],
+      "precision_%": [
+        4.84,
+        4.24,
+        5.4
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        25.22,
+        22.94,
+        27.5
+      ],
+      "precision_%": [
+        4.12,
+        3.7,
+        4.56
+      ]
+    },
+    {
+      "model": "encoder early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        38.59,
+        35.85,
+        41.15
+      ],
+      "precision_%": [
+        3.15,
+        2.89,
+        3.42
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        41.67,
+        39.47,
+        44.18
+      ],
+      "precision_%": [
+        16.69,
+        15.42,
+        18.1
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        47.87,
+        45.42,
+        50.26
+      ],
+      "precision_%": [
+        11.51,
+        10.64,
+        12.4
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        57.6,
+        55.28,
+        59.9
+      ],
+      "precision_%": [
+        6.92,
+        6.44,
+        7.4
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        26.65,
+        24.23,
+        28.71
+      ],
+      "precision_%": [
+        7.88,
+        7.11,
+        8.63
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        32.78,
+        30.14,
+        34.97
+      ],
+      "precision_%": [
+        5.82,
+        5.28,
+        6.32
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        44.3,
+        41.74,
+        46.8
+      ],
+      "precision_%": [
+        3.93,
+        3.63,
+        4.22
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        21.89,
+        19.53,
+        24.21
+      ],
+      "precision_%": [
+        5.96,
+        5.24,
+        6.64
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        28.01,
+        25.5,
+        30.43
+      ],
+      "precision_%": [
+        4.58,
+        4.11,
+        5.06
+      ]
+    },
+    {
+      "model": "stacking early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        39.72,
+        36.97,
+        42.3
+      ],
+      "precision_%": [
+        3.25,
+        2.97,
+        3.52
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        36.33,
+        34.23,
+        38.83
+      ],
+      "precision_%": [
+        14.55,
+        13.42,
+        15.94
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        40.95,
+        38.76,
+        43.38
+      ],
+      "precision_%": [
+        9.84,
+        9.06,
+        10.68
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        49.55,
+        47.31,
+        52.14
+      ],
+      "precision_%": [
+        5.95,
+        5.55,
+        6.44
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        16.24,
+        14.43,
+        18.26
+      ],
+      "precision_%": [
+        4.8,
+        4.24,
+        5.45
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        21.69,
+        19.65,
+        23.74
+      ],
+      "precision_%": [
+        3.85,
+        3.44,
+        4.29
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        31.62,
+        29.17,
+        33.98
+      ],
+      "precision_%": [
+        2.81,
+        2.55,
+        3.06
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        16.57,
+        14.52,
+        18.59
+      ],
+      "precision_%": [
+        4.51,
+        3.89,
+        5.11
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        20.63,
+        18.21,
+        22.83
+      ],
+      "precision_%": [
+        3.37,
+        2.98,
+        3.78
+      ]
+    },
+    {
+      "model": "B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        30.14,
+        27.57,
+        32.68
+      ],
+      "precision_%": [
+        2.46,
+        2.23,
+        2.7
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        46.83,
+        44.6,
+        49.31
+      ],
+      "precision_%": [
+        18.76,
+        17.4,
+        20.3
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        52.31,
+        50.04,
+        54.73
+      ],
+      "precision_%": [
+        12.57,
+        11.67,
+        13.51
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        60.86,
+        58.67,
+        63.05
+      ],
+      "precision_%": [
+        7.31,
+        6.85,
+        7.8
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        29.29,
+        27.04,
+        31.63
+      ],
+      "precision_%": [
+        8.66,
+        7.89,
+        9.53
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        35.66,
+        33.35,
+        38.1
+      ],
+      "precision_%": [
+        6.33,
+        5.82,
+        6.86
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        47.0,
+        44.52,
+        49.41
+      ],
+      "precision_%": [
+        4.17,
+        3.87,
+        4.46
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        24.95,
+        22.67,
+        27.15
+      ],
+      "precision_%": [
+        6.8,
+        6.1,
+        7.5
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        31.07,
+        28.64,
+        33.51
+      ],
+      "precision_%": [
+        5.08,
+        4.61,
+        5.56
+      ]
+    },
+    {
+      "model": "B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        43.11,
+        40.47,
+        45.49
+      ],
+      "precision_%": [
+        3.52,
+        3.26,
+        3.79
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        50.09,
+        47.91,
+        52.34
+      ],
+      "precision_%": [
+        20.06,
+        18.68,
+        21.62
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        55.43,
+        53.2,
+        57.61
+      ],
+      "precision_%": [
+        13.32,
+        12.47,
+        14.23
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        63.53,
+        61.5,
+        65.86
+      ],
+      "precision_%": [
+        7.63,
+        7.15,
+        8.15
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        33.64,
+        31.31,
+        36.01
+      ],
+      "precision_%": [
+        9.95,
+        9.09,
+        10.78
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        39.77,
+        37.29,
+        42.16
+      ],
+      "precision_%": [
+        7.06,
+        6.5,
+        7.61
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        50.55,
+        48.06,
+        53.02
+      ],
+      "precision_%": [
+        4.49,
+        4.16,
+        4.79
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        28.74,
+        26.32,
+        31.01
+      ],
+      "precision_%": [
+        7.83,
+        7.07,
+        8.58
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        35.53,
+        33.0,
+        37.97
+      ],
+      "precision_%": [
+        5.81,
+        5.32,
+        6.29
+      ]
+    },
+    {
+      "model": "encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        46.97,
+        44.34,
+        49.48
+      ],
+      "precision_%": [
+        3.84,
+        3.54,
+        4.1
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        51.04,
+        48.83,
+        53.18
+      ],
+      "precision_%": [
+        20.45,
+        19.01,
+        21.89
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        56.11,
+        53.89,
+        58.32
+      ],
+      "precision_%": [
+        13.49,
+        12.62,
+        14.4
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        63.76,
+        61.6,
+        65.88
+      ],
+      "precision_%": [
+        7.66,
+        7.17,
+        8.16
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        34.87,
+        32.61,
+        37.33
+      ],
+      "precision_%": [
+        10.31,
+        9.53,
+        11.2
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        40.87,
+        38.5,
+        43.29
+      ],
+      "precision_%": [
+        7.25,
+        6.71,
+        7.83
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        51.65,
+        49.14,
+        54.25
+      ],
+      "precision_%": [
+        4.58,
+        4.24,
+        4.9
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        30.61,
+        28.33,
+        33.18
+      ],
+      "precision_%": [
+        8.34,
+        7.6,
+        9.17
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        36.59,
+        34.03,
+        39.19
+      ],
+      "precision_%": [
+        5.98,
+        5.48,
+        6.48
+      ]
+    },
+    {
+      "model": "stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        47.97,
+        45.23,
+        50.52
+      ],
+      "precision_%": [
+        3.92,
+        3.61,
+        4.2
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -6.37,
+        -7.77,
+        -5.17
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -6.7,
+        -8.14,
+        -5.32
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.97,
+        -8.56,
+        -5.5
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -4.9,
+        -6.48,
+        -3.3
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -5.82,
+        -7.58,
+        -4.07
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.92,
+        -8.9,
+        -4.95
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -5.59,
+        -7.28,
+        -3.77
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -7.05,
+        -8.99,
+        -5.09
+      ]
+    },
+    {
+      "pair": "B3 early - B3 all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.78,
+        -9.59,
+        -5.84
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -6.05,
+        -7.43,
+        -4.68
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -5.93,
+        -7.5,
+        -4.64
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.29,
+        -7.95,
+        -4.85
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -4.23,
+        -5.8,
+        -2.55
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -5.21,
+        -7.1,
+        -3.55
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.37,
+        -8.2,
+        -4.44
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -4.72,
+        -6.57,
+        -2.97
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -6.72,
+        -8.61,
+        -4.77
+      ]
+    },
+    {
+      "pair": "B3 early - B3 size-matched",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.05,
+        -8.97,
+        -5.0
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -6.38,
+        -7.81,
+        -5.07
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -7.83,
+        -9.63,
+        -6.22
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -10.0,
+        -12.03,
+        -8.33
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -5.02,
+        -6.63,
+        -3.62
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -6.25,
+        -8.0,
+        -4.67
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.29,
+        -9.43,
+        -5.34
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -7.72,
+        -9.59,
+        -6.06
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -8.12,
+        -9.93,
+        -6.27
+      ]
+    },
+    {
+      "pair": "B1 early - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.72,
+        -9.84,
+        -5.55
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -5.79,
+        -7.29,
+        -4.42
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -6.24,
+        -7.8,
+        -4.8
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -10.09,
+        -11.96,
+        -8.43
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -4.47,
+        -6.38,
+        -2.73
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -5.45,
+        -7.2,
+        -3.69
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.97,
+        -9.78,
+        -6.05
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -6.99,
+        -8.78,
+        -5.36
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -7.65,
+        -9.84,
+        -5.21
+      ]
+    },
+    {
+      "pair": "B1 early - B1 size-matched",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.85,
+        -9.26,
+        -4.76
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        10.51,
+        8.67,
+        12.2
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        12.49,
+        10.62,
+        14.34
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        14.34,
+        12.15,
+        16.38
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        13.17,
+        11.07,
+        15.41
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        14.4,
+        12.1,
+        16.77
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        15.75,
+        13.01,
+        18.67
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        10.51,
+        8.4,
+        12.71
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        11.51,
+        9.05,
+        13.88
+      ]
+    },
+    {
+      "pair": "B3 early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        12.91,
+        10.09,
+        15.69
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        10.5,
+        8.92,
+        12.09
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        11.36,
+        9.57,
+        13.13
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        11.31,
+        9.4,
+        13.11
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        13.05,
+        11.12,
+        15.2
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        13.97,
+        11.77,
+        16.07
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        15.38,
+        12.98,
+        18.04
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        8.38,
+        6.1,
+        10.6
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        10.45,
+        7.97,
+        12.9
+      ]
+    },
+    {
+      "pair": "B3 all periods - B1 all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        12.97,
+        10.4,
+        15.82
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -10.45,
+        -12.09,
+        -8.89
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -10.27,
+        -11.86,
+        -8.57
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.15,
+        -8.69,
+        -5.58
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -10.29,
+        -12.33,
+        -8.3
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -10.11,
+        -12.03,
+        -8.18
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -8.03,
+        -10.06,
+        -6.01
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -10.98,
+        -13.12,
+        -8.73
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -10.31,
+        -12.29,
+        -8.15
+      ]
+    },
+    {
+      "pair": "encoder early - encoder all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -8.38,
+        -10.41,
+        -6.14
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -9.37,
+        -10.8,
+        -7.75
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -8.24,
+        -9.68,
+        -6.81
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -6.15,
+        -7.63,
+        -4.65
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -8.21,
+        -10.11,
+        -6.74
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -8.09,
+        -9.99,
+        -6.45
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -7.35,
+        -9.12,
+        -5.63
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        -8.72,
+        -10.79,
+        -7.14
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        -8.58,
+        -10.41,
+        -6.72
+      ]
+    },
+    {
+      "pair": "stacking early - stacking all periods",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        -8.25,
+        -10.03,
+        -6.2
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        1.21,
+        -0.05,
+        2.58
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        2.26,
+        0.99,
+        3.51
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        3.71,
+        2.48,
+        5.13
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        2.27,
+        0.49,
+        3.7
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        2.94,
+        1.22,
+        4.52
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        4.23,
+        2.6,
+        5.97
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        2.53,
+        0.83,
+        4.05
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        3.99,
+        2.28,
+        5.64
+      ]
+    },
+    {
+      "pair": "stacking early - B3 early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        4.39,
+        2.61,
+        6.24
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        11.72,
+        9.75,
+        13.67
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        14.75,
+        12.67,
+        16.78
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        18.05,
+        15.77,
+        20.34
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        15.44,
+        13.08,
+        17.65
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        17.34,
+        14.82,
+        19.85
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        19.98,
+        17.12,
+        22.94
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%_difference": [
+        13.04,
+        10.83,
+        15.34
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%_difference": [
+        15.5,
+        12.82,
+        18.03
+      ]
+    },
+    {
+      "pair": "stacking early - B1 early",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%_difference": [
+        17.3,
+        14.34,
+        19.92
+      ]
+    }
+  ]
+}

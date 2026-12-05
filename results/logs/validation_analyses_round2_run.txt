@@ -1,0 +1,18 @@
+﻿token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+train out-of-fold scores loaded (1,604,666 reports)
+labels, groups and B1 ready; reading text for the S7 flag
+validation: 343,715 reports, final model Stacking
+main: done in 2.0 min
+curves: done in 1.8 min
+fairness: done in 9.8 min
+S5_A_period_and_modality: done in 2.4 min
+S6_short_reports_excluded: done in 1.0 min
+S7_label_noise: done in 1.0 min
+S11_c3b: done in 0.3 min
+S10_decision_curve: done in 1.0 min
+calibration: done in 0.0 min
+all analyses in 19.4 min
+written: validation_analyses_round2.json
+written: C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\results\validation\validation_analyses_round2.json
+Review the JSON and run tests/test_results_no_small_cells.py before committing it.
+Nothing about individual reports was printed.

@@ -33,6 +33,33 @@ ALLOWED: dict[str, str] = {
         "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6x A (2); "
         "a design parameter, not a count of patients, reports or addenda"
     ),
+    "fusion_stacking_modernbert.json:settings.decision rule.min_outcomes": (
+        "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6x B (2); "
+        "a design parameter, not a count of patients, reports or addenda"
+    ),
+    "fusion_stacking_stack3_modernbert.json:settings.decision rule.min_outcomes": (
+        "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6x E (2); "
+        "a design parameter, not a count of patients, reports or addenda"
+    ),
+    "fusion_stacking_b1.json:settings.decision rule.min_outcomes": (
+        "minimum number of outcomes (of three) that must meet the acceptance rule of protocol 6y B (2); "
+        "a design parameter, not a count of patients, reports or addenda"
+    ),
+    "wp0_addendum_types_6y.json:settings.wp0_capacities[0]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:settings.wp0_capacities[1]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:capacities[0]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "wp0_addendum_types_6y.json:capacities[1]": (
+        "review capacity in percent (3 or 5) listed in the settings of protocol 6y C; a design parameter (P3), not a count"
+    ),
+    "validation_closed.json:closed_after_round": (
+        "number of the last validation round (2), recorded at closure; a design parameter (protocol 6u), not a count"
+    ),
 }
 
 ALLOWED_FIELDS: dict[str, str] = {

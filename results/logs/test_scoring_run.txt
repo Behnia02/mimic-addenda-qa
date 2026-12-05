@@ -1,0 +1,115 @@
+﻿validation closed after round 2; final model Stacking
+fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+B3 test: scored 8,059 reports after 0.4 min
+B3 test: scored 15,579 reports after 0.7 min
+B3 test: scored 23,267 reports after 1.1 min
+B3 test: scored 30,782 reports after 1.5 min
+B3 test: scored 38,002 reports after 1.8 min
+B3 test: scored 46,050 reports after 2.1 min
+B3 test: scored 53,521 reports after 2.4 min
+B3 test: scored 60,309 reports after 2.8 min
+B3 test: scored 67,342 reports after 3.1 min
+B3 test: scored 74,424 reports after 3.4 min
+B3 test: scored 82,154 reports after 3.7 min
+B3 test: scored 89,083 reports after 3.8 min
+B3 test: scored 96,330 reports after 3.8 min
+B3 test: scored 104,570 reports after 3.8 min
+B3 test: scored 111,730 reports after 3.8 min
+B3 test: scored 120,055 reports after 3.8 min
+B3 test: scored 128,306 reports after 3.8 min
+B3 test: scored 135,810 reports after 3.8 min
+B3 test: scored 143,923 reports after 3.8 min
+B3 test: scored 151,359 reports after 3.8 min
+B3 test: scored 159,706 reports after 3.9 min
+B3 test: scored 167,429 reports after 3.9 min
+B3 test: scored 175,722 reports after 3.9 min
+B3 test: scored 183,643 reports after 3.9 min
+B3 test: scored 190,755 reports after 3.9 min
+B3 test: scored 198,330 reports after 3.9 min
+B3 test: scored 205,851 reports after 3.9 min
+B3 test: scored 213,383 reports after 3.9 min
+B3 test: scored 220,470 reports after 3.9 min
+B3 test: scored 227,871 reports after 4.0 min
+B3 test: scored 235,046 reports after 4.0 min
+B3 test: scored 242,088 reports after 4.0 min
+B3 test: scored 249,648 reports after 4.0 min
+B3 test: scored 257,036 reports after 4.0 min
+B3 test: scored 265,014 reports after 4.0 min
+B3 test: scored 272,883 reports after 4.0 min
+B3 test: scored 280,274 reports after 4.0 min
+B3 test: scored 288,391 reports after 4.0 min
+B3 test: scored 296,047 reports after 4.1 min
+B3 test: scored 303,180 reports after 4.1 min
+B3 test: scored 310,867 reports after 4.1 min
+B3 test: scored 318,406 reports after 4.1 min
+B3 test: scored 325,907 reports after 4.1 min
+B3 test: scored 333,233 reports after 4.1 min
+B3 test: scored 340,467 reports after 4.1 min
+B3 test: scored 347,236 reports after 4.1 min
+written (local, not committed): b3_final_133ff4e0639e_308acb8807b1_full_test.parquet
+fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+GBM+text test: 347,236 reports scored
+written (local, not committed): gbm_text_final_133ff4e0639e_13d4659c5991_full_test.parquet
+python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+At line:1 char:1
++ & ~\venvs\encoder\Scripts\python.exe -u scripts/22_test_scoring.py 2> ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 197/197 [00:00<00:00, 47817.01it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: UCSD-VA-health/RadBERT-RoBERTa-4m
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.decoder.weight     | UNEXPECTED | 
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.decoder.bias       | UNEXPECTED | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+test: scoring about 347,000 reports
+test: scored in 80.4 min
+encoder test: 347,236 reports scored
+written (local, not committed): encoder_final_133ff4e0639e_abf19e48ca06_full_test.parquet
+token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+train scores and token lengths read
+fold 0: bootstrap components (20 draws) in 0.0 min
+fold 1: bootstrap components (20 draws) in 0.0 min
+fold 2: bootstrap components (20 draws) in 0.0 min
+fold 3: bootstrap components (20 draws) in 0.0 min
+fold 4: bootstrap components (20 draws) in 0.0 min
+fold 0: bootstrap components (20 draws) in 0.0 min
+fold 1: bootstrap components (20 draws) in 0.0 min
+fold 2: bootstrap components (20 draws) in 0.0 min
+fold 3: bootstrap components (20 draws) in 0.0 min
+fold 4: bootstrap components (20 draws) in 0.0 min
+check: out-of-fold B3 matches baselines_cv.json; out-of-fold ENC reproduces the encoder run (point estimates)
+tokenising the train cohort (once; about 10-30 min) ...
+  20 text batches
+  40 text batches
+  60 text batches
+  80 text batches
+  100 text batches
+  120 text batches
+  140 text batches
+  160 text batches
+  180 text batches
+  200 text batches
+  220 text batches
+Stacking test: 347,236 reports scored (17.21 % truncated)
+written (local, not committed): stacking_final_133ff4e0639e_7f1a0f767292_full_test.parquet
+test: 347,236 reports scored by the four final models in 89.3 min
+Next: scripts/21_validation_analyses.py --split test. Nothing about individual reports was printed.

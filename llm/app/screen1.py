@@ -57,6 +57,7 @@ ACTIVE, ALL_REPORTS = "active", "all"
 # ends on the same line as the list. The card never gets shorter than CARD_MIN_HEIGHT, the room
 # the tallest card of the demo needs (a pending case with the reviewer list).
 ROW_HEIGHT, HEADER_HEIGHT = 50, 44
+VISIBLE_ROWS = 20                # rows shown at once; more rows scroll inside the table (header stays)
 CARD_OFFSET = 104                # px, title row + filter row above the table
 CARD_MIN_HEIGHT = 698            # px, = the card next to all 11 demo reports
 
@@ -571,7 +572,7 @@ def queue_table(filtered: list[dict], scope: str) -> str | None:
         return None
     case_id = html_table(_case_rows(filtered), QUEUE_COLUMNS, "review_cases_table", selectable=True,
                          id_key="case", status_styles=ui.STATUS_STYLE,
-                         max_height=HEADER_HEIGHT + ROW_HEIGHT * max(len(filtered), 1) + 2)
+                         max_height=HEADER_HEIGHT + ROW_HEIGHT * min(max(len(filtered), 1), VISIBLE_ROWS) + 2)
     what = "active report" if scope == ACTIVE else "report"
     st.html(f"<div class='qa-queue-foot'>{len(filtered)} {what}{'' if len(filtered) == 1 else 's'}"
             " · Select a row to assign or see details</div>")
@@ -911,7 +912,7 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str], 
     case = next(c for c in cases if c["case_id"] == case_id)
 
     # the card ends on the same line as the list, but never gets too short for its content
-    height = max(CARD_OFFSET + HEADER_HEIGHT + ROW_HEIGHT * max(n_rows, 1) + 2, CARD_MIN_HEIGHT)
+    height = max(CARD_OFFSET + HEADER_HEIGHT + ROW_HEIGHT * min(max(n_rows, 1), VISIBLE_ROWS) + 2, CARD_MIN_HEIGHT)
     st.html(f"<style>.st-key-selected_case {{height:{height}px !important; min-height:{height}px !important;}}</style>")
     with st.container(border=True, key="selected_case"):
         if st.session_state.get(_history_key(case_id)):
