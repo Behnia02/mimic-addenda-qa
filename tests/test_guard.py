@@ -54,3 +54,13 @@ def test_clean_notebook_passes():
 def test_long_free_text_in_results_blocked():
     csv_text = "modality,n\nCT," + "x" * 300 + "\n"
     assert guard.check_results_table("results/tables/t.csv", csv_text)
+
+def test_long_regex_under_named_key_passes():
+    obj = {"settings": {"s12_mask_pattern": "(?:a|b)" * 60}}
+    assert not guard.check_results_table("results/models/s.json", json.dumps(obj))
+
+
+def test_long_string_under_other_key_still_blocked():
+    obj = {"settings": {"note": "x" * 300}, "rows": [{"s12_mask_pattern": "short"}, "y" * 300]}
+    assert guard.check_results_table("results/models/s.json", json.dumps(obj))
+

@@ -10,8 +10,9 @@ Stages (each expensive stage is checkpointed locally under processed/model_runs/
   6. pooled table, entry rule against B1                                       -> results/models/baselines_cv.json
   7. patient-level paired bootstrap                                            -> results/models/baselines_bootstrap.json
 
-Sensitivity runs (protocol section 6f, after the main run): --sensitivity S1 / S4 / S8 refit B3 with R2 text, section
-input or masked keywords; --sensitivity S3 refits B2 selected with the admission / care-setting columns. They load B1,
+Sensitivity runs (protocol section 6f, after the main run): --sensitivity S1 / S4 / S8 / S12 refit B3 with R2 text,
+section input, masked workflow keywords or masked Reiner triggers (6y A); --sensitivity S3 refits B2 selected with
+the admission / care-setting columns. They load B1,
 B2 selected and B3 of the main run from its checkpoints, change only that one thing (same folds, seeds, negative
 samples, selected B2 set) and write results/models/sensitivity_<S>_<model>.json.
 
@@ -217,7 +218,7 @@ def run_sensitivity(processed: Path, results_dir: Path, repo: Path, name: str, d
             oof[(label, outcome)] = saved[outcome]
         missing = {c: M.show(dfv[c].isna().sum()) for c in SN.S3_COLUMNS}
         log(f"S3 columns, missing values (own level): {missing}")
-    else:                                                       # S1 / S4 / S8: B3 with one change
+    else:                                                       # S1 / S4 / S8 / S12: B3 with one change
         dfv, clean = df, D.files(processed)["clean"]
         if name == "S1":
             extra_versions = SN.check_r2_files(processed)
@@ -516,7 +517,7 @@ def main(argv=None) -> int:
     parser.add_argument("--n-boot", type=int, default=S.N_BOOT)
     parser.add_argument("--overwrite", action="store_true", help="replace existing results files (after checking them)")
     extra = parser.add_mutually_exclusive_group()
-    extra.add_argument("--sensitivity", choices=["S1", "S3", "S4", "S8"], default=None,
+    extra.add_argument("--sensitivity", choices=["S1", "S3", "S4", "S8", "S12"], default=None,
                        help="sensitivity analysis against the main run (protocol 6f); the main run must exist")
     extra.add_argument("--bm", action="store_true", help="marker-only baseline BM (protocol 6h); the main run must exist")
     extra.add_argument("--s11", action="store_true", help="S11: scores evaluated against c3b (protocol 6h), no refit")

@@ -10,6 +10,11 @@ Commands
   types   [--debug-frac F] [--overwrite] [--refresh]   counts -> results/wp0_addendum_types.json (full run, clean tree)
   sample  [--n-per-type N] [--n-other N]               local read sheet to check the rules (never committed)
   check   --sheet PATH                                 agreement of the rules with the reader, local only
+  types6y [--debug-frac F] [--overwrite] [--base-model M --enc-key K] [--stacking-b1]
+          protocol 6y C: the same split for B1, B3, GBM+text, the encoder in force, the stacking in force and ENC
+          (descriptive) at 3 / 5 / 10 %, plus the exploratory outcome "error-type addenda (narrow)" (primary type
+          correction, dictation or laterality), recall of the reference-trained scores -> results/wp0_addendum_types_6y.json
+          (encoder environment; default encoder RadBERT, run db82039a5c32)
 
 Privacy: addendum text is read chunk by chunk in memory; only integer flags are kept. Ids and flags are cached in
 <processed>/wp0/ (local, never committed). Counts of 1 to 9 are never shown or derivable in the results file. The read
@@ -46,7 +51,7 @@ from addenda.models import settings as S  # noqa: E402
 from addenda.models.cohort import prepare  # noqa: E402
 from addenda.small_cells import MIN_CELL, POOLED_LABEL, SUPPRESSED, pool_small_cells  # noqa: E402
 
-SCRIPT_VERSION = "0.2.0"
+SCRIPT_VERSION = "0.3.0"
 FOLDER = "wp0"
 CACHE_NAME = "addendum_types.parquet"
 SHEET_NAME = "wp0_read_sheet.csv"
@@ -58,6 +63,10 @@ MODELS = {"GBM+text": "gbm", "B3 TF-IDF LR": "b3"}
 SAMPLE_SEED = 20261102
 SECOND_N = 30
 JOIN = "\n\n---- next addendum ----\n\n"
+OUT_NAME_6Y = "wp0_addendum_types_6y.json"
+CAPACITIES_6Y = (0.03, 0.05, 0.10)
+NARROW_TYPES = ("correction", "dictation", "laterality")
+NARROW_LABEL = "error-type (narrow)"
 
 
 def wp0_dir(processed: Path) -> Path:
@@ -342,6 +351,135 @@ def cmd_check(args, processed: Path, log=print) -> int:
     return 0
 
 
+def load_tool(name: str):
+    spec = importlib.util.spec_from_file_location(f"{name}_wp0", TOOLS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def scores_6y(processed: Path, df: pd.DataFrame, base: str, key: str, stacking_b1: bool, log=print) -> dict:
+    """Out-of-fold scores in df order: B1, the encoder in force, ENC and the stacking in force (protocol 6y C)."""
+    fs = load_tool("fusion_stacking")
+    diag = fs.load_diag()
+    bc, ft = diag.load_tools()
+    cohort = ft.Cohort(processed, debug=False)
+    position = cohort.position.reindex(df["note_id"].astype(str).to_numpy())
+    if position.isna().any():
+        raise D.CheckFailed("reports of the baselines cohort are missing in the encoder cohort")
+    idx = position.to_numpy(dtype=np.int64)
+
+    def full(by_fold: dict) -> np.ndarray:
+        out = np.full((cohort.n, len(ft.OUTCOMES)), np.nan)
+        for f, block in by_fold.items():
+            out[cohort.fold == f] = block
+        return out[idx]
+
+    b3_dir = processed / "model_runs" / diag.B3_RUN
+    bc.check_name_matches(b3_dir, cohort.fold_hash, cohort.order_hash)
+    b3 = bc.scores_from_npz(b3_dir, cohort, ft.OUTCOMES, ft.LABELS, "b3")
+    encoders = {}
+    for label, run_key in ((fs.BASE_LABELS.get(base, base), key), ("ENC", fs.ENC_KEY)):
+        run, pattern = diag.encoder_names(run_key)
+        paths = [processed / "scores" / pattern.format(k=k) for k in range(5)]
+        missing = [p.name for p in paths if not p.exists()]
+        if missing:
+            raise D.CheckFailed(f"{label} scores missing: {missing}")
+        encoders[label] = diag.encoder_scores(paths, cohort, bc, ft.LABELS)
+        log(f"{label} run: {run}")
+    name = fs.BASE_LABELS.get(base, base)
+    exams = pd.read_parquet(processed / "dataset.parquet", columns=["note_id", "main_exam_name"])
+    exams = exams.assign(note_id=exams["note_id"].astype(str)).set_index("note_id")["main_exam_name"]
+    b1 = fs.b1_out_of_fold(exams.reindex(cohort.note_id).to_numpy(dtype=object), cohort.y, cohort.fold, ft.N_FOLDS)
+    ft.apply_options(base_model=base)
+    truncated = diag.token_lengths(processed, cohort, ft, processed / "diagnostics") > ft.MAX_LENGTH - 2
+    if stacking_b1:
+        stack, _ = fs.stacked_scores_b1(cohort, b3, encoders[name], b1, truncated, ft.N_FOLDS)
+        stack_name = f"Stacking ({name}) + B1"
+    else:
+        stack, _ = fs.stacked_scores(cohort, b3, encoders[name], truncated, ft.N_FOLDS)
+        stack_name = f"Stacking ({name})"
+    log(f"stacking in force: {stack_name}")
+    out = {}
+    for label, by_fold in (("B1 exam-name", b1), (name, encoders[name]), ("ENC (descriptive)", encoders["ENC"]),
+                           (stack_name, stack)):
+        array = full(by_fold)
+        if np.isnan(array).any():
+            raise D.CheckFailed(f"{label}: some reports have no score")
+        out[label] = {o: array[:, j] for j, o in enumerate(ft.OUTCOMES)}
+    return out
+
+
+def cmd_types6y(args, processed: Path, log=print) -> int:
+    t0 = time.time()
+    debug = args.debug_frac is not None
+    out_file = REPO_ROOT / "results" / OUT_NAME_6Y
+    if not debug and out_file.exists() and not args.overwrite:
+        raise FileExistsError(f"{out_file.name} exists already. Use --overwrite after checking it.")
+    base = args.base_model
+    key = args.enc_key or ("db82039a5c32" if base == "radbert" else None)
+    if key is None:
+        raise D.CheckFailed("--enc-key is needed for an encoder other than RadBERT")
+    prov = R.provenance(REPO_ROOT, S.DATA_TAG, S.PROTOCOL_VERSION, "tools/wp0_addendum_types.py", SCRIPT_VERSION)
+    if not debug:
+        R.assert_full_run_allowed(prov)
+    df, versions, fhash, ohash = prepare(processed, args.debug_frac, log)
+    df["note_id"] = df["note_id"].astype(str)
+    folds = df["fold"].to_numpy()
+    positives = set(df.loc[df["has_addendum"] == 1, "note_id"])
+    typed = load_types(processed, positives, args.refresh, debug, log)
+    df = df.merge(typed.drop(columns="types_version"), on="note_id", how="left", validate="one_to_one")
+    untyped = int(((df["has_addendum"] == 1) & df["primary_type"].isna()).sum())
+    if untyped and not debug:
+        raise D.CheckFailed(f"{M.show(untyped)} training positives have no addendum text")
+    df["primary_type"] = df["primary_type"].fillna("none")
+    scores = model_scores(processed, df, folds, fhash, ohash, debug, log)
+    named = {"B3 TF-IDF LR": scores.get("b3"), "GBM+text": scores.get("gbm")}
+    named.update(scores_6y(processed, df, base, key, args.stacking_b1, log))
+    named = {k: v for k, v in named.items() if v is not None}
+
+    narrow = ((df["has_addendum"] == 1) & df["primary_type"].isin(NARROW_TYPES)).to_numpy().astype(int)
+    tables, narrow_rows, recall_check, pooled_info = [], [], [], {}
+    for outcome, label in S.OUTCOMES.items():
+        y = df[outcome].to_numpy()
+        groups, pooled = primary_groups(df["primary_type"], y)
+        pooled_info[label] = pooled
+        for model, by_outcome in named.items():
+            for cap in CAPACITIES_6Y:
+                w = AT.queue_weights(by_outcome[outcome], folds, cap, S.SEED)
+                head = {"model": model, "outcome": label, "capacity_%": int(round(cap * 100))}
+                recall_check.append({**head, "recall_%": M.rate_or_hidden((w * (y == 1)).sum(), (y == 1).sum())})
+                tables += [{**head, **r} for r in breakdown(groups, y, w, partition=True)]
+    for model, by_outcome in named.items():
+        for cap in CAPACITIES_6Y:
+            w = AT.queue_weights(by_outcome["has_addendum"], folds, cap, S.SEED)
+            n, found = float(narrow.sum()), float((w * narrow).sum())
+            hidden = hide_pair(found, n - found)
+            narrow_rows.append({"model": model, "scores_trained_under": "reference", "outcome": NARROW_LABEL,
+                                "capacity_%": int(round(cap * 100)), "positives": M.show(n),
+                                "found": SUPPRESSED if hidden else M.show(found),
+                                "recall_%": SUPPRESSED if hidden else M.rate_or_hidden(found, n)})
+    log(pd.DataFrame(recall_check).to_string(index=False))
+    log(pd.DataFrame(narrow_rows).to_string(index=False))
+    payload = {
+        "protocol": "6y C", "types_version": AT.TYPES_VERSION, "types": list(AT.TYPES),
+        "rules_source": "src/addenda/addendum_types.py", "rules_sha256": AT.rules_fingerprint(),
+        "narrow_error_type_outcome": {"definition": "linked addendum whose primary type is one of " + ", ".join(NARROW_TYPES),
+                                      "status": "exploratory; never decisive; describes how well a queue finds this type"},
+        "models": list(named), "capacities": [int(round(c * 100)) for c in CAPACITIES_6Y],
+        "primary_type_table": tables, "error_type_narrow": narrow_rows, "recall_check": recall_check,
+        "pooled_primary_types": pooled_info,
+        "note": "train CV, out-of-fold scores, no refit; aggregates only, cells 1-9 hidden; validation not used",
+    }
+    settings = {**S.settings_dict(), "wp0_capacities": [int(round(c * 100)) for c in CAPACITIES_6Y],
+                "wp0_models": list(named), "encoder": {"base_model": base, "enc_key": key},
+                "stacking_with_b1": bool(args.stacking_b1)}
+    R.write_results(out_file, payload, prov=prov, settings=settings, data_versions=versions, fold_hash=fhash,
+                    debug=debug, overwrite=args.overwrite, log=log)
+    log(f"Done in {(time.time() - t0) / 60:.1f} min")
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="WP0: types of found and missed addenda (train CV, aggregates).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -354,9 +492,16 @@ def main(argv=None) -> int:
     p_sample.add_argument("--n-other", type=int, default=40, help="items of the primary type other (largest group)")
     p_check = sub.add_parser("check")
     p_check.add_argument("--sheet", type=Path, required=True)
+    p_6y = sub.add_parser("types6y")
+    p_6y.add_argument("--debug-frac", type=float, default=None)
+    p_6y.add_argument("--overwrite", action="store_true")
+    p_6y.add_argument("--refresh", action="store_true", help="read the addendum texts again instead of the cache")
+    p_6y.add_argument("--base-model", default="radbert", help="base model of the encoder in force (default radbert)")
+    p_6y.add_argument("--enc-key", default=None, help="settings key of its CV run (default: the RadBERT run)")
+    p_6y.add_argument("--stacking-b1", action="store_true", help="the stacking in force includes x_B1 (6y B accepted)")
     args = parser.parse_args(argv)
     processed = Path(load_config().processed)
-    command = {"types": cmd_types, "sample": cmd_sample, "check": cmd_check}[args.command]
+    command = {"types": cmd_types, "sample": cmd_sample, "check": cmd_check, "types6y": cmd_types6y}[args.command]
     try:
         return command(args, processed)
     except (D.CheckFailed, R.RefusedToWrite, FileExistsError) as error:

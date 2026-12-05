@@ -1,0 +1,57 @@
+﻿fold file exists and matches the hash assignment
+train reports: 1,604,666 | fold hash 7b4d7ed69a978ca4
+S12: transformed text written (1,604,666 reports)
+B3 TF-IDF LR [S12] fold 0: 141,285 training reports vectorised after 3.4 min
+B3 TF-IDF LR [S12] fold 0: models fitted after 16.1 min
+B3 TF-IDF LR [S12] fold 0: done in 19.5 min
+B3 TF-IDF LR [S12] fold 1: 141,822 training reports vectorised after 3.3 min
+B3 TF-IDF LR [S12] fold 1: models fitted after 16.2 min
+B3 TF-IDF LR [S12] fold 1: done in 19.5 min
+B3 TF-IDF LR [S12] fold 2: 142,000 training reports vectorised after 3.3 min
+B3 TF-IDF LR [S12] fold 2: models fitted after 15.5 min
+B3 TF-IDF LR [S12] fold 2: done in 18.9 min
+B3 TF-IDF LR [S12] fold 3: 141,459 training reports vectorised after 3.3 min
+B3 TF-IDF LR [S12] fold 3: models fitted after 14.9 min
+B3 TF-IDF LR [S12] fold 3: done in 18.2 min
+B3 TF-IDF LR [S12] fold 4: 141,039 training reports vectorised after 3.3 min
+B3 TF-IDF LR [S12] fold 4: models fitted after 18.2 min
+B3 TF-IDF LR [S12] fold 4: done in 21.5 min
+B3 TF-IDF LR [S12] done after 142.0 min
+             model   outcome  capacity_%  precision_%  recall_%  lift  ceiling_precision_%  mean_AUPRC
+      B1 exam-name reference           3        11.52     31.00 10.33                 37.1      0.2254
+      B1 exam-name reference           5         7.83     35.11  7.02                 22.3      0.2254
+      B1 exam-name reference          10         4.98     44.67  4.47                 11.1      0.2254
+      B1 exam-name        c1           3         4.39     14.89  4.96                 29.5      0.0361
+      B1 exam-name        c1           5         3.53     19.98  4.00                 17.7      0.0361
+      B1 exam-name        c1          10         2.76     31.25  3.13                  8.8      0.0361
+      B1 exam-name        c3           3         3.84     14.37  4.79                 26.7      0.0333
+      B1 exam-name        c3           5         3.06     19.09  3.82                 16.0      0.0333
+      B1 exam-name        c3          10         2.35     29.39  2.94                  8.0      0.0333
+      B3 TF-IDF LR reference           3        16.21     43.63 14.54                 37.1      0.3367
+      B3 TF-IDF LR reference           5        10.97     49.22  9.84                 22.3      0.3367
+      B3 TF-IDF LR reference          10         6.53     58.61  5.86                 11.1      0.3367
+      B3 TF-IDF LR        c1           3         8.66     29.38  9.79                 29.5      0.1178
+      B3 TF-IDF LR        c1           5         6.43     36.36  7.27                 17.7      0.1178
+      B3 TF-IDF LR        c1          10         4.25     48.04  4.80                  8.8      0.1178
+      B3 TF-IDF LR        c3           3         6.43     24.08  8.03                 26.7      0.0565
+      B3 TF-IDF LR        c3           5         5.00     31.21  6.24                 16.0      0.0565
+      B3 TF-IDF LR        c3          10         3.48     43.53  4.35                  8.0      0.0565
+B3 TF-IDF LR [S12] reference           3        16.17     43.53 14.51                 37.1      0.3366
+B3 TF-IDF LR [S12] reference           5        10.93     49.03  9.81                 22.3      0.3366
+B3 TF-IDF LR [S12] reference          10         6.52     58.54  5.85                 11.1      0.3366
+B3 TF-IDF LR [S12]        c1           3         8.64     29.33  9.78                 29.5      0.1179
+B3 TF-IDF LR [S12]        c1           5         6.40     36.17  7.23                 17.7      0.1179
+B3 TF-IDF LR [S12]        c1          10         4.26     48.13  4.81                  8.8      0.1179
+B3 TF-IDF LR [S12]        c3           3         6.42     24.05  8.02                 26.7      0.0564
+B3 TF-IDF LR [S12]        c3           5         4.97     31.01  6.20                 16.0      0.0564
+B3 TF-IDF LR [S12]        c3          10         3.48     43.49  4.35                  8.0      0.0564
+             model   outcome  folds_recall@3_not_below_B1
+B3 TF-IDF LR [S12]        c1                            5
+B3 TF-IDF LR [S12]        c3                            5
+B3 TF-IDF LR [S12] reference                            5
+  outcome B3 TF-IDF LR [S12] - B3 TF-IDF LR B3 TF-IDF LR [S12] - B1 exam-name
+reference               (-0.1, -0.22, 0.07)             (12.53, 11.96, 13.13)
+       c1              (-0.06, -0.26, 0.12)             (14.43, 13.71, 15.09)
+       c3              (-0.02, -0.18, 0.16)               (9.68, 8.99, 10.42)
+written: sensitivity_S12_b3.json
+Done in 145.6 min
