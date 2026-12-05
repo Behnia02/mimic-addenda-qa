@@ -7,7 +7,8 @@ What it does
      the score into a risk with the isotonic calibration of scripts/21 (fitted on the train out-of-fold scores);
   3. selects the demo cases WITHOUT looking at any label, among reports with a known exam name that are not very
      short: a seeded sample of the 10 % queue, stratified by position (top 1 %, 1-5 %, 5-10 %), and a seeded sample
-     of the reports outside it (the random share of the review budget);
+     of the reports outside it (the random share of the review budget); at most MAX_PER_EXAM reports of one exam
+     name per group, so that a few frequent exams (e.g. post-biopsy mammograms) do not fill the demo;
   4. for the selected reports only, reads the cleaned text (rule R1, addendum text removed), exam, care setting,
      age group, sex, text flags, labels and the addendum type, and counts RadBERT tokens for the truncation flag;
   5. writes one JSON list of cases, checked with core/cases.validate_case, to a folder OUTSIDE the repository
@@ -34,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
-BUILDER_VERSION = "0.2.0"
+BUILDER_VERSION = "0.3.0"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LLM_DIR = Path(__file__).resolve().parents[1]
 
@@ -45,8 +46,9 @@ MODEL_KEYS = {"stacking": "7f1a0f767292", "b3": "308acb8807b1", "encoder": "abf1
 OUTCOMES = ("reference", "c1", "c3")
 CAPACITY = 0.10
 SEED = 20261021
-STRATA = ((0.0, 1.0, 8), (1.0, 5.0, 7), (5.0, 10.0, 5))   # (from %, to %, cases) inside the 10 % queue
-N_RANDOM = 10
+STRATA = ((0.0, 1.0, 30), (1.0, 5.0, 30), (5.0, 10.0, 20))  # (from %, to %, cases) inside the 10 % queue
+N_RANDOM = 20                                                 # 80 queue + 20 random = 100 cases (80/20 split)
+MAX_PER_EXAM = 3                                              # per exam name and group, so one exam cannot fill it
 DEMO_START = date(2026, 3, 2)       # demo exam dates; the app moves them so the latest is yesterday
 DEMO_DAYS = 5
 
@@ -84,11 +86,27 @@ def top_percent(rank, n: int) -> np.ndarray:
     return np.round(100.0 * np.asarray(rank, dtype=np.float64) / n, 2)
 
 
+def _draw(pool, count: int, rng, exams=None, cap: int = 0) -> list:
+    """count indices from pool in a seeded random order, at most ``cap`` per exam name (cap 0 = no limit)."""
+    chosen, used = [], {}
+    for i in rng.permutation(pool):
+        if exams is not None and cap:
+            e = exams[i]
+            if used.get(e, 0) >= cap:
+                continue
+            used[e] = used.get(e, 0) + 1
+        chosen.append(int(i))
+        if len(chosen) == count:
+            return chosen
+    raise ValueError("more cases requested than reports available in a group")
+
+
 def select_cases(rank, strata=STRATA, n_random: int = N_RANDOM, eligible=None, capacity: float = CAPACITY,
-                 seed: int = SEED) -> list:
-    """Indices and sources of the demo cases. Uses ranks and the eligibility mask only, never a label.
+                 seed: int = SEED, exams=None, max_per_exam: int = 0) -> list:
+    """Indices and sources of the demo cases. Uses ranks, the eligibility mask and exam names only, never a label.
     Queue cases: a seeded sample per stratum of position (top 1 %, 1-5 %, 5-10 % of all reports). Random cases: a
-    seeded sample of the eligible reports outside the capacity. Case order follows the queue order."""
+    seeded sample of the eligible reports outside the capacity. At most ``max_per_exam`` of one exam name per group.
+    Case order follows the queue order."""
     rank = np.asarray(rank)
     n = len(rank)
     ok = np.ones(n, dtype=bool) if eligible is None else np.asarray(eligible, dtype=bool)
@@ -97,13 +115,9 @@ def select_cases(rank, strata=STRATA, n_random: int = N_RANDOM, eligible=None, c
     picked = []
     for low, high, count in strata:
         pool = np.flatnonzero(ok & (pct > low) & (pct <= high))
-        if count > len(pool):
-            raise ValueError(f"stratum {low}-{high} %: more cases requested than reports available")
-        picked += [(int(i), "queue") for i in rng.choice(pool, size=count, replace=False)]
+        picked += [(i, "queue") for i in _draw(pool, count, rng, exams, max_per_exam)]
     outside = np.flatnonzero(ok & (rank > math.floor(capacity * n)))
-    if n_random > len(outside):
-        raise ValueError("more random cases requested than reports available")
-    picked += [(int(i), "random") for i in rng.choice(outside, size=n_random, replace=False)]
+    picked += [(i, "random") for i in _draw(outside, n_random, rng, exams, max_per_exam)]
     return sorted(picked, key=lambda p: rank[p[0]])
 
 
@@ -286,7 +300,7 @@ def addendum_types(processed: Path, positives: set) -> dict:
         return {}
 
 
-def run(processed: Path, out: Path, n_random: int, seed: int) -> list:
+def run(processed: Path, out: Path, n_random: int, seed: int, max_per_exam: int = MAX_PER_EXAM) -> list:
     from addenda.models import validation_analyses as A
 
     sys.path.insert(0, str(LLM_DIR))
@@ -313,18 +327,20 @@ def run(processed: Path, out: Path, n_random: int, seed: int) -> list:
 
     import pyarrow.parquet as pq
 
-    flags_all = pq.read_table(processed / "dataset.parquet", columns=["note_id", "main_exam_unknown", "short_report"]
-                              ).to_pandas()
+    flags_all = pq.read_table(processed / "dataset.parquet",
+                              columns=["note_id", "main_exam_unknown", "short_report", "main_exam_name"]).to_pandas()
     flags_all["note_id"] = flags_all["note_id"].astype(str)
     flags_all = flags_all.set_index("note_id").reindex(ids)
     unknown = flags_all["main_exam_unknown"].map(flag).to_numpy(dtype=bool)
     short = flags_all["short_report"].map(flag).to_numpy(dtype=bool)
     eligible = ~(unknown | short)
     print(f"eligible for the demo: {eligible.mean():.1%} of test reports (known exam name, not very short)")
-    picked = select_cases(rank, STRATA, n_random, eligible, CAPACITY, seed)
+    exams = flags_all["main_exam_name"].astype(str).to_numpy()
+    picked = select_cases(rank, STRATA, n_random, eligible, CAPACITY, seed, exams, max_per_exam)
     sel_ids = [ids[i] for i, _ in picked]
     print(f"selected {sum(c for _, _, c in STRATA)} queue cases (top 1 / 1-5 / 5-10 %: "
-          f"{' / '.join(str(c) for _, _, c in STRATA)}) and {n_random} random cases (seed {seed}, no labels used)")
+          f"{' / '.join(str(c) for _, _, c in STRATA)}) and {n_random} random cases, at most {max_per_exam} per exam "
+          f"name and group (seed {seed}, no labels used)")
     average = float(cal_y[:, 0].mean())
 
     labels = v21.labelled_frame(processed, "test").assign(note_id=lambda d: d["note_id"].astype(str))
@@ -395,13 +411,15 @@ def main(argv=None) -> int:
     parser.add_argument("--n-random", type=int, default=N_RANDOM,
                         help="cases sampled from the reports outside the queue (queue cases: see STRATA)")
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--max-per-exam", type=int, default=MAX_PER_EXAM,
+                        help="at most this many reports of one exam name per group (0 = no limit)")
     parser.add_argument("--out", type=Path, default=None, help="default: <processed>/demo/mimic_cases.json")
     args = parser.parse_args(argv)
     from addenda.config import load_config
 
     processed = Path(load_config().processed)
     out = args.out or processed / "demo" / "mimic_cases.json"
-    run(processed, out, args.n_random, args.seed)
+    run(processed, out, args.n_random, args.seed, args.max_per_exam)
     return 0
 
 

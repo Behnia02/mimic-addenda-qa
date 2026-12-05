@@ -53,6 +53,17 @@ def test_select_cases_respects_eligibility():
     assert all(eligible[i] for i, _ in picked)
 
 
+def test_select_cases_caps_each_exam_per_group():
+    rank = B.rank_positions(np.linspace(1, 0, 2000))
+    exams = np.array(["MAMMO" if i % 2 == 0 else f"EXAM{i}" for i in range(2000)])
+    picked = B.select_cases(rank, STRATA, 3, capacity=0.10, seed=3, exams=exams, max_per_exam=1)
+    pct = {i: 100 * rank[i] / 2000 for i, _ in picked}
+    for low, high, _ in STRATA:
+        group = [i for i, s in picked if s == "queue" and low < pct[i] <= high]
+        assert sum(exams[i] == "MAMMO" for i in group) <= 1
+    assert sum(exams[i] == "MAMMO" for i, s in picked if s == "random") <= 1
+
+
 def test_select_cases_refuses_too_many():
     with pytest.raises(ValueError):
         B.select_cases(B.rank_positions(np.arange(50)), ((0.0, 1.0, 5),), 1, capacity=0.10)
