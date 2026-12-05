@@ -15,7 +15,7 @@ spec.loader.exec_module(B)
 
 def info(**changes):
     base = {"source": "queue", "note_id": "SYNTH-1", "exam_type": "CT Chest", "exam_date": "2026-03-02",
-            "report_text": "FINDINGS: synthetic text. IMPRESSION: synthetic.", "rank_position": 12,
+            "report_text": "Synthetic sentence written for this test.", "rank_position": 12,
             "top_percent": 0.01, "in_queue": True, "risk": 0.12, "risk_c1": 0.08, "risk_c3": 0.07,
             "b3_top_percent": 0.5, "encoder_top_percent": 0.2, "truncated": False, "rule_flags": ["hedging"],
             "y": [True, True, False], "addendum_type": "added_finding", "modality": "CT",
