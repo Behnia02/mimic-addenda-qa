@@ -1,6 +1,6 @@
 # Modelling protocol (v1.9)
 
-**Status:** signed off by the team on 2026-10-26. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
+**Status:** signed off by the team on 2026-12-04. Every later change is a new version with a line in the change log (§10) and an entry in `docs/decision_records/decision_log.md`.
 
 **Builds on:** `docs/analysis_specification.md` (v0.4), modelling outline v0.3, C7 record §8.1 / §13, `docs/text_cleaning_rules.md` §12. For the decisions listed here this file governs; for everything else the specification governs.
 
