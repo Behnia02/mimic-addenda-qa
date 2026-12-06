@@ -45,8 +45,7 @@ QUEUE_COLUMNS = [
     {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order"},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
     {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
-    {"key": "score", "label": "Score", "num": True, "fmt": "3f", "help": "Model score (simulated in the demo)"},
-    {"key": "rank", "label": "Rank", "num": True, "help": "Position among all test reports (1 = highest risk)"},
+    {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Very high: top 1% of reports by risk of a later addendum. High: top 1-5%. Elevated: top 5-10%. Random check: drawn at random as the unbiased control."},    
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
      "help": "How long an open review has been with the reviewer"},
 ]
@@ -111,7 +110,7 @@ def _filter_review_cases(
     modalities, statuses, reviewers = _chosen(modality), _chosen(status), _chosen(reviewer)
     filtered = []
     for case in cases:
-        if modalities and _modality(case["exam_type"]) not in modalities:
+        if modalities and _modality_of(case) not in modalities:
             continue
         if statuses and case["status"] not in statuses:
             continue
@@ -539,8 +538,7 @@ def queue_header(cases: list[dict]) -> str:
 def queue_filters(cases: list[dict]) -> list[dict]:
     """Search and filters above the case list; returns the cases that match (C1, E)."""
 
-    modalities = [m for m in ("CT", "MR", "XR", "US", "MG", "Other")
-                  if any(_modality(c["exam_type"]) == m for c in cases)]
+    modalities = sorted({_modality_of(c) for c in cases})
     # all demo reviewers (alphabetical), plus any other name found in the cases
     available_reviewers = sorted(set(REVIEWERS) | {c["assigned_reviewer"] for c in cases
                                                    if c["assigned_reviewer"] is not None})
@@ -571,7 +569,7 @@ def queue_table(filtered: list[dict], scope: str) -> str | None:
         st.info("No cases match your filters. Try a different search or clear the filters.")
         return None
     case_id = html_table(_case_rows(filtered), QUEUE_COLUMNS, "review_cases_table", selectable=True,
-                         id_key="case", status_styles=ui.STATUS_STYLE,
+                         id_key="case", status_styles={**ui.STATUS_STYLE, **PRIORITY_STYLE},
                          max_height=HEADER_HEIGHT + ROW_HEIGHT * min(max(len(filtered), 1), VISIBLE_ROWS) + 2)
     what = "active report" if scope == ACTIVE else "report"
     st.html(f"<div class='qa-queue-foot'>{len(filtered)} {what}{'' if len(filtered) == 1 else 's'}"
@@ -593,8 +591,8 @@ def _case_rows(cases: list[dict]) -> list[dict]:
             "status_order": store.STATUSES.index(c["status"]),
             "reviewer": c["assigned_reviewer"],
             "score": c["selection"]["score"],
-            "rank": c["selection"]["rank_position"],
-            "assigned_for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"]))
+            "rank": c["selection"]["rank_position"], "priority": _priority(c),
+            "assigned_for": (ui.days_text(_days_since(c["timestamps"]["assigned_at"])).capitalize()
                              if c["status"] in IN_PROGRESS else None),
             "assigned_days": (_days_since(c["timestamps"]["assigned_at"])
                               if c["status"] in IN_PROGRESS else None),
@@ -741,7 +739,7 @@ def _summary_html(case: dict) -> str:
     """Case ID and status; the examination as title; signed date and modality; score, rank and how
     long it has been assigned; the next action. The reviewer is shown in the section below."""
     sel = case["selection"]
-    assigned_for = (ui.days_text(_days_since(case["timestamps"]["assigned_at"]))
+    assigned_for = (ui.days_text(_days_since(case["timestamps"]["assigned_at"])).capitalize()
                     if case["status"] in IN_PROGRESS else None)
 
     def stat(label, value):
@@ -750,10 +748,10 @@ def _summary_html(case: dict) -> str:
 
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
             f"<div class='qa-p-exam'>{_esc(case['exam_type'])}</div>"
-            f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality(case['exam_type']))}</div>"
-            "<div class='qa-p-stats' title='Score: calibrated risk of a later addendum, not a risk of error. Rank: position among all test reports.'>"
-            + stat("Score", f"{sel['score']:.3f}" if sel["score"] is not None else None)
-            + stat("Rank", sel["rank_position"])
+            f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality_of(case))}</div>"
+            "<div class='qa-p-stats' title='Review priority: Very high = top 1% of reports by risk of a later addendum, High = top 1-5%, Elevated = top 5-10%, Random check = drawn at random as the unbiased control. Addendum risk: calibrated chance of a later addendum compared with the average report, not a risk of error.'>"
+            + stat("Review priority", _priority(case))
+            + stat("Addendum risk", _risk_text(case))
             + stat("Assigned for", assigned_for)
             + "</div>"
             f"<div class='qa-p-na'><div class='l'>Next action</div><div class='v'>{_esc(_next_action(case))}</div></div>")
@@ -1009,3 +1007,38 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
         else:
             ui.section_rule("Review quality", "No submitted reviews yet")
             st.info("Quality indicators appear after the first submitted review.")
+
+# --- Priority and modality (display only) ---------------------------------------
+
+def _priority(case: dict) -> str | None:
+    """'Top 1%', 'Top 1–5%', 'Top 5–10%' for queue cases; 'Random sample' for the random share."""
+    sel = case.get("selection") or {}
+    if sel.get("source") == "random":
+        return "Random check"
+    top = sel.get("top_percent")
+    if top is None:
+        return None
+    return "Very high" if top <= 1 else "High" if top <= 5 else "Elevated"
+
+
+def _risk_text(case: dict) -> str | None:
+    """Calibrated risk of a later addendum compared with the average report, e.g. '12× average'."""
+    rva = (case.get("selection") or {}).get("risk_vs_average")
+    if rva is None:
+        return None
+    if rva < 1:
+        return "below average"
+    return f"{rva:.1f}× average" if rva < 10 else f"{rva:.0f}× average"
+
+
+def _modality_of(case: dict) -> str:
+    """Modality from the case context (MIMIC); guessed from the exam name for synthetic cases."""
+    return (case.get("context") or {}).get("modality") or _modality_of(case)
+
+# One shade of navy per review priority: darker = higher (no red/green, so it is not read as clinical urgency)
+PRIORITY_STYLE = {
+    "Very high": ("#1F3A5F", "#FFFFFF"),
+    "High": ("#C9D6EA", "#1F3A5F"),
+    "Elevated": ("#E8EEF6", "#3E5878"),
+    "Random check": ("#F1F2F4", "#6B7280"),
+}
