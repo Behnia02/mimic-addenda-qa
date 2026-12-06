@@ -12,3 +12,10 @@ dataframeHeaderTextColor = "#FFFFFF"
 
 [client]
 toolbarMode = "minimal"   # hides "Deploy"
+
+[server]
+address = "127.0.0.1"     # only this computer: the app shows MIMIC text and must not be reachable from the network
+runOnSave = true          # rerun the app when a file is saved
+
+[browser]
+gatherUsageStats = false  # no usage statistics sent to Streamlit
