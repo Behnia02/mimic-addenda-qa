@@ -1033,7 +1033,7 @@ def _risk_text(case: dict) -> str | None:
 
 def _modality_of(case: dict) -> str:
     """Modality from the case context (MIMIC); guessed from the exam name for synthetic cases."""
-    return (case.get("context") or {}).get("modality") or _modality_of(case)
+    return (case.get("context") or {}).get("modality") or _modality(case.get("exam_type") or "")
 
 # One shade of navy per review priority: darker = higher (no red/green, so it is not read as clinical urgency)
 PRIORITY_STYLE = {
