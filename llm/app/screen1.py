@@ -528,7 +528,7 @@ def queue_header(cases: list[dict]) -> str:
     labels = {ACTIVE: f"Active\u2002·\u2002{n_active}", ALL_REPORTS: f"All reports\u2002·\u2002{len(cases)}"}
     title, switch = st.columns([3, 2], vertical_alignment="center")
     with title:
-        st.html("<div class='qa-queue-title'>Report queue</div>")
+        ui.section_rule("Cases")
     with switch, st.container(horizontal=True, horizontal_alignment="right"):
         scope = st.segmented_control("Show", [ACTIVE, ALL_REPORTS], format_func=labels.get,
                                      default=ALL_REPORTS, key="queue_scope", label_visibility="collapsed")
@@ -1082,6 +1082,41 @@ def _card_addendum(cases: list[dict]) -> dict:
     decided = [f for f in sent if f["owner_status"] == "resolved"]
     written = sum(f["owner_decision"] == "Addendum written" for f in decided)
     sub = (f"{written} of {len(decided)} decided findings · {len(sent) - len(decided)} still with the owner"
+           if sent else "no findings forwarded yet")
+    return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
+            "zero": not decided}
+
+def _route_rates(pairs: list[tuple[str | None, bool]]) -> str:
+    """' · queue 60% vs random 40%' from (route, hit) pairs; empty without pairs (B8: split by route)."""
+    if not pairs:
+        return ""
+    parts = []
+    for route in ("queue", "random"):
+        hits = [hit for r, hit in pairs if r == route]
+        parts.append(f"{route} {_pct(sum(hits), len(hits))}")
+    return " · " + " vs ".join(parts)
+
+
+def _card_completion(cases: list[dict]) -> dict:
+    assigned = [c for c in cases if c["status"] in IN_PROGRESS | SUBMITTED]
+    done = [c for c in assigned if c["status"] in SUBMITTED]
+    overdue = sum(1 for c in assigned if c["status"] in IN_PROGRESS
+                  and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
+    sub = (f"{len(done)} of {len(assigned)} assigned reviews completed"
+           + _route_rates([(_source(c), c["status"] in SUBMITTED) for c in assigned])
+           + f" · {overdue} overdue (> {OVERDUE_DAYS} days) · median time per review: {_median_review_time(done)}"
+           if assigned else "no reviews assigned yet")
+    return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
+            "alert": overdue > 0, "zero": not assigned}
+
+
+def _card_addendum(cases: list[dict]) -> dict:
+    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
+    decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
+    written = sum(f["owner_decision"] == "Addendum written" for _, f in decided)
+    sub = (f"{written} of {len(decided)} decided findings"
+           + _route_rates([(_source(c), f["owner_decision"] == "Addendum written") for c, f in decided])
+           + f" · {len(sent) - len(decided)} still with the owner"
            if sent else "no findings forwarded yet")
     return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
             "zero": not decided}

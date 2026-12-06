@@ -58,10 +58,13 @@ def _source_style(label: str) -> str:
     return f"background:{bg}; color:{fg}; font-weight:600;"
 
 
-def render(view: dict) -> None:
-    st.markdown("**Report data**")
-    st.caption("Facts about this report and where each one comes from. "
-               "Values read by the LLM come with the passage they rest on.")
+def render(view: dict, show_quotes: bool = True, heading: bool = True) -> None:
+    """The panel. Screen 3 (reviewer): with the passages from the report. Open case (QA manager):
+    show_quotes=False, so no report text is shown there, and heading=False inside its own expander."""
+    if heading:
+        ui.section("Report data")
+        st.caption("Facts about this report and where each one comes from. "
+                   "Values read by the LLM come with the passage they rest on.")
     data = view.get("report_data") or {}
     if not data:
         st.caption("No report data for this case.")
@@ -73,15 +76,17 @@ def render(view: dict) -> None:
     missing = [k for k in order if (data[k] or {}).get("source") == "not_recorded"]
 
     if recorded:
-        ui.table(
-            [{"Variable": _label(k),
-              "Value": _value(data[k].get("value")),
-              "Source": SOURCE_LABELS.get(data[k].get("source"), data[k].get("source") or ""),
-              "Passage in the report": data[k].get("quote") or ""}
-             for k in recorded],
-            styles={"Source": _source_style},
-            widths={"Variable": "26%", "Value": "16%", "Source": "10%", "Passage in the report": "48%"},
-        )
+        rows = []
+        for k in recorded:
+            row = {"Variable": _label(k),
+                   "Value": _value(data[k].get("value")),
+                   "Source": SOURCE_LABELS.get(data[k].get("source"), data[k].get("source") or "")}
+            if show_quotes:
+                row["Passage in the report"] = data[k].get("quote") or ""
+            rows.append(row)
+        widths = ({"Variable": "26%", "Value": "16%", "Source": "10%", "Passage in the report": "48%"}
+                  if show_quotes else {"Variable": "45%", "Value": "30%", "Source": "25%"})
+        ui.table(rows, styles={"Source": _source_style}, widths=widths)
     if missing:
         st.caption("Not recorded in this data, which a hospital would need to add: "
                    + ", ".join(_label(k).lower() for k in missing) + ".")

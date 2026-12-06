@@ -11,6 +11,8 @@ from core import cases as store
 from core import workflow as wf
 from screen2 import report_box
 import report_panel
+from screen1 import _date, _exam_name
+import ui
 
 # One-sentence lane definitions (B2, section 1)
 LANE_HELP = {
@@ -135,7 +137,7 @@ def reveal(view: dict) -> None:
 
 def u1_panel() -> None:
     with st.container(border=True):
-        st.markdown("**What the model reacted to**")
+        st.html("<div class='qa-section' style='margin-top:0'>What the model reacted to</div>")
         st.caption("Not connected in this demo. This panel will show what the model reacted to in this report (B9).")
 
 
@@ -173,7 +175,7 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
     cards = _cards(view["checklist"])
 
     title, count = st.columns([3, 2], vertical_alignment="bottom")
-    title.markdown("**Second-look checklist**")
+    title.html("<div class='qa-section'>Second-look checklist</div>")
     count.caption(f"{len(cards)} of {len(store.CHECKLIST_ITEMS)} items with points")
 
     answers = {}
@@ -237,7 +239,7 @@ def rules_box() -> None:
 def findings_form(view: dict) -> list[dict]:
     """Findings with lanes and flags (B2, B3). Returns the findings as workflow dicts."""
     cid = view["case_id"]
-    st.markdown("**Findings**")
+    ui.section("Findings", "One finding per problem. Each finding goes to the owner of its lane.")
     with st.expander("How to assign a lane"):
         st.markdown(HOW_TO_ASSIGN)
         st.dataframe(
@@ -309,8 +311,8 @@ def change_reason(view: dict) -> tuple[bool, dict | None]:
 
 def render(case: dict, reviewer: str) -> None:
     view = store.reveal_view(case)
-    st.subheader(f"Reveal and decision · {view['case_id']}")
-    st.caption(f"{view['exam_type']} · {view['exam_date']}")
+    ui.section_rule(f"Reveal and decision · {view['case_id']}", f"{_exam_name(view['exam_type'])} · {_date(view['exam_date'])}")
+    
 
     st.html(CHECKLIST_CSS)
     # Report on the left; U1, how-to and the checklist on the right (B1: checklist below U1, above the findings)
