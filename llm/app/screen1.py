@@ -42,7 +42,7 @@ LANE_OWNERS = {
 QUEUE_COLUMNS = [
     {"key": "case", "label": "Case", "mono": True},                     # note_id in MIMIC mode
     {"key": "exam", "label": "Examination"},                             # main_exam_name in MIMIC mode
-    {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order"},
+    {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order", "help": "Pending: in the queue, no reviewer yet.\nAssigned: given to a reviewer, not opened yet.\nIn review: opened, blind review in progress.\nRevealed: blind verdict saved, support shown.\nDone: submitted, nothing to forward.\nForwarded: submitted, findings sent to their owners.\nClosed: all findings resolved."},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
     {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
     {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Very high: top 1% of reports by risk of a later addendum. High: top 1-5%. Elevated: top 5-10%. Random check: drawn at random as the unbiased control."},    
