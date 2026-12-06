@@ -3,6 +3,7 @@
 
 Examples (from the repository root)
   # gates only, no LLM: how many items fire and how many calls a run makes
+  # (with --mimic it also checks the splits and that every text is the cleaned R1 text)
   python scripts/23_llm_enrich.py --cases llm/examples/demo_cases.json --dry-run
 
   # synthetic seed (the output must be outside the repository)
@@ -52,7 +53,15 @@ def main(argv=None) -> int:
     if args.dry_run:
         cases = json.loads(args.cases.read_text(encoding="utf-8"))
         cases = cases[:args.limit] if args.limit else cases
-        print(json.dumps(E.dry_run(cases), indent=2))
+        summary = E.dry_run(cases)
+        if args.mimic:
+            try:
+                summary["splits"] = E.check_mimic(cases, processed, args.purpose or "demo")
+            except E.EnrichError as e:
+                print(f"STOPPED: {e}", file=sys.stderr)
+                return 2
+            summary["text_matches_R1"] = True
+        print(json.dumps(summary, indent=2))
         return 0
     if not (args.model and args.purpose):
         ap.error("--model and --purpose are required for a run")
