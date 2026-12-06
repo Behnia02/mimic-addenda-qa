@@ -127,6 +127,7 @@ def reveal(view: dict) -> None:
     marks = [(p["quote"], ITEM_COLOURS[p["item"]], p["item_id"] == focus)
              for p in view["checklist"] if p["quote"]]
     report_box(view["report_text"], marks=marks)
+    st.caption("___ marks personal data removed from the report (de-identified MIMIC-IV text).")    
     if marks:
         st.caption("Clicking \"Show in report\" on a passage emphasises it in the report.")
 
@@ -320,7 +321,7 @@ def render(case: dict, reviewer: str) -> None:
         with st.expander("How to use the checklist"):
             st.markdown("  \n".join(f"• {r}" for r in RULES))
         answers, (cc, cc_comment) = checklist(view)
-
+        st.caption("Points are questions, not findings. You decide.")
     st.divider()
     findings = findings_form(view)
     st.divider()
