@@ -10,6 +10,7 @@ import streamlit as st
 from core import cases as store
 from core import workflow as wf
 from screen2 import report_box
+import report_panel
 
 # One-sentence lane definitions (B2, section 1)
 LANE_HELP = {
@@ -324,6 +325,8 @@ def render(case: dict, reviewer: str) -> None:
         st.caption("Points are questions, not findings. You decide.")
     st.divider()
     findings = findings_form(view)
+    st.divider()
+    report_panel.render(view)
     st.divider()
     changed, reason = change_reason(view)
 
