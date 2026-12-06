@@ -22,7 +22,9 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-SCHEMA_VERSION = "0.2"
+SCHEMA_VERSION = "0.2"            # base format: synthetic seed and the MIMIC case builder write this
+ENRICHED_SCHEMA_VERSION = "0.3"   # base format plus the fields of the local LLM step (scripts/23_llm_enrich.py)
+SUPPORTED_VERSIONS = {SCHEMA_VERSION, ENRICHED_SCHEMA_VERSION}
 
 LLM_DIR = Path(__file__).resolve().parents[1]
 SEED_FILE = Path(os.environ.get("DEMO_SEED_FILE", LLM_DIR / "examples" / "demo_cases.json"))
@@ -81,8 +83,43 @@ FINAL_OUTCOMES = {"no_issue", "findings"}
 OWNER_STATUSES = {"open", "resolved"}
 
 # Fields the reviewer must never see (workflow, section 4). ground_truth (MIMIC mode: whether an addendum was
-# written later) is for the replay and the KPIs only.
-HIDDEN_FROM_REVIEWER = ("selection", "ground_truth")
+# written later) is for the replay and the KPIs only. checklist_dropped and llm_run are internal records of the
+# LLM step (points that failed a check, run settings).
+HIDDEN_FROM_REVIEWER = ("selection", "ground_truth", "checklist_dropped", "llm_run")
+
+# --- Fields of the LLM step (format 0.3, see docs/case_format.md) ------------------------------------
+# A 0.3 case has all of them; a 0.2 case has none. Screens 1, 2 and 4 do not use them.
+LLM_FIELDS = ("text_source", "checklist_status", "checklist_dropped", "report_data", "llm_run")
+# Text the LLM read, by data mode. MIMIC mode must use the cleaned text (rule R1): the raw text can contain
+# inline addenda, which were not available at signing. The case builder refuses any other text.
+TEXT_SOURCE_BY_MODE = {"synthetic": "synthetic", "public": "public_original", "mimic": "text_clean_R1"}
+# Status of one checklist item in one case. "not_applicable": no rule trigger, the item was not asked;
+# "no_concern": asked, nothing found; "error": asked, but no valid answer. An error is shown as
+# "check not available", never as "no concern".
+ITEM_STATUSES = {"points", "no_concern", "not_applicable", "error"}
+WORDING = {"template", "llm", "template_fallback"}
+REPORT_DATA_SOURCES = {"llm", "flag", "rule", "system", "not_recorded"}
+REVIEWER_ACTIONS = {"correct", "change"}
+# Report data panel (B6, sections 3 and 5): allowed values, or the type of the value.
+REPORT_DATA_VARIABLES = {
+    "clinical_history": {"absent", "brief", "sufficient"},
+    "comparison_status": {"done", "none", "pending", "requested", "not_stated"},
+    "contrast_stated": {"with", "without", "not_stated"},
+    "announced_addendum": bool,
+    "side_mentions": int,
+    "time_block": str,
+    "earlier_exams": int,
+    # not in MIMIC: source "not_recorded" there (the data a hospital would add, B6)
+    "reporting_radiologist": str,
+    "trainee_involved": bool,
+    "workload": int,
+    "subspecialty": str,
+    "speech_recognition": bool,
+    "contrast_given": bool,
+    "outside_images_arrival": str,
+}
+LLM_RUN_KEYS = ("run_id", "model", "digest", "at", "prompt_versions", "purpose")
+LLM_PURPOSES = {"demo", "analysis"}
 
 
 class CaseFormatError(ValueError):
@@ -226,6 +263,88 @@ def _need(cond: bool, case_id: str, msg: str) -> None:
         raise CaseFormatError(f"{case_id}: {msg}")
 
 
+def _check_point_extras(item: dict, text: str, cid: str, iid) -> None:
+    """Optional fields of a checklist point written by the LLM step (format 0.3)."""
+    span = item.get("span")
+    if span is not None:
+        ok = (isinstance(span, list) and len(span) == 2 and all(isinstance(x, int) for x in span)
+              and 0 <= span[0] < span[1] <= len(text) and text[span[0]:span[1]] == item.get("quote"))
+        _need(ok, cid, f"checklist {iid}: span does not match the quote")
+    _need(item.get("wording") in WORDING | {None}, cid, f"checklist {iid}: bad wording")
+    occ = item.get("occurrences")
+    _need(occ is None or (isinstance(occ, int) and occ >= 1), cid, f"checklist {iid}: bad occurrences")
+    _need(item.get("slots") is None or isinstance(item.get("slots"), dict), cid, f"checklist {iid}: bad slots")
+    trig = item.get("triggers")
+    _need(trig is None or (isinstance(trig, list) and all(isinstance(t, str) for t in trig)), cid,
+          f"checklist {iid}: bad triggers")
+
+
+def _check_llm_fields(case: dict, cid: str, text: str) -> None:
+    """Fields of format 0.3: present in a 0.3 case, absent in a 0.2 case."""
+    if case["schema_version"] == SCHEMA_VERSION:
+        extra = [k for k in LLM_FIELDS if k in case]
+        _need(not extra, cid, f"{', '.join(extra)}: only in format {ENRICHED_SCHEMA_VERSION}")
+        return
+    for key in LLM_FIELDS:
+        _need(key in case, cid, f"missing field '{key}' (format {ENRICHED_SCHEMA_VERSION})")
+
+    mode = case["data_mode"]
+    _need(case["text_source"] == TEXT_SOURCE_BY_MODE.get(mode), cid,
+          f"text_source must be '{TEXT_SOURCE_BY_MODE.get(mode)}' in {mode} mode")
+    if mode == "mimic":
+        note = case["selection"].get("note_id")
+        _need(isinstance(note, str) and bool(note.strip()), cid, "mimic cases need selection.note_id")
+
+    status = case["checklist_status"]
+    _need(isinstance(status, dict) and set(status) == set(CHECKLIST_ITEMS), cid,
+          "checklist_status needs exactly the seven checklist items")
+    counts = {k: 0 for k in CHECKLIST_ITEMS}
+    for p in case["checklist"]:
+        counts[p["item"]] += 1
+    for item, st in status.items():
+        _need(isinstance(st, dict) and st.get("status") in ITEM_STATUSES, cid, f"checklist_status {item}: bad")
+        _need((st["status"] == "points") == (counts[item] > 0), cid,
+              f"checklist_status {item}: '{st['status']}' does not match {counts[item]} point(s)")
+        if st["status"] == "error":
+            _need(bool(st.get("reason")), cid, f"checklist_status {item}: error needs a reason")
+
+    dropped = case["checklist_dropped"]
+    _need(isinstance(dropped, list), cid, "checklist_dropped must be a list")
+    for d in dropped:
+        _need(isinstance(d, dict) and d.get("item") in CHECKLIST_ITEMS and bool(d.get("reason")), cid,
+              "checklist_dropped: item and reason")
+
+    rd = case["report_data"]
+    _need(isinstance(rd, dict), cid, "report_data must be an object")
+    for var, v in rd.items():
+        spec = REPORT_DATA_VARIABLES.get(var)
+        _need(spec is not None, cid, f"report_data: unknown variable '{var}'")
+        _need(isinstance(v, dict) and v.get("source") in REPORT_DATA_SOURCES, cid, f"report_data {var}: bad source")
+        value = v.get("value")
+        if v["source"] == "not_recorded":
+            _need(value is None, cid, f"report_data {var}: not_recorded has no value")
+        elif isinstance(spec, set):
+            _need(value in spec, cid, f"report_data {var}: value not allowed")
+        else:
+            _need(isinstance(value, spec) and not (spec is int and isinstance(value, bool)), cid,
+                  f"report_data {var}: value must be {spec.__name__}")
+        quote = v.get("quote")
+        _need(quote is None or quote in text, cid, f"report_data {var}: quote not found in report_text")
+        act = v.get("reviewer_action")
+        _need(act is None or (isinstance(act, dict) and act.get("action") in REVIEWER_ACTIONS), cid,
+              f"report_data {var}: bad reviewer_action")
+
+    run = case["llm_run"]
+    _need(isinstance(run, dict) and all(k in run for k in LLM_RUN_KEYS), cid,
+          f"llm_run needs {', '.join(LLM_RUN_KEYS)}")
+    _need(run["purpose"] in LLM_PURPOSES, cid, "llm_run.purpose must be demo or analysis")
+
+    u1 = case["u1"]
+    if u1 is not None:
+        _need(isinstance(u1, dict) and isinstance(u1.get("text"), str) and u1.get("wording") in WORDING, cid,
+              "u1 needs text and wording")
+
+
 def validate_case(case: dict) -> None:
     """Raise CaseFormatError if the case breaks the contract in case_format.md."""
     cid = case.get("case_id", "<no case_id>")
@@ -236,7 +355,7 @@ def validate_case(case: dict) -> None:
     for key in required:
         _need(key in case, cid, f"missing field '{key}'")
 
-    _need(case["schema_version"] == SCHEMA_VERSION, cid, "unknown schema_version")
+    _need(case["schema_version"] in SUPPORTED_VERSIONS, cid, "unknown schema_version")
     _need(case["data_mode"] in DATA_MODES, cid, "bad data_mode")
     _need(case["status"] in STATUSES, cid, "bad status")
     _need(isinstance(case["report_text"], str) and case["report_text"].strip() != "", cid, "empty report_text")
@@ -254,6 +373,9 @@ def validate_case(case: dict) -> None:
         _need(item.get("reaction") in CHECKLIST_REACTIONS | {None}, cid, f"checklist {iid}: bad reaction")
         quote = item.get("quote")
         _need(quote is None or quote in text, cid, f"checklist {iid}: quote not found in report_text")
+        _check_point_extras(item, text, cid, iid)
+
+    _check_llm_fields(case, cid, text)
 
     bv = case["blind_verdict"]
     if bv is not None:
