@@ -985,7 +985,7 @@ def _history_rows(case: dict) -> list[dict]:
 # --- Page -----------------------------------------------------------------------
 
 def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
-    """Screen 1: three sections right under the header; each shows only its own content."""
+    """Screen 1: two sections right under the header (Report queue, Findings); each shows only its own content."""
     tab_cases, tab_lanes = st.tabs(["Report queue", "Findings"])
     with tab_cases:
         headline(cases)
@@ -1000,12 +1000,7 @@ def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
             selected_case(cases, case_id, reviewers, n_rows=len(filtered))
     with tab_lanes:
         lanes(cases)
-    with tab_quality:
-        with st.container():
-            if any(c["status"] in SUBMITTED for c in cases):
-                quality(cases)
-            else:
-                st.caption("These figures appear after the first submitted review.")
+   
 
 # --- Priority and modality (display only) ---------------------------------------
 
