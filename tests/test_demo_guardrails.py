@@ -14,7 +14,8 @@ def test_only_report_text_and_exam_reach_a_prompt():
     sentinel = "SENTINEL-VALUE"
     case = {"report_text": "Normal study.", "exam_type": "CT", "selection": {"score": sentinel, "source": sentinel},
             "findings": [sentinel], "blind_verdict": {"what_where": sentinel}, "u1": sentinel,
-            "note_ref": sentinel, "rule_flags": [sentinel]}
+            "note_ref": sentinel, "rule_flags": [sentinel], "ground_truth": {"addendum": sentinel},
+            "context": {"age_group": sentinel, "sex": sentinel}}
     out = R.allowed_inputs(case)
     assert set(out) == set(R.ALLOWED_INPUT_FIELDS)
     assert sentinel not in repr(out)

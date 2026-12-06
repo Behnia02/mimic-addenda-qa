@@ -1,6 +1,6 @@
 # D2 — Case format (data contract)
 
-Version `0.2` · draft for review by the screen owners (C2, C3).
+Version `0.2` (base format: synthetic seed, MIMIC case builder) and `0.3` (base format plus the fields of the local LLM step, written by `scripts/23_llm_enrich.py`). Both are valid. Screens 1, 2 and 4 do not use the 0.3 fields.
 
 One **case** = one report under review. Every screen reads and writes cases in this format, and every change of status goes through `core/workflow.py` (states and transitions as in C1, sections C and D). Screens never set `status` themselves.
 
@@ -76,6 +76,55 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | `resolved_at` | str or null | ISO time |
 | `contact` | object or null | Urgent findings only (B3, section 4): `method` (`phone` · `in_person` · `message`), `at` (ISO), `by`. Set on screen 4 with `document_urgent_contact`; an urgent finding cannot be resolved before it. Missing counts as null |
 
+## Format 0.3: fields of the LLM step
+
+A 0.3 case has all five fields below; a 0.2 case has none of them. The LLM step never changes a 0.2 file: it reads it (the synthetic seed or `<processed>/demo/mimic_cases.json`) and writes the enriched cases to a new file next to it. The app reads that file through `DEMO_SEED_FILE`.
+
+| Field | Type | Values / meaning |
+|---|---|---|
+| `text_source` | str | the text the LLM read: `synthetic` (synthetic mode), `public_original` (public mode), `text_clean_R1` (mimic mode: the cleaned text, never the raw text, which can contain inline addenda) |
+| `checklist_status` | object | one entry per checklist item, see below |
+| `checklist_dropped` | list | points the LLM returned that failed a check (quote not found, wrong section, too short), each with `item` and `reason`. **Hidden from the reviewer**; counted for the guardrail figures |
+| `report_data` | object | Report data panel (B6), see below |
+| `llm_run` | object | run record: `run_id`, `model`, `digest`, `at`, `prompt_versions`, `purpose` (`demo` or `analysis`; more keys allowed). **Hidden from the reviewer** |
+
+In mimic mode a 0.3 case also needs `selection.note_id` (set by the case builder, hidden with `selection`). `u1` in a 0.3 case is null or an object with at least `text` and `wording` (see below).
+
+Optional fields of a `checklist` point in a 0.3 case:
+
+| Field | Type | Values |
+|---|---|---|
+| `span` | [int, int] | exact position of `quote` in `report_text`; `report_text[start:end] == quote` |
+| `wording` | str | `template` (B1 question template), `llm` (worded by the LLM and checked) or `template_fallback` (LLM wording failed a check) |
+| `occurrences` | int | how often the quote occurs (all are highlighted) |
+| `slots` | object | short values the LLM returned for the template, e.g. the dictation word |
+| `triggers` | list of str | the rule that made the item fire, e.g. `S1`, `hedging`, `N5` |
+
+### `checklist_status`
+
+One entry for each of the seven items: `{"status": ..., "reason": ..., "triggers": [...]}`.
+
+| `status` | Meaning | On screen 3 |
+|---|---|---|
+| `points` | at least one verified point; must match the points in `checklist` | the card |
+| `no_concern` | the item was asked and nothing was found | "No concern identified" |
+| `not_applicable` | no rule trigger, the item was not asked | listed with "No concern identified" (B1 5.9) |
+| `error` | asked, but no valid answer (`reason` required, e.g. `transport`, `too_long`) | **"Check not available"**, never "No concern" |
+
+### `report_data`
+
+Keyed by variable: `{"value": ..., "source": ..., "quote": ..., "reviewer_action": ...}`. `source`: `llm` · `flag` · `rule` · `system` · `not_recorded` (then `value` is null). `quote`: null or a passage of `report_text`. `reviewer_action`: null, or `{"action": "correct" | "change", ...}` from screen 3.
+
+| Variable | Values |
+|---|---|
+| `clinical_history` | `absent` · `brief` · `sufficient` |
+| `comparison_status` | `done` · `none` · `pending` · `requested` · `not_stated` |
+| `contrast_stated` | `with` · `without` · `not_stated` |
+| `announced_addendum` | true / false |
+| `side_mentions`, `earlier_exams` | integer |
+| `time_block` | text |
+| `reporting_radiologist`, `trainee_involved`, `workload`, `subspecialty`, `speech_recognition`, `contrast_given`, `outside_images_arrival` | `not_recorded` in MIMIC (the data a hospital would add, B6) |
+
 ## Functions the screens use
 
 | Screen | Call | Change |
@@ -105,7 +154,7 @@ except wf.WorkflowError as e:
 ```
 
 Screen 2 shows only `store.blind_view(case)`: case ID, exam, date, report text, status and the blind verdict. No selection, rule flags, checklist or U1 (B3).
-Screen 3 shows `store.reveal_view(case)`: everything except `selection`; it refuses a case without a saved blind verdict.
+Screen 3 shows `store.reveal_view(case)`: everything except `selection`, `ground_truth`, `checklist_dropped` and `llm_run`; it refuses a case without a saved blind verdict.
 The full case is only used to call the workflow functions and to save.
 
 ## Rules
@@ -115,3 +164,4 @@ The full case is only used to call the workflow functions and to save.
 3. Seed cases are synthetic. No MIMIC text in `llm/examples/` or anywhere in git.
 4. A change to this format raises `schema_version` and is agreed with the screen owners first.
 5. `selection.score` and `rank_position` in synthetic cases are illustrative and must be labelled as simulated on screen 1.
+6. The LLM never receives `selection`, `ground_truth` or `context`: only `report_text` and `exam_type` reach a prompt. LLM outputs that quote MIMIC reports are MIMIC data and stay in `<processed>/demo/`.
