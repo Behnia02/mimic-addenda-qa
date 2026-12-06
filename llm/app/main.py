@@ -34,7 +34,7 @@ with st.sidebar:
         lane = st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get)
     st.divider()
     with st.expander("Demo tools"):
-        st.caption("Synthetic cases. Resetting moves all dates to the present.")
+        st.caption("De-identified MIMIC-IV cases. Resetting clears all reviews and moves the dates to the present.")
         if st.button("Reset demo data", width="stretch"):
             store.reset_from_seed()
             st.rerun()

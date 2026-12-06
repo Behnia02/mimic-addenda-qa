@@ -46,7 +46,7 @@ QUEUE_COLUMNS = [
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
     {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
     {"key": "score", "label": "Score", "num": True, "fmt": "3f", "help": "Model score (simulated in the demo)"},
-    {"key": "rank", "label": "Rank", "num": True, "help": "Position in the ranking (simulated in the demo)"},
+    {"key": "rank", "label": "Rank", "num": True, "help": "Position among all test reports (1 = highest risk)"},
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
      "help": "How long an open review has been with the reviewer"},
 ]
@@ -751,7 +751,7 @@ def _summary_html(case: dict) -> str:
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
             f"<div class='qa-p-exam'>{_esc(case['exam_type'])}</div>"
             f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality(case['exam_type']))}</div>"
-            "<div class='qa-p-stats' title='Score and rank are simulated in the demo'>"
+            "<div class='qa-p-stats' title='Score: calibrated risk of a later addendum, not a risk of error. Rank: position among all test reports.'>"
             + stat("Score", f"{sel['score']:.3f}" if sel["score"] is not None else None)
             + stat("Rank", sel["rank_position"])
             + stat("Assigned for", assigned_for)
@@ -988,9 +988,9 @@ def _history_rows(case: dict) -> list[dict]:
 
 def render(cases: list[dict], reviewers: list[str]) -> None:
     headline(cases)
-    quality(cases)
     st.html("<hr class='qa-divider'>")
-    tab_cases, tab_lanes = st.tabs(["Reports and assignment", "Findings tracker"])
+    tab_cases, tab_lanes, tab_quality = st.tabs(
+        ["Reports and assignment", "Findings tracker", "Quality indicators"])
     with tab_cases:
         # list on the left, the selected case on the right: the screen stays short
         list_col, case_col = st.columns([2.65, 1], gap="medium")
@@ -1003,3 +1003,9 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
             selected_case(cases, case_id, reviewers, n_rows=len(filtered))
     with tab_lanes:
         lanes(cases)
+    with tab_quality:
+        if any(c["status"] in SUBMITTED for c in cases):
+            quality(cases)
+        else:
+            ui.section_rule("Review quality", "No submitted reviews yet")
+            st.info("Quality indicators appear after the first submitted review.")
