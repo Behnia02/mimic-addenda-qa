@@ -583,7 +583,7 @@ def _case_rows(cases: list[dict]) -> list[dict]:
     return [
         {
             "case": c["case_id"],
-            "exam": c["exam_type"],
+            "exam": _exam_name(c["exam_type"]),
             "date": c["exam_date"],
             "signed": _date(c["exam_date"])[:6],      # '30 Nov': the year is in the selected case
             "status": _status_label(c["status"]),
@@ -747,7 +747,7 @@ def _summary_html(case: dict) -> str:
         return f"<div><div class='l'>{label}</div><div class='{cls}'>{_esc(value) if value not in (None, '') else '–'}</div></div>"
 
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
-            f"<div class='qa-p-exam'>{_esc(case['exam_type'])}</div>"
+            f"<div class='qa-p-exam'>{_esc(_exam_name(case['exam_type']))}</div>"
             f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality_of(case))}</div>"
             "<div class='qa-p-stats' title='Review priority: Very high = top 1% of reports by risk of a later addendum, High = top 1-5%, Elevated = top 5-10%, Random check = drawn at random as the unbiased control. Addendum risk: calibrated chance of a later addendum compared with the average report, not a risk of error.'>"
             + stat("Review priority", _priority(case))
@@ -836,7 +836,7 @@ def _history_view(case: dict) -> None:
             st.session_state[_history_key(case["case_id"])] = False
             st.rerun()
     st.html(f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
-            f"<div class='qa-p-text' style='margin-top:4px'>{_esc(case['exam_type'])}</div>"
+            f"<div class='qa-p-text' style='margin-top:4px'>{_esc(_exam_name(case['exam_type']))}</div>"
             f"<div class='qa-p-sub'>{len(rows)} event{'' if len(rows) == 1 else 's'} · newest first</div>"
             "<div class='qa-p-hr'></div>" + _timeline_html(rows))
 
@@ -921,7 +921,7 @@ def selected_case(cases: list[dict], case_id: str | None, reviewers: list[str], 
             _assign_controls(cases, reviewers, case)
         else:
             st.html(_outcome_html(case))
-        _history_footer(case)
+        _card_footer(case)
 
 
 ACTION_LABELS = {
@@ -984,13 +984,12 @@ def _history_rows(case: dict) -> list[dict]:
 
 # --- Page -----------------------------------------------------------------------
 
-def render(cases: list[dict], reviewers: list[str]) -> None:
-    headline(cases)
-    st.html("<hr class='qa-divider'>")
-    tab_cases, tab_lanes, tab_quality = st.tabs(
-        ["Reports and assignment", "Findings tracker", "Quality indicators"])
+def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
+    """Screen 1: three sections right under the header; each shows only its own content."""
+    tab_cases, tab_lanes = st.tabs(["Report queue", "Findings"])
     with tab_cases:
-        # list on the left, the selected case on the right: the screen stays short
+        headline(cases)
+        indicators(cases)
         list_col, case_col = st.columns([2.65, 1], gap="medium")
         with list_col:
             scope = queue_header(cases)
@@ -1002,11 +1001,11 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
     with tab_lanes:
         lanes(cases)
     with tab_quality:
-        if any(c["status"] in SUBMITTED for c in cases):
-            quality(cases)
-        else:
-            ui.section_rule("Review quality", "No submitted reviews yet")
-            st.info("Quality indicators appear after the first submitted review.")
+        with st.container():
+            if any(c["status"] in SUBMITTED for c in cases):
+                quality(cases)
+            else:
+                st.caption("These figures appear after the first submitted review.")
 
 # --- Priority and modality (display only) ---------------------------------------
 
@@ -1042,3 +1041,201 @@ PRIORITY_STYLE = {
     "Elevated": ("#E8EEF6", "#3E5878"),
     "Random check": ("#F1F2F4", "#6B7280"),
 }
+
+# --- Quality indicators: two views of three cards (B8, section 3) --------------
+
+REVIEW_SHARE = 0.10   # set by the department (B10); the demo queue is the top 10 %
+OVERDUE_DAYS = 7      # open reviews older than this count as overdue; set by the department
+ANNOUNCE_FLAGS = {"addendum_announced", "comparison_pending", "prior_retrieval", "birads_0"}
+VIEWS = ["Review program", "Model and data"]
+
+
+def _small(n: int) -> str:
+    """Counts taken from the MIMIC cases: 1 to 9 are shown as '<10' (data use rule)."""
+    return "<10" if 0 < n < 10 else str(n)
+
+
+def _pct(part: int, whole: int) -> str:
+    return f"{part / whole:.0%}" if whole else "–"
+
+
+def _source(case: dict) -> str | None:
+    return (case.get("selection") or {}).get("source")
+
+
+def _card_review_share(cases: list[dict]) -> dict:
+    queue = [c for c in cases if _source(c) == "queue"]
+    expected = round(sum(c["selection"].get("score") or 0 for c in queue))
+    sub = (f"of signed reports reviewed · about {_small(expected)} addenda expected in {len(queue)} queue reports"
+           if queue else "of signed reports reviewed")
+    return {"label": "Review share and expected yield", "value": f"{REVIEW_SHARE:.0%}", "sub": sub}
+
+
+def _card_completion(cases: list[dict]) -> dict:
+    assigned = [c for c in cases if c["status"] in IN_PROGRESS | SUBMITTED]
+    done = [c for c in assigned if c["status"] in SUBMITTED]
+    overdue = sum(1 for c in assigned if c["status"] in IN_PROGRESS
+                  and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
+    sub = (f"{len(done)} of {len(assigned)} assigned reviews completed · {overdue} overdue (> {OVERDUE_DAYS} days) · median time per review: {_median_review_time(done)}"
+           if assigned else "no reviews assigned yet")
+    return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
+            "alert": overdue > 0, "zero": not assigned}
+
+
+def _card_addendum(cases: list[dict]) -> dict:
+    sent = [f for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
+    decided = [f for f in sent if f["owner_status"] == "resolved"]
+    written = sum(f["owner_decision"] == "Addendum written" for f in decided)
+    sub = (f"{written} of {len(decided)} decided findings · {len(sent) - len(decided)} still with the owner"
+           if sent else "no findings forwarded yet")
+    return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
+            "zero": not decided}
+
+
+def _card_findings_rate(cases: list[dict]) -> dict:
+    def rate(route: str, discrepancy_only: bool = False) -> tuple[int, int]:
+        done = [c for c in cases if c["status"] in SUBMITTED and _source(c) == route]
+        hit = sum(any(not discrepancy_only or f["lane"] == "report_discrepancy" for f in c["findings"])
+                  for c in done)
+        return hit, len(done)
+
+    q, r = rate("queue"), rate("random")
+    qd, rd = rate("queue", True), rate("random", True)
+    sub = (f"queue vs random share · {q[1]} and {r[1]} completed reviews · "
+           f"report discrepancies only: {_pct(*qd)} vs {_pct(*rd)}")
+    return {"label": "Findings rate, queue vs random share", "value": f"{_pct(*q)} vs {_pct(*r)}", "sub": sub,
+            "zero": not (q[1] or r[1])}
+
+
+def _card_announcements(cases: list[dict]) -> dict:
+    flagged = [c for c in cases if ANNOUNCE_FLAGS & set(c.get("rule_flags") or [])]
+    closed = sum(bool((c.get("ground_truth") or {}).get("addendum")) for c in flagged)
+    # no total on screen, so a hidden count cannot be derived by subtraction
+    sub = (f"announced supplements or pending priors without an addendum yet · {_small(closed)} already closed"
+           if flagged else "no announcements in these reports")
+    return {"label": "Open announcements and pending priors", "value": _small(len(flagged) - closed),
+            "sub": sub, "zero": not flagged}
+
+
+def _card_completeness(cases: list[dict]) -> dict:
+    return {"label": "Data completeness", "value": "Planned",
+            "sub": "appears once reviewers confirm the report data panel", "zero": True}
+
+
+def indicators(cases: list[dict]) -> None:
+    """Quality indicators above the queue: 'Review program' (default) and 'Model and data', three cards each."""
+    title, switch = st.columns([3, 2], vertical_alignment="center")
+    with title:
+        ui.section_rule("Quality indicators")
+    with switch, st.container(horizontal=True, horizontal_alignment="right"):
+        view = st.segmented_control("Indicators", VIEWS, default=VIEWS[0], key="indicator_view",
+                                    label_visibility="collapsed") or VIEWS[0]
+    if view == VIEWS[0]:
+        cards = [_card_review_share(cases), _card_completion(cases), _card_addendum(cases)]
+    else:
+        cards = [_card_findings_rate(cases), _card_announcements(cases), _card_completeness(cases)]
+    ui.kpi_cards(cards, columns=3)
+    st.caption("Targets and thresholds are set by the department. "
+               "Figures are for the department as a whole, never per radiologist.")
+    st.html("<hr class='qa-divider'>")
+
+
+    # --- Display helpers: exam names and time per review --------------------------
+
+ACRONYMS = {"CT", "CTA", "MR", "MRI", "MRA", "US", "PA", "AP", "PET", "KUB", "IVP", "ERCP"}
+
+
+def _exam_name(name: str | None) -> str | None:
+    """'BREAST CORE BIOPSY UNDER US RIGHT' -> 'Breast core biopsy under US right' (display only;
+    names that are not all capitals stay as they are)."""
+    if not name or not name.isupper():
+        return name
+    words = [w.upper() if w.strip("(),/").upper() in ACRONYMS else w for w in name.lower().split(" ")]
+    text = " ".join(words)
+    return text[:1].upper() + text[1:]
+
+
+def _median_review_time(done: list[dict]) -> str:
+    """Median minutes from opening a case to submitting it (B8 indicator 4)."""
+    times = sorted(t for c in done
+                   if (t := _elapsed_minutes(c["timestamps"]["opened_at"], c["timestamps"]["submitted_at"])) is not None)
+    return ui.duration_text(times[len(times) // 2]) if times else "–"
+
+# --- Full case view ("Open case" in the side card) ------------------------------
+
+OPEN_KEY = "open_case_id"
+
+
+def _open_case(case_id: str) -> None:
+    st.session_state[OPEN_KEY] = case_id
+
+
+def _close_case() -> None:
+    st.session_state[OPEN_KEY] = None
+
+
+def _card_footer(case: dict) -> None:
+    """Latest activity in the side card, then the button to the full case view."""
+    _history_footer(case)
+    st.button("Open case ›", key=f"open_btn_{case['case_id']}", on_click=_open_case,
+              args=(case["case_id"],), width="stretch")
+
+
+def _review_facts(case: dict) -> list[tuple[str, str]]:
+    """What the reviewer recorded, as label / value rows."""
+    bv, cc, cr = case.get("blind_verdict"), case.get("clinical_check"), case.get("change_reason")
+    tm = case["timestamps"]
+    verdict = "–"
+    if bv:
+        verdict = store.BLIND_OPTIONS[bv["option"]] + (f" — {bv['what_where']}" if bv.get("what_where") else "")
+    changed = {True: "Yes", False: "No"}.get(case.get("outcome_changed"), "–")
+    if cr:
+        changed += f" · prompted by: {(cr.get('prompted_by') or '').replace('_', ' ')}"
+        changed += f" · {cr['text']}" if cr.get("text") else ""
+    check = "–"
+    if cc:
+        check = cc["answer"].capitalize() + (f" — {cc['comment']}" if cc.get("comment") else "")
+    return [("Reviewer", case["assigned_reviewer"] or "Unassigned"),
+            ("Blind verdict", verdict),
+            ("Outcome changed after reveal", changed),
+            ("Time per review", _minutes(tm["opened_at"], tm["submitted_at"])),
+            ("Clinical check", check)]
+
+
+def case_page(cases: list[dict], case_id: str) -> None:
+    """One case in full for the QA manager: summary, what the reviewer recorded, findings and history.
+    No report text: the QA manager follows the process, the report is read on the reviewer's screen."""
+    st.button("← Back to the queue", on_click=_close_case, key="case_back")
+    case = next((c for c in cases if c["case_id"] == case_id), None)
+    if case is None:
+        st.info("This case is no longer in the demo data.")
+        return
+    st.html(CARD_CSS)
+    left, right = st.columns([1.2, 1], gap="large")
+    with left:
+        with st.container(border=True):
+            st.html(_summary_html(case))
+        ui.section("Review", "What the reviewer recorded")
+        ui.facts(_review_facts(case))
+        ui.section("Checklist reactions")
+        reacted = [p for p in case["checklist"] if p.get("reaction")]
+        if reacted:
+            ui.table([{"Item": store.CHECKLIST_ITEMS.get(p["item"], p["item"]),
+                       "Reaction": p["reaction"].capitalize(), "Comment": p.get("comment") or ""}
+                      for p in reacted])
+        else:
+            st.caption("No checklist reactions recorded yet.")
+    with right:
+        if case["status"] not in ASSIGNABLE:
+            with st.container(border=True):
+                st.html(_outcome_html(case))
+        ui.section("Case history", "Every event, newest first")
+        st.html(_timeline_html(_history_rows(case)))
+
+
+def render(cases: list[dict], reviewers: list[str]) -> None:
+    """Screen 1: the queue view, or one case in full after 'Open case'."""
+    if st.session_state.get(OPEN_KEY):
+        case_page(cases, st.session_state[OPEN_KEY])
+    else:
+        _queue_view(cases, reviewers)
