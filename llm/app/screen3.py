@@ -133,8 +133,8 @@ def reveal(view: dict) -> None:
 
 def u1_panel() -> None:
     with st.container(border=True):
-        st.markdown("**Why in the queue**")
-        st.caption("Placeholder: the explanation of the ranking comes here (B9).")
+        st.markdown("**What the model reacted to**")
+        st.caption("Not connected in this demo. This panel will show what the model reacted to in this report (B9).")
 
 
 def _card_source(item: str, points: list[dict]) -> str:
@@ -206,7 +206,7 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
             comment = None
             if reaction == "comment":
                 comment = st.text_input("Comment", key=f"comment_{cid}_{item}")
-            st.caption("Reaction required before the case can be closed.")
+            
             answers[item] = (reaction, comment)
 
     # Items without a point are listed once (B1 5.9)
@@ -311,19 +311,31 @@ def render(case: dict, reviewer: str) -> None:
     st.caption(f"{view['exam_type']} · {view['exam_date']}")
 
     st.html(CHECKLIST_CSS)
-    # Report on the left; U1 then the checklist on the right (B1: checklist below U1, above the findings)
+    # Report on the left; U1, how-to and the checklist on the right (B1: checklist below U1, above the findings)
     left, right = st.columns([1, 1], gap="large")
     with left:
         reveal(view)
     with right:
         u1_panel()
+        with st.expander("How to use the checklist"):
+            st.markdown("  \n".join(f"• {r}" for r in RULES))
         answers, (cc, cc_comment) = checklist(view)
-    rules_box()
 
     st.divider()
     findings = findings_form(view)
     st.divider()
     changed, reason = change_reason(view)
+
+    # What is still missing before submitting, in one line (instead of one error at a time)
+    n_cards = len(answers)
+    n_done = sum(reaction is not None for reaction, _ in answers.values())
+    clinical = "answered" if cc else "not answered"
+    checklist_text = f"Checklist: {n_done} of {n_cards} cards answered" if n_cards else "No checklist points for this report"
+    progress = f"{checklist_text} · Clinical check: {clinical}"
+    if n_done == n_cards and cc:
+        st.success(f"Ready to submit. {progress}")
+    else:
+        st.warning(f"Before submitting: {progress}")
 
     label = "Submit: no issue" if not findings else f"Submit {len(findings)} finding(s)"
     if st.button(label, type="primary"):

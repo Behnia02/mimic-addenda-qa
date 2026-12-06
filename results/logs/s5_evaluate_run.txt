@@ -1,0 +1,78 @@
+﻿evaluation reports (late periods): 183,907
+token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+tokenising the train cohort (once; about 10-30 min) ...
+  20 text batches
+  40 text batches
+  60 text batches
+  80 text batches
+  100 text batches
+  120 text batches
+  140 text batches
+  160 text batches
+  180 text batches
+  200 text batches
+  220 text batches
+               model   outcome  capacity_%              recall_%        precision_%
+            B1 early reference          10 [39.55, 37.26, 41.76] [4.75, 4.38, 5.17]
+            B1 early        c1          10 [24.33, 22.09, 26.39] [2.16, 1.94, 2.39]
+            B1 early        c3          10 [22.42, 20.39, 24.56] [1.83, 1.64, 2.04]
+     B1 size-matched reference          10 [49.64, 47.41, 52.09] [5.96, 5.55, 6.45]
+     B1 size-matched        c1          10 [32.29, 29.72, 34.59]  [2.87, 2.6, 3.12]
+     B1 size-matched        c3          10 [29.27, 27.01, 32.04] [2.39, 2.19, 2.66]
+            B3 early reference          10 [53.89, 51.48, 56.16] [6.48, 6.01, 6.94]
+            B3 early        c1          10 [40.07, 37.57, 42.48] [3.56, 3.27, 3.82]
+            B3 early        c3          10 [35.33, 32.68, 37.85] [2.89, 2.62, 3.15]
+     B3 size-matched reference          10 [60.18, 57.96, 62.46] [7.23, 6.76, 7.73]
+     B3 size-matched        c1          10 [46.45, 43.84, 48.87]  [4.12, 3.81, 4.4]
+     B3 size-matched        c3          10 [42.38, 39.74, 45.01] [3.46, 3.18, 3.73]
+       encoder early reference          10 [56.38, 54.19, 58.82] [6.78, 6.31, 7.25]
+       encoder early        c1          10  [42.52, 39.89, 44.9] [3.77, 3.46, 4.05]
+       encoder early        c3          10 [38.59, 35.85, 41.15] [3.15, 2.89, 3.42]
+      stacking early reference          10   [57.6, 55.28, 59.9]  [6.92, 6.44, 7.4]
+      stacking early        c1          10   [44.3, 41.74, 46.8] [3.93, 3.63, 4.22]
+      stacking early        c3          10  [39.72, 36.97, 42.3] [3.25, 2.97, 3.52]
+      B1 all periods reference          10 [49.55, 47.31, 52.14] [5.95, 5.55, 6.44]
+      B1 all periods        c1          10 [31.62, 29.17, 33.98] [2.81, 2.55, 3.06]
+      B1 all periods        c3          10 [30.14, 27.57, 32.68]  [2.46, 2.23, 2.7]
+      B3 all periods reference          10 [60.86, 58.67, 63.05]  [7.31, 6.85, 7.8]
+      B3 all periods        c1          10  [47.0, 44.52, 49.41] [4.17, 3.87, 4.46]
+      B3 all periods        c3          10 [43.11, 40.47, 45.49] [3.52, 3.26, 3.79]
+ encoder all periods reference          10  [63.53, 61.5, 65.86] [7.63, 7.15, 8.15]
+ encoder all periods        c1          10 [50.55, 48.06, 53.02] [4.49, 4.16, 4.79]
+ encoder all periods        c3          10 [46.97, 44.34, 49.48]  [3.84, 3.54, 4.1]
+stacking all periods reference          10  [63.76, 61.6, 65.88] [7.66, 7.17, 8.16]
+stacking all periods        c1          10 [51.65, 49.14, 54.25]  [4.58, 4.24, 4.9]
+stacking all periods        c3          10 [47.97, 45.23, 50.52]  [3.92, 3.61, 4.2]
+                                 pair   outcome  capacity_%     recall_%_difference
+            B3 early - B3 all periods reference          10    [-6.97, -8.56, -5.5]
+            B3 early - B3 all periods        c1          10    [-6.92, -8.9, -4.95]
+            B3 early - B3 all periods        c3          10   [-7.78, -9.59, -5.84]
+           B3 early - B3 size-matched reference          10   [-6.29, -7.95, -4.85]
+           B3 early - B3 size-matched        c1          10    [-6.37, -8.2, -4.44]
+           B3 early - B3 size-matched        c3          10    [-7.05, -8.97, -5.0]
+            B1 early - B1 all periods reference          10  [-10.0, -12.03, -8.33]
+            B1 early - B1 all periods        c1          10   [-7.29, -9.43, -5.34]
+            B1 early - B1 all periods        c3          10   [-7.72, -9.84, -5.55]
+           B1 early - B1 size-matched reference          10 [-10.09, -11.96, -8.43]
+           B1 early - B1 size-matched        c1          10   [-7.97, -9.78, -6.05]
+           B1 early - B1 size-matched        c3          10   [-6.85, -9.26, -4.76]
+                  B3 early - B1 early reference          10   [14.34, 12.15, 16.38]
+                  B3 early - B1 early        c1          10   [15.75, 13.01, 18.67]
+                  B3 early - B1 early        c3          10   [12.91, 10.09, 15.69]
+      B3 all periods - B1 all periods reference          10     [11.31, 9.4, 13.11]
+      B3 all periods - B1 all periods        c1          10   [15.38, 12.98, 18.04]
+      B3 all periods - B1 all periods        c3          10    [12.97, 10.4, 15.82]
+  encoder early - encoder all periods reference          10   [-7.15, -8.69, -5.58]
+  encoder early - encoder all periods        c1          10  [-8.03, -10.06, -6.01]
+  encoder early - encoder all periods        c3          10  [-8.38, -10.41, -6.14]
+stacking early - stacking all periods reference          10   [-6.15, -7.63, -4.65]
+stacking early - stacking all periods        c1          10   [-7.35, -9.12, -5.63]
+stacking early - stacking all periods        c3          10   [-8.25, -10.03, -6.2]
+            stacking early - B3 early reference          10      [3.71, 2.48, 5.13]
+            stacking early - B3 early        c1          10       [4.23, 2.6, 5.97]
+            stacking early - B3 early        c3          10      [4.39, 2.61, 6.24]
+            stacking early - B1 early reference          10   [18.05, 15.77, 20.34]
+            stacking early - B1 early        c1          10   [19.98, 17.12, 22.94]
+            stacking early - B1 early        c3          10    [17.3, 14.34, 19.92]
+written: s5_temporal.json
+written: C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\results\test\s5_temporal.json. Run tests/test_results_no_small_cells.py before committing it.

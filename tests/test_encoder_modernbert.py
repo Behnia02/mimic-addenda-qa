@@ -3,6 +3,8 @@ RadBERT keep their settings and run keys."""
 import importlib.util
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 ENC_KEY = "76a8a3eee794"        # ENC, --pos-repeat 2 (protocol 6i-c)
 RADBERT_KEY = "db82039a5c32"    # RadBERT CV run (protocol 6w)
@@ -70,3 +72,28 @@ def test_head_tail_at_2048():
     body = list(range(10, 3010))
     assert len(long) == 2048 and long[0] == 1 and long[-1] == 2
     assert list(long[1:129]) == body[:128] and list(long[129:-1]) == body[-1918:]
+
+
+def test_micro_parts_split_only_above_the_budget():
+    m = load()
+    idx = np.array([5, 9])
+    assert [p.tolist() for p in m.micro_parts(idx, [2048, 300], 0)] == [[5, 9]]          # 0 = never split
+    assert [p.tolist() for p in m.micro_parts(idx, [2048, 300], 4096)] == [[5, 9]]       # 2 x 2048 = 4096 fits
+    assert [p.tolist() for p in m.micro_parts(idx, [2048, 300], 2048)] == [[5], [9]]     # 4096 > 2048: split
+    assert [p.tolist() for p in m.micro_parts(np.array([7]), [2048], 1)] == [[7]]        # one report: never split
+
+
+def test_split_parts_give_the_same_loss():
+    """The loss of the parts adds up to the loss of the micro-batch (sum over reports / fixed norm)."""
+    m = load()
+    rng = np.random.default_rng(3)
+    per_report, w, norm = rng.random(2), np.array([1.0, 10.0]), 2 * 5.5
+    whole = (w * per_report).sum() / norm
+    parts = sum((w[p] * per_report[p]).sum() / norm for p in m.micro_parts(np.array([0, 1]), [2048, 2048], 2048))
+    assert np.isclose(whole, parts)
+
+
+def test_split_and_score_batch_are_not_settings():
+    m = load()
+    m.apply_options(micro_batch=2, pos_repeat=2, base_model="modernbert")
+    assert not any("split" in k or "score_batch" in k for k in m.SETTINGS)

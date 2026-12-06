@@ -11,6 +11,8 @@ Storage
   (default: llm/.demo_state/cases.json; override with the environment
   variable DEMO_STATE_DIR, e.g. a folder under <processed>/demo/ in MIMIC mode).
 - reset_from_seed() copies the seed into the working copy.
+- MIMIC mode: the seed is a file outside the repository, built by llm/pipeline/build_mimic_cases.py; point the
+  environment variable DEMO_SEED_FILE at it (and DEMO_STATE_DIR at a folder next to it).
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from pathlib import Path
 SCHEMA_VERSION = "0.2"
 
 LLM_DIR = Path(__file__).resolve().parents[1]
-SEED_FILE = LLM_DIR / "examples" / "demo_cases.json"
+SEED_FILE = Path(os.environ.get("DEMO_SEED_FILE", LLM_DIR / "examples" / "demo_cases.json"))
 
 
 def state_dir() -> Path:
@@ -78,8 +80,9 @@ CHANGE_PROMPTS = {"checklist", "u1", "own_reconsideration", "other"}
 FINAL_OUTCOMES = {"no_issue", "findings"}
 OWNER_STATUSES = {"open", "resolved"}
 
-# Fields the reviewer must never see (workflow, section 4).
-HIDDEN_FROM_REVIEWER = ("selection",)
+# Fields the reviewer must never see (workflow, section 4). ground_truth (MIMIC mode: whether an addendum was
+# written later) is for the replay and the KPIs only.
+HIDDEN_FROM_REVIEWER = ("selection", "ground_truth")
 
 
 class CaseFormatError(ValueError):

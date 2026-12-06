@@ -1,0 +1,30 @@
+﻿token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+train out-of-fold scores loaded (1,604,666 reports)
+labels, groups and B1 ready; reading text for the S7 flag
+test: 347,236 reports, final model Stacking
+Reading links (same code as the build) ...
+Step 1/4: reading radiology_detail, reconstructing links and exam lines ...
+  25,735 unique candidate links; 2,301,554 notes with exam lines; modality map: reviewed.
+Step 2/4: validating links against radiology (without text) ...
+  1,000,000 rows read ...
+  2,000,000 rows read ...
+  25,600 valid RR -> AR same-subject pairs; 120 addenda without a valid original report.
+  1,000,000 rows read ...
+  2,000,000 rows read ...
+typed reports: 3,910
+main: done in 2.0 min
+curves: done in 1.9 min
+fairness: done in 10.6 min
+S5_A_period_and_modality: done in 2.4 min
+S6_short_reports_excluded: done in 1.0 min
+S7_label_noise: done in 1.1 min
+S11_c3b: done in 0.4 min
+S10_decision_curve: done in 1.2 min
+calibration: done in 0.0 min
+threshold_rule_6y_D: done in 0.9 min
+addendum_types_6y_C: done in 0.6 min
+all analyses in 22.1 min
+written: test_analyses.json
+written: C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-addenda-qa\results\test\test_analyses.json
+Review the JSON and run tests/test_results_no_small_cells.py before committing it.
+Nothing about individual reports was printed.

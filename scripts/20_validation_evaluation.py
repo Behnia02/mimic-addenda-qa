@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Validation evaluation, phase B of the modelling protocol (proposed amendments 1.8t and 1.8u).
+"""Validation evaluation, phase B of the modelling protocol (amendments 1.8t and 1.8u; round-2 candidates 1.9h).
 
 Reads the validation scores of the four final candidates (phase A, no labels were used) and, only in a logged round,
 the validation labels. One run = one round; each round writes one JSON that is never overwritten.
 
-Candidates, in order of complexity (tie rule, 1.8t): B3 < GBM+text < ENC < Stacking (family FUS).
-Descriptive only, never in the selection, adoption or guard: the 50/50 fusion of B3 and ENC (rank percentiles within
-validation, no training, so no extra score file is needed). B1 is not evaluated on validation.
+Candidates, in order of complexity (tie rule, 1.8t): B3 < GBM+text < encoder in force < Stacking (family FUS). From
+round 2 (1.9h, after 6w and 6x) the encoder in force is RadBERT and the stacking is Stacking (B3 + RadBERT).
+Descriptive only, never in the selection, adoption or guard: ENC and Stacking (B3 + ENC), the round-1 encoder and
+stacking (6x D), and the 50/50 fusion of B3 and the encoder in force (rank percentiles within validation, no training,
+so no extra score file is needed). B1 is not evaluated on validation.
 Not in this script: calibration (a separate descriptive step for the selected model only, with a calibration fitted
 on train out-of-fold scores; no calibration is fitted on validation labels, because that would change the model that
 is tested later. Calibration does not change the ranking, so it does not affect recall at a fixed capacity).
@@ -79,8 +81,8 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from addenda.models import settings as S  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
-AMENDMENT_MARKERS = ("1.8t", "1.8u")      # must be in the committed protocol before a real round
+SCRIPT_VERSION = "0.2.0"
+AMENDMENT_MARKERS = ("1.8t", "1.8u", "1.9h")   # must be in the committed protocol before a real round
 PROTOCOL_FILE = "docs/modelling_protocol.md"
 
 LABELS = ("reference", "c1", "c3")
@@ -103,14 +105,27 @@ EXPECTED_N = 343_715
 MIN_CELL = 10
 
 # Final candidates in tie-rule order. Changing this list is a change of the candidates (R3): amendment first.
+# Round 1 (1.8u): B3, GBM+text, ENC (4eae0928eea5), Stacking (B3 + ENC) (168167e0d1fe).
+# Round 2 (1.9h): the encoder in force is RadBERT (6w); ModernBERT (6x B), B3 + RadBERT + ModernBERT (6x E) and the
+# exam rate in the stacking (6y B) were not adopted on train CV.
+ENCODER_NAME = "RadBERT"                   # the encoder candidate
+ENCODER_BASE_MODEL = "radbert"             # its base model in scripts/14 (tokenizer of the truncation flag)
 CANDIDATES = (
     {"name": "B3", "family": "B3", "file": "b3_final_133ff4e0639e_308acb8807b1_full_validation.parquet"},
     {"name": "GBM+text", "family": "GBM", "file": "gbm_text_final_133ff4e0639e_13d4659c5991_full_validation.parquet"},
-    {"name": "ENC", "family": "ENC", "file": "encoder_final_133ff4e0639e_4eae0928eea5_full_validation.parquet"},
-    {"name": "Stacking", "family": "FUS", "file": "stacking_final_133ff4e0639e_168167e0d1fe_full_validation.parquet"},
+    {"name": ENCODER_NAME, "family": "ENC", "file": "encoder_final_133ff4e0639e_abf19e48ca06_full_validation.parquet"},
+    {"name": "Stacking", "family": "FUS", "file": "stacking_final_133ff4e0639e_7f1a0f767292_full_validation.parquet"},
 )
-DESCRIPTIVE_FUSION = "Fusion 50/50"        # evaluated for description only (appended after the candidates)
-TRAIN_ENC_KEY = "76a8a3eee794"             # train out-of-fold run of the ENC candidate (dry-run only)
+# Evaluated for description only, after the candidates; never in the selection, the adoption check or the guard.
+DESCRIPTIVE_MODELS = (
+    {"name": "ENC", "family": "descriptive", "file": "encoder_final_133ff4e0639e_4eae0928eea5_full_validation.parquet"},
+    {"name": "Stacking (B3 + ENC)", "family": "descriptive",
+     "file": "stacking_final_133ff4e0639e_168167e0d1fe_full_validation.parquet"},
+)
+DESCRIPTIVE_FUSION = "Fusion 50/50"        # B3 and the encoder candidate, description only (appended last)
+TRAIN_ENC_KEY = "db82039a5c32"             # train out-of-fold run of the encoder candidate (dry run, scripts/21)
+TRAIN_REFERENCE = ("fusion_stacking_radbert.json",                    # committed CV results of the 6w comparison
+                   {ENCODER_NAME: "RadBERT", "Stacking": "Stacking (RadBERT)"})
 
 
 # ---------------------------------------------------------------- metric core (tested on synthetic data)
@@ -365,9 +380,9 @@ def analyse(res: dict, prep: Prepared, binding: bool = True) -> dict:
                                            if chosen != 0 else []}}
 
 
-def result_rows(res: dict, names: list) -> dict:
+def result_rows(res: dict, names: list, n_sel: int = None) -> dict:
     """Recall with intervals per candidate, outcome, capacity, and the paired difference for every pair of candidates
-    (the later, more complex one minus the earlier one)."""
+    (the later, more complex one minus the earlier one). Names after the first n_sel are descriptive only."""
     recall, pairs = [], []
     for i, name in enumerate(names):
         for o, label in enumerate(LABELS):
@@ -384,8 +399,9 @@ def result_rows(res: dict, names: list) -> dict:
                                   "recall_%_difference": [round(d["estimate"], 2)] + [round(v, 2) for v in d["ci"]]})
     auprc = [{"candidate": name, "outcome": label, "AUPRC": round(float(res["point_auprc"][i, o]), 4)}
              for i, name in enumerate(names) for o, label in enumerate(LABELS)]
+    descriptive = list(names[n_sel:]) if n_sel is not None else ([DESCRIPTIVE_FUSION] if DESCRIPTIVE_FUSION in names else [])
     return {"recall": recall, "paired_differences": pairs, "AUPRC_point_estimate": auprc,
-            "descriptive_only": [DESCRIPTIVE_FUSION] if DESCRIPTIVE_FUSION in names else []}
+            "descriptive_only": descriptive}
 
 
 def rank_fusion(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -519,6 +535,11 @@ def amendment_committed() -> dict:
     return {m: m in text for m in AMENDMENT_MARKERS}
 
 
+def all_models():
+    """Candidates first (the selection uses only these), then the descriptive models."""
+    return tuple(CANDIDATES) + tuple(DESCRIPTIVE_MODELS)
+
+
 def candidate_keys(candidates=CANDIDATES) -> list:
     return [{"name": c["name"], "family": c["family"], "file": c["file"]} for c in candidates]
 
@@ -526,8 +547,9 @@ def candidate_keys(candidates=CANDIDATES) -> list:
 # ---------------------------------------------------------------- modes
 
 def mode_preflight(processed: Path) -> int:
-    scores, ids = read_scores(processed)
-    print(f"scores: {len(CANDIDATES)} candidates, {len(ids):,} reports each, same reports and order, no nulls")
+    scores, ids = read_scores(processed, all_models())
+    print(f"scores: {len(CANDIDATES)} candidates and {len(DESCRIPTIVE_MODELS)} descriptive models "
+          f"({', '.join(scores)}), {len(ids):,} reports each, same reports and order, no nulls")
     df = validation_frame(processed, ids, with_labels=False)
     print("validation cohort matches the score files (no label column was read)")
     codes = encode_groups(df, list(GUARD_GROUPS.values()) + list(DESCRIPTIVE_GROUPS.values()))
@@ -551,17 +573,20 @@ def mode_round(args, processed: Path) -> int:
                  "(they must be committed before any validation label is read).")
     prov = R.provenance(REPO_ROOT, S.DATA_TAG, S.PROTOCOL_VERSION, "scripts/20_validation_evaluation.py", SCRIPT_VERSION)
     R.assert_full_run_allowed(prov)
-    scores, ids = read_scores(processed)
+    scores, ids = read_scores(processed, all_models())
     df = validation_frame(processed, ids, with_labels=True)               # the only place validation labels are read
     y = df[list(OUTCOME_COLUMNS.values())].to_numpy(dtype=np.float64)
     subject_code = df["subject_id"].factorize()[0]
     codes = encode_groups(df, list(GUARD_GROUPS.values()) + list(DESCRIPTIVE_GROUPS.values()))
-    scores[DESCRIPTIVE_FUSION] = rank_fusion(scores["B3"], scores["ENC"])     # description only, no training
+    scores[DESCRIPTIVE_FUSION] = rank_fusion(scores["B3"], scores[ENCODER_NAME])   # description only, no training
+    assert list(scores)[:len(CANDIDATES)] == [c["name"] for c in CANDIDATES]
     prep = Prepared(y, subject_code, scores, codes, TIE_SEED, n_selectable=len(CANDIDATES))
     print(f"round {args.round}: {prep.n:,} reports, {prep.n_subjects:,} patients, candidates {prep.names}")
     res = evaluate(prep, S.N_BOOT, S.SEED)
     payload = {"round": args.round, "guard_binding": True, "reason_for_repeat": (args.reason or None),
                "date_utc": datetime.now(timezone.utc).date().isoformat(), "candidates": candidate_keys(),
+               "descriptive_models": candidate_keys(DESCRIPTIVE_MODELS) + [{"name": DESCRIPTIVE_FUSION,
+                                                                            "family": "descriptive", "file": None}],
                "metric": f"recall at {int(100 * SELECTION_CAPACITY)} %, {SELECTION_OUTCOME} outcome",
                "design": {"tie_seed": TIE_SEED, "n_boot": S.N_BOOT, "guard_capacity": GUARD_CAPACITY,
                           "guard_groups": GUARD_GROUPS, "descriptive_groups": DESCRIPTIVE_GROUPS,
@@ -570,10 +595,10 @@ def mode_round(args, processed: Path) -> int:
                           "descriptive_fusion": DESCRIPTIVE_FUSION, "amendments_committed": markers},
                "validation": {"reports": prep.n, "patients": prep.n_subjects,
                               "positives": {label: int(prep.total_positives[o]) for o, label in enumerate(LABELS)}},
-               "results": result_rows(res, prep.names), **analyse(res, prep, True),
+               "results": result_rows(res, prep.names, prep.n_sel), **analyse(res, prep, True),
                "note": "recall estimates over rounds are optimistic (the same validation labels are reused, R7)"}
     path = R.write_results(round_path(args.round), payload, prov=prov, settings=S.settings_dict(),
-                           data_versions={"validation_scores": {c["name"]: c["file"] for c in CANDIDATES}},
+                           data_versions={"validation_scores": {c["name"]: c["file"] for c in all_models()}},
                            fold_hash=S.EXPECTED_FOLD_HASH_PREFIX, debug=False, overwrite=False)
     print(f"written: {path}")
     print("Review the JSON and run tests/test_results_no_small_cells.py before committing it.")
@@ -633,36 +658,54 @@ def check_recall_rows(rates: dict, rows: list, model: str, tolerance: float = 0.
     return problems
 
 
+def train_oof_scores(processed: Path) -> tuple:
+    """Train out-of-fold scores per fold of the four candidates: B3, GBM+text, the encoder candidate and the stacking
+    (frozen design of 6r, truncation flag of the encoder's own tokenizer). Used by --dry-run and by scripts/21."""
+    diag = load_module("encoder_diagnostics", REPO_ROOT / "tools" / "encoder_diagnostics.py")
+    stack_tool = load_module("fusion_stacking", REPO_ROOT / "tools" / "fusion_stacking.py")
+    bc, ft = diag.load_tools()
+    cohort = ft.Cohort(processed, debug=False)
+    b3 = bc.scores_from_npz(processed / "model_runs" / diag.B3_RUN, cohort, ft.OUTCOMES, ft.LABELS, "b3")
+    gbm = bc.scores_from_npz(processed / "model_runs" / diag.GT_RUN, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
+    run, enc_files = diag.encoder_names(TRAIN_ENC_KEY)
+    meta = json.loads((processed / "dev_checkpoints" / run / "fold0_meta.json").read_text(encoding="utf-8"))
+    if meta["settings"].get("base_model") != ENCODER_BASE_MODEL:
+        raise SystemExit(f"{run} was not trained with base model {ENCODER_BASE_MODEL}")
+    enc = diag.encoder_scores([processed / "scores" / enc_files.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
+    ft.apply_options(base_model=ENCODER_BASE_MODEL)                       # tokenizer of the encoder candidate
+    lengths = diag.token_lengths(processed, cohort, ft, processed / "diagnostics")
+    stack, _ = stack_tool.stacked_scores(cohort, b3, enc, lengths > ft.MAX_LENGTH - 2, ft.N_FOLDS)
+    train = {"B3": b3, "GBM+text": gbm, ENCODER_NAME: enc, "Stacking": stack}
+    assert list(train) == [c["name"] for c in CANDIDATES]
+    return cohort, train, ft.N_FOLDS
+
+
 def mode_dry_run(processed: Path) -> int:
     """Train only. 1) reproduce the committed CV recall; 2) run the whole pipeline on fold 0 with few draws."""
     import pandas as pd
 
     diag = load_module("encoder_diagnostics", REPO_ROOT / "tools" / "encoder_diagnostics.py")
-    stack_tool = load_module("fusion_stacking", REPO_ROOT / "tools" / "fusion_stacking.py")
     bc, ft = diag.load_tools()
-    cohort = ft.Cohort(processed, debug=False)
+    cohort, train, n_folds = train_oof_scores(processed)
     print(f"cohort OK: fold hash {cohort.fold_hash[:16]}, order hash {cohort.order_hash[:12]}")
-    b3 = bc.scores_from_npz(processed / "model_runs" / diag.B3_RUN, cohort, ft.OUTCOMES, ft.LABELS, "b3")
-    gbm = bc.scores_from_npz(processed / "model_runs" / diag.GT_RUN, cohort, ft.OUTCOMES, ft.LABELS, "gbm")
-    _, enc_files = diag.encoder_names(TRAIN_ENC_KEY)
-    enc = diag.encoder_scores([processed / "scores" / enc_files.format(k=k) for k in range(5)], cohort, bc, ft.LABELS)
-    lengths = diag.token_lengths(processed, cohort, ft, processed / "diagnostics")
-    stack, _ = stack_tool.stacked_scores(cohort, b3, enc, lengths > ft.MAX_LENGTH - 2, ft.N_FOLDS)
-    train = {"B3": b3, "GBM+text": gbm, "ENC": enc, "Stacking": stack}
     problems = []
-    committed = json.loads((REPO_ROOT / "results" / "models" / "fusion_stacking.json").read_text(encoding="utf-8"))
+    reference_file, reference_names = TRAIN_REFERENCE
+    committed = json.loads((REPO_ROOT / "results" / "models" / reference_file).read_text(encoding="utf-8"))
     for name, per_fold in train.items():
-        rates = train_point_rates(per_fold, cohort.fold, cohort.y.astype(np.float64), ft.N_FOLDS)
+        rates = train_point_rates(per_fold, cohort.fold, cohort.y.astype(np.float64), n_folds)
         if name == "B3":
             problems += bc.check_against_results(rates, REPO_ROOT / "results" / "models" / "baselines_cv.json", "B3 TF-IDF LR")
         elif name == "GBM+text":
             problems += bc.check_against_results(rates, REPO_ROOT / "results" / "models" / "gbm_text_cv.json", "GBM+text")
         else:
-            problems += check_recall_rows(rates, committed["results"]["recall"], name)
+            label = reference_names[name]
+            if not any(r.get("model") == label for r in committed["results"]["recall"]):
+                problems.append(f"{label} not found in {reference_file}")
+            problems += check_recall_rows(rates, committed["results"]["recall"], label)
         print(f"recomputed CV recall for {name}")
     if problems:
         sys.exit("The metric code does not reproduce the committed CV results:\n  " + "\n  ".join(problems))
-    print("check: B3, GBM+text, ENC and Stacking reproduce the committed CV recall within 0.01 points")
+    print(f"check: {', '.join(train)} reproduce the committed CV recall within 0.01 points")
 
     members = np.flatnonzero(cohort.fold == 0)
     groups = pd.read_parquet(processed / "fairness_groups.parquet",

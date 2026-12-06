@@ -181,7 +181,7 @@ APP_TAGLINE = "Second-look review of radiology reports at risk of an addendum"
 
 def top_bar(role: str, detail: str | None = None, demo: bool = True) -> None:
     """Header of every screen: navy band (app name, tagline, demo tag) with the current role in a strip below."""
-    tag = "<span class='demo'>Demo data · synthetic cases</span>" if demo else ""
+    tag = "<span class='demo'>Demo · de-identified MIMIC-IV cases</span>" if demo else ""
     extra = f"<span class='p'>· {html.escape(detail)}</span>" if detail else ""
     st.html(f"<div class='qa-topbar'><div><div class='app'>{APP_NAME}</div><div class='sub'>{APP_TAGLINE}</div></div>{tag}</div>"
             f"<div class='qa-rolebar'><span class='k'>Viewing as</span><span class='v'>{html.escape(role)}</span>{extra}</div>")
