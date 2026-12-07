@@ -69,7 +69,7 @@ def test_blind_review_shows_no_selection_flags_or_checklist():
     at.selectbox(key="reviewer_case").set_value(CASE).run()
     _button(at, "Start blind review").click().run()
     assert not at.exception
-    assert any(h.value.startswith("Blind review") for h in at.subheader)
+    assert any("Blind review" in h.proto.body for h in at.get("html"))
 
     text = _all_text(at)
     sel = case["selection"]

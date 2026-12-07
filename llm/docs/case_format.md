@@ -59,6 +59,7 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 |---|---|---|
 | `option` | str | `no_concern` · `minor_discrepancy` · `possibly_significant` · `information_missing` (B3) |
 | `what_where` | str or null | required unless `no_concern` |
+| `notes` | str or null | the reviewer's own notes (optional, B3 section 5). Missing counts as null |
 | `saved_at` | str | ISO time |
 
 ### `findings` item
@@ -75,6 +76,21 @@ The state folder can be moved with the environment variable `DEMO_STATE_DIR` (fo
 | `owner_decision` | str or null | e.g. "addendum written", "not needed" |
 | `resolved_at` | str or null | ISO time |
 | `contact` | object or null | Urgent findings only (B3, section 4): `method` (`phone` · `in_person` · `message`), `at` (ISO), `by`. Set on screen 4 with `document_urgent_contact`; an urgent finding cannot be resolved before it. Missing counts as null |
+| `owner_review` | object or null | What the original reader did on screen 4 (B4 section 7, B5 section 6), set when the finding is resolved there; see below. Missing counts as null |
+
+### `owner_review` (screen 4, B4 and B5)
+
+Built with `owner_review(...)` and passed to `resolve_finding(..., review=...)`. Only on a resolved finding.
+
+| Field | Type | Values |
+|---|---|---|
+| `addendum_needed` | bool | step 1 (B4) |
+| `no_reason` | str or null | when `addendum_needed` is false: `correct_as_signed` · `disagree` · `already_addressed` · `other` |
+| `no_reason_text` | str or null | required for `other` |
+| `catalogue` | object or null | when `addendum_needed` is true: `main_reason` and `second_reason` (one of the 15 B4 categories, `ADDENDUM_CATEGORIES`), `own_label` (required for "Other"), `available_at_signing` (bool or null when hidden), `available_source` (`reader` · `reader_no_system_in_demo` · null), `announced` (bool), `passage` (str or null), `changes_management` (`yes` · `no` · `unsure` · null) |
+| `suggestions` | object | what the app suggested and whether the reader applied it: `announced` {`suggested`, `applied`}, `passage` {`suggested` (list of quotes), `applied`} |
+| `draft` | object or null | B5 record, never the addendum text: `template`, `template_version`, `used`, `share_kept` (all null while no templates exist) |
+| `route` | str or null | `queue` · `random`, added by `resolve_finding` from `selection.source` (B4 field "Route", for B7). Screen 4 never sees it |
 
 ## Format 0.3: fields of the LLM step
 
@@ -132,12 +148,12 @@ Keyed by variable: `{"value": ..., "source": ..., "quote": ..., "reviewer_action
 | 1 | `assign_case(case, reviewer)` | pending → assigned (also reassign before the blind verdict) |
 | 1 | `unassign_case(case)` | assigned / in_review → pending (optional) |
 | 2 | `open_case(case, reviewer)` | assigned → in_review |
-| 2 | `save_blind_verdict(case, reviewer, option, what_where)` | in_review → revealed |
+| 2 | `save_blind_verdict(case, reviewer, option, what_where, notes=None)` | in_review → revealed |
 | 3 | `react_to_checklist(case, reviewer, item_id, reaction, comment)` | stays revealed (screen 3 reacts per card: same reaction for every point of the item) |
 | 3 | `answer_clinical_check(case, reviewer, answer, comment)` | stays revealed; required before `submit_review` |
 | 4 | `document_urgent_contact(case, finding_id, method, by)` | stays forwarded; required before resolving an urgent finding |
 | 3 | `new_finding(...)` then `submit_review(case, reviewer, findings, outcome_changed, change_reason)` | revealed → done / forwarded |
-| 1 (or 4) | `resolve_finding(case, finding_id, decision, by)` | forwarded → closed after the last finding (C1, F3) |
+| 1 (or 4) | `resolve_finding(case, finding_id, decision, by, review=None)` | forwarded → closed after the last finding (C1, F3); screen 4 passes `owner_review(...)` as `review` |
 | 1 | `status_counts(cases)`, `lane_counts(cases)` | first dashboard figures: `in_queue`, `in_progress`, `reviews_completed` (incl. forwarded), `cases_resolved` (done + closed), `open_findings` |
 
 Pattern in a screen:

@@ -12,9 +12,9 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 
-from core.cases import (BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS, CLINICAL_CHECK_ANSWERS,
-                        CONTACT_METHODS, LANES,
-                        SIGNIFICANCE, validate_case)
+from core.cases import (ADDENDUM_CATEGORIES, BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS,
+                        CLINICAL_CHECK_ANSWERS, CONTACT_METHODS, LANES, NO_ADDENDUM_REASONS,
+                        SIGNIFICANCE, YES_NO_UNSURE, validate_case)
 
 
 class WorkflowError(ValueError):
@@ -82,8 +82,10 @@ def open_case(case: dict, reviewer: str) -> dict:
     return case
 
 
-def save_blind_verdict(case: dict, reviewer: str, option: str, what_where: str | None = None) -> dict:
-    """in_review -> revealed. The verdict is locked from here on."""
+def save_blind_verdict(case: dict, reviewer: str, option: str, what_where: str | None = None,
+                       notes: str | None = None) -> dict:
+    """in_review -> revealed. The verdict is locked from here on.
+    notes: the reviewer's own notes (optional, B3 section 5)."""
     _require_status(case, {"in_review"}, "save blind verdict")
     _require_reviewer(case, reviewer)
     if option not in BLIND_OPTIONS:
@@ -91,7 +93,7 @@ def save_blind_verdict(case: dict, reviewer: str, option: str, what_where: str |
     if option != "no_concern" and not (what_where or "").strip():
         raise WorkflowError("say what and where (required unless 'No concern')")
     case["blind_verdict"] = {"option": option, "what_where": (what_where or "").strip() or None,
-                             "saved_at": _now()}
+                             "notes": (notes or "").strip() or None, "saved_at": _now()}
     case["status"] = "revealed"
     case["timestamps"]["blind_saved_at"] = case["blind_verdict"]["saved_at"]
     _log(case, "save_blind_verdict", reviewer, "in_review")
@@ -210,8 +212,38 @@ def document_urgent_contact(case: dict, finding_id: str, method: str, by: str) -
     raise WorkflowError(f"unknown finding '{finding_id}'")
 
 
-def resolve_finding(case: dict, finding_id: str, decision: str, by: str) -> dict:
-    """Mark one finding resolved; the case becomes closed after the last one."""
+def owner_review(addendum_needed: bool, no_reason: str | None = None, no_reason_text: str | None = None,
+                 catalogue: dict | None = None, suggestions: dict | None = None,
+                 draft: dict | None = None) -> dict:
+    """Build the record of the original reader's steps on screen 4 (B4 section 7, B5 section 6):
+    step 1 (addendum needed, or the reason for 'no'), step 2 (catalogue, with what was suggested and
+    whether the reader applied it) and step 3 (draft: template, version, used or discarded, share kept).
+    The addendum text itself is not stored. Pass the result to resolve_finding."""
+    if addendum_needed:
+        if not catalogue or catalogue.get("main_reason") not in ADDENDUM_CATEGORIES:
+            raise WorkflowError("choose the main reason in the catalogue")
+        if catalogue["main_reason"] == "Other" and not (catalogue.get("own_label") or "").strip():
+            raise WorkflowError("write your own label for 'Other'")
+        if not isinstance(catalogue.get("announced"), bool):
+            raise WorkflowError("say whether the addendum was announced in the report")
+        if catalogue.get("changes_management") not in YES_NO_UNSURE | {None}:
+            raise WorkflowError("unknown answer for 'changes patient management'")
+        return {"addendum_needed": True, "no_reason": None, "no_reason_text": None,
+                "catalogue": copy.deepcopy(catalogue), "suggestions": copy.deepcopy(suggestions or {}),
+                "draft": copy.deepcopy(draft or {})}
+    if no_reason not in NO_ADDENDUM_REASONS:
+        raise WorkflowError("choose why no addendum is needed")
+    if no_reason == "other" and not (no_reason_text or "").strip():
+        raise WorkflowError("write the reason")
+    return {"addendum_needed": False, "no_reason": no_reason,
+            "no_reason_text": (no_reason_text or "").strip() or None,
+            "catalogue": None, "suggestions": {}, "draft": None}
+
+
+def resolve_finding(case: dict, finding_id: str, decision: str, by: str, review: dict | None = None) -> dict:
+    """Mark one finding resolved; the case becomes closed after the last one.
+    review: optional owner_review(...) record from screen 4 (B4, B5); the route (queue or random,
+    B4 field "Route", needed by B7) is added here, because screen 4 never sees the selection."""
     _require_status(case, {"forwarded"}, "resolve finding")
     if not (decision or "").strip():
         raise WorkflowError("record the owner decision")
@@ -224,6 +256,8 @@ def resolve_finding(case: dict, finding_id: str, decision: str, by: str) -> dict
             f["owner_status"] = "resolved"
             f["owner_decision"] = decision.strip()
             f["resolved_at"] = _now()
+            if review is not None:
+                f["owner_review"] = {**copy.deepcopy(review), "route": case["selection"].get("source")}
             break
     else:
         raise WorkflowError(f"unknown finding '{finding_id}'")

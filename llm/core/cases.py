@@ -78,6 +78,19 @@ CLINICAL_CHECK_ANSWERS = {"checked", "comment"}
 # How the original reader was contacted about an urgent finding (B3, section 4)
 CONTACT_METHODS = {"phone": "Phone", "in_person": "In person", "message": "Message"}
 CHECKLIST_REACTIONS = {"confirm", "dismiss", "comment"}
+# Screen 4, original reader (B4): "no addendum" reasons and the catalogue categories, in the order shown
+NO_ADDENDUM_REASONS = {
+    "correct_as_signed": "Report correct as signed",
+    "disagree": "Disagree with the finding",
+    "already_addressed": "Already addressed",
+    "other": "Other",
+}
+ADDENDUM_CATEGORIES = [
+    "Pathology correlation", "Laterality", "Dictation", "Correction", "Comparison with prior study",
+    "Clinical information", "Added finding", "Recommendation", "Communication", "Attending agreement",
+    "Technique or protocol", "Exam or patient data", "Administrative", "Images reprocessed", "Other",
+]
+YES_NO_UNSURE = {"yes", "no", "unsure"}
 CHANGE_PROMPTS = {"checklist", "u1", "own_reconsideration", "other"}
 FINAL_OUTCOMES = {"no_issue", "findings"}
 OWNER_STATUSES = {"open", "resolved"}
@@ -345,6 +358,33 @@ def _check_llm_fields(case: dict, cid: str, text: str) -> None:
               "u1 needs text and wording")
 
 
+def _check_owner_review(rev, f: dict, cid: str, fid) -> None:
+    """Optional record of the original reader's steps on screen 4 (B4 section 7, B5 section 6)."""
+    if rev is None:
+        return
+    _need(isinstance(rev, dict) and isinstance(rev.get("addendum_needed"), bool), cid,
+          f"finding {fid}: owner_review needs addendum_needed")
+    _need(f.get("owner_status") == "resolved", cid, f"finding {fid}: owner_review only on a resolved finding")
+    _need(rev.get("route") in SELECTION_SOURCES | {None}, cid, f"finding {fid}: bad owner_review.route")
+    if not rev["addendum_needed"]:
+        _need(rev.get("no_reason") in NO_ADDENDUM_REASONS, cid, f"finding {fid}: bad owner_review.no_reason")
+        if rev["no_reason"] == "other":
+            _need(bool((rev.get("no_reason_text") or "").strip()), cid, f"finding {fid}: no_reason_text missing")
+        _need(rev.get("catalogue") is None and rev.get("draft") is None, cid,
+              f"finding {fid}: no catalogue or draft after 'no addendum'")
+        return
+    cat = rev.get("catalogue")
+    _need(isinstance(cat, dict) and cat.get("main_reason") in ADDENDUM_CATEGORIES, cid,
+          f"finding {fid}: catalogue needs a main_reason")
+    _need(cat.get("second_reason") in set(ADDENDUM_CATEGORIES) | {None}, cid, f"finding {fid}: bad second_reason")
+    if cat["main_reason"] == "Other":
+        _need(bool((cat.get("own_label") or "").strip()), cid, f"finding {fid}: own_label missing")
+    _need(cat.get("available_at_signing") in {True, False, None}, cid, f"finding {fid}: bad available_at_signing")
+    _need(isinstance(cat.get("announced"), bool), cid, f"finding {fid}: catalogue needs announced")
+    _need(cat.get("changes_management") in YES_NO_UNSURE | {None}, cid, f"finding {fid}: bad changes_management")
+    _need(isinstance(rev.get("draft"), dict), cid, f"finding {fid}: owner_review needs the draft record")
+
+
 def validate_case(case: dict) -> None:
     """Raise CaseFormatError if the case breaks the contract in case_format.md."""
     cid = case.get("case_id", "<no case_id>")
@@ -397,6 +437,7 @@ def validate_case(case: dict) -> None:
             _need(bool(contact.get("at")) and bool(contact.get("by")), cid, f"finding {fid}: contact needs at and by")
         if f.get("urgent") and f.get("owner_status") == "resolved":
             _need(contact is not None, cid, f"finding {fid}: urgent finding resolved without documented contact")
+        _check_owner_review(f.get("owner_review"), f, cid, fid)  # optional field: missing counts as null
 
     _need(case["final_outcome"] in FINAL_OUTCOMES | {None}, cid, "bad final_outcome")
     cr = case["change_reason"]
