@@ -1167,7 +1167,9 @@ def indicators(cases: list[dict]) -> None:
         cards = [_card_review_share(cases), _card_completion(cases), _card_addendum(cases)]
     else:
         cards = [_card_findings_rate(cases), _card_announcements(cases), _card_completeness(cases)]
-    ui.kpi_cards(cards, columns=3)
+        ui.kpi_cards(cards, columns=3)
+    if view == VIEWS[1]:
+        patient_groups(cases)
     st.caption("Targets and thresholds are set by the department. "
                "Figures are for the department as a whole, never per radiologist.")
     st.html("<hr class='qa-divider'>")
@@ -1272,3 +1274,38 @@ def render(cases: list[dict], reviewers: list[str]) -> None:
         case_page(cases, st.session_state[OPEN_KEY])
     else:
         _queue_view(cases, reviewers)
+
+# --- By patient group (B10: indicators by patient class; thesis 6.5) ------------
+
+GROUP_FIELDS = [("age_group", "Age group"), ("sex", "Sex"), ("care_setting", "Care setting")]
+
+
+def _group_of(case: dict, field: str) -> str:
+    return (case.get("context") or {}).get(field) or "Not recorded"
+
+
+def _suppress(counts: dict[str, int]) -> dict[str, str]:
+    """Counts as text: 1 to 9 become '<10'. If only one count in the table is hidden, the next smallest
+    one is hidden too ('–'), so the hidden count cannot be worked out from the others."""
+    shown = {g: _small(n) for g, n in counts.items()}
+    hidden = [g for g, n in counts.items() if 0 < n < 10]
+    if len(hidden) == 1:
+        others = sorted((n, g) for g, n in counts.items() if g not in hidden and n > 0)
+        if others:
+            shown[others[0][1]] = "–"
+    return shown
+
+
+def patient_groups(cases: list[dict]) -> None:
+    """Queue reports and completed reviews per patient group; no rates until groups are large enough."""
+    ui.section("By patient group", "Reports in the queue and completed reviews per group. "
+               "Counts from 1 to 9 are shown as <10; '–' is hidden so a small count cannot be worked out.")
+    queue = [c for c in cases if _source(c) == "queue"]
+    done = [c for c in cases if c["status"] in SUBMITTED]
+    for col, (field, label) in zip(st.columns(len(GROUP_FIELDS), gap="medium"), GROUP_FIELDS):
+        groups = sorted({_group_of(c, field) for c in cases})
+        in_queue = _suppress({g: sum(_group_of(c, field) == g for c in queue) for g in groups})
+        reviewed = _suppress({g: sum(_group_of(c, field) == g for c in done) for g in groups})
+        with col:
+            ui.table([{label: g, "In queue": in_queue[g], "Reviews done": reviewed[g]} for g in groups])
+    st.caption("Findings rates per group appear once each group has at least 10 completed reviews.")

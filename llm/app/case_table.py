@@ -20,10 +20,10 @@ CSS = """
 .scroll { max-height: var(--maxh, 520px); overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; color: #1B2433;
   font-variant-numeric: tabular-nums; }
-thead th { position: sticky; top: 0; background: #F3F5F8; color: #4A5568; font-weight: 500;
+thead th { position: sticky; top: 0; background: #E3E9F2; color: #1F3A5F; font-weight: 600;
   text-align: left; padding: 0 10px; font-size: 13.5px; white-space: nowrap; user-select: none;
-  z-index: 1; cursor: pointer; border-bottom: 1px solid #E3E8EF; }
-thead th:hover { background: #EAEEF3; }
+  z-index: 1; cursor: pointer; border-bottom: 1px solid #C9D6EA; }
+thead th:hover { background: #D8E0EC; }
 thead th .arrow { margin-left: 5px; font-size: 10px; }
 thead th.num, td.num { text-align: right; }
 tbody tr { border-top: 1px solid #EEF1F5; height: 50px; box-sizing: border-box; }

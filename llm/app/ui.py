@@ -85,10 +85,10 @@ CSS = f"""
 .qa-facts .v {{color:#1B2433;}}
 .qa-table {{width:100%; border-collapse:separate; border-spacing:0; font-size:0.875rem;
   border:1px solid #E3E8EF; border-radius:8px; overflow:hidden; background:#fff;}}
-.qa-table th {{background:{NAVY}; color:#fff; font-weight:500; text-align:left; padding:0.55rem 0.7rem;}}
+.qa-table th {{background:#E3E9F2; color:{NAVY}; font-weight:600; border-bottom:1px solid #C9D6EA; text-align:left; padding:0.55rem 0.7rem;}}
 .qa-table td {{padding:0.5rem 0.7rem; border-top:1px solid #EEF1F5; color:#1B2433; vertical-align:top;}}
 .qa-table td + td {{border-left:1px solid #EEF1F5;}}
-.qa-table th + th {{border-left:1px solid rgba(255,255,255,0.15);}}
+.qa-table th + th {{border-left:1px solid #D5DCE6;}}
 .qa-table tr:hover td {{background:#F7F9FC;}}
 .st-key-selected_case .qa-table {{background:transparent;}}
 .st-key-selected_case .qa-table td {{border-color:#E3E8EF;}}

@@ -7,8 +7,8 @@ backgroundColor = "#F6F8FB"
 secondaryBackgroundColor = "#EAEFF6"
 textColor = "#1B2433"
 font = "sans serif"
-dataframeHeaderBackgroundColor = "#1F3A5F"
-dataframeHeaderTextColor = "#FFFFFF"
+dataframeHeaderBackgroundColor = "#E3E9F2"
+dataframeHeaderTextColor = "#1F3A5F"
 
 [client]
 toolbarMode = "minimal"   # hides "Deploy"
