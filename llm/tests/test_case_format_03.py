@@ -191,5 +191,5 @@ def test_app_opens_with_enriched_cases(tmp_path, role):
     (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
     assert [c["case_id"] for c in store.load_cases()] == [c["case_id"] for c in cases]
     at = AppTest.from_file(APP, default_timeout=30).run()
-    at.sidebar.radio[0].set_value(role).run()
+    at.radio(key="role").set_value(role).run()
     assert not at.exception

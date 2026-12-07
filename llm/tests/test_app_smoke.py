@@ -50,7 +50,7 @@ def _all_text(at: AppTest) -> str:
 @pytest.mark.parametrize("role", ["QA manager", "Reviewer", "Lane owner"])
 def test_app_opens_in_every_role(role):
     at = _app()
-    at.sidebar.radio[0].set_value(role).run()
+    at.radio(key="role").set_value(role).run()
     assert not at.exception
 
 
@@ -64,8 +64,8 @@ def test_blind_review_shows_no_selection_flags_or_checklist():
 
     at = _app()
     # Reviewer opens it: screen 2
-    at.sidebar.radio[0].set_value("Reviewer").run()
-    at.sidebar.selectbox[0].set_value(REVIEWER).run()
+    at.radio(key="role").set_value("Reviewer").run()
+    at.selectbox(key="reviewer").set_value(REVIEWER).run()
     at.selectbox(key="reviewer_case").set_value(CASE).run()
     _button(at, "Start blind review").click().run()
     assert not at.exception

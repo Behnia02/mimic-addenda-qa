@@ -990,14 +990,17 @@ def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
     with tab_cases:
         headline(cases)
         indicators(cases)
-        list_col, case_col = st.columns([2.65, 1], gap="medium")
+        picked = (st.session_state.get("review_cases_table") or {}).get("selected")
+        # nothing selected: the list uses the full width; a click opens the case card on the right
+        list_col, case_col = (st.columns([2.65, 1], gap="medium") if picked else (st.container(), None))
         with list_col:
             scope = queue_header(cases)
             shown = cases if scope == ALL_REPORTS else [c for c in cases if c["status"] not in SUBMITTED]
             filtered = queue_filters(shown)
             case_id = queue_table(filtered, scope)
-        with case_col:
-            selected_case(cases, case_id, reviewers, n_rows=len(filtered))
+        if case_col is not None:
+            with case_col:
+                selected_case(cases, case_id, reviewers, n_rows=len(filtered))
     with tab_lanes:
         lanes(cases)
    

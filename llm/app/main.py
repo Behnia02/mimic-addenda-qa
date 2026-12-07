@@ -1,4 +1,5 @@
 """Entry point of the demo app.  Run from the llm/ folder:  streamlit run app/main.py"""
+import html
 import sys
 from pathlib import Path
 
@@ -17,29 +18,66 @@ import screen3  # noqa: E402
 import screen4  # noqa: E402
 import ui  # noqa: E402
 
-st.set_page_config(page_title="Report Review Assistant", layout="wide")
+st.set_page_config(page_title="Report Review Assistant", layout="wide", initial_sidebar_state="collapsed")
 
 ROLES = ["QA manager", "Reviewer", "Lane owner"]
 ROLE_HINTS = ["Dashboard, assignment and lanes", "Blind review and decision", "Act on forwarded findings"]
 
-ui.page_style()
+PROFILE_CSS = """<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {display:none;}
+.st-key-profile_row {margin-bottom:-0.4rem; align-items:center;}
+.qa-who {text-align:right; line-height:1.25; font-size:0.78rem; color:#6B7280;}
+.qa-who b {display:block; font-size:0.9rem; color:#1F3A5F;}
+.st-key-profile_menu button {width:2.6rem; min-width:2.6rem; height:2.6rem; min-height:2.6rem; padding:0;
+  border-radius:50%; background:#1F3A5F; border:none; box-shadow:0 1px 4px rgba(31,58,95,0.35);}
+.st-key-profile_menu button:hover {background:#2B4A73; border:none;}
+.st-key-profile_menu button p {color:#fff; font-weight:700; font-size:0.85rem; margin:0;
+  overflow:visible; text-overflow:clip; white-space:nowrap;}
+.st-key-profile_menu button svg,
+.st-key-profile_menu button [data-testid="stIconMaterial"] {display:none;} .st-key-profile_menu [data-testid="stPopoverButton"], .st-key-profile_menu [data-testid="stPopoverButton"] > div, .st-key-profile_menu [data-testid="stPopoverButton"] > div > div:first-child {justify-content:center !important; flex:none !important; width:100% !important;} .st-key-profile_menu [data-testid="stPopoverButton"] p {text-align:center !important;} .st-key-profile_menu [data-testid="stPopoverButton"], .st-key-profile_menu [data-testid="stPopoverButton"] > div, .st-key-profile_menu [data-testid="stPopoverButton"] > div > div:first-child {justify-content:center !important; flex:none !important; width:100% !important;} .st-key-profile_menu [data-testid="stPopoverButton"] p {text-align:center !important;}
+</style>"""
 
-with st.sidebar:
-    st.markdown("### Report Review Assistant")
-    st.caption("Second-look review of radiology reports")
-    role = st.radio("View as", ROLES, captions=ROLE_HINTS)
-    if role == "Reviewer":
-        reviewer = st.selectbox("Reviewer", REVIEWERS)
-    if role == "Lane owner":
-        lane = st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get)
-    st.divider()
-    with st.expander("Demo tools"):
-        st.caption("De-identified MIMIC-IV cases. Resetting clears all reviews and moves the dates to the present.")
+
+def _initials(name: str) -> str:
+    """'AJ' for 'Dr. Afonso Joao' (title left out)."""
+    parts = [p for p in name.replace(".", " ").split() if p.lower() not in ("dr", "dra", "prof")]
+    return "".join(p[0] for p in parts[:2]).upper()
+
+
+ui.page_style()
+st.html(PROFILE_CSS)
+
+# Profile menu, top right. In a hospital the role comes from the login; in the demo it is switched here.
+st.session_state.setdefault("role", ROLES[0])
+st.session_state.setdefault("reviewer", REVIEWERS[0])
+st.session_state.setdefault("lane", next(iter(store.LANES)))
+current = st.session_state["role"]
+name = {"QA manager": "QA manager", "Reviewer": st.session_state["reviewer"],
+        "Lane owner": store.LANES[st.session_state["lane"]]}[current]
+detail = "Demo user" if current == "QA manager" else current
+badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Lane owner": "LO"}[current]
+
+with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
+                  gap="small", key="profile_row"):
+    st.html(f"<div class='qa-who'><b>{html.escape(name)}</b>{html.escape(detail)}</div>")
+    with st.popover(badge, key="profile_menu"):
+        st.markdown("**View as**")
+        st.caption("Demo only: in a hospital the role comes from the login.")
+        role = st.radio("View as", ROLES, captions=ROLE_HINTS, key="role", label_visibility="collapsed")
+        if role == "Reviewer":
+            st.selectbox("Reviewer", REVIEWERS, key="reviewer")
+        if role == "Lane owner":
+            st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get, key="lane")
+        st.divider()
+        st.caption("Demo cases. Resetting clears all reviews and moves the dates to the present.")
         if st.button("Reset demo data", width="stretch"):
             store.reset_from_seed()
             st.rerun()
+reviewer, lane = st.session_state["reviewer"], st.session_state["lane"]
 
 cases = store.load_cases()
+ui.DEMO_TAG = ("Demo · de-identified MIMIC-IV cases" if cases and cases[0].get("data_mode") == "mimic"
+               else "Demo · synthetic cases")
 
 if role == "QA manager":
     ui.top_bar("QA manager")
