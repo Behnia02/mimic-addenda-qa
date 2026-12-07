@@ -170,7 +170,12 @@ def llm_item(gate: G.Gate, inputs: dict, sec_spans: dict, model: str, chat=C.cha
     res.calls.append({**log, "raw": out.raw, "attempts": out.attempts, "prompt_eval_count": out.prompt_eval_count,
                       "eval_count": out.eval_count, "total_duration_ns": out.total_duration_ns})
     res.points, res.dropped = verify_points(item, out.content, gate, inputs["report_text"], sec_spans)
-    res.status = "points" if res.points else "no_concern"
+    if res.points:
+        res.status = "points"
+    elif res.dropped:
+        res.status, res.reason = "error", "all_points_dropped"   # the model saw something; never show "no concern"
+    else:
+        res.status = "no_concern"
     return res
 
 

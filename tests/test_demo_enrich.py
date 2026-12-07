@@ -111,7 +111,10 @@ def test_invented_quotes_are_dropped(tmp_path):
     assert all(p["source"] != "llm" for c in cases for p in c["checklist"])
     assert any(k.endswith(":not_found") for k in summary["dropped"])
     for c in cases:
-        assert c["checklist_status"]["hedging"]["status"] in ("no_concern", "not_applicable")
+        st = c["checklist_status"]["hedging"]
+        assert st["status"] in ("error", "not_applicable")
+        if st["status"] == "error":
+            assert st["reason"] == "all_points_dropped"
 
 
 def test_empty_answer_is_no_concern(tmp_path):
