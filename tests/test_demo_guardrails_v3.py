@@ -1,4 +1,5 @@
-"""Quote check guardrails-v2: a leading section label is ignored only when the quote fails without that rule.
+"""Quote checks of guardrails-v2 (a leading section label is ignored only when the quote fails without it) and
+guardrails-v3 (a run of underscores matches a run of any length).
 Made-up report texts; headers built at run time (leak guard)."""
 from _models_synthetic import COLON
 from addenda.demo import gates as G
@@ -39,9 +40,23 @@ def test_plain_quotes_behave_as_before():
     assert R.verify_quote(REPORT, "effusion", within=findings_span()).reason == "too_short"
 
 
-def test_prompts_v1_are_versioned_and_hashed():
+def test_prompts_are_versioned_and_hashed():
     versions = P.prompt_versions()
-    assert versions["version"] == "prompts-v1"
+    assert versions["version"] == "prompts-v2"
     assert set(P.ITEM_INSTRUCTIONS) == {"dictation", "impression_findings", "hedging", "recommendation",
                                         "communication"}
     assert all(len(h) == 12 for k, h in versions.items() if k != "version")
+
+
+ANON = f"{HEAD_C} Chest radiograph ___.\n\n{HEAD_F} Small effusion.\n\n{HEAD_I} Small effusion."
+
+
+def test_underscores_match_any_length_and_the_stored_quote_is_exact():
+    within = G.section_spans(ANON)["comparison"]
+    check = R.verify_quote(ANON, "Chest radiograph _____", within=within, min_words=1)
+    assert check.ok and check.exact == "Chest radiograph ___"
+
+
+def test_underscores_do_not_match_other_characters():
+    within = G.section_spans(ANON)["comparison"]
+    assert not R.verify_quote(ANON, "Chest radiograph 2019", within=within, min_words=1).ok

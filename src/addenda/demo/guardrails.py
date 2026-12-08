@@ -9,6 +9,8 @@
    words, because a one-word quote such as "left" cannot be placed reliably. A quote that fails only because the
    model put a section label and its colon in front of it is checked again without that label (guardrails-v2,
    WP6 round 1: such quotes were dropped although the words themselves were verbatim in the right passage).
+   A run of underscores (an anonymized date or name) matches a run of any length (guardrails-v3, WP6 round 2:
+   models copy the words but not the number of underscores). The stored quote is still the exact report text.
 3. Generated wording (rule and flag cards, U1). The content is fixed before the LLM writes, so the checks make sure
    the text says nothing beyond its input: length, forbidden words, no number (U1), every word of four letters or
    more taken from the input or from a short list of wording words, and quoted strings verbatim. Any failure
@@ -19,7 +21,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-GUARDRAILS_VERSION = "guardrails-v2"
+GUARDRAILS_VERSION = "guardrails-v3"
 
 ALLOWED_INPUT_FIELDS = ("report_text", "exam_type")
 
@@ -58,7 +60,7 @@ def _pattern(quote: str) -> re.Pattern | None:
     tokens = quote.split()
     if not tokens:
         return None
-    return re.compile(r"\s+".join(re.escape(t) for t in tokens))
+    return re.compile(r"\s+".join(re.sub(r"_+", "_+", re.escape(t)) for t in tokens))
 
 
 def find_spans(report: str, quote: str) -> list[tuple[int, int]]:
