@@ -229,7 +229,7 @@ def _run(action, case_id: str, *args, done_msg: str) -> None:
     try:
         action(case, *args)
         store.save_case(case)
-        st.toast(done_msg)
+        st.session_state["flash"] = done_msg
         st.rerun()
     except wf.WorkflowError as e:
         st.error(str(e))

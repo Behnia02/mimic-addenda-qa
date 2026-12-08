@@ -185,7 +185,9 @@ def top_bar(role: str, detail: str | None = None, demo: bool = True) -> None:
     extra = f"<span class='p'>· {html.escape(detail)}</span>" if detail else ""
     st.html(f"<div class='qa-topbar'><div><div class='app'>{APP_NAME}</div><div class='sub'>{APP_TAGLINE}</div></div>{tag}</div>"
             f"<div class='qa-rolebar'><span class='k'>Viewing as</span><span class='v'>{html.escape(role)}</span>{extra}</div>")
-
+    # confirmation of the last action, kept across the rerun (a toast followed by st.rerun() is lost)
+    if msg := st.session_state.pop("flash", None):
+        st.success(msg)
 
 def title(text: str) -> None:
     """Larger section title, for the main blocks of a screen."""

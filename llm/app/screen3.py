@@ -213,10 +213,22 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
             
             answers[item] = (reaction, comment)
 
-    # Items without a point are listed once (B1 5.9)
-    empty = [label[0].lower() + label[1:] for key, label in store.CHECKLIST_ITEMS.items() if key not in answers]
-    if empty:
-        st.success("No concern identified: " + ", ".join(empty) + ".")
+        # Items without a point (B1 5.9). Only items the LLM step actually checked count as "no concern":
+    # format 0.2 has no checklist_status (the step did not run); "error" is never shown as "no concern".
+    status = view.get("checklist_status")
+    if status is None:
+        st.info("Checklist not available for this case: the LLM check has not been run.")
+    else:
+        def names(kind):
+            return [label[0].lower() + label[1:] for key, label in store.CHECKLIST_ITEMS.items()
+                    if key not in answers and (status.get(key) or {}).get("status") == kind]
+        if names("no_concern"):
+            st.success("No concern identified: " + ", ".join(names("no_concern")) + ".")
+        if names("error"):
+            st.warning("Check not available: " + ", ".join(names("error")) + ".")
+        if names("not_applicable"):
+            st.caption("Not asked for this report: " + ", ".join(names("not_applicable")) + ".")
+
 
     # Fixed clinical check, always last and never generated (B1 section 4)
     with st.container(border=True, key="clinical_box"):
@@ -359,7 +371,7 @@ def render(case: dict, reviewer: str) -> None:
             wf.submit_review(case, reviewer, findings, changed, reason)
             store.save_case(case)
             st.session_state.pop(_findings_key(view["case_id"]), None)
-            st.toast(f"{view['case_id']} submitted: {case['status']}")
+            st.session_state["flash"] = f"{view['case_id']} submitted ({ui.status_label(case['status'])}). It is now under \"Submitted by you\"."
             st.rerun()
         except wf.WorkflowError as e:
             st.error(str(e))
