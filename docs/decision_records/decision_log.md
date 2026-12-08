@@ -126,3 +126,13 @@
 - A third repetition of the positives (protocol 6s) gave no gain over two, so the candidate stays at `--pos-repeat 2`.
 - RadBERT accepted on train CV (protocol 6w, 2026-11-29) and is the encoder in force; its final fit and the Stacking (B3 + RadBERT) final fit are done (2026-11-30). Not adopted: three-input stacking with ENC (6x A, 2026-11-30), ModernBERT as replacement (6x B, 2026-12-03), three-input stacking with ModernBERT (6x E, 2026-12-03; consistent gain of about +0.5 points, below the +1 threshold) and the exam rate in the stacking (6y B, 2026-12-03; no gain). Stacking (B3 + RadBERT) goes to one validation round 2.
 
+
+
+## LLM step (demo), from 2026-12-05
+
+| Decision | Chosen option | Status | Takes effect in |
+|---|---|---|---|
+| Machine and local model (WP1) | PC (AMD RX 9060 XT, 16 GB). Ollama 0.40.21 on 127.0.0.1 only, cloud disabled (checked in the server log). Candidates qwen3.5:9b (digest 56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90) and gemma4:12b (digest 6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b), Apache-2.0, not trained on MIMIC. Deviation from the concept's 7-8B: the 8B models named there are outdated and the 16 GB card runs 9B and 12B | Decided 2026-12-07 | declarations (WP13); concept 9.3 |
+| Training sets (WP6, WP7) | `scripts/24_llm_training_sets.py`: training split only, no label or score; seed 20261207; three disjoint sets of 40 (development, choice, wording). File sha256: f22e3a0836039ea7ff4c77c4c7df0394eb0b8d9e4dd674de83bda1b98ade7262, 95e237691d4ef0cedb34f17b0831333cd2f70ec2dc2c4b92f8932a7b072e153c, b54c7349b39d45930002beebf001445cd849a65faa9a564691704c5c94bc36f8; redrawn identically at commit ebda125 | Drawn 2026-12-07 | `<processed>/demo/training_sets/manifest.json` |
+| Prompts (WP6) | Three rounds on the development set, both models, read with the WP6 guide by non-clinical readers (not blind). Frozen `prompts-v2-hybrid` (v2 for the checklist items and clinical history, v1 for comparison status and contrast), commit edd4e37. Limitation: tuned and read on the same 40 reports | Decided 2026-12-08 | `src/addenda/demo/prompts.py` |
+| Model-choice rule (WP7) | Blind reading of the 40 choice reports, X/Y order drawn per case, key opened after the reading. Winner: higher share of questions judged sensible (S among S and N; ? left out). Tie (5 points or less): fewer technical failures per report (items in error plus failed report-data variables), then the faster model. One reader, not a clinician; no second reader, reported as a limitation | Decided 2026-12-08, before scoring | `scripts/26_llm_blind_score.py` |
