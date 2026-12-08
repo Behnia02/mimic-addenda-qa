@@ -45,9 +45,9 @@ PLAN = {
     "assigned": (2, 1),     # the two queue cases are overdue (assigned more than OVERDUE_DAYS ago)
     "in_review": (2, 0),
     "revealed": (1, 1),
-    "done": (7, 2),
-    "forwarded": (6, 1),
-    "closed": (6, 1),
+    "done": (11, 3),
+    "forwarded": (4, 1),
+    "closed": (4, 0),
 }
 OVERDUE_DAYS = 7
 DEMO_SPAN_DAYS = 12          # simulated "today" = latest exam date + this many days
@@ -117,7 +117,7 @@ def _findings(rng: random.Random, option: str) -> list[dict]:
         significance = None
         if lane == "report_discrepancy":
             significance = "possibly_significant" if option == "possibly_significant" else rng.choice(["minor", "possibly_significant"])
-        urgent = significance == "possibly_significant" and rng.random() < 0.35
+        urgent = significance == "possibly_significant" and rng.random() < 0.7
         out.append(wf.new_finding(WHAT_WHERE[lane], lane, significance, urgent, rng.random() < 0.15))
     return out
 
@@ -141,7 +141,7 @@ def _resolve(case: dict, finding: dict, rng: random.Random) -> None:
         review = wf.owner_review(False, no_reason=reason)
         decision = NO_ADDENDUM
     wf.resolve_finding(case, finding["finding_id"], decision, owner, review=review)
-    
+
 
 def simulate(case: dict, target: str, rng: random.Random, today: datetime, overdue: bool) -> None:
     """Move one pending case to the target status through the workflow, with simulated times."""
