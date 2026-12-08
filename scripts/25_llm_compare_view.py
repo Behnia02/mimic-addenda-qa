@@ -4,6 +4,12 @@
 For every case: the report with the verified quotes highlighted, and per checklist item the status, the questions
 and the dropped quotes (with the reason) of model A and model B, plus the LLM report-data variables.
 
+Blind mode (--blind, model choice WP7): per case the two models are put on the sides X and Y in a seeded random
+order, model names are hidden, every question shown to a reviewer gets a number (X1, X2, Y1 ...), and dropped quotes,
+report data and the rule items (left/right, comparison) are left out, because only the questions a reviewer would
+see are judged. The side key is written to a separate file (--key) that the reader opens only after the reading,
+and a seeded third of the cases is listed for the second reader (--second-reader-file).
+
 Run from the repository root with the repository environment (Windows PowerShell):
   $env:PYTHONPATH = "src"
   .\\.venv\\Scripts\\python.exe scripts\\25_llm_compare_view.py <file A> <file B> --out <file.html>
@@ -20,7 +26,11 @@ import json
 import sys
 from pathlib import Path
 
+import random
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
+BLIND_SEED = 20261209
+RULE_ITEMS = ("left_right", "comparison")
 ITEMS = ("left_right", "dictation", "impression_findings", "hedging", "comparison", "recommendation",
          "communication")
 LLM_VARIABLES = ("clinical_history", "comparison_status", "contrast_stated")
@@ -138,19 +148,86 @@ def page(a: dict[str, dict], b: dict[str, dict], label_a: str, label_b: str) -> 
             f"<style>{CSS}</style></head><body>{body}</body></html>", differing)
 
 
+def blind_cell(case: dict, item: str, side: str, start: int) -> tuple[str, int]:
+    """Status and numbered questions of one side; returns the html and the next number."""
+    st = case["checklist_status"][item]["status"]
+    shown = {"points": "points", "no_concern": "no concern", "not_applicable": "not applicable",
+             "error": "check not available"}[st]
+    parts, n = [f'<span class="st {html.escape(st)}">{html.escape(shown)}</span>'], start
+    for p in case["checklist"]:
+        if p["item"] == item:
+            parts.append(f"<b>{side}{n}</b> {html.escape(p['question'])}")
+            n += 1
+    return "<br>".join(parts), n
+
+
+def blind_page(a: dict[str, dict], b: dict[str, dict], seed: int) -> tuple[str, dict, int]:
+    """Blind reading page. Returns the html, the side key and the number of questions."""
+    key, rows, questions = {}, [], 0
+    for cid in a:
+        swap = random.Random(f"{seed}-{cid}").random() < 0.5
+        cx, cy = (b[cid], a[cid]) if swap else (a[cid], b[cid])
+        key[cid] = {"X": cx["llm_run"]["model"], "Y": cy["llm_run"]["model"]}
+        spans = {"A": [p["span"] for p in cx["checklist"] if p.get("span") and p["item"] not in RULE_ITEMS],
+                 "B": [p["span"] for p in cy["checklist"] if p.get("span") and p["item"] not in RULE_ITEMS]}
+        lines, nx, ny = [], 1, 1
+        for item in ITEMS:
+            if item in RULE_ITEMS:
+                continue
+            if cx["checklist_status"][item]["status"] == cy["checklist_status"][item]["status"] == "not_applicable":
+                continue
+            hx, nx = blind_cell(cx, item, "X", nx)
+            hy, ny = blind_cell(cy, item, "Y", ny)
+            lines.append(f'<tr><td class="item">{item}</td><td>{hx}</td><td>{hy}</td></tr>')
+        questions += (nx - 1) + (ny - 1)
+        rows.append(f'<div class="case"><h2>{html.escape(cid)} &middot; {html.escape(cx["exam_type"])}</h2>'
+                    f"<pre>{highlighted(cx['report_text'], spans)}</pre>"
+                    "<table><tr><th>Item</th><th>X</th><th>Y</th></tr>" + "".join(lines) + "</table></div>")
+    legend = (f'<p class="legend"><span style="background:{COLOURS["A"]}">quoted by X</span>'
+              f'<span style="background:{COLOURS["B"]}">quoted by Y</span>'
+              f'<span style="background:{COLOURS["AB"]}">quoted by both</span></p>')
+    body = (f"<h1>Blind reading ({len(a)} cases, {questions} questions)</h1>"
+            "<p>Local page with report text: do not share, screenshot for anyone or paste anywhere. "
+            "X and Y are the two models in a random order per case.</p>" + legend + "".join(rows))
+    return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Blind reading</title>"
+            f"<style>{CSS}</style></head><body>{body}</body></html>", key, questions)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Side-by-side page of two enriched case files (local only).")
     parser.add_argument("file_a", type=Path)
     parser.add_argument("file_b", type=Path)
     parser.add_argument("--out", type=Path, required=True, help="an .html file OUTSIDE the repository")
+    parser.add_argument("--blind", action="store_true", help="blind reading page for the model choice (WP7)")
+    parser.add_argument("--key", type=Path, default=None, help="blind mode: side key file (default <out>_key.json)")
+    parser.add_argument("--second-reader-file", type=Path, default=None,
+                        help="blind mode: cases for the second reader (default <out>_second_reader.txt)")
+    parser.add_argument("--seed", type=int, default=BLIND_SEED)
     args = parser.parse_args(argv)
-    if not outside_repo(args.out):
+    key_file = args.key or args.out.with_name(args.out.stem + "_key.json")
+    second_file = args.second_reader_file or args.out.with_name(args.out.stem + "_second_reader.txt")
+    outputs = [args.out] + ([key_file, second_file] if args.blind else [])
+    if not all(outside_repo(p) for p in outputs):
         print("STOPPED, nothing written: write the page outside the repository (e.g. <processed>/demo/)")
         return 2
     a, b = load(args.file_a), load(args.file_b)
     if list(a) != list(b):
         print("STOPPED, nothing written: the two files do not hold the same cases in the same order")
         return 2
+    if args.blind:
+        if key_file.exists():
+            print(f"STOPPED, nothing written: {key_file.name} exists; the blind order is drawn once")
+            return 2
+        text, key, questions = blind_page(a, b, args.seed)
+        cases = list(a)
+        second = sorted(random.Random(args.seed).sample(cases, max(1, round(len(cases) / 3))))
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        key_file.write_text(json.dumps({"seed": args.seed, "sides": key}, indent=2), encoding="utf-8")
+        second_file.write_text("\n".join(second) + "\n", encoding="utf-8")
+        print(f"written: {args.out.name} ({len(a)} cases, {questions} questions to judge), "
+              f"{second_file.name} ({len(second)} cases) and {key_file.name} (open only after the reading)")
+        return 0
     run_a, run_b = next(iter(a.values()))["llm_run"], next(iter(b.values()))["llm_run"]
     text, differing = page(a, b, run_a["model"], run_b["model"])
     args.out.parent.mkdir(parents=True, exist_ok=True)
