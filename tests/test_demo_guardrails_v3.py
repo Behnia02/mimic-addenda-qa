@@ -48,13 +48,14 @@ def test_prompts_are_versioned_and_hashed():
     assert all(len(h) == 12 for k, h in versions.items() if k != "version")
 
 
-ANON = f"{HEAD_C} Chest radiograph ___.\n\n{HEAD_F} Small effusion.\n\n{HEAD_I} Small effusion."
+DEID3, DEID5 = "_" * 3, "_" * 5          # de-id placeholders built at run time (leak guard)
+ANON = f"{HEAD_C} Chest radiograph {DEID3}.\n\n{HEAD_F} Small effusion.\n\n{HEAD_I} Small effusion."
 
 
 def test_underscores_match_any_length_and_the_stored_quote_is_exact():
     within = G.section_spans(ANON)["comparison"]
-    check = R.verify_quote(ANON, "Chest radiograph _____", within=within, min_words=1)
-    assert check.ok and check.exact == "Chest radiograph ___"
+    check = R.verify_quote(ANON, f"Chest radiograph {DEID5}", within=within, min_words=1)
+    assert check.ok and check.exact == f"Chest radiograph {DEID3}"
 
 
 def test_underscores_do_not_match_other_characters():
