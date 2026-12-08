@@ -1046,7 +1046,7 @@ REVIEW_SHARE = 0.10   # set by the department (B10); the demo queue is the top 1
 OVERDUE_DAYS = 7      # open reviews older than this count as overdue; set by the department
 ANNOUNCE_FLAGS = {"addendum_announced", "comparison_pending", "prior_retrieval", "birads_0"}
 VIEWS = ["Review program", "Model and data"]
-
+ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}  # screen 4 asks "addendum needed?" only for these
 
 def _small(n: int) -> str:
     """Counts taken from the MIMIC cases: 1 to 9 are shown as '<10' (data use rule)."""
@@ -1114,7 +1114,7 @@ def _card_completion(cases: list[dict]) -> dict:
 
 
 def _card_addendum(cases: list[dict]) -> dict:
-    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
+    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"] if f["lane"] in ADDENDUM_LANES]
     decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
     written = sum(f["owner_decision"] == "Addendum written" for _, f in decided)
     sub = (f"{written} of {len(decided)} decided findings"
