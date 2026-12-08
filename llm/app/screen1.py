@@ -446,7 +446,7 @@ def lanes(cases: list[dict]) -> None:
                 "What and where": f["what_where"],
                 "Flags": " · ".join(flags),
                 "Contact": ("Documented" if f.get("contact") else "Missing") if f["urgent"] else "",
-                "Waiting": ui.days_text(waiting),
+                "Waiting": ui.days_text(waiting).capitalize(),
                 "Owner": LANE_OWNERS[f["lane"]],
                 "_urgent": f["urgent"], "_days": waiting, "_flags": set(flags) or {"None"},
             })
@@ -491,7 +491,7 @@ def lanes(cases: list[dict]) -> None:
                 "What and where": f["what_where"],
                 "Owner": LANE_OWNERS[f["lane"]],
                 "Owner decision": f["owner_decision"],
-                "Resolved": (f["resolved_at"] or "")[:10],
+                "Resolved": _date(f["resolved_at"]), "_resolved": f["resolved_at"] or "",
                 "Time to resolve": ui.duration_text(minutes),
                 "Case status": ui.status_label(c["status"]),
                 "_days": None if minutes is None else minutes / (24 * 60),
@@ -512,7 +512,7 @@ def lanes(cases: list[dict]) -> None:
     elif not shown:
         st.info("No resolved findings match your filters. Try a different search or clear the filters.")
     else:
-        shown.sort(key=lambda r: r["Resolved"], reverse=True)              # most recently resolved first
+        shown.sort(key=lambda r: r["_resolved"], reverse=True)              # most recently resolved first
         ui.table([{k: v for k, v in r.items() if not k.startswith("_")} for r in shown], styles={
             "Finding type": type_style,
             "Case status": ui.status_cell_style,

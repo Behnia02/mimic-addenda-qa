@@ -126,12 +126,12 @@ def _resolve(case: dict, finding: dict, rng: random.Random) -> None:
     """As on screen 4: the addendum question for three finding types, a decision from the list for the others."""
     lane = finding["lane"]
     owner = LANE_OWNERS[lane]
-    if finding["urgent"]:
+    if finding["urgent"] and not finding.get("contact"):
         wf.document_urgent_contact(case, finding["finding_id"], rng.choice(sorted(store.CONTACT_METHODS)), owner)
     if lane not in ADDENDUM_LANES:
         wf.resolve_finding(case, finding["finding_id"], rng.choice(OTHER_DECISIONS[lane]), owner)
         return
-    if rng.random() < 0.6:
+    if rng.random() < 0.8:
         main = rng.choice([c for c in store.ADDENDUM_CATEGORIES if c != "Other"])
         review = wf.owner_review(True, catalogue={"main_reason": main, "announced": rng.random() < 0.2,
                                                   "changes_management": rng.choice(sorted(store.YES_NO_UNSURE))})
@@ -185,6 +185,11 @@ def simulate(case: dict, target: str, rng: random.Random, today: datetime, overd
     changed = (option == "no_concern") == has_findings     # findings after "no concern", or none after a concern
     reason = {"prompted_by": rng.choice(sorted(store.CHANGE_PROMPTS)), "text": None} if changed else None
     wf.submit_review(case, reviewer, findings, changed, reason)
+    for f in case["findings"]:      # B3: urgent findings are communicated the same day
+        if f["urgent"]:
+            CLOCK.t += hours(0.5, 4)
+            wf.document_urgent_contact(case, f["finding_id"], rng.choice(sorted(store.CONTACT_METHODS)),
+                                       LANE_OWNERS[f["lane"]])
     if target == "done":
         return
 

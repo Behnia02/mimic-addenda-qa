@@ -27,10 +27,10 @@ EMPTY = "–"
 # Cards use the stronger colour as a thin top line; the "Finding type" table cell
 # uses the background with bold text in the stronger colour, like the status cells.
 TYPE_COLORS = {
-    "report_discrepancy": ("#FCEBEA", "#D0534F"),
+    "report_discrepancy": ("#EFE7F7", "#7445B0"),
     "pending_images": ("#E0F4F2", "#2A9D96"),
-    "clinical_history_missing": ("#FCF5D9", "#C9A227"),
-    "follow_up": ("#FCEFE1", "#D08440"),
+    "clinical_history_missing": ("#FCF5D9", "#8A6D0B"),
+    "follow_up": ("#FCEFE1", "#A65A1A"),
     "communication": ("#E4EFF9", "#3C86C2"),
     "planned_correlation": ("#EAF4E3", "#5E9A45"),
 }
