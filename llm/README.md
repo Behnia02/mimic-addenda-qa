@@ -40,3 +40,12 @@ The app starts from the synthetic seed `examples/demo_cases.json` and writes its
 ## Not built yet (waiting for other tasks)
 
 U1 content (B9, C1 F1), final checklist content (B1), rule for "outcome changed" (C1 F2), catalogue and addendum draft (B4, B5), the LLM calls (D7–D10), planning / fairness / model-health KPIs (B8), MIMIC queue (D3) and public mode (D13).
+
+
+## Demo data: order of the steps
+
+1. `llm/pipeline/build_mimic_cases.py` (modelling environment): selects the demo cases → `<processed>/demo/mimic_cases.json` (format 0.2).
+2. `scripts/23_llm_enrich.py` (local LLM): adds the checklist points and the report data → format 0.3.
+3. `llm/pipeline/seed_demo_reviews.py --in <file from step 2>` (llm environment): adds simulated reviews → `…_seeded.json`. The header then says "simulated reviews"; say so in the recording and the thesis (B11).
+
+Run step 3 again whenever step 1 or 2 changes. The final seed comes after the model choice (WP7). Running step 3 on a 0.2 file works for UI development, but prints a note.

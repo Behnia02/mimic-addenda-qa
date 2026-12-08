@@ -213,6 +213,8 @@ def main(argv=None) -> int:
         raise SystemExit("Write to a new file; the input is never changed.")
 
     cases = json.loads(args.inp.read_text(encoding="utf-8"))
+    if any(c.get("schema_version") == store.SCHEMA_VERSION for c in cases):
+        print("note: input is format 0.2 (before the LLM step); for the final demo run build -> enrich -> seed")
     rng = random.Random(args.seed)
     latest_exam = max(datetime.fromisoformat(c["exam_date"]) for c in cases).replace(tzinfo=timezone.utc)
     today = latest_exam.replace(hour=18) + timedelta(days=DEMO_SPAN_DAYS)
@@ -226,14 +228,19 @@ def main(argv=None) -> int:
         if len(pools[route]) < n:
             raise SystemExit(f"not enough pending {route} cases for the plan")
 
+    original_now = wf._now
     wf._now = CLOCK.now          # every time the workflow records is the simulated time
-    done = Counter()
-    for target, per_route in PLAN.items():
-        for route, n in zip(("queue", "random"), per_route):
-            for _ in range(n):
-                case = cases[pools[route].pop()]
-                simulate(case, target, rng, today, overdue=(target == "assigned" and route == "queue"))
-                done[(target, route)] += 1
+    try:
+        done = Counter()
+        for target, per_route in PLAN.items():
+            for route, n in zip(("queue", "random"), per_route):
+                for _ in range(n):
+                    case = cases[pools[route].pop()]
+                    simulate(case, target, rng, today, overdue=(target == "assigned" and route == "queue"))
+                    case["simulated_review"] = True   # the app header then says "simulated reviews" (B11)
+                    done[(target, route)] += 1
+    finally:
+        wf._now = original_now   # never leave the simulated clock in the workflow (tests, other callers)
 
     for c in cases:
         store.validate_case(c)
@@ -253,3 +260,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

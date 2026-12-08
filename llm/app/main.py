@@ -77,7 +77,7 @@ reviewer, lane = st.session_state["reviewer"], st.session_state["lane"]
 
 cases = store.load_cases()
 ui.DEMO_TAG = ("Demo · de-identified MIMIC-IV cases" if cases and cases[0].get("data_mode") == "mimic"
-               else "Demo · synthetic cases")
+               else "Demo · synthetic cases") + (" · simulated reviews" if any(c.get("simulated_review") for c in cases) else "")
 
 if role == "QA manager":
     ui.top_bar("QA manager")
