@@ -42,7 +42,7 @@ def test_plain_quotes_behave_as_before():
 
 def test_prompts_are_versioned_and_hashed():
     versions = P.prompt_versions()
-    assert versions["version"] == "prompts-v2"
+    assert versions["version"] == "prompts-v2-hybrid"
     assert set(P.ITEM_INSTRUCTIONS) == {"dictation", "impression_findings", "hedging", "recommendation",
                                         "communication"}
     assert all(len(h) == 12 for k, h in versions.items() if k != "version")

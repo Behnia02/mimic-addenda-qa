@@ -1,4 +1,4 @@
-"""Prompt texts of the LLM step (version 2: last revision on the development set of training reports, WP6).
+"""Prompt texts of the LLM step (frozen version prompts-v2-hybrid, end of WP6).
 
 Each prompt asks one narrow question about passages a rule already found, and asks for verbatim quotes and short
 values only. The questions shown to the reviewer are written by code from the checklist templates (templates.py),
@@ -19,6 +19,11 @@ scheduling notes and raises one point per recommendation; hedging does not raise
 lists more ordinary uses; comparison status follows explicit steps (a named prior exam is always 'done');
 clinical history gives examples of short but sufficient indications; contrast is 'without' only when the text says so.
 
+Frozen configuration (WP6 close, no further tuning): for each prompt the better of the versions already measured on
+the development set. The five checklist items and clinical history use v2; comparison status and contrast stated use
+v1, because their v2 texts gave more wrong values (round 3 reading). Earlier versions stay in the git history, and
+every prompt keeps its own hash in the run record.
+
 The texts are hashed into the run record, so every stored answer can be traced to the exact prompt.
 Prompt texts avoid upper-case header labels followed by a colon (the leak guard reads them as report text).
 """
@@ -26,7 +31,7 @@ from __future__ import annotations
 
 import hashlib
 
-PROMPTS_VERSION = "prompts-v2"
+PROMPTS_VERSION = "prompts-v2-hybrid"
 
 SYSTEM = (
     "You assist a quality reviewer who reads radiology reports a second time. You only read the text. "
@@ -117,20 +122,18 @@ REPORT_DATA_INSTRUCTIONS = {
         "exactly."
     ),
     "comparison_status": (
-        "The passage is the comparison section of a radiology report. Follow these steps in order. "
-        "1. If it names any prior exam or prior date (also a date hidden by anonymization as underscores, or "
-        "underscores in place of an exam), the value is 'done', even if it adds that another study was not "
-        "available. 2. Otherwise, 'pending' when prior studies are expected or will be compared later, and "
-        "'requested' when prior studies were asked for. 3. Otherwise, 'none' when it says none, no prior or not "
-        "available. 4. 'not_stated' only when the passage says nothing about prior studies. "
-        "'quote' is required for every value except 'not_stated': copy the shortest words that show the value, "
-        "exactly as written, for example 'None' or the name of the prior exam."
+        "The passage is the comparison section of a radiology report. Classify it: 'done' when it names a prior "
+        "study (a prior exam or a date counts, even when the date is hidden by anonymization as underscores); "
+        "'none' when it says none, no prior or not available; 'pending' when prior studies are expected or will be "
+        "compared later; 'requested' when prior studies were asked for; 'not_stated' only when the passage says "
+        "nothing about prior studies. 'quote' is required for every value except 'not_stated': copy the words "
+        "that show the value exactly, for example 'None' or the prior exam."
     ),
     "contrast_stated": (
         "Use the exam name and the technique passage of a radiology report. Classify whether the text states that "
         "contrast was given: 'with' when contrast was given (an exam name with and without contrast counts as "
-        "'with'); 'without' only when the exam name or the passage says so ('without', 'non-contrast', 'no "
-        "contrast', 'W/O'), or that planned contrast was not given; 'not_stated' when neither says. Do not infer it from the type of exam. 'quote' is the "
+        "'with'); 'without' when it states no contrast, or that planned contrast was not given; 'not_stated' when "
+        "neither the exam name nor the passage says. Do not infer it from the type of exam. 'quote' is the "
         "technique words you based this on, copied exactly, or empty if the exam name alone states it."
     ),
 }
