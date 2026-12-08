@@ -1077,7 +1077,7 @@ def _card_completion(cases: list[dict]) -> dict:
     sub = (f"{len(done)} of {len(assigned)} assigned reviews completed · {overdue} overdue (> {OVERDUE_DAYS} days) · median time per review: {_median_review_time(done)}"
            if assigned else "no reviews assigned yet")
     return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
-            "alert": overdue > 0, "zero": not assigned}
+            "flag": f"{overdue} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
 
 
 def _card_addendum(cases: list[dict]) -> dict:
@@ -1107,14 +1107,14 @@ def _card_completion(cases: list[dict]) -> dict:
                   and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
     sub = (f"{len(done)} of {len(assigned)} assigned reviews completed"
            + _route_rates([(_source(c), c["status"] in SUBMITTED) for c in assigned])
-           + f" · {overdue} overdue (> {OVERDUE_DAYS} days) · median time per review: {_median_review_time(done)}"
+           + f" · median time per review: {_median_review_time(done)}"
            if assigned else "no reviews assigned yet")
     return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
-            "alert": overdue > 0, "zero": not assigned}
+            "flag": f"{overdue} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
 
 
 def _card_addendum(cases: list[dict]) -> dict:
-    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"] if f["lane"] in ADDENDUM_LANES]
+    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
     decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
     written = sum(f["owner_decision"] == "Addendum written" for _, f in decided)
     sub = (f"{written} of {len(decided)} decided findings"
@@ -1167,7 +1167,7 @@ def indicators(cases: list[dict]) -> None:
         cards = [_card_review_share(cases), _card_completion(cases), _card_addendum(cases)]
     else:
         cards = [_card_findings_rate(cases), _card_announcements(cases), _card_completeness(cases)]
-        ui.kpi_cards(cards, columns=3)
+    ui.kpi_cards(cards, columns=3)
     if view == VIEWS[1]:
         patient_groups(cases)
     st.caption("Targets and thresholds are set by the department. "

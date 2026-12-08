@@ -209,7 +209,7 @@ def kpi_cards(cards: list[dict], columns: int | None = None) -> None:
         if c.get("sub"):
             sub = f"<div class='sub{' alert' if c.get('alert') else ''}'>{html.escape(str(c['sub']))}</div>"
         items.append(f"<div class='{cls}'><div class='label'>{html.escape(c['label'])}</div>"
-                     f"<div class='value'>{html.escape(str(c['value']))}</div>{sub}</div>")
+                     f"<div class='value'>{html.escape(str(c['value']))}</div>{sub}" + (f"<div class='sub alert'>{html.escape(str(c['flag']))}</div>" if c.get("flag") else "") + "</div>")
     st.html(f"<div class='qa-kpis' style='grid-template-columns:repeat({cols}, minmax(0, 1fr));'>"
             + "".join(items) + "</div>")
 
