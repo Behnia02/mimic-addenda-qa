@@ -6,7 +6,9 @@
    same characters; only runs of white space may differ (LLMs often rewrite line breaks, and dropping such quotes
    would inflate the number of discarded points). The stored quote is the exact substring of the report, so the
    highlight and the case check stay exact. A quote must also lie in the expected section and have at least two
-   words, because a one-word quote such as "left" cannot be placed reliably.
+   words, because a one-word quote such as "left" cannot be placed reliably. A quote that fails only because the
+   model put a section label and its colon in front of it is checked again without that label (guardrails-v2,
+   WP6 round 1: such quotes were dropped although the words themselves were verbatim in the right passage).
 3. Generated wording (rule and flag cards, U1). The content is fixed before the LLM writes, so the checks make sure
    the text says nothing beyond its input: length, forbidden words, no number (U1), every word of four letters or
    more taken from the input or from a short list of wording words, and quoted strings verbatim. Any failure
@@ -17,7 +19,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-GUARDRAILS_VERSION = "guardrails-v1"
+GUARDRAILS_VERSION = "guardrails-v2"
 
 ALLOWED_INPUT_FIELDS = ("report_text", "exam_type")
 
@@ -35,6 +37,7 @@ _WORD = re.compile(r"[A-Za-z][A-Za-z\-]*")
 _QUOTED = re.compile(r"'([^']{2,})'|\"([^\"]{2,})\"|“([^”]{2,})”|‘([^’]{2,})’")
 _DIGIT = re.compile(r"\d")
 _QUOTE_CHARS = "'\"“”‘’`"
+_LEADING_LABEL = re.compile(r"^\s*[A-Za-z][A-Za-z /&]{1,40}:\s*")     # a section label at the start of a quote
 
 
 class InputNotAllowed(ValueError):
@@ -76,7 +79,17 @@ class QuoteCheck:
 
 def verify_quote(report: str, quote: str, within: list[tuple[int, int]] | None = None,
                  min_words: int = 2) -> QuoteCheck:
-    """Check one quote. ``within``: allowed spans (for example the impression); None = anywhere."""
+    """Check one quote. ``within``: allowed spans (for example the impression); None = anywhere.
+    A quote that fails as found or placed is checked once more without a leading section label; the stricter
+    result is kept unless that second check passes."""
+    first = _verify(report, quote, within, min_words)
+    if first.ok or first.reason not in ("not_found", "wrong_section") or not _LEADING_LABEL.match(quote or ""):
+        return first
+    second = _verify(report, _LEADING_LABEL.sub("", quote, count=1), within, min_words)
+    return second if second.ok else first
+
+
+def _verify(report: str, quote: str, within: list[tuple[int, int]] | None, min_words: int) -> QuoteCheck:
     words = (quote or "").split()
     if not words:
         return QuoteCheck(False, "empty", None, None, 0)
