@@ -20,7 +20,7 @@ import ui  # noqa: E402
 
 st.set_page_config(page_title="Report Review Assistant", layout="wide", initial_sidebar_state="collapsed")
 
-ROLES = ["QA manager", "Reviewer", "Lane owner"]
+ROLES = ["QA manager", "Reviewer", "Finding owner"]
 ROLE_HINTS = ["Dashboard, assignment and lanes", "Blind review and decision", "Act on forwarded findings"]
 
 PROFILE_CSS = """<style>
@@ -53,9 +53,9 @@ st.session_state.setdefault("reviewer", REVIEWERS[0])
 st.session_state.setdefault("lane", next(iter(store.LANES)))
 current = st.session_state["role"]
 name = {"QA manager": "QA manager", "Reviewer": st.session_state["reviewer"],
-        "Lane owner": store.LANES[st.session_state["lane"]]}[current]
+        "Finding owner": store.LANES[st.session_state["lane"]]}[current]
 detail = "Demo user" if current == "QA manager" else current
-badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Lane owner": "LO"}[current]
+badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Finding owner": "FO"}[current]
 
 with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                   gap="small", key="profile_row"):
@@ -66,8 +66,8 @@ with st.container(horizontal=True, horizontal_alignment="right", vertical_alignm
         role = st.radio("View as", ROLES, captions=ROLE_HINTS, key="role", label_visibility="collapsed")
         if role == "Reviewer":
             st.selectbox("Reviewer", REVIEWERS, key="reviewer")
-        if role == "Lane owner":
-            st.selectbox("Lane", list(store.LANES), format_func=store.LANES.get, key="lane")
+        if role == "Finding owner":
+            st.selectbox("Finding type", list(store.LANES), format_func=store.LANES.get, key="lane")
         st.divider()
         st.caption("Demo cases. Resetting clears all reviews and moves the dates to the present.")
         if st.button("Reset demo data", width="stretch"):
@@ -82,8 +82,8 @@ ui.DEMO_TAG = ("Demo · de-identified MIMIC-IV cases" if cases and cases[0].get(
 if role == "QA manager":
     ui.top_bar("QA manager")
     screen1.render(cases, REVIEWERS)
-elif role == "Lane owner":
-    ui.top_bar("Lane owner", store.LANES[lane])
+elif role == "Finding owner":
+    ui.top_bar("Finding owner", store.LANES[lane])
     screen4.render(cases, lane)
 else:
     ui.top_bar("Reviewer", reviewer)

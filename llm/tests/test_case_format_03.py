@@ -185,7 +185,7 @@ def test_reveal_view_hides_internal_fields():
 
 
 # QA manager (screen 1) is covered by test_app_smoke.py; screens 2 to 4 are the ones that read reveal_view
-@pytest.mark.parametrize("role", ["Reviewer", "Lane owner"])
+@pytest.mark.parametrize("role", ["Reviewer", "Finding owner"])
 def test_app_opens_with_enriched_cases(tmp_path, role):
     cases = [enriched(c) for c in store.reset_from_seed()]
     (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")

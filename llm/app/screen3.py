@@ -48,10 +48,10 @@ FLAG_TO_LANE = {
 }
 
 HOW_TO_ASSIGN = """
-1. **One finding, one lane.** A report can have several findings in different lanes.
-2. **You decide.** The lane field starts empty. A suggestion from a report flag is applied only when you click it.
+1. **One finding, one type.** A report can have several findings of different types.
+2. **You decide.** The finding type starts empty. A suggestion from a report flag is applied only when you click it.
 3. **Report discrepancy first.** If a finding is both a discrepancy and waiting for information, record two findings.
-4. **"Added finding" is split by cause.** Visible at signing → report discrepancy. Information arrived later → the lane of that information.
+4. **"Added finding" is split by cause.** Visible at signing → report discrepancy. Information arrived later → the type of that information.
 """
 
 REACTIONS = {"confirm": "Confirm", "dismiss": "Dismiss", "comment": "Comment"}
@@ -83,7 +83,7 @@ RULES = [
     "Points are questions, not findings. You decide; dismissing a point is a valid answer.",
     "One card per item; several hits of an item are listed in one card. "
     "Quoted passages are checked against the report.",
-    "\"Add as finding\" opens a new finding with this text; the lane field stays empty until you choose.",
+    "\"Add as finding\" opens a new finding with this text; the finding type stays empty until you choose.",
 ]
 CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "The U1 explanation",
                   "own_reconsideration": "My own reconsideration", "other": "Something else"}
@@ -239,11 +239,11 @@ def rules_box() -> None:
 def findings_form(view: dict) -> list[dict]:
     """Findings with lanes and flags (B2, B3). Returns the findings as workflow dicts."""
     cid = view["case_id"]
-    ui.section("Findings", "One finding per problem. Each finding goes to the owner of its lane.")
-    with st.expander("How to assign a lane"):
+    ui.section("Findings", "One finding per problem. Each finding goes to the owner of its type.")
+    with st.expander("How to choose the finding type"):
         st.markdown(HOW_TO_ASSIGN)
         st.dataframe(
-            [{"Lane": store.LANES[k], "Definition": LANE_HELP[k], "Example": LANE_EXAMPLE[k]}
+            [{"Finding type": store.LANES[k], "Definition": LANE_HELP[k], "Example": LANE_EXAMPLE[k]}
              for k in store.LANES],
             hide_index=True, width="stretch",
         )
@@ -269,9 +269,9 @@ def findings_form(view: dict) -> list[dict]:
                 _remove_finding(cid, uid)
                 st.rerun()
             what = st.text_input("What and where", key=f"f_what_{cid}_{uid}")
-            lane = st.selectbox("Lane", lanes, format_func=store.LANES.get,
+            lane = st.selectbox("Finding type", lanes, format_func=store.LANES.get,
                                 index=lanes.index(f["lane"]) if f["lane"] else None,
-                                placeholder="Select a lane from the list", key=f"f_lane_{cid}_{uid}")
+                                placeholder="Select a finding type from the list", key=f"f_lane_{cid}_{uid}")
             if lane:
                 st.caption(f"{LANE_HELP[lane]}  \nExample: {LANE_EXAMPLE[lane]}")
             significance, urgent = None, False

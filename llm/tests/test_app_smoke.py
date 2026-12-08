@@ -47,7 +47,7 @@ def _all_text(at: AppTest) -> str:
     return "\n".join(parts)
 
 
-@pytest.mark.parametrize("role", ["QA manager", "Reviewer", "Lane owner"])
+@pytest.mark.parametrize("role", ["QA manager", "Reviewer", "Finding owner"])
 def test_app_opens_in_every_role(role):
     at = _app()
     at.radio(key="role").set_value(role).run()
