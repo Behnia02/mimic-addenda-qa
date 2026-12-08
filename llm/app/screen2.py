@@ -14,8 +14,10 @@ from core import workflow as wf
 
 try:
     import ui                      # when run by streamlit (app/ is on the path)
+    from screen1 import _exam_name
 except ImportError:                # when imported as app.screen2 (tests)
     from app import ui
+    from app.screen1 import _exam_name
 
 ACTIVE = {"assigned", "in_review", "revealed"}
 SUBMITTED = {"done", "forwarded", "closed"}
@@ -73,7 +75,7 @@ def my_cases(cases: list[dict], reviewer: str) -> str | None:
         st.info("No open cases assigned to you. The QA manager assigns cases on screen 1.")
     else:
         ui.table(
-            [{"Case": c["case_id"], "Examination": c["exam_type"], "Exam date": _date(c["exam_date"]),
+            [{"Case": c["case_id"], "Examination": _exam_name(c["exam_type"]), "Exam date": _date(c["exam_date"]),
               "Status": ui.status_label(c["status"])} for c in active],
             styles={"Status": ui.status_cell_style},
             widths={"Case": "18%", "Examination": "47%", "Exam date": "17%", "Status": "18%"},
@@ -90,7 +92,7 @@ def my_cases(cases: list[dict], reviewer: str) -> str | None:
 def submitted_case(case_id: str, done: list[dict]) -> None:
     """Read-only view of a submitted case. Uses reveal_view: no score, rank or queue/random."""
     view = store.reveal_view(next(c for c in done if c["case_id"] == case_id))
-    ui.status_line(view["status"], f"{view['exam_type']} · {_date(view['exam_date'])}")
+    ui.status_line(view["status"], f"{_exam_name(view['exam_type'])} · {_date(view['exam_date'])}")
 
     bv = view["blind_verdict"]
     outcome = "No issue" if view["final_outcome"] == "no_issue" else f"{len(view['findings'])} finding(s)"
@@ -135,7 +137,7 @@ def blind_review(case: dict, reviewer: str) -> None:
 
     view = store.blind_view(case)
     ui.section_divider()
-    ui.section_rule("Blind review", f"{view['case_id']} · {view['exam_type']} · {_date(view['exam_date'])}")
+    ui.section_rule("Blind review", f"{view['case_id']} · {_exam_name(view['exam_type'])} · {_date(view['exam_date'])}")
     # B3 sketch: what the reviewer does not see, said once at the top
     # Worded without "score", "queue" or "random": screen 2 must not show these words (test_app_smoke)
     st.warning("Blind review: you see the report only. No model output, no checklist and nothing "

@@ -78,7 +78,23 @@ CLINICAL_CHECK_ANSWERS = {"checked", "comment"}
 # How the original reader was contacted about an urgent finding (B3, section 4)
 CONTACT_METHODS = {"phone": "Phone", "in_person": "In person", "message": "Message"}
 CHECKLIST_REACTIONS = {"confirm", "dismiss", "comment"}
-# Screen 4, original reader (B4): "no addendum" reasons and the catalogue categories, in the order shown
+# Owner decisions per finding type, from "Closed when" in B2 and the B3 example decisions.
+# Screen 4 records them, screen 1 counts them: both import these, so the texts cannot drift apart.
+ADDENDUM_WRITTEN = "Addendum written"
+NO_ADDENDUM = "No addendum needed"
+OWNER_DECISIONS = {
+    "report_discrepancy": [ADDENDUM_WRITTEN, NO_ADDENDUM],
+    "pending_images": [ADDENDUM_WRITTEN, NO_ADDENDUM],
+    "clinical_history_missing": [ADDENDUM_WRITTEN, NO_ADDENDUM],
+    "follow_up": ["Examination has taken place", "Examination deliberately cancelled"],
+    "communication": ["Communication documented"],
+    "planned_correlation": ["Correlation documented"],
+}
+# Finding types where screen 4 asks "Is an addendum needed?" (B4 steps 1 to 3)
+ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}
+
+# Screen 4, original reader (B4): "no addendum" reasons and the catalogue categories. The category
+# order is the B4 order on purpose (the nine main types first, "Other" last), not alphabetical.
 NO_ADDENDUM_REASONS = {
     "correct_as_signed": "Report correct as signed",
     "disagree": "Disagree with the finding",

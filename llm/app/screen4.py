@@ -16,7 +16,7 @@ import streamlit as st
 
 from core import cases as store
 from core import workflow as wf
-from screen1 import LANE_OWNERS
+from screen1 import LANE_OWNERS, _exam_name
 from screen2 import _date, report_box
 
 try:
@@ -24,20 +24,11 @@ try:
 except ImportError:                # when imported as app.screen4 (tests)
     from app import ui
 
-ADDENDUM_WRITTEN = "Addendum written"
-
-# Decisions per lane, from "Closed when" in B2 and the B3 example decisions
-DECISIONS = {
-    "report_discrepancy": [ADDENDUM_WRITTEN, "No addendum needed"],
-    "pending_images": [ADDENDUM_WRITTEN, "No addendum needed"],
-    "clinical_history_missing": [ADDENDUM_WRITTEN, "No addendum needed"],
-    "follow_up": ["Examination has taken place", "Examination deliberately cancelled"],
-    "communication": ["Communication documented"],
-    "planned_correlation": ["Correlation documented"],
-}
-
-# Lanes where the owner may write an addendum (screen-4 placeholders for U8/U10)
-ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}
+# Owner decisions and the finding types that can need an addendum: core/cases.py
+# (screen 1 counts the same decisions)
+ADDENDUM_WRITTEN = store.ADDENDUM_WRITTEN
+DECISIONS = store.OWNER_DECISIONS
+ADDENDUM_LANES = store.ADDENDUM_LANES
 
 # Same flag colours as the finding cards on screen 1
 FLAG_STYLE = {
@@ -79,7 +70,7 @@ def _card_head(view: dict, f: dict) -> str:
     return (f"<div class='qa-f-top'><span class='qa-f-id'>{html.escape(f['finding_id'])}</span>"
             f"<span class='qa-f-tag' style='background:{bg};color:{fg}'>{html.escape(store.LANES[f['lane']])}</span>"
             + "".join(flags) + "</div>"
-            f"<div class='qa-f-exam'>{html.escape(view['exam_type'])}</div>"
+            f"<div class='qa-f-exam'>{html.escape(_exam_name(view['exam_type']))}</div>"
             f"<div class='qa-f-sub'>Exam {html.escape(_date(view['exam_date']))}</div>")
 
 
@@ -136,8 +127,8 @@ def _resolve(case: dict, f: dict, lane: str, decision: str, review: dict | None 
     try:
         wf.resolve_finding(full, f["finding_id"], decision, by=LANE_OWNERS[lane], review=review)
         store.save_case(full)
-        st.toast(f"{f['finding_id']} resolved" +
-                 (f" · {full['case_id']} closed" if full["status"] == "closed" else ""))
+        st.session_state["flash"] = (f"{f['finding_id']} resolved"
+                                     + (f" · {full['case_id']} closed" if full["status"] == "closed" else ""))
         st.rerun()
     except wf.WorkflowError as e:
         st.error(str(e))
@@ -199,9 +190,11 @@ def _apply(key: str, value) -> None:
 
 def _suggestions(view: dict) -> tuple[list[str], list[str]]:
     """Facts the app may suggest (B4, section 6): planned-marker flags of the report, and the
-    passages quoted in the checklist. Never a judgment."""
+    checklist passages the reviewer confirmed (B4: "suggested from the reviewer's quoted passage";
+    passages the reviewer dismissed are not offered). Never a judgment."""
     planned = [fl for fl in view.get("rule_flags", []) if "planned" in fl or "announce" in fl]
-    quotes = list(dict.fromkeys(p["quote"] for p in view.get("checklist", []) if p.get("quote")))
+    quotes = list(dict.fromkeys(p["quote"] for p in view.get("checklist", [])
+                                if p.get("quote") and p.get("reaction") == "confirm"))
     return planned, quotes
 
 
@@ -219,7 +212,7 @@ def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) ->
         ready = reason is not None and (reason != "other" or other.strip())
         if b.button("Resolve", type="primary", disabled=not ready or blocked,
                     key=f"res_no_{f['finding_id']}", width="stretch"):
-            _resolve(case, f, lane, "No addendum needed",
+            _resolve(case, f, lane, store.NO_ADDENDUM,
                      wf.owner_review(False, no_reason=reason, no_reason_text=other))
         return
     if needed != "Yes":
@@ -231,8 +224,16 @@ def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) ->
         return
 
     cat = saved["catalogue"]
-    ui.facts([("Main reason", cat["main_reason"] + (f" ({cat['own_label']})" if cat["own_label"] else "")),
-              ("Second reason", cat["second_reason"] or "–")])
+    ui.section("Step 2 · Catalogue (saved)", "Check your answers. \"Edit catalogue\" changes them.")
+    yes_no = {True: "Yes", False: "No", None: "–"}
+    rows = [("Main reason", cat["main_reason"] + (f" ({cat['own_label']})" if cat["own_label"] else "")),
+            ("Second reason", cat["second_reason"] or "–"),
+            ("Announced in the report", yes_no[cat["announced"]])]
+    if cat["available_at_signing"] is not None:
+        rows.append(("Available at signing", yes_no[cat["available_at_signing"]]))
+    rows += [("Passage that changes", cat["passage"] or "–"),
+             ("Changes patient management", (cat["changes_management"] or "–").capitalize())]
+    ui.facts(rows)
     st.button("Edit catalogue", key=f"edit_{f['finding_id']}", on_click=_apply, args=(_k(f, "saved"), None))
     draft_record = draft(f, cat["main_reason"])
     signed = st.checkbox("The addendum is signed in the reporting system", key=_k(f, "signed"))
@@ -282,7 +283,7 @@ def catalogue(view: dict, f: dict) -> None:
                                        "Leave empty if the report text does not change.")
     for n, q in enumerate(quotes):
         if not passage:
-            st.button(f"Use the reviewer's passage: \"{q}\"",
+            st.button(f"Use the passage the reviewer confirmed: \"{q}\"",
                       key=f"sug_pass_{f['finding_id']}_{n}", on_click=_apply, args=(_k(f, "passage"), q))
 
     management = st.radio("Does it change patient management? (optional)", ["Yes", "No", "Unsure"],
@@ -360,7 +361,7 @@ def render(cases: list[dict], lane: str) -> None:
         ui.section_divider()
         ui.section_rule("Resolved findings", f"{len(resolved)} acted on for this finding type")
         ui.table(
-            [{"Finding": f["finding_id"], "Examination": c["exam_type"], "Decision": f["owner_decision"],
+            [{"Finding": f["finding_id"], "Examination": _exam_name(c["exam_type"]), "Decision": f["owner_decision"],
               "Resolved": _date(f["resolved_at"]), "Case status": ui.status_label(c["status"])}
              for c, f in sorted(resolved, key=lambda cf: cf[1]["resolved_at"] or "", reverse=True)],
             styles={"Case status": ui.status_cell_style,
