@@ -36,10 +36,10 @@ def load_cases(path: Path) -> dict[str, dict]:
     return {c["case_id"]: c for c in json.loads(Path(path).read_text(encoding="utf-8"))}
 
 
-def shown_questions(case: dict, side: str) -> list[str]:
-    """Question labels of one side in the order of the blind page (items in case order, rule items left out)."""
+def shown_questions(case: dict, side: str) -> list[tuple[str, str]]:
+    """(label, item) of every question of one side, in the order of the blind page (rule items left out)."""
     pts = [p for item in ITEMS if item not in RULE_ITEMS for p in case["checklist"] if p["item"] == item]
-    return [f"{side}{n}" for n in range(1, len(pts) + 1)]
+    return [(f"{side}{n}", p["item"]) for n, p in enumerate(pts, 1)]
 
 
 def read_answers(path: Path) -> dict[tuple[str, str], str]:
@@ -94,11 +94,12 @@ def main(argv=None) -> int:
     a, b = load_cases(args.file_a), load_cases(args.file_b)
     sides = json.loads(args.key.read_text(encoding="utf-8"))["sides"]
     by_model = {a[next(iter(a))]["llm_run"]["model"]: a, b[next(iter(b))]["llm_run"]["model"]: b}
-    expected = {}
+    expected, item_of = {}, {}
     for cid, side_models in sides.items():
         for side, model in side_models.items():
-            for q in shown_questions(by_model[model][cid], side):
+            for q, item in shown_questions(by_model[model][cid], side):
                 expected[(cid, q)] = model
+                item_of[(cid, q)] = item
 
     first = read_answers(args.reading)
     missing = sorted(set(expected) - set(first))
@@ -113,6 +114,12 @@ def main(argv=None) -> int:
         result["models"][model] = {"shown": sum(m == model for m in expected.values()), "S": s, "N": n_, "?": q,
                                    "primary_share_S": round(s / (s + n_), 3) if s + n_ else None,
                                    **automatic(cases)}
+    by_item = {}
+    for k, model in expected.items():
+        if k in first:
+            cell = by_item.setdefault(item_of[k], {}).setdefault(model, {"S": 0, "N": 0, "?": 0})
+            cell[first[k]] += 1
+    result["by_item"] = by_item
     shares = [v["primary_share_S"] for v in result["models"].values()]
     if None not in shares:
         diff = round(abs(shares[0] - shares[1]) * 100, 1)
