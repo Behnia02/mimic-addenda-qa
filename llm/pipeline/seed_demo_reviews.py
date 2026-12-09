@@ -51,8 +51,6 @@ PLAN = {
 }
 OVERDUE_DAYS = 7
 DEMO_SPAN_DAYS = 12          # simulated "today" = latest exam date + this many days
-ADDENDUM_WRITTEN = "Addendum written"    # screen 1 counts findings that led to an addendum by this text
-NO_ADDENDUM = "No addendum needed"
 LANE_OWNERS = {  # as on screens 1 and 4
     "report_discrepancy": "Original reader",
     "pending_images": "Image import team, then the original reader",
@@ -60,12 +58,6 @@ LANE_OWNERS = {  # as on screens 1 and 4
     "follow_up": "Follow-up tracking (owner open)",
     "communication": "Original reader",
     "planned_correlation": "Existing correlation step",
-}
-ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}
-OTHER_DECISIONS = {  # screen 4 DECISIONS for the finding types without the addendum question
-    "follow_up": ["Examination has taken place", "Examination deliberately cancelled"],
-    "communication": ["Communication documented"],
-    "planned_correlation": ["Correlation documented"],
 }
 LANE_WEIGHTS = {"report_discrepancy": 4, "pending_images": 2, "clinical_history_missing": 1,
                 "follow_up": 2, "communication": 1, "planned_correlation": 1}
@@ -128,18 +120,18 @@ def _resolve(case: dict, finding: dict, rng: random.Random) -> None:
     owner = LANE_OWNERS[lane]
     if finding["urgent"] and not finding.get("contact"):
         wf.document_urgent_contact(case, finding["finding_id"], rng.choice(sorted(store.CONTACT_METHODS)), owner)
-    if lane not in ADDENDUM_LANES:
-        wf.resolve_finding(case, finding["finding_id"], rng.choice(OTHER_DECISIONS[lane]), owner)
+    if lane not in store.ADDENDUM_LANES:
+        wf.resolve_finding(case, finding["finding_id"], rng.choice(store.OWNER_DECISIONS[lane]), owner)
         return
     if rng.random() < 0.8:
         main = rng.choice([c for c in store.ADDENDUM_CATEGORIES if c != "Other"])
         review = wf.owner_review(True, catalogue={"main_reason": main, "announced": rng.random() < 0.2,
                                                   "changes_management": rng.choice(sorted(store.YES_NO_UNSURE))})
-        decision = ADDENDUM_WRITTEN
+        decision = store.ADDENDUM_WRITTEN
     else:
         reason = rng.choice([r for r in store.NO_ADDENDUM_REASONS if r != "other"])
         review = wf.owner_review(False, no_reason=reason)
-        decision = NO_ADDENDUM
+        decision = store.NO_ADDENDUM
     wf.resolve_finding(case, finding["finding_id"], decision, owner, review=review)
 
 

@@ -290,7 +290,7 @@ def quality(cases: list[dict]) -> None:
             {"label": "Possibly significant discrepancies", "unit": "discrepancies", "whole": len(discrepancies),
              "part": sum(f["significance"] == "possibly_significant" for f in discrepancies)},
             {"label": "Findings that led to an addendum", "unit": "resolved", "whole": len(resolved),
-             "part": sum(f["owner_decision"] == "Addendum written" for f in resolved)},
+             "part": sum(f["owner_decision"] == store.ADDENDUM_WRITTEN for f in resolved)},
             {"label": "Checklist points confirmed", "unit": "points", "whole": len(reacted), "part": confirmed},
             {"label": "Clinical check answered 'Checked'", "unit": "reviews", "whole": len(answered),
              "part": sum(a["answer"] == "checked" for a in answered)},
@@ -516,7 +516,7 @@ def lanes(cases: list[dict]) -> None:
         ui.table([{k: v for k, v in r.items() if not k.startswith("_")} for r in shown], styles={
             "Finding type": type_style,
             "Case status": ui.status_cell_style,
-            "Owner decision": lambda v: "color:#15803D;font-weight:600;" if v == "Addendum written" else "",
+            "Owner decision": lambda v: "color:#15803D;font-weight:600;" if v == store.ADDENDUM_WRITTEN else "",
         }, widths={"Finding": "10%", "Found in": "9%", "Finding type": "11%", "What and where": "19%",
                    "Owner": "14%", "Owner decision": "11%", "Resolved": "9%", "Time to resolve": "9%",
                    "Case status": "8%"})
@@ -1046,7 +1046,6 @@ REVIEW_SHARE = 0.10   # set by the department (B10); the demo queue is the top 1
 OVERDUE_DAYS = 7      # open reviews older than this count as overdue; set by the department
 ANNOUNCE_FLAGS = {"addendum_announced", "comparison_pending", "prior_retrieval", "birads_0"}
 VIEWS = ["Review program", "Model and data"]
-ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}  # screen 4 asks "addendum needed?" only for these
 
 def _small(n: int) -> str:
     """Counts taken from the MIMIC cases: 1 to 9 are shown as '<10' (data use rule)."""
@@ -1068,26 +1067,6 @@ def _card_review_share(cases: list[dict]) -> dict:
            if queue else "of signed reports reviewed")
     return {"label": "Review share and expected yield", "value": f"{REVIEW_SHARE:.0%}", "sub": sub}
 
-
-def _card_completion(cases: list[dict]) -> dict:
-    assigned = [c for c in cases if c["status"] in IN_PROGRESS | SUBMITTED]
-    done = [c for c in assigned if c["status"] in SUBMITTED]
-    overdue = sum(1 for c in assigned if c["status"] in IN_PROGRESS
-                  and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
-    sub = (f"{len(done)} of {len(assigned)} assigned reviews completed · {overdue} overdue (> {OVERDUE_DAYS} days) · median time per review: {_median_review_time(done)}"
-           if assigned else "no reviews assigned yet")
-    return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
-            "flag": f"{overdue} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
-
-
-def _card_addendum(cases: list[dict]) -> dict:
-    sent = [f for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
-    decided = [f for f in sent if f["owner_status"] == "resolved"]
-    written = sum(f["owner_decision"] == "Addendum written" for f in decided)
-    sub = (f"{written} of {len(decided)} decided findings · {len(sent) - len(decided)} still with the owner"
-           if sent else "no findings forwarded yet")
-    return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
-            "zero": not decided}
 
 def _route_rates(pairs: list[tuple[str | None, bool]]) -> str:
     """' · queue 60% vs random 40%' from (route, hit) pairs; empty without pairs (B8: split by route)."""
@@ -1114,11 +1093,12 @@ def _card_completion(cases: list[dict]) -> dict:
 
 
 def _card_addendum(cases: list[dict]) -> dict:
-    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]]
+    sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]
+            if f["lane"] in store.ADDENDUM_LANES]  # only finding types that can lead to an addendum
     decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
-    written = sum(f["owner_decision"] == "Addendum written" for _, f in decided)
-    sub = (f"{written} of {len(decided)} decided findings"
-           + _route_rates([(_source(c), f["owner_decision"] == "Addendum written") for c, f in decided])
+    written = sum(f["owner_decision"] == store.ADDENDUM_WRITTEN for _, f in decided)
+    sub = (f"{written} of {len(decided)} decided findings that could need one"
+           + _route_rates([(_source(c), f["owner_decision"] == store.ADDENDUM_WRITTEN) for c, f in decided])
            + f" · {len(sent) - len(decided)} still with the owner"
            if sent else "no findings forwarded yet")
     return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
