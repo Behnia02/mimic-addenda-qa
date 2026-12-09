@@ -1044,6 +1044,7 @@ PRIORITY_STYLE = {
 
 REVIEW_SHARE = 0.10   # set by the department (B10); the demo queue is the top 10 %
 OVERDUE_DAYS = 7      # open reviews older than this count as overdue; set by the department
+MIN_BASE = 10        # rates resting on fewer cases are not shown (same rule as the <10 counts)
 ANNOUNCE_FLAGS = {"addendum_announced", "comparison_pending", "prior_retrieval", "birads_0"}
 VIEWS = ["Review program", "Model and data"]
 
@@ -1053,7 +1054,10 @@ def _small(n: int) -> str:
 
 
 def _pct(part: int, whole: int) -> str:
-    return f"{part / whole:.0%}" if whole else "–"
+    """Share as a percentage; 'too few' when it rests on fewer than MIN_BASE cases, '–' when there are none."""
+    if whole < MIN_BASE:
+        return "too few" if whole else "–"
+    return f"{part / whole:.0%}"
 
 
 def _source(case: dict) -> str | None:
@@ -1084,12 +1088,12 @@ def _card_completion(cases: list[dict]) -> dict:
     done = [c for c in assigned if c["status"] in SUBMITTED]
     overdue = sum(1 for c in assigned if c["status"] in IN_PROGRESS
                   and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
-    sub = (f"{len(done)} of {len(assigned)} assigned reviews completed"
+    sub = (f"{_small(len(done))} of {_small(len(assigned))} assigned reviews completed"
            + _route_rates([(_source(c), c["status"] in SUBMITTED) for c in assigned])
            + f" · median time per review: {_median_review_time(done)}"
            if assigned else "no reviews assigned yet")
     return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
-            "flag": f"{overdue} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
+            "flag": f"{_small(overdue)} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
 
 
 def _card_addendum(cases: list[dict]) -> dict:
@@ -1097,9 +1101,9 @@ def _card_addendum(cases: list[dict]) -> dict:
             if f["lane"] in store.ADDENDUM_LANES]  # only finding types that can lead to an addendum
     decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
     written = sum(f["owner_decision"] == store.ADDENDUM_WRITTEN for _, f in decided)
-    sub = (f"{written} of {len(decided)} decided findings that could need one"
+    sub = (f"{_small(written)} of {_small(len(decided))} decided findings that could need one"
            + _route_rates([(_source(c), f["owner_decision"] == store.ADDENDUM_WRITTEN) for c, f in decided])
-           + f" · {len(sent) - len(decided)} still with the owner"
+           + f" · {_small(len(sent) - len(decided))} still with the owner"
            if sent else "no findings forwarded yet")
     return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
             "zero": not decided}
@@ -1114,7 +1118,7 @@ def _card_findings_rate(cases: list[dict]) -> dict:
 
     q, r = rate("queue"), rate("random")
     qd, rd = rate("queue", True), rate("random", True)
-    sub = (f"queue vs random share · {q[1]} and {r[1]} completed reviews · "
+    sub = (f"queue vs random share · {_small(q[1])} and {_small(r[1])} completed reviews · "
            f"report discrepancies only: {_pct(*qd)} vs {_pct(*rd)}")
     return {"label": "Findings rate, queue vs random share", "value": f"{_pct(*q)} vs {_pct(*r)}", "sub": sub,
             "zero": not (q[1] or r[1])}
@@ -1264,15 +1268,28 @@ def _group_of(case: dict, field: str) -> str:
     return (case.get("context") or {}).get(field) or "Not recorded"
 
 
+def _derivable(small: list[int], dash: list[int]) -> bool:
+    """True if a reader who knows the column total could work out the counts shown as '<10'.
+    The reader is assumed to know that '<10' means 1 to 9 and that '–' means at least 10."""
+    k, m, total = len(small), len(dash), sum(small) + sum(dash)
+    if k == 0:
+        return False
+    if m == 0:
+        return k == 1 or total in (k, 9 * k)
+    return total == 10 * m + k
+
+
 def _suppress(counts: dict[str, int]) -> dict[str, str]:
-    """Counts as text: 1 to 9 become '<10'. If only one count in the table is hidden, the next smallest
-    one is hidden too ('–'), so the hidden count cannot be worked out from the others."""
+    """Counts as text: 1 to 9 become '<10'. While the hidden counts could still be worked out from the
+    column total, the next smallest count is hidden too ('–')."""
     shown = {g: _small(n) for g, n in counts.items()}
-    hidden = [g for g, n in counts.items() if 0 < n < 10]
-    if len(hidden) == 1:
-        others = sorted((n, g) for g, n in counts.items() if g not in hidden and n > 0)
-        if others:
-            shown[others[0][1]] = "–"
+    small = [n for n in counts.values() if 0 < n < 10]
+    dash: list[int] = []
+    others = sorted((n, g) for g, n in counts.items() if n >= 10)
+    while _derivable(small, dash) and others:
+        n, g = others.pop(0)
+        shown[g] = "–"
+        dash.append(n)
     return shown
 
 
