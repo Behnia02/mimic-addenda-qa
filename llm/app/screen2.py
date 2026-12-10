@@ -72,7 +72,7 @@ def my_cases(cases: list[dict], reviewer: str) -> str | None:
 
     ui.section_rule("My cases", f"{len(active)} open · {len(done)} submitted by you")
     if not active:
-        st.info("No open cases assigned to you. The QA manager assigns cases on screen 1.")
+        st.info("No open cases assigned to you. The QA manager assigns cases on the dashboard.")
     else:
         ui.table(
             [{"Case": c["case_id"], "Examination": _exam_name(c["exam_type"]), "Exam date": _date(c["exam_date"]),

@@ -93,8 +93,9 @@ OWNER_DECISIONS = {
 # Finding types where screen 4 asks "Is an addendum needed?" (B4 steps 1 to 3)
 ADDENDUM_LANES = {"report_discrepancy", "pending_images", "clinical_history_missing"}
 
-# Screen 4, original reader (B4): "no addendum" reasons and the catalogue categories. The category
-# order is the B4 order on purpose (the nine main types first, "Other" last), not alphabetical.
+# Screen 4, original reader (B4): "no addendum" reasons and the catalogue categories, in the B4 order
+# (the nine main types first, "Other" last). Screen 4 shows this order in its help table and the
+# categories alphabetically (with "Other" last) in the dropdowns.
 NO_ADDENDUM_REASONS = {
     "correct_as_signed": "Report correct as signed",
     "disagree": "Disagree with the finding",

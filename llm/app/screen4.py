@@ -200,7 +200,7 @@ def _suggestions(view: dict) -> tuple[list[str], list[str]]:
 
 def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) -> None:
     """Decision first; the catalogue only after "yes"; the draft only after the catalogue is saved."""
-    ui.section("Step 1 · Is an addendum needed?", "You decide. \"No\" is a normal outcome.")
+    ui.section("Step 1 · Is an addendum needed?", "\"No\" is a normal outcome.")
     needed = st.radio("Is an addendum needed?", YES_NO, index=None, horizontal=True,
                       label_visibility="collapsed", key=_k(f, "needed"))
 
@@ -251,7 +251,9 @@ def catalogue(view: dict, f: dict) -> None:
                   for c in store.ADDENDUM_CATEGORIES], widths={"Category": "28%"})
         st.markdown("  \n".join(f"• {r}" for r in CATEGORY_RULES))
 
-    cats = store.ADDENDUM_CATEGORIES
+    # dropdowns alphabetical with "Other" last (easier to find, and no option is favoured by its position);
+    # the help table above keeps the B4 order
+    cats = sorted(c for c in store.ADDENDUM_CATEGORIES if c != "Other") + ["Other"]
     main = st.selectbox("Main reason", cats, index=None, placeholder="Select the main reason",
                         key=_k(f, "main"))
     second = st.selectbox("Second reason (optional)", [c for c in cats if c != main], index=None,
@@ -329,8 +331,7 @@ def draft(f: dict, main_reason: str) -> dict:
         st.button("Discard the template", type="tertiary", key=f"discard_{f['finding_id']}",
                   on_click=_apply, args=(key, ""))
     elif main_reason != "Other":
-        st.caption(f"No standard wording for \"{main_reason}\" yet: it is derived from MIMIC addenda "
-                   "on the team PC (B5). Start with an empty text.")
+        st.caption(f"No template for \"{main_reason}\" yet. Start with an empty text.")
     text = st.text_area("Addendum", key=key, height=150)
     if text.strip():
         st.caption("Copy to reporting system (copy button at the top right of the box):")
