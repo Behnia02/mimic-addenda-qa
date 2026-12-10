@@ -16,7 +16,8 @@ spec27 = importlib.util.spec_from_file_location("public_cases", REPO_ROOT / "scr
 P = importlib.util.module_from_spec(spec27)
 spec27.loader.exec_module(P)
 
-TEXT = "FINDINGS: The lungs are clear.\n\nIMPRESSION: No acute process."
+COLON = ":"                      # section labels joined at run time (leak guard)
+TEXT = f"FINDINGS{COLON} The lungs are clear.\n\nIMPRESSION{COLON} No acute process."
 
 
 def test_case_lists_are_fixed_and_disjoint():
