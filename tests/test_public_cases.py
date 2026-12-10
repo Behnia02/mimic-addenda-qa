@@ -47,12 +47,18 @@ def test_base_case_is_valid_public_mode():
     assert case["selection"]["note_id"] == "IU-42" and "score" not in case["selection"]
 
 
-def test_choice_is_seeded_and_prefers_rarer_items():
-    fired = [frozenset({"impression_findings"})] * 50 + [frozenset({"recommendation"})] * 10
-    a = P.choose(fired, 20, 1)
-    assert a == P.choose(fired, 20, 1)
-    assert sum(bool(fired[i] & set(P.RARER_ITEMS)) for i in a) == 10        # all 10 rarer ones, the rest random
-    assert len(set(a)) == 20
+def test_choice_is_seeded_and_gives_every_rarer_item_its_quota():
+    fired = ([frozenset({"impression_findings", "dictation"})] * 300      # frequent item
+             + [frozenset({"impression_findings", "left_right"})] * 3      # very rare item
+             + [frozenset({"impression_findings", "recommendation"})] * 30
+             + [frozenset({"impression_findings"})] * 300)
+    a = P.choose(fired, 60, 1)
+    assert a == P.choose(fired, 60, 1) and len(set(a)) == 60
+    count = lambda item: sum(item in fired[i] for i in a)
+    quota = round(60 * P.PRIORITY_SHARE) // len(P.RARER_ITEMS)               # 42 // 6 = 7
+    assert count("left_right") == 3                                         # all of the very rare ones
+    assert count("recommendation") >= quota
+    assert count("dictation") < 60 * P.PRIORITY_SHARE                       # the frequent item does not take the whole share
 
 
 def test_run_end_to_end_and_refuses_the_repository(tmp_path):

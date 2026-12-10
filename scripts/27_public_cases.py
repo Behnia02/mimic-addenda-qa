@@ -35,7 +35,7 @@ from addenda.config import _is_inside_repo
 from addenda.demo import gates as G
 from addenda.demo.enrich import _cases_module
 
-BUILDER_VERSION = "public-cases-v1"
+BUILDER_VERSION = "public-cases-v2"
 SEED = 20261210
 N_CANDIDATES = 200
 PRIORITY_SHARE = 0.7          # at most this share of the candidates comes from reports with a rarer item firing
@@ -90,12 +90,23 @@ def build_case(number: int, uid, exam: str, text: str) -> dict:
 
 
 def choose(fired: list[frozenset], n: int, seed: int, priority_share: float = PRIORITY_SHARE) -> list[int]:
-    """Indices of the candidates: seeded, reports with a rarer item first (up to the share), then random reports."""
+    """Indices of the candidates, seeded. Each rarer item gets an equal quota of the priority share,
+    filled from the rarest item up (so a frequent item cannot crowd out a rare one); the rest is random."""
     rng = np.random.default_rng(seed)
     order = [int(i) for i in rng.permutation(len(fired))]
-    rare = [i for i in order if fired[i] & set(RARER_ITEMS)]
-    picked = rare[:int(round(n * priority_share))]
-    taken = set(picked)
+    budget = int(round(n * priority_share))
+    quota = max(1, budget // len(RARER_ITEMS))
+    by_rarity = sorted(RARER_ITEMS, key=lambda item: (sum(item in f for f in fired), item))
+    picked, taken = [], set()
+    for item in by_rarity:
+        have = sum(item in fired[i] for i in picked)
+        for i in order:
+            if have >= quota or len(picked) >= budget:
+                break
+            if i not in taken and item in fired[i]:
+                picked.append(i)
+                taken.add(i)
+                have += 1
     picked += [i for i in order if i not in taken][:n - len(picked)]
     return sorted(picked, key=order.index)
 
