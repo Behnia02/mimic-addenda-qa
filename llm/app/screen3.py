@@ -176,7 +176,20 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
 
     title, count = st.columns([3, 2], vertical_alignment="bottom")
     title.html("<div class='qa-section'>Second-look checklist</div>")
-    count.caption(f"{len(cards)} of {len(store.CHECKLIST_ITEMS)} items with points")
+    status = view.get("checklist_status")
+    if status is None:  # format 0.2: the LLM check has not run
+        count.caption(f"{len(cards)} of {len(store.CHECKLIST_ITEMS)} items with points")
+    else:
+        with_points = {item for item, _ in cards}
+        kinds = [(status.get(k) or {}).get("status") for k in store.CHECKLIST_ITEMS if k not in with_points]
+        not_asked, failed = kinds.count("not_applicable"), kinds.count("error")
+        checked = len(store.CHECKLIST_ITEMS) - not_asked - failed
+        text = f"{len(cards)} of {checked} checked items have points"
+        if not_asked:
+            text += f" · {not_asked} not asked"
+        if failed:
+            text += f" · {failed} not checked (LLM error)"
+        count.caption(text)
 
     answers = {}
     for item, points in cards:
