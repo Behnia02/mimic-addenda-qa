@@ -40,14 +40,15 @@ from core import workflow as wf  # noqa: E402
 from core.demo_config import REVIEWERS  # noqa: E402
 
 SEED = 20261208
-# target status -> (queue cases, random-share cases); 24 + 6 keeps the 80/20 split of the demo
+# target status -> (queue cases, random-share cases). Large enough that the dashboard shows numbers, not
+# "too few" (a rate needs at least 10 cases): 14 closed cases and 10 completed random-share reviews.
 PLAN = {
     "assigned": (2, 1),     # the two queue cases are overdue (assigned more than OVERDUE_DAYS ago)
     "in_review": (2, 0),
     "revealed": (1, 1),
-    "done": (11, 3),
-    "forwarded": (4, 1),
-    "closed": (4, 0),
+    "done": (11, 6),
+    "forwarded": (4, 2),
+    "closed": (12, 2),
 }
 OVERDUE_DAYS = 7
 DEMO_SPAN_DAYS = 12          # simulated "today" = latest exam date + this many days
@@ -63,7 +64,7 @@ LANE_WEIGHTS = {"report_discrepancy": 4, "pending_images": 2, "clinical_history_
                 "follow_up": 2, "communication": 1, "planned_correlation": 1}
 WHAT_WHERE = {  # generic placeholders, no report text
     "report_discrepancy": "Simulated: wording in the impression does not match the findings",
-    "pending_images": "Simulated: comparison with prior images still to be done",
+    "pending_images": "Simulated: comparison with the prior study still to be done",
     "clinical_history_missing": "Simulated: clinical question unclear without the history",
     "follow_up": "Simulated: recommended follow-up imaging to be tracked",
     "communication": "Simulated: communication of an important finding not documented",
@@ -246,6 +247,11 @@ def main(argv=None) -> int:
     print("by status: " + ", ".join(f"{t} {sum(done[(t, r)] for r in ('queue', 'random'))}" for t in PLAN))
     print(f"findings: {len(findings)} ({sum(f['owner_status'] == 'resolved' for f in findings)} resolved, "
           f"{sum(bool(f['urgent']) for f in findings)} urgent)")
+    completed_random = sum(bool(c.get("simulated_review")) and c["status"] in {"done", "forwarded", "closed"}
+                           and c["selection"].get("source") == "random" for c in cases)
+    decided_addendum = sum(f["owner_status"] == "resolved" and f["lane"] in store.ADDENDUM_LANES for f in findings)
+    print(f"completed random-share reviews: {completed_random}; decided findings that could need an addendum: "
+          f"{decided_addendum} (the dashboard shows a rate from 10 on)")
     print(f"written to {out}; nothing about single reports was printed")
     return 0
 

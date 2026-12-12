@@ -156,8 +156,8 @@ CASE_COLUMNS = [
     {"key": "date", "label": "Date"},
     {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order"},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
-    {"key": "score", "label": "Score", "num": True, "fmt": "3f", "help": "Model score (simulated in the demo)"},
-    {"key": "rank", "label": "Rank", "num": True, "help": "Position in the ranking (simulated in the demo)"},
+    {"key": "score", "label": "Score", "num": True, "fmt": "3f", "help": "Model score: calibrated risk of a later addendum"},
+    {"key": "rank", "label": "Rank", "num": True, "help": "Position in the ranking by model score"},
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
      "help": "How long an open review has been with the reviewer"},
 ]
@@ -216,7 +216,7 @@ export default function(component) {
   const { data, setStateValue, parentElement } = component;
   const esc = (v) => String(v).replace(/[&<>"']/g, (ch) =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
-  const initials = (n) => n.replace(/\./g, ' ').split(/\s+/)
+  const initials = (n) => n.replace(/\\./g, ' ').split(/\\s+/)
     .filter(p => p && !['dr', 'dra', 'prof'].includes(p.toLowerCase())).slice(0, 2).map(p => p[0]).join('').toUpperCase();
   let root = parentElement.querySelector('.picker');
   if (!root) { root = document.createElement('div'); root.className = 'picker'; parentElement.appendChild(root); }

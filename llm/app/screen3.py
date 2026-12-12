@@ -17,7 +17,7 @@ import ui
 # One-sentence lane definitions (B2, section 1)
 LANE_HELP = {
     "report_discrepancy": "Something already in the report or images is wrong or missing (visible at signing).",
-    "pending_images": "Prior images or additional imaging are needed before the report can be completed "
+    "pending_images": "A prior study or additional imaging is needed before the report can be completed "
                       "(arrived after signing).",
     "clinical_history_missing": "The report cannot be fully judged without clinical information "
                                 "(arrived after signing).",
@@ -49,7 +49,7 @@ FLAG_TO_LANE = {
 
 HOW_TO_ASSIGN = """
 1. **One finding, one type.** A report can have several findings of different types.
-2. **You decide.** The finding type starts empty. A suggestion from a report flag is applied only when you click it.
+2. **The finding type starts empty.** A suggestion from a report flag is applied only when you click it.
 3. **Report discrepancy first.** If a finding is both a discrepancy and waiting for information, record two findings.
 4. **"Added finding" is split by cause.** Visible at signing → report discrepancy. Information arrived later → the type of that information.
 """
@@ -80,12 +80,12 @@ CHECKLIST_CSS = "<style>" + "".join(
 </style>"""
 
 RULES = [
-    "Points are questions, not findings. You decide; dismissing a point is a valid answer.",
+    "Dismissing a point is a valid answer.",
     "One card per item; several hits of an item are listed in one card. "
     "Quoted passages are checked against the report.",
     "\"Add as finding\" opens a new finding with this text; the finding type stays empty until you choose.",
 ]
-CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "The U1 explanation",
+CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "What the model reacted to",
                   "own_reconsideration": "My own reconsideration", "other": "Something else"}
 
 
@@ -130,15 +130,13 @@ def reveal(view: dict) -> None:
     marks = [(p["quote"], ITEM_COLOURS[p["item"]], p["item_id"] == focus)
              for p in view["checklist"] if p["quote"]]
     report_box(view["report_text"], marks=marks)
-    st.caption("___ marks personal data removed from the report (de-identified MIMIC-IV text).")    
-    if marks:
-        st.caption("Clicking \"Show in report\" on a passage emphasises it in the report.")
+    st.caption("___ marks personal data removed from the report (de-identified MIMIC-IV text).")
 
 
 def u1_panel() -> None:
     with st.container(border=True):
         st.html("<div class='qa-section' style='margin-top:0'>What the model reacted to</div>")
-        st.caption("Not connected in this demo. This panel will show what the model reacted to in this report (B9).")
+        st.caption("Not connected in this demo.")
 
 
 def _card_source(item: str, points: list[dict]) -> str:
@@ -245,7 +243,7 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
 
     # Fixed clinical check, always last and never generated (B1 section 4)
     with st.container(border=True, key="clinical_box"):
-        st.markdown("**Clinical check** (fixed, always shown)")
+        st.markdown("**Clinical check**")
         st.markdown(store.CLINICAL_CHECK_QUESTION)
         st.caption("Images are not available in the demo.")
         cc = st.pills("Your answer", ["checked", "comment"], format_func=lambda a: a.capitalize(),
@@ -353,7 +351,7 @@ def render(case: dict, reviewer: str) -> None:
     st.divider()
     findings = findings_form(view)
     st.divider()
-    report_panel.render(view)
+    report_panel.render(view, case=case, reviewer=reviewer)   # Correct / Change (B6)
     st.divider()
     changed, reason = change_reason(view)
 

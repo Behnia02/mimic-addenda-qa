@@ -21,7 +21,7 @@ import ui  # noqa: E402
 st.set_page_config(page_title="Report Review Assistant", layout="wide", initial_sidebar_state="collapsed")
 
 ROLES = ["QA manager", "Reviewer", "Finding owner"]
-ROLE_HINTS = ["Dashboard, assignment and lanes", "Blind review and decision", "Act on forwarded findings"]
+ROLE_HINTS = ["Dashboard and assignment", "Blind review and decision", "Act on forwarded findings"]
 
 PROFILE_CSS = """<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {display:none;}

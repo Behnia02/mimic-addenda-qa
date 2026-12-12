@@ -45,7 +45,7 @@ QUEUE_COLUMNS = [
     {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order", "help": "Pending: in the queue, no reviewer yet.\nAssigned: given to a reviewer, not opened yet.\nIn review: opened, blind review in progress.\nRevealed: blind verdict saved, support shown.\nDone: submitted, nothing to forward.\nForwarded: submitted, findings sent to their owners.\nClosed: all findings resolved."},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
     {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
-    {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Very high: top 1% of reports by risk of a later addendum. High: top 1-5%. Elevated: top 5-10%. Random check: drawn at random as the unbiased control."},    
+    {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Highest: top 1% of reports by risk of a later addendum. High: top 1-5%. Medium: top 5-10%. Random check: drawn at random as the unbiased control."},    
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
      "help": "How long an open review has been with the reviewer"},
 ]
@@ -242,17 +242,17 @@ def headline(cases: list[dict]) -> None:
     counts = wf.status_counts(cases)
     urgent = sum(f["urgent"] and f["owner_status"] == "open" for c in cases for f in c["findings"])
     ui.kpi_cards([
-        {"label": "In queue", "value": counts["in_queue"], "sub": "waiting for a reviewer",
+        {"label": "In queue", "value": counts["in_queue"], "sub": "not yet assigned",
          "zero": counts["in_queue"] == 0},
-        {"label": "In review", "value": counts["in_progress"], "sub": "assigned, not yet submitted",
+        {"label": "In review", "value": counts["in_progress"], "sub": "with a reviewer now",
          "zero": counts["in_progress"] == 0},
         {"label": "Open findings", "value": counts["open_findings"],
          "sub": f"{urgent} urgent" if urgent else "none urgent", "alert": urgent > 0,
          "zero": counts["open_findings"] == 0},
         {"label": "Completed reviews", "value": counts["reviews_completed"],
-         "sub": "submitted by the reviewer", "zero": counts["reviews_completed"] == 0},
+         "sub": "reviews submitted", "zero": counts["reviews_completed"] == 0},
         {"label": "Cases resolved", "value": counts["cases_resolved"],
-         "sub": "all findings dealt with", "zero": counts["cases_resolved"] == 0},
+         "sub": "nothing left to do", "zero": counts["cases_resolved"] == 0},
     ])
 
 
@@ -322,7 +322,7 @@ def _found(case: dict) -> str:
 # One-sentence definition of each finding type (B2, section 1)
 TYPE_DEFINITIONS = {
     "report_discrepancy": "Something already in the report or images is wrong or missing.",
-    "pending_images": "Prior images or additional imaging are needed before the report can be completed.",
+    "pending_images": "A prior study or additional imaging is needed before the report can be completed.",
     "clinical_history_missing": "The report cannot be fully judged without clinical information.",
     "follow_up": "A recommended further examination must be tracked until it happens.",
     "communication": "An important or unexpected finding whose communication is not documented.",
@@ -424,7 +424,7 @@ def lanes(cases: list[dict]) -> None:
         return {"key": lane, "name": name, "open": n_open, "resolved": n_resolved,
                 "pills": pills, "note": note}
 
-    ui.section_rule("Finding types", "Open and resolved findings per type",
+    ui.section_rule("Finding types", None,
                     help_html=ui.type_help({k: (store.LANES[k], TYPE_DEFINITIONS[k]) for k in store.LANES}))
     ui.type_cards([card(lane, name) for lane, name in store.LANES.items()])
 
@@ -463,7 +463,7 @@ def lanes(cases: list[dict]) -> None:
     if not open_items:
         st.caption("No open findings.")
     elif not shown:
-        st.info("No open findings match your filters. Try a different search or clear the filters.")
+        st.info("No open findings match these filters.")
     else:
         shown.sort(key=lambda r: (not r["_urgent"], -(r["_days"] or 0)))   # urgent first, then longest waiting
         ui.table(
@@ -510,7 +510,7 @@ def lanes(cases: list[dict]) -> None:
     if not resolved_items:
         st.caption("No resolved findings yet.")
     elif not shown:
-        st.info("No resolved findings match your filters. Try a different search or clear the filters.")
+        st.info("No resolved findings match these filters.")
     else:
         shown.sort(key=lambda r: r["_resolved"], reverse=True)              # most recently resolved first
         ui.table([{k: v for k, v in r.items() if not k.startswith("_")} for r in shown], styles={
@@ -566,7 +566,7 @@ def queue_filters(cases: list[dict]) -> list[dict]:
 def queue_table(filtered: list[dict], scope: str) -> str | None:
     """The case list (left column); returns the selected case ID, or None."""
     if not filtered:
-        st.info("No cases match your filters. Try a different search or clear the filters.")
+        st.info("No cases match these filters.")
         return None
     case_id = html_table(_case_rows(filtered), QUEUE_COLUMNS, "review_cases_table", selectable=True,
                          id_key="case", status_styles={**ui.STATUS_STYLE, **PRIORITY_STYLE},
@@ -749,7 +749,7 @@ def _summary_html(case: dict) -> str:
     return (f"<div class='qa-p-top'><span class='qa-p-cid'>{_esc(case['case_id'])}</span>{_badge(case['status'])}</div>"
             f"<div class='qa-p-exam'>{_esc(_exam_name(case['exam_type']))}</div>"
             f"<div class='qa-p-sub'>Exam {_esc(_date(case['exam_date']))} · {_esc(_modality_of(case))}</div>"
-            "<div class='qa-p-stats' title='Review priority: Very high = top 1% of reports by risk of a later addendum, High = top 1-5%, Elevated = top 5-10%, Random check = drawn at random as the unbiased control. Addendum risk: calibrated chance of a later addendum compared with the average report, not a risk of error.'>"
+            "<div class='qa-p-stats' title='Review priority: Highest = top 1% of reports by risk of a later addendum, High = top 1-5%, Medium = top 5-10%, Random check = drawn at random as the unbiased control. Addendum risk: calibrated chance of a later addendum compared with the average report, not a risk of error.'>"
             + stat("Review priority", _priority(case))
             + stat("Addendum risk", _risk_text(case))
             + stat("Assigned for", assigned_for)
@@ -1008,14 +1008,14 @@ def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
 # --- Priority and modality (display only) ---------------------------------------
 
 def _priority(case: dict) -> str | None:
-    """'Top 1%', 'Top 1–5%', 'Top 5–10%' for queue cases; 'Random sample' for the random share."""
+    """'Highest' (top 1 %), 'High' (1-5 %), 'Medium' (5-10 %) for queue cases; 'Random check' for the random share."""
     sel = case.get("selection") or {}
     if sel.get("source") == "random":
         return "Random check"
     top = sel.get("top_percent")
     if top is None:
         return None
-    return "Very high" if top <= 1 else "High" if top <= 5 else "Elevated"
+    return "Highest" if top <= 1 else "High" if top <= 5 else "Medium"   # no "Low": the whole queue is the top 10 %
 
 
 def _risk_text(case: dict) -> str | None:
@@ -1034,9 +1034,9 @@ def _modality_of(case: dict) -> str:
 
 # One shade of navy per review priority: darker = higher (no red/green, so it is not read as clinical urgency)
 PRIORITY_STYLE = {
-    "Very high": ("#1F3A5F", "#FFFFFF"),
+    "Highest": ("#1F3A5F", "#FFFFFF"),
     "High": ("#C9D6EA", "#1F3A5F"),
-    "Elevated": ("#E8EEF6", "#3E5878"),
+    "Medium": ("#E8EEF6", "#3E5878"),
     "Random check": ("#F1F2F4", "#6B7280"),
 }
 
@@ -1128,15 +1128,35 @@ def _card_announcements(cases: list[dict]) -> dict:
     flagged = [c for c in cases if ANNOUNCE_FLAGS & set(c.get("rule_flags") or [])]
     closed = sum(bool((c.get("ground_truth") or {}).get("addendum")) for c in flagged)
     # no total on screen, so a hidden count cannot be derived by subtraction
-    sub = (f"announced supplements or pending priors without an addendum yet · {_small(closed)} already closed"
+    sub = (f"announced addenda or pending prior studies with no addendum yet · {_small(closed)} already closed"
            if flagged else "no announcements in these reports")
-    return {"label": "Open announcements and pending priors", "value": _small(len(flagged) - closed),
+    return {"label": "Open announcements and pending prior studies", "value": _small(len(flagged) - closed),
             "sub": sub, "zero": not flagged}
 
 
+COVERAGE_MIN = 0.9   # a variable counts as recorded when at least this share of reports has a value; set by the department
+
+
 def _card_completeness(cases: list[dict]) -> dict:
-    return {"label": "Data completeness", "value": "Planned",
-            "sub": "appears once reviewers confirm the report data panel", "zero": True}
+    """B8 indicator 10 / B6 section 4: coverage (variables with a value in almost every report) and
+    'confirmed in reviews' (share of checked LLM and flag values the reviewer left unchanged). The
+    confirmations come only from clicks in the report data panel on screen 3, never from simulated data."""
+    with_data = [c for c in cases if c.get("report_data")]
+    if not with_data:
+        return {"label": "Data completeness", "value": "–",
+                "sub": "needs the report data from the LLM step", "zero": True}
+    variables = list(store.REPORT_DATA_VARIABLES)
+    def coverage(v: str) -> float:
+        has = sum((c["report_data"].get(v) or {}).get("source") not in (None, "not_recorded") for c in with_data)
+        return has / len(with_data)
+    covered = sum(coverage(v) >= COVERAGE_MIN for v in variables)
+    checks = [e["reviewer_action"]["action"] for c in with_data for e in c["report_data"].values()
+              if e.get("reviewer_action")]
+    confirmed = _pct(checks.count("correct"), len(checks))
+    sub = (f"of the variables have a value in at least {COVERAGE_MIN:.0%} of reports · "
+           + (f"LLM values confirmed in reviews: {confirmed} ({len(checks)} checked)" if checks
+              else "LLM values not checked in any review yet"))
+    return {"label": "Data completeness", "value": f"{covered} of {len(variables)}", "sub": sub}
 
 
 def indicators(cases: list[dict]) -> None:
@@ -1248,7 +1268,7 @@ def case_page(cases: list[dict], case_id: str) -> None:
         if case["status"] not in ASSIGNABLE:
             with st.container(border=True):
                 st.html(_outcome_html(case))
-        ui.section("Case history", "Every event, newest first")
+        ui.section("Case history", "Newest first")
         st.html(_timeline_html(_history_rows(case)))
 
 

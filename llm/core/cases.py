@@ -130,6 +130,7 @@ ITEM_STATUSES = {"points", "no_concern", "not_applicable", "error"}
 WORDING = {"template", "llm", "template_fallback"}
 REPORT_DATA_SOURCES = {"llm", "flag", "rule", "system", "not_recorded"}
 REVIEWER_ACTIONS = {"correct", "change"}
+CHECKABLE_SOURCES = {"llm", "flag"}   # report data the reviewer can confirm or correct (B6, section 3)
 # Report data panel (B6, sections 3 and 5): allowed values, or the type of the value.
 REPORT_DATA_VARIABLES = {
     "clinical_history": {"absent", "brief", "sufficient"},
@@ -363,6 +364,13 @@ def _check_llm_fields(case: dict, cid: str, text: str) -> None:
         act = v.get("reviewer_action")
         _need(act is None or (isinstance(act, dict) and act.get("action") in REVIEWER_ACTIONS), cid,
               f"report_data {var}: bad reviewer_action")
+        if act is not None:
+            _need(v["source"] in CHECKABLE_SOURCES, cid, f"report_data {var}: only LLM and flag values are checked")
+        if act is not None and act["action"] == "change":
+            new = act.get("value")
+            ok = new in spec if isinstance(spec, set) else (isinstance(new, spec)
+                                                            and not (spec is int and isinstance(new, bool)))
+            _need(ok, cid, f"report_data {var}: changed value not allowed")
 
     run = case["llm_run"]
     _need(isinstance(run, dict) and all(k in run for k in LLM_RUN_KEYS), cid,

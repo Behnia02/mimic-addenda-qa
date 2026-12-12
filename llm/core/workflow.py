@@ -12,9 +12,10 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 
-from core.cases import (ADDENDUM_CATEGORIES, BLIND_OPTIONS, CHANGE_PROMPTS, CHECKLIST_REACTIONS,
-                        CLINICAL_CHECK_ANSWERS, CONTACT_METHODS, LANES, NO_ADDENDUM_REASONS,
-                        SIGNIFICANCE, YES_NO_UNSURE, validate_case)
+from core.cases import (ADDENDUM_CATEGORIES, BLIND_OPTIONS, CHANGE_PROMPTS, CHECKABLE_SOURCES,
+                        CHECKLIST_REACTIONS, CLINICAL_CHECK_ANSWERS, CONTACT_METHODS, LANES,
+                        NO_ADDENDUM_REASONS, REPORT_DATA_VARIABLES, REVIEWER_ACTIONS, SIGNIFICANCE,
+                        YES_NO_UNSURE, validate_case)
 
 
 class WorkflowError(ValueError):
@@ -130,6 +131,47 @@ def answer_clinical_check(case: dict, reviewer: str, answer: str, comment: str |
         raise WorkflowError("write the comment for the clinical check")
     case["clinical_check"] = {"answer": answer, "comment": comment if answer == "comment" else None,
                               "at": _now()}
+    return case
+
+
+def _report_value_ok(variable: str, value) -> bool:
+    """A changed value must be one the case format allows for this variable (REPORT_DATA_VARIABLES)."""
+    spec = REPORT_DATA_VARIABLES[variable]
+    if isinstance(spec, set):
+        return value in spec
+    return isinstance(value, spec) and not (spec is int and isinstance(value, bool))
+
+
+def check_report_data(case: dict, reviewer: str, variable: str, action: str, value=None) -> dict:
+    """Report data panel on screen 3 (B6, section 3): the reviewer confirms ("correct") or corrects
+    ("change", with the right value) one value the LLM or a flag filled in. Optional, status stays
+    'revealed'. Only LLM and flag values can be checked: rule and system values are not extracted.
+    The original value is kept; the answer goes into reviewer_action, which feeds "confirmed in
+    reviews" for the Data completeness card (B6, section 4)."""
+    _require_status(case, {"revealed"}, "check report data")
+    _require_reviewer(case, reviewer)
+    entry = (case.get("report_data") or {}).get(variable)
+    if entry is None:
+        raise WorkflowError(f"unknown report data variable '{variable}'")
+    if entry.get("source") not in CHECKABLE_SOURCES:
+        raise WorkflowError(f"{variable}: only values from the LLM or a flag can be checked")
+    if action not in REVIEWER_ACTIONS:
+        raise WorkflowError(f"unknown action '{action}'")
+    if action == "change":
+        if not _report_value_ok(variable, value):
+            raise WorkflowError(f"{variable}: choose an allowed value")
+        if value == entry.get("value"):
+            raise WorkflowError(f"{variable}: the new value is the same as the old one; use 'Correct'")
+    entry["reviewer_action"] = {"action": action, "value": value if action == "change" else None,
+                                "by": reviewer, "at": _now()}
+    return case
+
+
+def confirm_all_report_data(case: dict, reviewer: str) -> dict:
+    """'All correct' (B6): confirm every LLM and flag value the reviewer has not checked yet."""
+    for variable, entry in (case.get("report_data") or {}).items():
+        if entry.get("source") in CHECKABLE_SOURCES and entry.get("reviewer_action") is None:
+            check_report_data(case, reviewer, variable, "correct")
     return case
 
 

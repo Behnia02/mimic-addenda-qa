@@ -129,7 +129,7 @@ One entry for each of the seven items: `{"status": ..., "reason": ..., "triggers
 
 ### `report_data`
 
-Keyed by variable: `{"value": ..., "source": ..., "quote": ..., "reviewer_action": ...}`. `source`: `llm` · `flag` · `rule` · `system` · `not_recorded` (then `value` is null). `quote`: null or a passage of `report_text`. `reviewer_action`: null, or `{"action": "correct" | "change", ...}` from screen 3.
+Keyed by variable: `{"value": ..., "source": ..., "quote": ..., "reviewer_action": ...}`. `source`: `llm` · `flag` · `rule` · `system` · `not_recorded` (then `value` is null). `quote`: null or a passage of `report_text`. `reviewer_action`: null, or `{"action": "correct" | "change", "value", "by", "at"}` from screen 3 (`value` is the reviewer's value for `change`, null for `correct`; the original `value` is kept). Only `llm` and `flag` values can have one; set with `check_report_data` or `confirm_all_report_data`.
 
 | Variable | Values |
 |---|---|
@@ -151,6 +151,7 @@ Keyed by variable: `{"value": ..., "source": ..., "quote": ..., "reviewer_action
 | 2 | `save_blind_verdict(case, reviewer, option, what_where, notes=None)` | in_review → revealed |
 | 3 | `react_to_checklist(case, reviewer, item_id, reaction, comment)` | stays revealed (screen 3 reacts per card: same reaction for every point of the item) |
 | 3 | `answer_clinical_check(case, reviewer, answer, comment)` | stays revealed; required before `submit_review` |
+| 3 | `check_report_data(case, reviewer, variable, action, value=None)`, `confirm_all_report_data(case, reviewer)` | stays revealed; optional "Correct" / "Change" / "All correct" in the Report data panel (B6) |
 | 4 | `document_urgent_contact(case, finding_id, method, by)` | stays forwarded; required before resolving an urgent finding |
 | 3 | `new_finding(...)` then `submit_review(case, reviewer, findings, outcome_changed, change_reason)` | revealed → done / forwarded |
 | 1 (or 4) | `resolve_finding(case, finding_id, decision, by, review=None)` | forwarded → closed after the last finding (C1, F3); screen 4 passes `owner_review(...)` as `review` |
