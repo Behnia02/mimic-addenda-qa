@@ -94,7 +94,7 @@ def finding_card(case: dict, f: dict, lane: str) -> None:
                 st.success(f"Contact documented: {store.CONTACT_METHODS[contact['method']]}, {when} UTC")
             else:
                 st.warning("Urgent: the original reader must be contacted the same day, "
-                           "and the contact documented before the finding can be resolved.")
+                           "and the contact documented before the finding can be resolved")
                 m, mb = st.columns([3, 1], vertical_alignment="bottom")
                 method = m.selectbox("How was the original reader contacted?", list(store.CONTACT_METHODS),
                                      format_func=store.CONTACT_METHODS.get, index=None,
@@ -158,13 +158,13 @@ CATEGORY_HELP = {
     "Other": "none of the above, write a short label of your own",
 }
 CATEGORY_RULES = [
-    "Content before communication or recommendation: if content changes, choose the content reason.",
-    "A side correction is always \"Laterality\".",
-    "Wording error with clear meaning → \"Dictation\". Medical content changes → \"Correction\".",
+    "Content before communication or recommendation: if content changes, choose the content reason",
+    "A side correction is always \"Laterality\"",
+    "Wording error with clear meaning → \"Dictation\". Medical content changes → \"Correction\"",
     "The report said something wrong → \"Correction\". The addendum adds something the report did not "
-    "mention → \"Added finding\".",
+    "mention → \"Added finding\"",
     "A prior study, pathology result or clinical information that arrived after signing → choose that "
-    "reason, even if the impression changes.",
+    "reason, even if the impression changes",
 ]
 # "Available at signing" (B4, section 3a): from a system source, asked without suggestion, or hidden
 SYSTEM_SOURCE = {"Comparison with prior study": "Prior study in the archive at signing",
@@ -200,7 +200,7 @@ def _suggestions(view: dict) -> tuple[list[str], list[str]]:
 
 def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) -> None:
     """Decision first; the catalogue only after "yes"; the draft only after the catalogue is saved."""
-    ui.section("Step 1 · Is an addendum needed?", "\"No\" is a normal outcome.")
+    ui.section("Step 1 · Is an addendum needed?", "\"No\" is a normal outcome")
     needed = st.radio("Is an addendum needed?", YES_NO, index=None, horizontal=True,
                       label_visibility="collapsed", key=_k(f, "needed"))
 
@@ -224,7 +224,7 @@ def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) ->
         return
 
     cat = saved["catalogue"]
-    ui.section("Step 2 · Catalogue (saved)", "Check your answers. \"Edit catalogue\" changes them.")
+    ui.section("Step 2 · Catalogue (saved)", "Check your answers. \"Edit catalogue\" changes them")
     yes_no = {True: "Yes", False: "No", None: "–"}
     rows = [("Main reason", cat["main_reason"] + (f" ({cat['own_label']})" if cat["own_label"] else "")),
             ("Second reason", cat["second_reason"] or "–"),
@@ -245,7 +245,7 @@ def addendum_steps(view: dict, case: dict, f: dict, lane: str, blocked: bool) ->
 
 def catalogue(view: dict, f: dict) -> None:
     """B4 step 2. Judgments start empty and are never suggested; facts are suggested, applied on click."""
-    ui.section("Step 2 · Catalogue", "Why is this addendum needed? Used for feedback, not for the ranking.")
+    ui.section("Step 2 · Catalogue", "Why is this addendum needed? Used for feedback, not for the ranking")
     with st.expander("How to choose the main reason"):
         ui.table([{"Category": c, "Choose it when the addendum mainly …": CATEGORY_HELP[c]}
                   for c in store.ADDENDUM_CATEGORIES], widths={"Category": "28%"})
@@ -264,8 +264,8 @@ def catalogue(view: dict, f: dict) -> None:
     if main in SYSTEM_SOURCE:
         available = st.radio(f"{SYSTEM_SOURCE[main]} (system)", YES_NO, index=None, horizontal=True,
                              key=_k(f, "available"),
-                             help="From system data where a source exists. Confirm or correct.")
-        st.caption("System source not available in the demo: answer yourself.")
+                             help="From system data where a source exists. Confirm or correct")
+        st.caption("System source not available in the demo: answer yourself")
         available_source = "reader_no_system_in_demo"
     elif main in ASK_READER:
         available = st.radio("Was the information available at signing?", YES_NO, index=None,
@@ -275,14 +275,14 @@ def catalogue(view: dict, f: dict) -> None:
     planned, quotes = _suggestions(view)
     announced = st.radio("Was this addendum announced in the report?", YES_NO, index=None, horizontal=True,
                          key=_k(f, "announced"),
-                         help="For example \"pathology correlation to follow\" or \"addendum to follow\".")
+                         help="For example \"pathology correlation to follow\" or \"addendum to follow\"")
     if planned and announced is None:
         st.button(f"Suggestion: Yes (report flag: {', '.join(planned)})",
                   key=f"sug_ann_{f['finding_id']}", on_click=_apply, args=(_k(f, "announced"), "Yes"))
 
     passage = st.text_area("Passage that changes", key=_k(f, "passage"),
                            placeholder="Copy the sentence of the report that the addendum changes. "
-                                       "Leave empty if the report text does not change.")
+                                       "Leave empty if the report text does not change")
     for n, q in enumerate(quotes):
         if not passage:
             st.button(f"Use the passage the reviewer confirmed: \"{q}\"",
@@ -298,7 +298,7 @@ def catalogue(view: dict, f: dict) -> None:
         ("announced in the report", announced is not None),
     ) if not ok]
     if missing:
-        st.caption("Still needed: " + ", ".join(missing) + ".")
+        st.caption("Still needed: " + ", ".join(missing))
     if st.button("Save catalogue", type="primary", disabled=bool(missing), key=f"save_cat_{f['finding_id']}"):
         st.session_state[_k(f, "saved")] = {
             "catalogue": {
@@ -322,7 +322,7 @@ def draft(f: dict, main_reason: str) -> dict:
     Returns the B5 record: template and version, used or discarded, share of the template kept.
     The addendum text itself is not stored."""
     ui.section("Step 3 · Addendum draft", "Write the addendum in your own words, then copy it "
-                                         "into the reporting system and sign it there.")
+                                         "into the reporting system and sign it there")
     template = TEMPLATES.get(main_reason, "")
     key = _k(f, "draft")
     if key not in st.session_state:
@@ -331,7 +331,7 @@ def draft(f: dict, main_reason: str) -> dict:
         st.button("Discard the template", type="tertiary", key=f"discard_{f['finding_id']}",
                   on_click=_apply, args=(key, ""))
     elif main_reason != "Other":
-        st.caption(f"No template for \"{main_reason}\" yet. Start with an empty text.")
+        st.caption(f"No template for \"{main_reason}\" yet. Start with an empty text")
     text = st.text_area("Addendum", key=key, height=150)
     if text.strip():
         st.caption("Copy to reporting system (copy button at the top right of the box):")
@@ -353,7 +353,7 @@ def render(cases: list[dict], lane: str) -> None:
               + f" · Owner: {LANE_OWNERS[lane]}"
     ui.section_rule("Open findings", caption)
     if not open_items:
-        st.info("Nothing to act on for this finding type.")
+        st.info("Nothing to act on for this finding type")
     for case, f in sorted(open_items, key=lambda cf: (not cf[1]["urgent"], cf[1]["finding_id"])):
         finding_card(case, f, lane)
 

@@ -14,24 +14,24 @@ from __future__ import annotations
 import streamlit as st
 
 CSS = """
-:host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
-.wrap { border: 1px solid #E3E8EF; border-radius: 8px; background: #fff; overflow: hidden;
+:host { font-family: "Inter", "Source Sans Pro", "Source Sans 3", sans-serif; }
+.wrap { border: 1px solid #E8ECF2; border-radius: 12px; background: #fff; overflow: hidden;
   min-height: var(--minh, 0px); box-sizing: border-box; }
 .scroll { max-height: var(--maxh, 520px); overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; color: #1B2433;
   font-variant-numeric: tabular-nums; }
-thead th { position: sticky; top: 0; background: #E3E9F2; color: #1F3A5F; font-weight: 600;
+thead th { position: sticky; top: 0; background: #fff; color: #344054; font-weight: 600;
   text-align: left; padding: 0 10px; font-size: 13.5px; white-space: nowrap; user-select: none;
-  z-index: 1; cursor: pointer; border-bottom: 1px solid #C9D6EA; }
-thead th:hover { background: #D8E0EC; }
+  z-index: 1; cursor: pointer; border-bottom: 1px solid #E8ECF2; }
+thead th:hover { background: #F2F5F9; }
 thead th .arrow { margin-left: 5px; font-size: 10px; }
 thead th.num, td.num { text-align: right; }
 tbody tr { border-top: 1px solid #EEF1F5; height: 50px; box-sizing: border-box; }
 thead tr { height: 44px; }
 .selectable tbody tr { cursor: pointer; }
 .selectable tbody tr:hover td { background: #F7F9FC; }
-tbody tr.sel td { background: #EEF2F7; }
-tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 #1F3A5F; }
+tbody tr.sel td { background: #EEF5FE; }
+tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 #1E6FD9; }
 td { padding: 0 10px; white-space: nowrap; }
 td.wrap-text { white-space: normal; }
 td .ci { max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -193,7 +193,7 @@ def history_table(rows: list[dict], key: str) -> None:
 # --- Reviewer picker (selected-case card) -------------------------------------------------
 
 PICKER_CSS = """
-:host { font-family: "Source Sans Pro", "Source Sans 3", sans-serif; }
+:host { font-family: "Inter", "Source Sans Pro", "Source Sans 3", sans-serif; }
 .rv { display: grid; grid-template-columns: 30px 1fr 64px; column-gap: 10px; align-items: center;
   padding: 8px 10px; border: 1px solid #E3E8EF; border-radius: 8px; margin-bottom: 6px;
   font-size: 14px; color: #1B2433; cursor: pointer; background: #fff; }

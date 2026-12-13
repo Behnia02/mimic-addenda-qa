@@ -23,12 +23,12 @@ ACTIVE = {"assigned", "in_review", "revealed"}
 SUBMITTED = {"done", "forwarded", "closed"}
 
 BLIND_HELP = {
-    "no_concern": "The report is consistent and complete as far as you can tell.",
-    "minor_discrepancy": "E.g. a typing error or unclear wording that does not change the clinical message.",
+    "no_concern": "The report is consistent and complete as far as you can tell",
+    "minor_discrepancy": "E.g. a typing error or unclear wording that does not change the clinical message",
     "possibly_significant": "Something may change the clinical message: a missed or misdescribed finding, "
-                            "a left/right or dictation discrepancy.",
+                            "a left/right or dictation discrepancy",
     "information_missing": "The report cannot be fully judged, or is waiting for something "
-                           "(prior images, clinical history, pathology).",
+                           "(prior images, clinical history, pathology)",
 }
 
 
@@ -72,7 +72,7 @@ def my_cases(cases: list[dict], reviewer: str) -> str | None:
 
     ui.section_rule("My cases", f"{len(active)} open · {len(done)} submitted by you")
     if not active:
-        st.info("No open cases assigned to you. The QA manager assigns cases on the dashboard.")
+        st.info("No open cases assigned to you. The QA manager assigns cases on the dashboard")
     else:
         ui.table(
             [{"Case": c["case_id"], "Examination": _exam_name(c["exam_type"]), "Exam date": _date(c["exam_date"]),
@@ -141,7 +141,7 @@ def blind_review(case: dict, reviewer: str) -> None:
     # B3 sketch: what the reviewer does not see, said once at the top
     # Worded without "score", "queue" or "random": screen 2 must not show these words (test_app_smoke)
     st.warning("Blind review: you see the report only. No model output, no checklist and nothing "
-               "about why this report was selected.")
+               "about why this report was selected")
 
     # B3 sketch: report on the left, verdict on the right
     left, right = st.columns([1.15, 1], gap="large")
@@ -150,7 +150,7 @@ def blind_review(case: dict, reviewer: str) -> None:
         report_box(view["report_text"])
 
     with right:
-        ui.section("Blind verdict (required)", "Your own judgement of the report, before any support is shown.")
+        ui.section("Blind verdict (required)", "Your own judgement of the report, before any support is shown")
         option = st.radio(
             "Your verdict",
             list(store.BLIND_OPTIONS),
@@ -163,13 +163,13 @@ def blind_review(case: dict, reviewer: str) -> None:
         missing = option == "information_missing"   # B3, section 2: "What is missing" for this option
         what_where = st.text_area(
             "What is missing (required)" if missing else "What and where (required unless no concern)",
-            placeholder=("E.g. 'Outside prior studies requested, not yet available'." if missing else
-                         "E.g. 'Impression says right, findings say left (L5 nerve root)'."),
+            placeholder=("E.g. 'Outside prior studies requested, not yet available'" if missing else
+                         "E.g. 'Impression says right, findings say left (L5 nerve root)'"),
             key=f"blind_ww_{view['case_id']}",
         )
         # B3 section 5: "own notes" are recorded with the blind verdict
         notes = st.text_area("Own notes (optional)", key=f"blind_notes_{view['case_id']}")
-        st.caption("Saved blind verdicts cannot be changed afterwards.")
+        st.caption("Saved blind verdicts cannot be changed afterwards")
         if st.button("Save blind verdict and reveal →", type="primary", disabled=option is None,
                      width="stretch"):
             try:
@@ -178,4 +178,4 @@ def blind_review(case: dict, reviewer: str) -> None:
                 st.rerun()
             except wf.WorkflowError as e:
                 st.error(str(e))
-    st.caption("Elapsed time in the blind phase is recorded automatically.")
+    st.caption("Elapsed time in the blind phase is recorded automatically")

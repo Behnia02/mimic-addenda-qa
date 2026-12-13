@@ -2,13 +2,13 @@
 
 [theme]
 base = "light"
-primaryColor = "#1F3A5F"
-backgroundColor = "#F6F8FB"
-secondaryBackgroundColor = "#EAEFF6"
+primaryColor = "#1E6FD9"
+backgroundColor = "#F4F6FA"
+secondaryBackgroundColor = "#F2F5F9"
 textColor = "#1B2433"
 font = "sans serif"
-dataframeHeaderBackgroundColor = "#E3E9F2"
-dataframeHeaderTextColor = "#1F3A5F"
+dataframeHeaderBackgroundColor = "#FFFFFF"
+dataframeHeaderTextColor = "#344054"
 
 [client]
 toolbarMode = "minimal"   # hides "Deploy"

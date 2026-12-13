@@ -6,6 +6,8 @@ import streamlit as st
 
 NAVY = "#1F3A5F"
 MUTED = "#6B7280"
+ACCENT = "#1E6FD9"        # clinical blue for active and highlighted elements
+DEMO_TAG = "Demo"          # set by main.py from the data mode of the cases
 
 # One colour per status, the same on every screen: (background, text)
 # Soft tints with darker text. Similar steps get a paler and a stronger tint of the same
@@ -173,21 +175,65 @@ CSS = f"""
 
 def page_style() -> None:
     st.html(CSS)
+    st.html(SKIN)
+    st.html(SKIN_TOP)
+    st.html(SKIN_CHART)
+    st.html(SKIN_PIPE)
+    st.html(SKIN_QUIET)
+    st.html(SKIN_PANELS)
 
 
 APP_NAME = "Report Review Assistant"
 APP_TAGLINE = "Second-look review of radiology reports at risk of an addendum"
 
 
-def top_bar(role: str, detail: str | None = None, demo: bool = True) -> None:
-    """Header of every screen: navy band (app name, tagline, demo tag) with the current role in a strip below."""
-    tag = "<span class='demo'>Demo · de-identified MIMIC-IV cases</span>" if demo else ""
-    extra = f"<span class='p'>· {html.escape(detail)}</span>" if detail else ""
-    st.html(f"<div class='qa-topbar'><div><div class='app'>{APP_NAME}</div><div class='sub'>{APP_TAGLINE}</div></div>{tag}</div>"
-            f"<div class='qa-rolebar'><span class='k'>Viewing as</span><span class='v'>{html.escape(role)}</span>{extra}</div>")
+def top_bar(role: str, detail: str | None = None, demo: bool = True, who: str | None = None,
+            tiles: list[tuple[str, object, str]] | None = None, below: str | None = None) -> None:
+    """Breadcrumb with today's date and the demo tag, then a greeting card for the role
+    with a few numbers (tiles: icon, value, label). below: optional card shown under the greeting."""
+    from datetime import date, datetime
+    title = PAGE_TITLES.get(role, role)
+    hour = datetime.now().hour
+    hello = "Good morning," if hour < 12 else "Good afternoon," if hour < 19 else "Good evening,"
+    tag = f"<span class='qa-chip demo'>{html.escape(DEMO_TAG)}</span>" if demo else ""
+    today = date.today().strftime("%a, %d %b %Y")
+    line = HERO_LINES.get(role, APP_TAGLINE).format(detail=detail or "")
+    tile_html = "".join(
+        f"<div class='tile'><span class='ti i-{icon}'></span><div><b>{html.escape(str(value))}</b>"
+        f"<span>{html.escape(text)}</span></div></div>" for icon, value, text in (tiles or []))
+    crumb = (f"<div class='qa-crumb'><div class='l'><span class='home'></span><span>Radiology QA</span>"
+            f"<span class='sep'>›</span><span class='cur'>{html.escape(title)}</span></div>"
+            f"<div class='r'><span class='qa-chip date'>{today}</span>{tag}</div></div>")
+    hero = (f"<div class='qa-hero'><div class='txt'><div class='hi'>{hello}</div>"
+            f"<div class='nm'>{html.escape(who or role)}</div><div class='ln'>{html.escape(line)}</div>"
+            + (f"<div class='tiles'>{tile_html}</div>" if tile_html else "") + "</div></div>")
+    st.html(crumb + hero + (below or ""))
     # confirmation of the last action, kept across the rerun (a toast followed by st.rerun() is lost)
     if msg := st.session_state.pop("flash", None):
         st.success(msg)
+
+
+HERO_LINES = {"QA manager": "Here is where the second-look review stands today",
+              "Reviewer": "Your cases for a blind second look",
+              "Finding owner": "Findings forwarded to {detail}"}
+
+
+PAGE_TITLES = {"QA manager": "Review program", "Reviewer": "My reviews", "Finding owner": "Findings to act on"}
+
+
+def app_bar(name: str, detail: str, badge: str) -> None:
+    """Blue bar across the top: product name on the left, the signed-in user on the right."""
+    st.html(f"<div class='qa-appbar'><div class='brand'><span class='mark'></span><span class='n'>{APP_NAME}</span>"
+            f"<span class='d'>Radiology · Quality and safety</span></div>"
+            f"<div class='me'><div class='t'><b>{html.escape(name)}</b><span>{html.escape(detail)}</span></div>"
+            f"<span class='av'>{html.escape(badge)}</span></div></div>")
+
+
+def profile_html(name: str, detail: str, badge: str) -> str:
+    """User card at the top of the side bar."""
+    return (f"<div class='qa-profile'><span class='av'>{html.escape(badge)}</span>"
+            f"<div class='nm'>{html.escape(name)}</div><div class='rl'>{html.escape(detail)}</div></div>")
+
 
 def title(text: str) -> None:
     """Larger section title, for the main blocks of a screen."""
@@ -200,9 +246,16 @@ def section(title: str, caption: str | None = None) -> None:
             + (f"<div class='qa-section-caption'>{html.escape(caption)}</div>" if caption else ""))
 
 
+KPI_ICONS = {"In queue": "inbox", "In review": "search", "Open findings": "flag", "Completed reviews": "check",
+             "Cases resolved": "shield", "Review share and expected yield": "pie", "Completion rate": "check",
+             "Findings that led to an addendum": "file", "Findings rate, queue vs random share": "bars",
+             "Open announcements and pending prior studies": "bell", "Data completeness": "db"}
+
+
 def kpi_cards(cards: list[dict], columns: int | None = None) -> None:
     """Row of KPI cards. Each card: label, value, optional sub (text under the value),
-    alert (sub in red) and zero (value greyed out). Labels wrap instead of being cut."""
+    alert (sub in red) and zero (value greyed out). Labels wrap instead of being cut.
+    A small icon sits top right (by label; bar chart when the label has none)."""
     cols = columns or len(cards)
     items = []
     for c in cards:
@@ -210,10 +263,52 @@ def kpi_cards(cards: list[dict], columns: int | None = None) -> None:
         sub = ""
         if c.get("sub"):
             sub = f"<div class='sub{' alert' if c.get('alert') else ''}'>{html.escape(str(c['sub']))}</div>"
-        items.append(f"<div class='{cls}'><div class='label'>{html.escape(c['label'])}</div>"
-                     f"<div class='value'>{html.escape(str(c['value']))}</div>{sub}" + (f"<div class='sub alert'>{html.escape(str(c['flag']))}</div>" if c.get("flag") else "") + "</div>")
+        flag = f"<div class='sub alert'>{html.escape(str(c['flag']))}</div>" if c.get("flag") else ""
+        icon = KPI_ICONS.get(c["label"], "bars")
+        items.append(f"<div class='{cls}'><div class='top'><div class='label'>{html.escape(c['label'])}</div>"
+                     f"<span class='qa-ico i-{icon}'></span></div>"
+                     f"<div class='value'>{html.escape(str(c['value']))}</div>{sub}{flag}</div>")
     st.html(f"<div class='qa-kpis' style='grid-template-columns:repeat({cols}, minmax(0, 1fr));'>"
             + "".join(items) + "</div>")
+
+
+def _ring_html(share: float | None, text: str) -> str:
+    """Ring filled to the share (CSS, since st.html removes SVG); grey and empty without a share."""
+    deg = 0 if share is None else max(0.0, min(1.0, share)) * 100
+    return (f"<div class='ring{' off' if share is None else ''}' style='--p:{deg:.1f}'>"
+            f"<span>{html.escape(text)}</span></div>")
+
+
+def indicator_section(title: str, question: str, icon: str, items: list[dict]) -> None:
+    """One group of quality indicators: a heading with the question it answers, then one tile per indicator.
+    Each tile has a visual (kind: ring, compare, count or segments), a plain sentence (headline) and a
+    small detail line. Shares that rest on too few cases are drawn grey and empty, never as a number."""
+    tiles = []
+    for c in items:
+        kind = c["kind"]
+        if kind == "ring":
+            vis = _ring_html(c.get("share"), c.get("value", "–"))
+        elif kind == "compare":
+            rows = "".join(
+                f"<div class='cmp'><span class='n'>{html.escape(name)}</span><div class='tr'>"
+                + (f"<i style='width:{sh * 100:.0f}%'></i>" if sh is not None else "")
+                + f"</div><span class='p{' off' if sh is None else ''}'>{'–' if sh is None else f'{sh:.0%}'}</span></div>"
+                for name, sh in c["bars"])
+            vis = f"<div class='cmps'>{rows}</div>"
+        elif kind == "count":
+            unit = f"<small>{html.escape(c['unit'])}</small>" if c.get("unit") else ""
+            vis = f"<div class='cnt'><div><b>{html.escape(str(c['value']))}</b>{unit}</div></div>"
+        else:  # segments
+            segs = "".join(f"<i class='{'on' if k < c['filled'] else ''}'></i>" for k in range(c["total"]))
+            vis = (f"<div class='segs'><div class='row'>{segs}</div>"
+                   f"<b class='{'off' if c['value'] == '–' else ''}'>{html.escape(str(c['value']))}</b></div>")
+        flag = f"<div class='fl'>{html.escape(str(c['flag']))}</div>" if c.get("flag") else ""
+        detail = f"<div class='d'>{html.escape(c['detail'])}</div>" if c.get("detail") else ""
+        tiles.append(f"<div class='tile'><div class='lb'>{html.escape(c['label'])}</div><div class='vis'>{vis}</div>"
+                     f"<div class='hl'>{html.escape(c['headline'])}</div>{detail}{flag}</div>")
+    st.html(f"<div class='qa-indsec'><div class='sh'><span class='qa-ico i-{icon}'></span><div>"
+            f"<b>{html.escape(title)}</b><span>{html.escape(question)}</span></div></div>"
+            f"<div class='tiles'>{''.join(tiles)}</div></div>")
 
 
 def status_label(status: str) -> str:
@@ -420,3 +515,355 @@ def showing(text: str) -> None:
 def unit(text: str) -> None:
     """Small unit next to a number field, e.g. 'days'."""
     st.html(f"<div class='qa-unit'>{html.escape(text)}</div>")
+
+
+# --- Skin: soft grey-blue canvas, white cards, side bar navigation, clinical blue accent ---------
+# Icons are simple line drawings written here (no images from outside), used as CSS backgrounds
+# because st.html removes inline SVG.
+
+_ICON_PATHS = {
+    "inbox": "<path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z'/>",
+    "search": "<circle cx='11' cy='11' r='7'/><path d='m21 21-4.3-4.3'/>",
+    "flag": "<path d='M4 22V4'/><path d='M4 4h12l-2 4 2 4H4'/>",
+    "check": "<circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/>",
+    "shield": "<path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/>",
+    "pie": "<path d='M21 12A9 9 0 1 1 12 3v9z'/><path d='M15 3.5A9 9 0 0 1 20.5 9H15z'/>",
+    "file": "<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6'/><path d='M8 13h8M8 17h5'/>",
+    "bars": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
+    "bell": "<path d='M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9'/><path d='M13.7 21a2 2 0 0 1-3.4 0'/>",
+    "db": "<ellipse cx='12' cy='5' rx='8' ry='3'/><path d='M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5'/><path d='M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3'/>",
+    "grid": "<rect x='3' y='3' width='7' height='7' rx='1.5'/><rect x='14' y='3' width='7' height='7' rx='1.5'/><rect x='3' y='14' width='7' height='7' rx='1.5'/><rect x='14' y='14' width='7' height='7' rx='1.5'/>",
+    "clipboard": "<rect x='5' y='4' width='14' height='18' rx='2'/><path d='M9 4V2h6v2'/><path d='m9 13 2 2 4-4'/>",
+    "plus": "<path d='M12 5v14M5 12h14'/>",
+    "report": "<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6'/><path d='m8.5 14.5 2.5 2.5 4.5-5'/>",
+}
+
+
+def _icon(name: str, colour: str, width: float = 2) -> str:
+    svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+           f"stroke='{colour}' stroke-width='{width}' stroke-linecap='round' stroke-linejoin='round'>"
+           f"{_ICON_PATHS[name]}</svg>")
+    # fully percent-encoded: st.html drops a <style> block that contains a raw '<svg'
+    from urllib.parse import quote
+    return 'url("data:image/svg+xml;utf8,' + quote(svg, safe=" =:/.,-") + '")'
+
+
+_ICON_CSS = "".join(f".qa-ico.i-{n} {{background-image:{_icon(n, ACCENT)};}}\n" for n in _ICON_PATHS)
+_NAV = ["grid", "clipboard", "flag"]          # QA manager, Reviewer, Finding owner
+_NAV_CSS = "".join(
+    f"[data-testid='stSidebar'] [role='radiogroup'] > div:nth-child({i}) [data-testid='stRadioOption'] [data-testid='stMarkdownContainer']"
+    f"{{background-image:{_icon(n, '#667085', 1.8)};}}\n"
+    f"[data-testid='stSidebar'] [role='radiogroup'] > div:nth-child({i})[data-selected='true'] [data-testid='stRadioOption'] [data-testid='stMarkdownContainer']"
+    f"{{background-image:{_icon(n, '#FFFFFF', 1.8)};}}\n"
+    for i, n in enumerate(_NAV, 1))
+
+SKIN = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {--qa-bg:#F4F6FA; --qa-card:#FFFFFF; --qa-line:#E8ECF2; --qa-text:#101828; --qa-muted:#667085;
+  --qa-accent:%(accent)s; --qa-accent-soft:#EAF2FD; --qa-shadow:0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);}
+html, body, .stApp, .stApp p, .stApp label, .stApp input, .stApp button, .stApp textarea, .stApp li, .stApp table
+  {font-family:'Inter', 'Source Sans Pro', system-ui, sans-serif;}
+.stApp {background:var(--qa-bg);}
+header[data-testid="stHeader"] {background:transparent;}
+.block-container {padding-top:2.2rem; max-width:1500px;}
+
+/* side bar */
+[data-testid="stSidebar"] {background:#fff; border-right:1px solid var(--qa-line);}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:0.6rem;}
+.qa-brand {display:flex; align-items:center; gap:0.7rem; padding:0.2rem 0 1.1rem 0; border-bottom:1px solid var(--qa-line);}
+.qa-brand .mark {width:38px; height:38px; border-radius:11px; flex:none;
+  background:%(plus)s center/22px no-repeat, linear-gradient(135deg, #3B8CF0, #1559B8);
+  box-shadow:0 2px 6px rgba(30,111,217,0.35);}
+.qa-brand .n {font-size:1.12rem; font-weight:700; color:var(--qa-text); line-height:1.15;}
+.qa-brand .d {font-size:0.74rem; color:var(--qa-muted); margin-top:2px;}
+.qa-side-label {font-size:0.7rem; font-weight:600; letter-spacing:0.09em; text-transform:uppercase; color:#98A2B3;
+  margin:1.1rem 0 0.2rem 0.2rem;}
+[data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] > div,
+[data-testid="stSidebar"] [role="radiogroup"] {gap:4px; width:100%% !important;}
+[data-testid="stExpander"] details {background:#fff; border-color:var(--qa-line); border-radius:12px;}
+[data-testid="stSidebar"] [role="radiogroup"] > div {width:100%%; padding:0.55rem 0.75rem; border-radius:10px;
+  transition:background 0.12s;}
+[data-testid="stSidebar"] [role="radiogroup"] > div:hover {background:#F2F5F9;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {width:100%%; cursor:pointer;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {display:none;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"]
+  {padding-left:1.75rem; background-repeat:no-repeat; background-position:left center; background-size:18px;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p {font-size:0.93rem; font-weight:600; color:#344054;}
+[data-testid="stSidebar"] [data-testid="stRadioCaption"] {padding-left:1.75rem; margin-left:0;}
+[data-testid="stSidebar"] [data-testid="stRadioCaption"] p {font-size:0.75rem; color:var(--qa-muted);}
+[data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] {background:var(--qa-accent);
+  box-shadow:0 2px 6px rgba(30,111,217,0.3);}
+[data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] p {color:#fff !important;}
+[data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] [data-testid="stRadioCaption"] p {color:rgba(255,255,255,0.82) !important;}
+[data-testid="stSidebarHeader"] {height:2.2rem; min-height:0; padding-top:0.6rem;}
+[data-testid="stAppDeployButton"] {display:none;}
+.qa-user {display:flex; align-items:center; gap:0.7rem; border-top:1px solid var(--qa-line); padding-top:1rem; margin-top:0.6rem;}
+.qa-user .av {width:40px; height:40px; border-radius:50%%; background:var(--qa-accent-soft); color:var(--qa-accent);
+  font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center; flex:none;}
+.qa-user .nm {font-size:0.92rem; font-weight:600; color:var(--qa-text); line-height:1.2;}
+.qa-user .rl {font-size:0.78rem; color:var(--qa-muted);}
+
+/* page header */
+.qa-page {display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin:0 0 1.3rem 0;}
+.qa-page .h {font-size:1.6rem; font-weight:700; color:var(--qa-text); letter-spacing:-0.01em; line-height:1.2;}
+.qa-page .s {font-size:0.95rem; color:var(--qa-muted); margin-top:0.3rem;}
+.qa-page .r {display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;}
+.qa-chip {font-size:0.8rem; font-weight:500; padding:0.4rem 0.8rem; border-radius:10px; white-space:nowrap;
+  background:#fff; border:1px solid var(--qa-line); color:#344054;}
+.qa-chip.demo {background:#FFF6E5; border-color:#F6DFAE; color:#8A5A00;}
+
+/* cards */
+.qa-kpis {gap:1rem;}
+.qa-kpi {background:var(--qa-card); border:1px solid var(--qa-line); border-radius:14px; padding:1.05rem 1.15rem;
+  box-shadow:var(--qa-shadow);}
+.qa-kpi .top {display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem;}
+.qa-kpi .label {color:#475467; font-size:0.9rem; font-weight:500;}
+.qa-kpi .value {color:var(--qa-text); font-size:2rem; font-weight:600; margin-top:0.35rem; letter-spacing:-0.01em;}
+.qa-kpi .sub {color:var(--qa-muted); font-size:0.82rem; margin-top:0.35rem;}
+.qa-kpi.zero .value {color:#C0C7D2;}
+.qa-ico {width:42px; height:42px; border-radius:10px; flex:none; background-color:var(--qa-accent-soft);
+  background-repeat:no-repeat; background-position:center; background-size:21px;}
+%(icons)s
+%(nav)s
+[data-testid="stVerticalBlockBorderWrapper"], .st-key-selected_case {background:#fff !important;
+  border-color:var(--qa-line) !important; border-radius:14px !important; box-shadow:var(--qa-shadow);}
+.qa-rings, .qa-figures {background:#fff; border:1px solid var(--qa-line); border-radius:14px; box-shadow:var(--qa-shadow);}
+.qa-rings {padding:1.3rem 1rem 1.1rem 1rem; margin-bottom:1rem;}
+.qa-ring .dial .pct, .qa-figure .v {color:var(--qa-text);}
+.qa-figure {border-left-color:var(--qa-line);}
+.qa-type {border:1px solid var(--qa-line); border-radius:14px; box-shadow:var(--qa-shadow); border-top:1px solid var(--qa-line);}
+.qa-type .pair b {color:var(--qa-text);}
+.qa-title, .qa-rule, .qa-kpi-head .t {color:var(--qa-text);}
+.qa-case-head {background:#F8FAFC; color:var(--qa-text); border-radius:13px 13px 0 0; border-bottom-color:var(--qa-line);}
+.qa-case-head .eb {color:var(--qa-text);}
+
+/* tables */
+.qa-table {border:1px solid var(--qa-line); border-radius:12px; box-shadow:var(--qa-shadow);}
+.qa-table th {background:#fff; color:#344054; border-bottom:1px solid var(--qa-line);}
+.qa-table th + th, .qa-table td + td {border-left:none;}
+.qa-table td {border-top:1px solid #F0F2F5; padding:0.65rem 0.8rem;}
+
+/* tabs: white bar, active tab in soft blue */
+[data-testid="stTabs"] [role="tablist"] {gap:4px; border:1px solid var(--qa-line); border-radius:12px; padding:5px;
+  background:#fff; box-shadow:var(--qa-shadow);}
+[data-testid="stTab"] {border-radius:9px; padding:0.6rem 0; background:transparent;}
+[data-testid="stTab"] + [data-testid="stTab"] {border-left:none;}
+[data-testid="stTab"] p {font-size:0.98rem; font-weight:600; color:#475467;}
+[data-testid="stTab"]:hover {background:#F2F5F9;}
+[data-testid="stTab"][aria-selected="true"] {background:var(--qa-accent-soft);}
+[data-testid="stTab"][aria-selected="true"] p {color:var(--qa-accent);}
+
+/* buttons and inputs */
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] {background:var(--qa-accent);
+  border-color:var(--qa-accent); border-radius:10px;}
+.stButton button, .stFormSubmitButton button {border-radius:10px;}
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-testid="stNumberInputContainer"] {border-radius:10px !important;}
+</style>""" % {"accent": ACCENT, "plus": _icon("plus", "#FFFFFF", 2.6), "icons": _ICON_CSS, "nav": _NAV_CSS}
+
+
+_HERO_ART = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 200' fill='none' stroke='#FFFFFF' stroke-linecap='round'>"
+             "<circle cx='150' cy='100' r='86' stroke-opacity='0.18' stroke-width='2'/>"
+             "<circle cx='150' cy='100' r='62' stroke-opacity='0.28' stroke-width='2'/>"
+             "<circle cx='150' cy='100' r='38' stroke-opacity='0.4' stroke-width='2'/>"
+             "<path d='M150 4v28M150 168v28M54 100h28M218 100h28' stroke-opacity='0.35' stroke-width='2'/>"
+             "<path d='M156 72h-20a5 5 0 0 0-5 5v46a5 5 0 0 0 5 5h28a5 5 0 0 0 5-5V85z' fill='#FFFFFF' fill-opacity='0.16' stroke-opacity='0.75' stroke-width='2.5' stroke-linejoin='round'/>"
+             "<path d='M156 72v13h13' stroke-opacity='0.75' stroke-width='2.5' stroke-linejoin='round'/>"
+             "<path d='m141 104 6 6 11-12' stroke-width='3.5' stroke-linejoin='round'/>"
+             "<path d='M14 150h40l10-22 14 44 12-30 8 8h40' stroke-opacity='0.55' stroke-width='2.5' stroke-linejoin='round'/>"
+             "<path d='M30 40h6M33 37v6M232 168h6M235 165v6M236 30h6M239 27v6' stroke-opacity='0.5' stroke-width='2'/></svg>")
+
+
+def _url(svg: str) -> str:
+    from urllib.parse import quote
+    return 'url("data:image/svg+xml;utf8,' + quote(svg, safe=" =:/.,-") + '")'
+
+
+_HERO_ICON_CSS = "".join(f".qa-hero .ti.i-{n} {{background-image:{_icon(n, '#FFFFFF', 2)};}}\n" for n in _ICON_PATHS)
+_HOME = _icon("grid", ACCENT, 2)
+
+SKIN_TOP = ("""<style>
+/* blue bar across the top; the side bar and the page start under it */
+.qa-appbar {position:fixed; top:0; left:0; right:0; height:58px; z-index:999989; display:flex; align-items:center;
+  justify-content:space-between; padding:0 1.4rem 0 1.2rem;
+  background:linear-gradient(90deg, #1B5FC4, #1E6FD9 55%, #2F80ED); box-shadow:0 2px 10px rgba(16,24,40,0.12);}
+.qa-appbar .brand {display:flex; align-items:center; gap:0.65rem;}
+.qa-appbar .mark {width:34px; height:34px; border-radius:10px; background:PLUS center/20px no-repeat, rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.35);}
+.qa-appbar .n {font-size:1.1rem; font-weight:700; color:#fff; letter-spacing:-0.01em;}
+.qa-appbar .d {font-size:0.78rem; color:rgba(255,255,255,0.78); padding-left:0.7rem; margin-left:0.2rem;
+  border-left:1px solid rgba(255,255,255,0.3);}
+.qa-appbar .me {display:flex; align-items:center; gap:0.65rem; margin-right:3.2rem;}
+.qa-appbar .me .t {text-align:right; line-height:1.2;}
+.qa-appbar .me b {display:block; color:#fff; font-size:0.88rem; font-weight:600;}
+.qa-appbar .me .t span {color:rgba(255,255,255,0.75); font-size:0.74rem;}
+[data-testid='stSidebar'] [data-testid='stElementContainer']:has([data-testid='stRadio']),
+[data-testid='stSidebar'] [data-testid='stRadio'] label[data-testid='stRadioOption'] {width:100% !important;}
+[data-testid='stSidebar'] [role='radiogroup'] > div {box-sizing:border-box;}
+.qa-appbar .av {width:36px; height:36px; border-radius:50%; background:#fff; color:#1E6FD9; font-weight:700;
+  font-size:0.8rem; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px rgba(255,255,255,0.4);}
+header[data-testid="stHeader"] {background:transparent; height:58px; z-index:999990;}
+header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {color:#fff !important; fill:#fff;}
+[data-testid="stSidebar"] {top:58px !important; height:calc(100vh - 58px) !important;}
+.block-container {padding-top:4.9rem !important;}
+
+/* side bar profile */
+.qa-profile {display:flex; flex-direction:column; align-items:center; text-align:center; padding:0.4rem 0 1.1rem 0;
+  border-bottom:1px solid var(--qa-line);}
+.qa-profile .av {width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, #EAF2FD, #D6E6FB);
+  color:#1E6FD9; font-weight:700; font-size:1.2rem; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 4px #fff, 0 0 0 5px #D6E6FB;}
+.qa-profile .nm {font-size:1rem; font-weight:700; color:var(--qa-text); margin-top:0.7rem;}
+.qa-profile .rl {font-size:0.8rem; color:var(--qa-muted); margin-top:2px;}
+
+/* breadcrumb */
+.qa-crumb {display:flex; justify-content:space-between; align-items:center; margin:0 0 1rem 0;}
+.qa-crumb .l {display:flex; align-items:center; gap:0.55rem; font-size:0.9rem; color:#475467;}
+.qa-crumb .home {width:18px; height:18px; background:HOME center/18px no-repeat;}
+.qa-crumb .sep {color:#98A2B3;}
+.qa-crumb .cur {color:var(--qa-accent); font-weight:600;}
+.qa-crumb .r {display:flex; gap:0.5rem;}
+
+/* greeting card */
+.qa-hero {position:relative; overflow:hidden; display:flex; justify-content:space-between; align-items:stretch;
+  border-radius:16px; padding:1.5rem 1.8rem; margin-bottom:1.3rem; color:#fff; min-height:190px;
+  background:radial-gradient(circle at 85% 120%, rgba(255,255,255,0.16) 0 30%, transparent 31%),
+             radial-gradient(circle at 105% -10%, rgba(255,255,255,0.12) 0 22%, transparent 23%),
+             linear-gradient(120deg, #2F80ED 0%, #1E6FD9 50%, #1857B5 100%);
+  box-shadow:0 8px 24px rgba(30,111,217,0.25);}
+.qa-hero .hi {font-size:0.9rem; color:rgba(255,255,255,0.85);}
+.qa-hero .nm {font-size:1.8rem; font-weight:700; letter-spacing:-0.01em; margin-top:0.15rem;}
+.qa-hero .ln {font-size:0.98rem; color:rgba(255,255,255,0.9); margin-top:0.25rem;}
+.qa-hero .tiles {display:flex; gap:0.9rem; margin-top:1.2rem; flex-wrap:wrap;}
+.qa-hero .tile {display:flex; align-items:center; gap:0.7rem; background:rgba(255,255,255,0.14);
+  border:1px solid rgba(255,255,255,0.25); border-radius:12px; padding:0.6rem 1rem 0.6rem 0.6rem; min-width:190px;}
+.qa-hero .ti {width:42px; height:42px; border-radius:10px; background-color:rgba(255,255,255,0.2);
+  background-repeat:no-repeat; background-position:center; background-size:21px; flex:none;}
+.qa-hero .tile b {display:block; font-size:1.45rem; font-weight:700; line-height:1.1;}
+.qa-hero .tile span {font-size:0.8rem; color:rgba(255,255,255,0.88);}
+.qa-hero .art {width:300px; flex:none; background:ART right center/contain no-repeat; margin:-0.5rem -0.6rem -0.5rem 0;}
+@media (max-width: 1100px) {.qa-hero .art {display:none;}}
+HEROICONS
+</style>""".replace("PLUS", _icon("report", "#FFFFFF", 2)).replace("HOME", _HOME)
+           .replace("ART", _url(_HERO_ART)).replace("HEROICONS", _HERO_ICON_CSS))
+
+
+def pipeline(title: str, stages: list[dict], note: str | None = None, alert: str | None = None) -> None:
+    """Where the cases are, as one bar split by stage instead of a row of number boxes.
+    stages: label, value, sub (short line under the label), cls (colour: wait, rev, owner, done).
+    note: grey text next to the title; alert: red pill at the right (e.g. urgent findings)."""
+    total = sum(s["value"] for s in stages)
+    segs = "".join(f"<i class='{s['cls']}' style='flex:{s['value']}'></i>" for s in stages if s["value"])
+    legend = "".join(
+        f"<div class='stg{' zero' if not s['value'] else ''}'><span class='dot {s['cls']}'></span>"
+        f"<div><b>{html.escape(str(s['value']))}</b><span class='l'>{html.escape(s['label'])}</span>"
+        f"<span class='s'>{html.escape(s.get('sub', ''))}</span></div></div>" for s in stages)
+    head = (f"<div class='hd'><div><b>{html.escape(title)}</b>"
+            + (f"<span>{html.escape(note)}</span>" if note else "") + "</div>"
+            + (f"<span class='alert'>{html.escape(alert)}</span>" if alert else "") + "</div>")
+    st.html(f"<div class='qa-pipe'>{head}<div class='bar'>{segs if total else ''}</div>"
+            f"<div class='lg' style='grid-template-columns:repeat({len(stages)}, 1fr)'>{legend}</div></div>")
+
+
+SKIN_CHART = """<style>
+.qa-hero {min-height:0; padding:1.05rem 1.6rem; margin-bottom:1rem;}
+.qa-hero .nm {font-size:1.45rem;}
+.qa-hero .ln {margin-top:0.1rem;}
+.qa-hero .art {display:none;}
+.qa-activity {background:#fff; border:1px solid var(--qa-line); border-radius:14px; box-shadow:var(--qa-shadow);
+  padding:0.85rem 1.15rem 0.6rem 1.15rem; margin-bottom:1.3rem;}
+.qa-activity .hd {display:flex; justify-content:space-between; align-items:center;}
+.qa-activity .hd b {font-size:0.98rem; color:var(--qa-text);}
+.qa-activity .hd div > span {font-size:0.78rem; color:var(--qa-muted); margin-left:0.5rem;}
+.qa-activity .sum {display:flex; gap:1.2rem; font-size:0.8rem; color:#475467;}
+.qa-activity .sum b {color:var(--qa-text);}
+.qa-activity .sum i {display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:3px;}
+.qa-activity i.la {background:repeating-linear-gradient(90deg, #F59E0B 0 5px, transparent 5px 8px);}
+.qa-activity i.lc {background:var(--qa-accent);}
+.qa-activity .chart {width:100%; height:130px; background-size:100% 100%; background-repeat:no-repeat; margin-top:0.5rem;}
+.qa-activity .x {display:grid; border-top:1px solid var(--qa-line); padding-top:5px; text-align:center;}
+.qa-activity .x span {display:block; font-size:0.72rem; color:#667085;}
+.qa-activity .x em {font-style:normal; font-size:0.72rem; color:#98A2B3;}
+.qa-activity .x b.a {color:#D97706;}
+.qa-activity .x b.c {color:var(--qa-accent);}
+</style>"""
+
+
+SKIN_PIPE = """<style>
+.qa-pipe {margin:0.4rem 0 1.6rem 0;}
+.qa-pipe .hd {display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.7rem;}
+.qa-pipe .hd b {font-size:1.05rem; color:var(--qa-text);}
+.qa-pipe .hd div > span {font-size:0.85rem; color:var(--qa-muted); margin-left:0.6rem;}
+.qa-pipe .alert {font-size:0.85rem; font-weight:500; color:#912018;}
+.qa-pipe .alert::before {content:'!'; font-family:Arial, sans-serif; font-weight:900; font-size:1.3em;
+  line-height:1; color:#D92D20; margin-right:7px; vertical-align:-0.08em; -webkit-text-stroke:0.6px #D92D20;}
+.qa-pipe .bar {display:flex; gap:3px; height:12px; border-radius:999px; overflow:hidden; background:#E9EDF3;}
+.qa-pipe .bar i {height:100%;}
+.qa-pipe .lg {display:grid; margin-top:0.9rem;}
+.qa-pipe .stg {display:flex; gap:0.55rem; align-items:flex-start; padding-right:0.8rem;}
+.qa-pipe .stg + .stg {border-left:1px solid var(--qa-line); padding-left:1rem;}
+.qa-pipe .dot {width:10px; height:10px; border-radius:50%; margin-top:0.55rem; flex:none;}
+.qa-pipe .stg b {display:block; font-size:1.55rem; font-weight:700; color:var(--qa-text); line-height:1.15;}
+.qa-pipe .stg .l {display:block; font-size:0.88rem; font-weight:500; color:#344054;}
+.qa-pipe .stg .s {display:block; font-size:0.78rem; color:var(--qa-muted); margin-top:1px;}
+.qa-pipe .stg.zero b {color:#C0C7D2;}
+.qa-pipe .wait {background:#F5B544;}
+.qa-pipe .rev {background:var(--qa-accent);}
+.qa-pipe .owner {background:#9B8AFB;}
+.qa-pipe .done {background:#12B76A;}
+</style>"""
+
+
+# header chips as plain text: date and data source, no coloured pills
+SKIN_QUIET = """<style>
+.qa-crumb .r {gap:0; align-items:center;}
+.qa-chip, .qa-chip.demo {background:none; border:none; padding:0; border-radius:0; color:var(--qa-muted);
+  font-size:0.85rem; font-weight:400;}
+.qa-chip.demo::before {content:'·'; margin:0 0.55rem; color:#98A2B3;}
+</style>"""
+
+
+SKIN_PANELS = """<style>
+.qa-indsec {margin:0.6rem 0 1.6rem 0;}
+.qa-indsec .sh {display:flex; align-items:center; gap:0.8rem; margin-bottom:0.85rem;}
+.qa-indsec .sh .qa-ico {width:40px; height:40px; background-size:20px;}
+.qa-indsec .sh b {display:block; font-size:1.1rem; color:var(--qa-text);}
+.qa-indsec .sh span {font-size:0.88rem; color:var(--qa-muted);}
+.qa-indsec .tiles {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem;}
+.qa-indsec .tile {background:#fff; border:1px solid var(--qa-line); border-radius:14px; box-shadow:var(--qa-shadow);
+  padding:1.1rem 1.2rem 1.15rem 1.2rem; display:flex; flex-direction:column;}
+.qa-indsec .lb {font-size:0.78rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#667085;}
+.qa-indsec .vis {height:112px; display:flex; align-items:center; margin:0.7rem 0 0.6rem 0;}
+.qa-indsec .hl {font-size:0.97rem; font-weight:600; color:var(--qa-text); line-height:1.4;}
+.qa-indsec .d {font-size:0.82rem; color:var(--qa-muted); margin-top:0.4rem; line-height:1.45;}
+.qa-indsec .fl {font-size:0.82rem; color:#B42318; font-weight:500; margin-top:0.3rem;}
+/* ring */
+.qa-indsec .ring {--p:0; width:104px; height:104px; border-radius:50%; position:relative;
+  background:conic-gradient(var(--qa-accent) calc(var(--p) * 1%), #EAF0F8 0);}
+.qa-indsec .ring::after {content:''; position:absolute; inset:11px; border-radius:50%; background:#fff;}
+.qa-indsec .ring span {position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center;
+  font-size:1.45rem; font-weight:700; color:var(--qa-text);}
+.qa-indsec .ring.off {background:#EEF1F5;}
+.qa-indsec .ring.off span {color:#B6BDC8; font-weight:500;}
+/* two bars */
+.qa-indsec .cmps {width:100%; display:flex; flex-direction:column; gap:0.9rem;}
+.qa-indsec .cmp {display:grid; grid-template-columns:6.5rem 1fr 3rem; align-items:center; gap:0.7rem;}
+.qa-indsec .cmp .n {font-size:0.85rem; color:#344054;}
+.qa-indsec .cmp .tr {height:12px; border-radius:999px; background:#EEF1F5; overflow:hidden;}
+.qa-indsec .cmp .tr i {display:block; height:100%; border-radius:999px; background:var(--qa-accent);}
+.qa-indsec .cmp:nth-child(2) .tr i {background:#98A2B3;}
+.qa-indsec .cmp .p {font-size:0.95rem; font-weight:700; color:var(--qa-text); text-align:right;}
+.qa-indsec .cmp .p.off {color:#B6BDC8; font-weight:500;}
+/* count */
+.qa-indsec .cnt {display:flex; align-items:center; gap:1rem;}
+.qa-indsec .cnt .qa-ico {width:56px; height:56px; border-radius:16px; background-size:26px;}
+.qa-indsec .cnt b {display:block; font-size:2.6rem; font-weight:700; color:var(--qa-text); line-height:1.05;}
+.qa-indsec .cnt small {font-size:0.85rem; color:var(--qa-muted);}
+/* segments */
+.qa-indsec .segs {width:100%;}
+.qa-indsec .segs .row {display:flex; gap:5px;}
+.qa-indsec .segs i {flex:1; height:22px; border-radius:5px; background:#EEF1F5;}
+.qa-indsec .segs i.on {background:var(--qa-accent);}
+.qa-indsec .segs b {display:block; font-size:1.45rem; font-weight:700; color:var(--qa-text); margin-top:0.6rem;}
+.qa-indsec .segs b.off {color:#B6BDC8; font-weight:500;}
+@media (max-width: 1100px) {.qa-indsec .tiles {grid-template-columns:1fr;}}
+</style>"""

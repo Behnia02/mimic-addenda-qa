@@ -44,10 +44,10 @@ LANE_OWNERS = {
 QUEUE_COLUMNS = [
     {"key": "case", "label": "Case", "mono": True},                     # note_id in MIMIC mode
     {"key": "exam", "label": "Examination"},                             # main_exam_name in MIMIC mode
-    {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order", "help": "Pending: in the queue, no reviewer yet.\nAssigned: given to a reviewer, not opened yet.\nIn review: opened, blind review in progress.\nRevealed: blind verdict saved, support shown.\nDone: submitted, nothing to forward.\nForwarded: submitted, findings sent to their owners.\nClosed: all findings resolved."},
+    {"key": "status", "label": "Status", "badge": "status_key", "sort_by": "status_order", "help": "Pending: in the queue, no reviewer yet\nAssigned: given to a reviewer, not opened yet\nIn review: opened, blind review in progress\nRevealed: blind verdict saved, support shown\nDone: submitted, nothing to forward\nForwarded: submitted, findings sent to their owners\nClosed: all findings resolved"},
     {"key": "reviewer", "label": "Reviewer", "empty_label": "Unassigned"},
     {"key": "signed", "label": "Exam date", "sort_by": "date"},         # charttime in MIMIC mode
-    {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Highest: top 1% of reports by risk of a later addendum. High: top 1-5%. Medium: top 5-10%. Random check: drawn at random as the unbiased control."},    
+    {"key": "priority", "label": "Review priority", "badge": "priority", "sort_by": "rank", "help": "Highest: top 1% of reports by risk of a later addendum. High: top 1-5%. Medium: top 5-10%. Random check: drawn at random as the unbiased control"},    
     {"key": "assigned_for", "label": "Assigned for", "sort_by": "assigned_days",
      "help": "How long an open review has been with the reviewer"},
 ]
@@ -175,7 +175,7 @@ def _summary(chosen: list[str], options: list[str], fmt) -> str:
 STATUS_HELP = ("<b>Pending:</b> in the queue, no reviewer yet.<br><b>Assigned:</b> given to a reviewer, not opened yet.<br>"
                "<b>In review:</b> opened, blind review in progress.<br><b>Revealed:</b> blind verdict saved, support shown.<br>"
                "<b>Done:</b> submitted, nothing to forward.<br><b>Forwarded:</b> submitted, findings sent to their owners.<br>"
-               "<b>Closed:</b> all findings resolved.")
+               "<b>Closed:</b> all findings resolved")
 
 
 
@@ -240,22 +240,21 @@ def _run(action, case_id: str, *args, done_msg: str) -> None:
 # --- Sections -----------------------------------------------------------------
 
 def headline(cases: list[dict]) -> None:
-    """Four numbers that answer 'how is the queue today?'."""
+    """Where the cases are today: one bar split by stage, open findings as a red note."""
     counts = wf.status_counts(cases)
     urgent = sum(f["urgent"] and f["owner_status"] == "open" for c in cases for f in c["findings"])
-    ui.kpi_cards([
-        {"label": "In queue", "value": counts["in_queue"], "sub": "not yet assigned",
-         "zero": counts["in_queue"] == 0},
-        {"label": "In review", "value": counts["in_progress"], "sub": "with a reviewer now",
-         "zero": counts["in_progress"] == 0},
-        {"label": "Open findings", "value": counts["open_findings"],
-         "sub": f"{urgent} urgent" if urgent else "none urgent", "alert": urgent > 0,
-         "zero": counts["open_findings"] == 0},
-        {"label": "Completed reviews", "value": counts["reviews_completed"],
-         "sub": "reviews submitted", "zero": counts["reviews_completed"] == 0},
-        {"label": "Cases resolved", "value": counts["cases_resolved"],
-         "sub": "nothing left to do", "zero": counts["cases_resolved"] == 0},
-    ])
+    with_owner = counts["reviews_completed"] - counts["cases_resolved"]     # forwarded, findings still open
+    n_open = counts["open_findings"]
+    alert = None
+    if n_open:
+        alert = f"{n_open} open finding{'s' if n_open != 1 else ''}" + (f" · {urgent} urgent" if urgent else "")
+    ui.pipeline(
+        "Where the cases are", [
+            {"label": "Waiting for a reviewer", "value": counts["in_queue"], "sub": "not yet assigned", "cls": "wait"},
+            {"label": "With a reviewer", "value": counts["in_progress"], "sub": "review in progress", "cls": "rev"},
+            {"label": "With a finding owner", "value": with_owner, "sub": "reviewed, findings forwarded", "cls": "owner"},
+            {"label": "Resolved", "value": counts["cases_resolved"], "sub": "nothing left to do", "cls": "done"}],
+        note=f"{len(cases)} cases · {counts['reviews_completed']} reviews completed", alert=alert)
 
 
 def _elapsed_minutes(start: str | None, end: str | None) -> float | None:
@@ -323,12 +322,12 @@ def _found(case: dict) -> str:
 
 # One-sentence definition of each finding type (B2, section 1)
 TYPE_DEFINITIONS = {
-    "report_discrepancy": "Something already in the report or images is wrong or missing.",
-    "pending_images": "A prior study or additional imaging is needed before the report can be completed.",
-    "clinical_history_missing": "The report cannot be fully judged without clinical information.",
-    "follow_up": "A recommended further examination must be tracked until it happens.",
-    "communication": "An important or unexpected finding whose communication is not documented.",
-    "planned_correlation": "A planned comparison with a pathology result after a biopsy.",
+    "report_discrepancy": "Something already in the report or images is wrong or missing",
+    "pending_images": "A prior study or additional imaging is needed before the report can be completed",
+    "clinical_history_missing": "The report cannot be fully judged without clinical information",
+    "follow_up": "A recommended further examination must be tracked until it happens",
+    "communication": "An important or unexpected finding whose communication is not documented",
+    "planned_correlation": "A planned comparison with a pathology result after a biopsy",
 }
 # B2 calls them "lanes"; the tracker shows them as "finding types".
 
@@ -454,7 +453,7 @@ def lanes(cases: list[dict]) -> None:
             })
 
     ui.section_divider()
-    ui.section_rule("Open cases", "Waiting for their owner")
+    ui.section_rule("Open findings", "Waiting for their owner")
     flt = _findings_filters("open", ("Flags", "open_flags", FLAG_OPTIONS), "Waiting")
     shown = [r for r in open_items
              if _search_hit(flt["query"], r)
@@ -463,9 +462,9 @@ def lanes(cases: list[dict]) -> None:
              and _days_match(r["_days"], flt["compare"], flt["n"])]
     ui.showing(f"Showing {len(shown)} of {len(open_items)} open findings")
     if not open_items:
-        st.caption("No open findings.")
+        st.caption("No open findings")
     elif not shown:
-        st.info("No open findings match these filters.")
+        st.info("No open findings match these filters")
     else:
         shown.sort(key=lambda r: (not r["_urgent"], -(r["_days"] or 0)))   # urgent first, then longest waiting
         ui.table(
@@ -501,7 +500,7 @@ def lanes(cases: list[dict]) -> None:
     decisions = sorted({r["Owner decision"] for r in resolved_items if r["Owner decision"]})
 
     ui.section_divider()
-    ui.section_rule("Resolved cases", "Acted on by their owner")
+    ui.section_rule("Resolved findings", "Acted on by their owner")
     flt = _findings_filters("resolved", ("Owner decision", "resolved_decision", decisions), "Time to resolve")
     shown = [r for r in resolved_items
              if _search_hit(flt["query"], r)
@@ -510,9 +509,9 @@ def lanes(cases: list[dict]) -> None:
              and _days_match(r["_days"], flt["compare"], flt["n"])]
     ui.showing(f"Showing {len(shown)} of {len(resolved_items)} resolved findings")
     if not resolved_items:
-        st.caption("No resolved findings yet.")
+        st.caption("No resolved findings yet")
     elif not shown:
-        st.info("No resolved findings match these filters.")
+        st.info("No resolved findings match these filters")
     else:
         shown.sort(key=lambda r: r["_resolved"], reverse=True)              # most recently resolved first
         ui.table([{k: v for k, v in r.items() if not k.startswith("_")} for r in shown], styles={
@@ -568,7 +567,7 @@ def queue_filters(cases: list[dict]) -> list[dict]:
 def queue_table(filtered: list[dict], scope: str) -> str | None:
     """The case list (left column); returns the selected case ID, or None."""
     if not filtered:
-        st.info("No cases match these filters.")
+        st.info("No cases match these filters")
         return None
     case_id = html_table(_case_rows(filtered), QUEUE_COLUMNS, "review_cases_table", selectable=True,
                          id_key="case", status_styles={**ui.STATUS_STYLE, **PRIORITY_STYLE},
@@ -987,11 +986,11 @@ def _history_rows(case: dict) -> list[dict]:
 # --- Page -----------------------------------------------------------------------
 
 def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
-    """Screen 1: two sections right under the header (Report queue, Findings); each shows only its own content."""
-    tab_cases, tab_lanes = st.tabs(["Report queue", "Findings"])
+    """Screen 1: three sections right under the header (Report queue, Findings, Quality indicators);
+    each shows only its own content."""
+    tab_cases, tab_lanes, tab_quality = st.tabs(["Report queue", "Findings", "Quality indicators"])
     with tab_cases:
         headline(cases)
-        indicators(cases)
         picked = (st.session_state.get("review_cases_table") or {}).get("selected")
         # nothing selected: the list uses the full width; a click opens the case card on the right
         list_col, case_col = (st.columns([2.65, 1], gap="medium") if picked else (st.container(), None))
@@ -1005,6 +1004,8 @@ def _queue_view(cases: list[dict], reviewers: list[str]) -> None:
                 selected_case(cases, case_id, reviewers, n_rows=len(filtered))
     with tab_lanes:
         lanes(cases)
+    with tab_quality:
+        indicators(cases)
    
 
 # --- Priority and modality (display only) ---------------------------------------
@@ -1048,7 +1049,6 @@ REVIEW_SHARE = 0.10   # set by the department (B10); the demo queue is the top 1
 OVERDUE_DAYS = 7      # open reviews older than this count as overdue; set by the department
 MIN_BASE = 10        # rates resting on fewer cases are not shown (same rule as the <10 counts)
 ANNOUNCE_FLAGS = {"addendum_announced", "comparison_pending", "prior_retrieval", "birads_0"}
-VIEWS = ["Review program", "Model and data"]
 
 def _small(n: int) -> str:
     """Counts taken from the MIMIC cases: 1 to 9 are shown as '<10' (data use rule)."""
@@ -1066,59 +1066,66 @@ def _source(case: dict) -> str | None:
     return (case.get("selection") or {}).get("source")
 
 
-def _card_review_share(cases: list[dict]) -> dict:
+def _share(part: int, whole: int) -> float | None:
+    """part / whole, or None when it rests on fewer than MIN_BASE cases (same rule as the <10 counts)."""
+    return part / whole if whole >= MIN_BASE else None
+
+
+def _route_split(pairs: list[tuple[str | None, bool]]) -> str:
+    """'Queue 60% · random check 40%' from (route, hit) pairs (B8: split by route). A route resting on
+    fewer than MIN_BASE cases is left out, so the line never shows 'too few'; empty when no route qualifies."""
+    parts = []
+    for route, name in (("queue", "Queue"), ("random", "random check")):
+        hits = [hit for r, hit in pairs if r == route]
+        if len(hits) >= MIN_BASE:
+            parts.append(f"{name} {sum(hits) / len(hits):.0%}")
+    return " · ".join(parts)
+
+
+def _ind_review_share(cases: list[dict]) -> dict:
     queue = [c for c in cases if _source(c) == "queue"]
     expected = round(sum(c["selection"].get("score") or 0 for c in queue))
     # expected vs recorded (thesis, section 7.2): if clearly fewer addenda are recorded than expected,
-    # the queue no longer performs as in the evaluation. Both counts follow the <10 rule.
+    # the queue no longer performs as in the evaluation. All counts follow the <10 rule.
     known = [c for c in queue if "addendum" in (c.get("ground_truth") or {})]
     recorded = sum(bool(c["ground_truth"]["addendum"]) for c in known)
-    sub = "of signed reports reviewed"
-    if queue:
-        sub += f" · about {_small(expected)} addenda expected in {len(queue)} queue reports"
-        if known:
-            sub += f", {_small(recorded)} recorded so far"
-    return {"label": "Review share and expected yield", "value": f"{REVIEW_SHARE:.0%}", "sub": sub}
+    detail = (f"About {_small(expected)} addenda expected among {_small(len(queue))} queue reports"
+              + (f", {_small(recorded)} recorded so far" if known else "") if queue else "No queue reports yet")
+    return {"label": "Review share", "kind": "ring", "share": REVIEW_SHARE, "value": f"{REVIEW_SHARE:.0%}",
+            "headline": f"1 in {round(1 / REVIEW_SHARE)} signed reports gets a second look", "detail": detail}
 
 
-def _route_rates(pairs: list[tuple[str | None, bool]]) -> str:
-    """' · queue 60% vs random 40%' from (route, hit) pairs; empty without pairs (B8: split by route)."""
-    if not pairs:
-        return ""
-    parts = []
-    for route in ("queue", "random"):
-        hits = [hit for r, hit in pairs if r == route]
-        parts.append(f"{route} {_pct(sum(hits), len(hits))}")
-    return " · " + " vs ".join(parts)
-
-
-def _card_completion(cases: list[dict]) -> dict:
+def _ind_completion(cases: list[dict]) -> dict:
     assigned = [c for c in cases if c["status"] in IN_PROGRESS | SUBMITTED]
     done = [c for c in assigned if c["status"] in SUBMITTED]
     overdue = sum(1 for c in assigned if c["status"] in IN_PROGRESS
                   and (_days_since(c["timestamps"]["assigned_at"]) or 0) > OVERDUE_DAYS)
-    sub = (f"{_small(len(done))} of {_small(len(assigned))} assigned reviews completed"
-           + _route_rates([(_source(c), c["status"] in SUBMITTED) for c in assigned])
-           + f" · median time per review: {_median_review_time(done)}"
-           if assigned else "no reviews assigned yet")
-    return {"label": "Completion rate", "value": _pct(len(done), len(assigned)), "sub": sub,
-            "flag": f"{_small(overdue)} overdue (assigned more than {OVERDUE_DAYS} days ago)" if overdue else None, "zero": not assigned}
+    share = _share(len(done), len(assigned))
+    headline = (f"{share:.0%} of assigned reviews are completed" if share is not None
+                else f"Shown once at least {MIN_BASE} reviews have been assigned")
+    split = _route_split([(_source(c), c["status"] in SUBMITTED) for c in assigned])
+    detail = f"Median time per review: {_median_review_time(done)}" + (f" · {split}" if split else "")
+    return {"label": "Completion rate", "kind": "ring", "share": share,
+            "value": f"{share:.0%}" if share is not None else "–", "headline": headline, "detail": detail,
+            "flag": f"{_small(overdue)} assigned more than {OVERDUE_DAYS} days ago" if overdue else None}
 
 
-def _card_addendum(cases: list[dict]) -> dict:
+def _ind_addendum(cases: list[dict]) -> dict:
     sent = [(c, f) for c in cases if c["status"] in SUBMITTED for f in c["findings"]
             if f["lane"] in store.ADDENDUM_LANES]  # only finding types that can lead to an addendum
     decided = [(c, f) for c, f in sent if f["owner_status"] == "resolved"]
     written = sum(f["owner_decision"] == store.ADDENDUM_WRITTEN for _, f in decided)
-    sub = (f"{_small(written)} of {_small(len(decided))} decided findings that could need one"
-           + _route_rates([(_source(c), f["owner_decision"] == store.ADDENDUM_WRITTEN) for c, f in decided])
-           + f" · {_small(len(sent) - len(decided))} still with the owner"
-           if sent else "no findings forwarded yet")
-    return {"label": "Findings that led to an addendum", "value": _pct(written, len(decided)), "sub": sub,
-            "zero": not decided}
+    share = _share(written, len(decided))
+    headline = (f"{share:.0%} of decided findings led to an addendum" if share is not None
+                else f"Shown once at least {MIN_BASE} findings have been decided")
+    split = _route_split([(_source(c), f["owner_decision"] == store.ADDENDUM_WRITTEN) for c, f in decided])
+    detail = (f"{_small(len(sent) - len(decided))} still with the owner" + (f" · {split}" if split else "")
+              if sent else "No findings forwarded yet")
+    return {"label": "Findings that led to an addendum", "kind": "ring", "share": share,
+            "value": f"{share:.0%}" if share is not None else "–", "headline": headline, "detail": detail}
 
 
-def _card_findings_rate(cases: list[dict]) -> dict:
+def _ind_findings_rate(cases: list[dict]) -> dict:
     def rate(route: str, discrepancy_only: bool = False) -> tuple[int, int]:
         done = [c for c in cases if c["status"] in SUBMITTED and _source(c) == route]
         hit = sum(any(not discrepancy_only or f["lane"] == "report_discrepancy" for f in c["findings"])
@@ -1126,66 +1133,69 @@ def _card_findings_rate(cases: list[dict]) -> dict:
         return hit, len(done)
 
     q, r = rate("queue"), rate("random")
+    qs, rs = _share(*q), _share(*r)
+    if qs is not None and rs is not None:
+        headline = f"The queue finds a problem in {qs:.0%} of reviews, the random check in {rs:.0%}"
+    else:
+        headline = f"Shown once each route has at least {MIN_BASE} completed reviews"
     qd, rd = rate("queue", True), rate("random", True)
-    sub = (f"queue vs random share · {_small(q[1])} and {_small(r[1])} completed reviews · "
-           f"report discrepancies only: {_pct(*qd)} vs {_pct(*rd)}")
-    return {"label": "Findings rate, queue vs random share", "value": f"{_pct(*q)} vs {_pct(*r)}", "sub": sub,
-            "zero": not (q[1] or r[1])}
+    return {"label": "Findings rate, queue vs random check", "kind": "compare",
+            "bars": [("Queue", qs), ("Random check", rs)], "headline": headline,
+            "detail": (f"Report discrepancies only: queue {_pct(*qd)} · random check {_pct(*rd)}"
+                       if _share(*qd) is not None and _share(*rd) is not None else "")}
 
 
-def _card_announcements(cases: list[dict]) -> dict:
+def _ind_announcements(cases: list[dict]) -> dict:
     flagged = [c for c in cases if ANNOUNCE_FLAGS & set(c.get("rule_flags") or [])]
     closed = sum(bool((c.get("ground_truth") or {}).get("addendum")) for c in flagged)
+    open_n = len(flagged) - closed
     # no total on screen, so a hidden count cannot be derived by subtraction
-    sub = (f"announced addenda or pending prior studies with no addendum yet · {_small(closed)} already closed"
-           if flagged else "no announcements in these reports")
-    return {"label": "Open announcements and pending prior studies", "value": _small(len(flagged) - closed),
-            "sub": sub, "zero": not flagged}
+    shown = _small(open_n)
+    if not flagged:
+        headline = "No report announces an addendum or waits for a prior study"
+    elif shown == "<10":
+        headline = "Fewer than 10 reports announce an addendum or wait for a prior study that has not arrived"
+    else:
+        headline = f"{shown} reports announce an addendum or wait for a prior study that has not arrived"
+    return {"label": "Open announcements", "kind": "count", "value": shown, "unit": "reports", "headline": headline,
+            "detail": f"{_small(closed)} already closed" if flagged else ""}
 
 
-COVERAGE_MIN = 0.9   # a variable counts as recorded when at least this share of reports has a value; set by the department
-
-
-def _card_completeness(cases: list[dict]) -> dict:
+def _ind_completeness(cases: list[dict]) -> dict:
     """B8 indicator 10 / B6 section 4: coverage (variables with a value in almost every report) and
     'confirmed in reviews' (share of checked LLM and flag values the reviewer left unchanged). The
     confirmations come only from clicks in the report data panel on screen 3, never from simulated data."""
+    variables = list(store.REPORT_DATA_VARIABLES)
     with_data = [c for c in cases if c.get("report_data")]
     if not with_data:
-        return {"label": "Data completeness", "value": "–",
-                "sub": "needs the report data from the LLM step", "zero": True}
-    variables = list(store.REPORT_DATA_VARIABLES)
+        return {"label": "Data completeness", "kind": "segments", "filled": 0, "total": len(variables),
+                "value": "–", "headline": "Available once the LLM step has filled in the report data", "detail": ""}
+
     def coverage(v: str) -> float:
         has = sum((c["report_data"].get(v) or {}).get("source") not in (None, "not_recorded") for c in with_data)
         return has / len(with_data)
     covered = sum(coverage(v) >= COVERAGE_MIN for v in variables)
     checks = [e["reviewer_action"]["action"] for c in with_data for e in c["report_data"].values()
               if e.get("reviewer_action")]
-    confirmed = _pct(checks.count("correct"), len(checks))
-    sub = (f"of the variables have a value in at least {COVERAGE_MIN:.0%} of reports · "
-           + (f"LLM values confirmed in reviews: {confirmed} ({_small(len(checks))} checked)" if checks
-              else "LLM values not checked in any review yet"))
-    return {"label": "Data completeness", "value": f"{covered} of {len(variables)}", "sub": sub}
+    detail = (f"LLM values confirmed in reviews: {_pct(checks.count('correct'), len(checks))} "
+              f"({_small(len(checks))} checked)" if checks else "LLM values not checked in any review yet")
+    return {"label": "Data completeness", "kind": "segments", "filled": covered, "total": len(variables),
+            "value": f"{covered} of {len(variables)}",
+            "headline": f"{covered} of {len(variables)} report variables are filled in at least "
+                        f"{COVERAGE_MIN:.0%} of reports", "detail": detail}
 
 
 def indicators(cases: list[dict]) -> None:
-    """Quality indicators above the queue: 'Review program' (default) and 'Model and data', three cards each."""
-    title, switch = st.columns([3, 2], vertical_alignment="center")
-    with title:
-        ui.section_rule("Quality indicators")
-    with switch, st.container(horizontal=True, horizontal_alignment="right"):
-        view = st.segmented_control("Indicators", VIEWS, default=VIEWS[0], key="indicator_view",
-                                    label_visibility="collapsed") or VIEWS[0]
-    if view == VIEWS[0]:
-        cards = [_card_review_share(cases), _card_completion(cases), _card_addendum(cases)]
-    else:
-        cards = [_card_findings_rate(cases), _card_announcements(cases), _card_completeness(cases)]
-    ui.kpi_cards(cards, columns=3)
-    if view == VIEWS[1]:
+    """Quality indicators tab: two sections, each answering one question, with one visual per indicator
+    and a plain sentence that says what it means. The patient groups follow in a collapsed section."""
+    ui.indicator_section("Review program", "Are the reviews getting done, and do they lead to addenda?", "check",
+                         [_ind_review_share(cases), _ind_completion(cases), _ind_addendum(cases)])
+    ui.indicator_section("Model and data", "Does the queue pick the right reports, and is the data complete?", "bars",
+                         [_ind_findings_rate(cases), _ind_announcements(cases), _ind_completeness(cases)])
+    with st.expander("By patient group"):
         patient_groups(cases)
-    st.caption("Targets and thresholds are set by the department. "
-               "Figures are for the department as a whole, never per radiologist.")
-    st.html("<hr class='qa-divider'>")
+    st.caption("Targets and thresholds are set by the department. Figures are for the department as a whole, "
+               f"never per radiologist. Shares are shown once they rest on at least {MIN_BASE} cases")
 
 
     # --- Display helpers: exam names and time per review --------------------------
@@ -1256,7 +1266,7 @@ def case_page(cases: list[dict], case_id: str) -> None:
     st.button("← Back to the queue", on_click=_close_case, key="case_back")
     case = next((c for c in cases if c["case_id"] == case_id), None)
     if case is None:
-        st.info("This case is no longer in the demo data.")
+        st.info("This case is no longer in the demo data")
         return
     st.html(CARD_CSS)
     left, right = st.columns([1.2, 1], gap="large")
@@ -1272,7 +1282,7 @@ def case_page(cases: list[dict], case_id: str) -> None:
                        "Reaction": p["reaction"].capitalize(), "Comment": p.get("comment") or ""}
                       for p in reacted])
         else:
-            st.caption("No checklist reactions recorded yet.")
+            st.caption("No checklist reactions recorded yet")
     with right:
         if case["status"] not in ASSIGNABLE:
             with st.container(border=True):
@@ -1325,7 +1335,7 @@ def _suppress(counts: dict[str, int]) -> dict[str, str]:
 def patient_groups(cases: list[dict]) -> None:
     """Queue reports and completed reviews per patient group; no rates until groups are large enough."""
     ui.section("By patient group", "Reports in the queue and completed reviews per group. "
-               "Counts from 1 to 9 are shown as <10; '–' is hidden so a small count cannot be worked out.")
+               "Counts from 1 to 9 are shown as <10; '–' is hidden so a small count cannot be worked out")
     queue = [c for c in cases if _source(c) == "queue"]
     done = [c for c in cases if c["status"] in SUBMITTED]
     for col, (field, label) in zip(st.columns(len(GROUP_FIELDS), gap="medium"), GROUP_FIELDS):
@@ -1336,4 +1346,4 @@ def patient_groups(cases: list[dict]) -> None:
             ui.table([{label: g, "In queue": in_queue[g], "Reviews done": reviewed[g]} for g in groups])
     st.caption("Rates per group are not shown in this demo: in groups this small, a rate could reveal a count "
                "below 10. A department would follow the share of each group's reports with a later addendum "
-               "that were reviewed, once its groups are large enough.")
+               "that were reviewed, once its groups are large enough")

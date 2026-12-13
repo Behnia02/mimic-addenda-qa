@@ -93,10 +93,10 @@ def render(view: dict, show_quotes: bool = True, heading: bool = True,
     the full case and the reviewer are given. Open case (QA manager): show_quotes=False, so no report
     text is shown there, and heading=False inside its own expander."""
     if heading:
-        ui.section("Report data", "Facts about this report and where each comes from.")
+        ui.section("Report data", "Facts about this report and where each comes from")
     data = view.get("report_data") or {}
     if not data:
-        st.caption("No report data for this case.")
+        st.caption("No report data for this case")
         return
 
     order = [k for k in store.REPORT_DATA_VARIABLES if k in data] + \
@@ -126,7 +126,7 @@ def render(view: dict, show_quotes: bool = True, heading: bool = True,
         ui.table(rows, styles={"Source": _source_style, "Your check": _check_style}, widths=widths)
     if missing:
         st.caption("Not recorded in this data, which a hospital would need to add: "
-                   + ", ".join(_label(k).lower() for k in missing) + ".")
+                   + ", ".join(_label(k).lower() for k in missing))
     if can_check:
         _checks(case, reviewer, [k for k in recorded if data[k].get("source") in store.CHECKABLE_SOURCES])
 

@@ -18,25 +18,10 @@ import screen3  # noqa: E402
 import screen4  # noqa: E402
 import ui  # noqa: E402
 
-st.set_page_config(page_title="Report Review Assistant", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Report Review Assistant", layout="wide", initial_sidebar_state="expanded")
 
 ROLES = ["QA manager", "Reviewer", "Finding owner"]
 ROLE_HINTS = ["Dashboard and assignment", "Blind review and decision", "Act on forwarded findings"]
-
-PROFILE_CSS = """<style>
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {display:none;}
-.st-key-profile_row {margin-bottom:-0.4rem; align-items:center;}
-.qa-who {text-align:right; line-height:1.25; font-size:0.78rem; color:#6B7280;}
-.qa-who b {display:block; font-size:0.9rem; color:#1F3A5F;}
-.st-key-profile_menu button {width:2.6rem; min-width:2.6rem; height:2.6rem; min-height:2.6rem; padding:0;
-  border-radius:50%; background:#1F3A5F; border:none; box-shadow:0 1px 4px rgba(31,58,95,0.35);}
-.st-key-profile_menu button:hover {background:#2B4A73; border:none;}
-.st-key-profile_menu button p {color:#fff; font-weight:700; font-size:0.85rem; margin:0;
-  overflow:visible; text-overflow:clip; white-space:nowrap;}
-.st-key-profile_menu button svg,
-.st-key-profile_menu button [data-testid="stIconMaterial"] {display:none;} .st-key-profile_menu [data-testid="stPopoverButton"], .st-key-profile_menu [data-testid="stPopoverButton"] > div, .st-key-profile_menu [data-testid="stPopoverButton"] > div > div:first-child {justify-content:center !important; flex:none !important; width:100% !important;} .st-key-profile_menu [data-testid="stPopoverButton"] p {text-align:center !important;} .st-key-profile_menu [data-testid="stPopoverButton"], .st-key-profile_menu [data-testid="stPopoverButton"] > div, .st-key-profile_menu [data-testid="stPopoverButton"] > div > div:first-child {justify-content:center !important; flex:none !important; width:100% !important;} .st-key-profile_menu [data-testid="stPopoverButton"] p {text-align:center !important;}
-</style>"""
-
 
 def _initials(name: str) -> str:
     """'AJ' for 'Dr. Afonso Joao' (title left out)."""
@@ -45,17 +30,13 @@ def _initials(name: str) -> str:
 
 
 ui.page_style()
-st.html(PROFILE_CSS)
 
-# Profile menu, top right. In a hospital the role comes from the login; in the demo it is switched here.
+# Side bar: product name, the view (role) and the user. In a hospital the role comes from the login;
+# in the demo it is switched here.
 st.session_state.setdefault("role", ROLES[0])
 st.session_state.setdefault("reviewer", REVIEWERS[0])
 st.session_state.setdefault("lane", next(iter(store.LANES)))
-current = st.session_state["role"]
-name = {"QA manager": "QA manager", "Reviewer": st.session_state["reviewer"],
-        "Finding owner": store.LANES[st.session_state["lane"]]}[current]
-detail = "Demo user" if current == "QA manager" else current
-badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Finding owner": "FO"}[current]
+
 
 def _reset_demo() -> None:
     """Runs before the rerun, so the confirmation box can be cleared here."""
@@ -63,22 +44,27 @@ def _reset_demo() -> None:
     st.session_state["reset_confirm"] = False
 
 
-with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
-                  gap="small", key="profile_row"):
-    st.html(f"<div class='qa-who'><b>{html.escape(name)}</b>{html.escape(detail)}</div>")
-    with st.popover(badge, key="profile_menu"):
-        st.markdown("**Switch role (demo only)**")
-        st.caption("In a hospital, the role comes from the login.")
-        role = st.radio("View as", ROLES, captions=ROLE_HINTS, key="role", label_visibility="collapsed")
-        if role == "Reviewer":
-            st.selectbox("Reviewer", REVIEWERS, key="reviewer")
-        if role == "Finding owner":
-            st.selectbox("Finding type", list(store.LANES), format_func=store.LANES.get, key="lane")
-        st.divider()
-        with st.expander("Reset demo data"):
-            st.caption("Clears all reviews and moves the dates to the present.")
-            sure = st.checkbox("Yes, clear all reviews", key="reset_confirm")
-            st.button("Reset", width="stretch", disabled=not sure, on_click=_reset_demo)
+current = st.session_state["role"]       # already holds a new choice made in the side bar
+name = {"QA manager": "QA manager", "Reviewer": st.session_state["reviewer"],
+        "Finding owner": store.LANES[st.session_state["lane"]]}[current]
+detail = "Demo user" if current == "QA manager" else current
+badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Finding owner": "FO"}[current]
+ui.app_bar(name, detail, badge)
+
+with st.sidebar:
+    st.html(ui.profile_html(name, detail, badge))
+    st.html("<div class='qa-side-label'>View as (demo only)</div>")
+    role = st.radio("View as", ROLES, captions=ROLE_HINTS, key="role", label_visibility="collapsed")
+    if role == "Reviewer":
+        st.selectbox("Reviewer", REVIEWERS, key="reviewer")
+    if role == "Finding owner":
+        st.selectbox("Finding type", list(store.LANES), format_func=store.LANES.get, key="lane")
+    st.caption("In a hospital, the role comes from the login")
+    st.html("<div class='qa-side-label'>Demo data</div>")
+    with st.expander("Reset demo data"):
+        st.caption("Clears all reviews and moves the dates to the present")
+        sure = st.checkbox("Yes, clear all reviews", key="reset_confirm")
+        st.button("Reset", width="stretch", disabled=not sure, on_click=_reset_demo)
 reviewer, lane = st.session_state["reviewer"], st.session_state["lane"]
 
 cases = store.load_cases()
@@ -87,14 +73,16 @@ DATA_TAGS = {"mimic": "Demo · de-identified MIMIC-IV cases",
              "synthetic": "Demo · synthetic cases"}
 ui.DEMO_TAG = DATA_TAGS.get(cases[0].get("data_mode") if cases else "synthetic", "Demo · synthetic cases") + (" · simulated reviews" if any(c.get("simulated_review") for c in cases) else "")
 
+
+# greeting without numbers: the cards and lists under it already show them
 if role == "QA manager":
-    ui.top_bar("QA manager")
+    ui.top_bar("QA manager", who="QA manager")
     screen1.render(cases, REVIEWERS)
 elif role == "Finding owner":
-    ui.top_bar("Finding owner", store.LANES[lane])
+    ui.top_bar("Finding owner", store.LANES[lane], who=store.LANES[lane])
     screen4.render(cases, lane)
 else:
-    ui.top_bar("Reviewer", reviewer)
+    ui.top_bar("Reviewer", reviewer, who=reviewer)
     case_id = screen2.my_cases(cases, reviewer)
     if case_id:
         st.divider()

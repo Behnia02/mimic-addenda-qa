@@ -16,14 +16,14 @@ import ui
 
 # One-sentence lane definitions (B2, section 1)
 LANE_HELP = {
-    "report_discrepancy": "Something already in the report or images is wrong or missing (visible at signing).",
+    "report_discrepancy": "Something already in the report or images is wrong or missing (visible at signing)",
     "pending_images": "A prior study or additional imaging is needed before the report can be completed "
-                      "(arrived after signing).",
+                      "(arrived after signing)",
     "clinical_history_missing": "The report cannot be fully judged without clinical information "
-                                "(arrived after signing).",
-    "follow_up": "A recommended further examination must be tracked until it happens.",
-    "communication": "An important or unexpected finding whose communication is not documented.",
-    "planned_correlation": "A planned comparison with a pathology result after a biopsy.",
+                                "(arrived after signing)",
+    "follow_up": "A recommended further examination must be tracked until it happens",
+    "communication": "An important or unexpected finding whose communication is not documented",
+    "planned_correlation": "A planned comparison with a pathology result after a biopsy",
 }
 
 # One example per lane, from "Reviewer recognises it by" and the definitions in B2 (rule 5)
@@ -80,10 +80,10 @@ CHECKLIST_CSS = "<style>" + "".join(
 </style>"""
 
 RULES = [
-    "Dismissing a point is a valid answer.",
+    "Dismissing a point is a valid answer",
     "One card per item; several hits of an item are listed in one card. "
-    "Quoted passages are checked against the report.",
-    "\"Add as finding\" opens a new finding with this text; the finding type stays empty until you choose.",
+    "Quoted passages are checked against the report",
+    "\"Add as finding\" opens a new finding with this text; the finding type stays empty until you choose",
 ]
 CHANGE_PROMPTS = {"checklist": "A checklist point", "u1": "What the model reacted to",
                   "own_reconsideration": "My own reconsideration", "other": "Something else"}
@@ -130,13 +130,13 @@ def reveal(view: dict) -> None:
     marks = [(p["quote"], ITEM_COLOURS[p["item"]], p["item_id"] == focus)
              for p in view["checklist"] if p["quote"]]
     report_box(view["report_text"], marks=marks)
-    st.caption("___ marks personal data removed from the report (de-identified MIMIC-IV text).")
+    st.caption("___ marks personal data removed from the report (de-identified MIMIC-IV text)")
 
 
 def u1_panel() -> None:
     with st.container(border=True):
         st.html("<div class='qa-section' style='margin-top:0'>What the model reacted to</div>")
-        st.caption("Not connected in this demo.")
+        st.caption("Not connected in this demo")
 
 
 def _card_source(item: str, points: list[dict]) -> str:
@@ -228,24 +228,24 @@ def checklist(view: dict) -> tuple[dict, tuple[str | None, str | None]]:
     # format 0.2 has no checklist_status (the step did not run); "error" is never shown as "no concern".
     status = view.get("checklist_status")
     if status is None:
-        st.info("Checklist not available for this case: the LLM check has not been run.")
+        st.info("Checklist not available for this case: the LLM check has not been run")
     else:
         def names(kind):
             return [label[0].lower() + label[1:] for key, label in store.CHECKLIST_ITEMS.items()
                     if key not in answers and (status.get(key) or {}).get("status") == kind]
         if names("no_concern"):
-            st.success("No concern identified: " + ", ".join(names("no_concern")) + ".")
+            st.success("No concern identified: " + ", ".join(names("no_concern")))
         if names("error"):
-            st.warning("Check not available: " + ", ".join(names("error")) + ".")
+            st.warning("Check not available: " + ", ".join(names("error")))
         if names("not_applicable"):
-            st.caption("Not asked for this report: " + ", ".join(names("not_applicable")) + ".")
+            st.caption("Not asked for this report: " + ", ".join(names("not_applicable")))
 
 
     # Fixed clinical check, always last and never generated (B1 section 4)
     with st.container(border=True, key="clinical_box"):
         st.markdown("**Clinical check**")
         st.markdown(store.CLINICAL_CHECK_QUESTION)
-        st.caption("Images are not available in the demo.")
+        st.caption("Images are not available in the demo")
         cc = st.pills("Your answer", ["checked", "comment"], format_func=lambda a: a.capitalize(),
                       selection_mode="single", label_visibility="collapsed", key=f"clinical_{cid}")
         cc_comment = st.text_input("Comment", key=f"clinical_comment_{cid}") if cc == "comment" else None
@@ -262,7 +262,7 @@ def rules_box() -> None:
 def findings_form(view: dict) -> list[dict]:
     """Findings with lanes and flags (B2, B3). Returns the findings as workflow dicts."""
     cid = view["case_id"]
-    ui.section("Findings", "One finding per problem. Each finding goes to the owner of its type.")
+    ui.section("Findings", "One finding per problem. Each finding goes to the owner of its type")
     with st.expander("How to choose the finding type"):
         st.markdown(HOW_TO_ASSIGN)
         st.dataframe(
@@ -347,7 +347,7 @@ def render(case: dict, reviewer: str) -> None:
         with st.expander("How to use the checklist"):
             st.markdown("  \n".join(f"• {r}" for r in RULES))
         answers, (cc, cc_comment) = checklist(view)
-        st.caption("Points are questions, not findings. You decide.")
+        st.caption("Points are questions, not findings. You decide")
     st.divider()
     findings = findings_form(view)
     st.divider()
@@ -382,7 +382,7 @@ def render(case: dict, reviewer: str) -> None:
             wf.submit_review(case, reviewer, findings, changed, reason)
             store.save_case(case)
             st.session_state.pop(_findings_key(view["case_id"]), None)
-            st.session_state["flash"] = f"{view['case_id']} submitted ({ui.status_label(case['status'])}). It is now under \"Submitted by you\"."
+            st.session_state["flash"] = f"{view['case_id']} submitted ({ui.status_label(case['status'])}). It is now under \"Submitted by you\""
             st.rerun()
         except wf.WorkflowError as e:
             st.error(str(e))
