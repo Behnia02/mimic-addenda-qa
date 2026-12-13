@@ -57,27 +57,35 @@ name = {"QA manager": "QA manager", "Reviewer": st.session_state["reviewer"],
 detail = "Demo user" if current == "QA manager" else current
 badge = {"QA manager": "QA", "Reviewer": _initials(st.session_state["reviewer"]), "Finding owner": "FO"}[current]
 
+def _reset_demo() -> None:
+    """Runs before the rerun, so the confirmation box can be cleared here."""
+    store.reset_from_seed()
+    st.session_state["reset_confirm"] = False
+
+
 with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                   gap="small", key="profile_row"):
     st.html(f"<div class='qa-who'><b>{html.escape(name)}</b>{html.escape(detail)}</div>")
     with st.popover(badge, key="profile_menu"):
-        st.markdown("**View as**")
-        st.caption("Demo only: in a hospital the role comes from the login.")
+        st.markdown("**Switch role (demo only)**")
+        st.caption("In a hospital, the role comes from the login.")
         role = st.radio("View as", ROLES, captions=ROLE_HINTS, key="role", label_visibility="collapsed")
         if role == "Reviewer":
             st.selectbox("Reviewer", REVIEWERS, key="reviewer")
         if role == "Finding owner":
             st.selectbox("Finding type", list(store.LANES), format_func=store.LANES.get, key="lane")
         st.divider()
-        st.caption("Demo cases. Resetting clears all reviews and moves the dates to the present.")
-        if st.button("Reset demo data", width="stretch"):
-            store.reset_from_seed()
-            st.rerun()
+        with st.expander("Reset demo data"):
+            st.caption("Clears all reviews and moves the dates to the present.")
+            sure = st.checkbox("Yes, clear all reviews", key="reset_confirm")
+            st.button("Reset", width="stretch", disabled=not sure, on_click=_reset_demo)
 reviewer, lane = st.session_state["reviewer"], st.session_state["lane"]
 
 cases = store.load_cases()
-ui.DEMO_TAG = ("Demo · de-identified MIMIC-IV cases" if cases and cases[0].get("data_mode") == "mimic"
-               else "Demo · synthetic cases") + (" · simulated reviews" if any(c.get("simulated_review") for c in cases) else "")
+DATA_TAGS = {"mimic": "Demo · de-identified MIMIC-IV cases",
+             "public": "Demo · public Indiana University cases",
+             "synthetic": "Demo · synthetic cases"}
+ui.DEMO_TAG = DATA_TAGS.get(cases[0].get("data_mode") if cases else "synthetic", "Demo · synthetic cases") + (" · simulated reviews" if any(c.get("simulated_review") for c in cases) else "")
 
 if role == "QA manager":
     ui.top_bar("QA manager")

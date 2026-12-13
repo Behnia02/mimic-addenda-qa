@@ -73,6 +73,7 @@ export default function(component) {
   function cell(r, c) {
     let v = r[c.key];
     if (c.badge) {
+      if (empty(v)) return `<td class="muted">${esc(c.empty_label || '–')}</td>`;   // never draw "null" as a badge
       const s = styles[r[c.badge]] || ['#EEF1F5', '#4B5563'];
       return `<td><span class="badge" style="background:${esc(s[0])};color:${esc(s[1])}"><span class="dot"></span>${esc(v)}</span></td>`;
     }
