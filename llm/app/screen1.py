@@ -3,8 +3,10 @@
 Built from C1 (screens, states, transitions), B2 (lanes and owners),
 B3 (flags, recorded fields) and concept section 5 (KPI groups).
 Findings are resolved by the lane owners on screen 4 (A3: all use cases built).
-Not yet included (blocked): planning / coverage / model-health KPIs (B8 and
-final model results), capacity slider (D3), display of queue vs random share (C1, E).
+Indicators (B8): review share with expected vs recorded addenda, completion, findings that led to an
+addendum, findings rate queue vs random share, open announcements, data completeness, patient groups.
+Not included: capacity slider (D3: the queue is fixed at the top 10 %), rates per patient group (hidden
+in the demo, see patient_groups).
 """
 import html
 from datetime import datetime, timezone
@@ -1067,8 +1069,15 @@ def _source(case: dict) -> str | None:
 def _card_review_share(cases: list[dict]) -> dict:
     queue = [c for c in cases if _source(c) == "queue"]
     expected = round(sum(c["selection"].get("score") or 0 for c in queue))
-    sub = (f"of signed reports reviewed · about {_small(expected)} addenda expected in {len(queue)} queue reports"
-           if queue else "of signed reports reviewed")
+    # expected vs recorded (thesis, section 7.2): if clearly fewer addenda are recorded than expected,
+    # the queue no longer performs as in the evaluation. Both counts follow the <10 rule.
+    known = [c for c in queue if "addendum" in (c.get("ground_truth") or {})]
+    recorded = sum(bool(c["ground_truth"]["addendum"]) for c in known)
+    sub = "of signed reports reviewed"
+    if queue:
+        sub += f" · about {_small(expected)} addenda expected in {len(queue)} queue reports"
+        if known:
+            sub += f", {_small(recorded)} recorded so far"
     return {"label": "Review share and expected yield", "value": f"{REVIEW_SHARE:.0%}", "sub": sub}
 
 
@@ -1325,4 +1334,6 @@ def patient_groups(cases: list[dict]) -> None:
         reviewed = _suppress({g: sum(_group_of(c, field) == g for c in done) for g in groups})
         with col:
             ui.table([{label: g, "In queue": in_queue[g], "Reviews done": reviewed[g]} for g in groups])
-    st.caption("Findings rates per group appear once each group has at least 10 completed reviews.")
+    st.caption("Rates per group are not shown in this demo: in groups this small, a rate could reveal a count "
+               "below 10. A department would follow the share of each group's reports with a later addendum "
+               "that were reviewed, once its groups are large enough.")

@@ -37,9 +37,12 @@ The app starts from the synthetic seed `examples/demo_cases.json` and writes its
 - **Reviewer** (names in `core/demo_config.py`) – screen 2, then screen 3 after the blind verdict
 - **Lane owner** (choose a lane) – screen 4
 
-## Not built yet (waiting for other tasks)
+## Not built
 
-U1 content (B9, C1 F1), final checklist content (B1), rule for "outcome changed" (C1 F2), catalogue and addendum draft (B4, B5), the LLM calls (D7–D10), planning / fairness / model-health KPIs (B8), MIMIC queue (D3) and public mode (D13).
+- U1 panel, "What the model reacted to" (B9, C1 F1): placeholder on screen 3, not connected.
+- Rule for "outcome changed" (C1 F2): stated by the reviewer.
+- Capacity slider (D3): the queue is fixed at the top 10 %.
+- Rates per patient group: not shown in the demo, because small groups could reveal counts below 10.
 
 
 ## Demo data: order of the steps
