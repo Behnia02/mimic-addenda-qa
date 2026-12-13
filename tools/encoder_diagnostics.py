@@ -33,6 +33,8 @@ Checks before any result is printed (the run stops if one fails):
 Usage (repository root, encoder environment: the truncation flag needs the Bio_ClinicalBERT tokenizer):
     python tools/encoder_diagnostics.py
     python tools/encoder_diagnostics.py --enc-key 76a8a3eee794     # another encoder run (protocol 6i-c)
+    python tools/encoder_diagnostics.py --enc-key db82039a5c32 --base-model radbert --skip-fusion
+                                                                  # another base model: its own tokenizer (0.4.0)
 --enc-key is the 12-character settings key in the name of the encoder run folder (encft_<fold>_<order>_<key>_full).
 The default is the original head+tail run; with another key the output file carries the key in its name, so the
 output of the original run is not overwritten. Nothing else changes: same checks, same fusion rule (6i B).
@@ -61,7 +63,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-TOOL_VERSION = "0.3.0"
+TOOL_VERSION = "0.4.0"
 B3_RUN = "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full"
 GT_RUN = "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full"
 ENC_PREFIX = "7b4d7ed69a97_133ff4e0639e"
@@ -340,8 +342,12 @@ def main() -> int:
     ap.add_argument("--skip-fusion", action="store_true", help="only truncation and overlap")
     ap.add_argument("--enc-key", default=ENC_KEY,
                     help=f"settings key of the encoder run to use (default {ENC_KEY}, the original run)")
+    ap.add_argument("--base-model", default=None,
+                    help="base model of the encoder run (for example radbert): the truncation flag then uses its "
+                         "tokenizer, as tools/fusion_stacking.py does; default: Bio_ClinicalBERT, as before")
     args = ap.parse_args()
     enc_run, enc_scores = encoder_names(args.enc_key)
+    label = "ENC" if args.base_model is None else args.base_model
 
     from addenda.config import load_config
     import pandas as pd
@@ -367,6 +373,9 @@ def main() -> int:
     print("scores read: B3 and GBM+text (by position, order hash in the folder name), ENC (by note_id)")
 
     # truncation flag
+    if args.base_model is not None:
+        ft.apply_options(base_model=args.base_model)          # after the scores are read, as in fusion_stacking
+        print(f"base model: {args.base_model} (tokenizer {ft.MODEL_NAME}, revision {ft.MODEL_REVISION[:12]})")
     lengths = token_lengths(processed, cohort, ft, out_dir)
     long_report = lengths > ft.MAX_LENGTH - 2
     everyone = np.ones(cohort.n, dtype=bool)
@@ -414,13 +423,13 @@ def main() -> int:
 
     # A. truncation: subgroup recall and difference of differences
     for group in ("truncated", "not truncated"):
-        _, paired = bc.compare_rows({f"ENC ({group})": comps[("ENC", group)], f"B3 ({group})": comps[("B3", group)]})
-        result[f"paired ENC-B3, {group}"] = paired
+        _, paired = bc.compare_rows({f"{label} ({group})": comps[("ENC", group)], f"B3 ({group})": comps[("B3", group)]})
+        result[f"paired {label}-B3, {group}"] = paired
     result["difference_of_differences"] = did_rows(comps[("ENC", "truncated")], comps[("B3", "truncated")],
                                                    comps[("ENC", "not truncated")], comps[("B3", "not truncated")],
                                                    ft.LABELS, ft.CAPACITIES)
     # B. overlap
-    result["overlap"] = overlap_rows(ft, cohort, b3, enc, long_report)
+    result["overlap"] = overlap_rows(ft, cohort, b3, enc, long_report, names=("B3", label))
     # C. fusion
     if not args.skip_fusion:
         print("components: fusion B3+ENC (primary)")
@@ -444,11 +453,12 @@ def main() -> int:
 
     out_dir.mkdir(parents=True, exist_ok=True)
     suffix = "" if args.enc_key == ENC_KEY else f"_enc{args.enc_key}"
+    suffix += "" if args.base_model is None else f"_{args.base_model}"
     path = out_dir / f"encoder_diagnostics_{cohort.fold_hash[:12]}_{cohort.order_hash[:12]}{suffix}.json"
     public = {name: [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
               for name, rows in result.items()}
-    payload = {"provenance": provenance(), "inputs": {"B3": B3_RUN, "GBM+text": GT_RUN, "ENC": enc_run},
-               "settings": {"seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
+    payload = {"provenance": provenance(), "inputs": {"B3": B3_RUN, "GBM+text": GT_RUN, label: enc_run},
+               "settings": {"base_model": args.base_model or "Bio_ClinicalBERT (default)", "seed": ft.SEED, "n_boot": ft.N_BOOT, "capacities": list(ft.CAPACITIES),
                             "truncated": f"more than {ft.MAX_LENGTH - 2} tokens (text_clean, {ft.MODEL_NAME}, "
                                          f"revision {ft.MODEL_REVISION[:12]}, no special tokens)",
                             "fusion": "0.5 x rank percentile + 0.5 x rank percentile within fold, untuned; "
