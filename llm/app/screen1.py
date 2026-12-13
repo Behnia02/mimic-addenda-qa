@@ -1154,7 +1154,7 @@ def _card_completeness(cases: list[dict]) -> dict:
               if e.get("reviewer_action")]
     confirmed = _pct(checks.count("correct"), len(checks))
     sub = (f"of the variables have a value in at least {COVERAGE_MIN:.0%} of reports · "
-           + (f"LLM values confirmed in reviews: {confirmed} ({len(checks)} checked)" if checks
+           + (f"LLM values confirmed in reviews: {confirmed} ({_small(len(checks))} checked)" if checks
               else "LLM values not checked in any review yet"))
     return {"label": "Data completeness", "value": f"{covered} of {len(variables)}", "sub": sub}
 
