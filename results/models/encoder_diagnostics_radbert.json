@@ -1,0 +1,574 @@
+{
+  "provenance": {
+    "tool_version": "0.4.0",
+    "code_commit": "11e63950eb15cc73a0a37b0bf88aa74d532decf3",
+    "branch": "llm-alternative-design",
+    "code_committed_and_unchanged": true,
+    "run_utc": "2026-12-13T11:59:57+00:00"
+  },
+  "inputs": {
+    "B3": "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full",
+    "GBM+text": "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full",
+    "radbert": "encft_7b4d7ed69a97_133ff4e0639e_db82039a5c32_full"
+  },
+  "settings": {
+    "base_model": "radbert",
+    "seed": 20261021,
+    "n_boot": 1000,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "truncated": "more than 510 tokens (text_clean, UCSD-VA-health/RadBERT-RoBERTa-4m, revision 7162dace6aaa, no special tokens)",
+    "fusion": "0.5 x rank percentile + 0.5 x rank percentile within fold, untuned; primary B3+ENC (decision vs B3, reference, 3 %), secondary GBM+text+ENC",
+    "token cache": "133ff4e0639e_7162dace6aaa_ac24033fc771",
+    "subgroup recall": "global fold queue; labels 0 outside the subgroup"
+  },
+  "results": {
+    "truncation": [
+      {
+        "outcome": "reference",
+        "truncated reports_%": 17.31,
+        "prevalence truncated_%": 2.64,
+        "prevalence not truncated_%": 0.8,
+        "truncated share of positives_%": 40.95
+      },
+      {
+        "outcome": "c1",
+        "truncated reports_%": 17.31,
+        "prevalence truncated_%": 1.83,
+        "prevalence not truncated_%": 0.69,
+        "truncated share of positives_%": 35.91
+      },
+      {
+        "outcome": "c3",
+        "truncated reports_%": 17.31,
+        "prevalence truncated_%": 1.72,
+        "prevalence not truncated_%": 0.61,
+        "truncated share of positives_%": 37.27
+      }
+    ],
+    "paired radbert-B3, truncated": [
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.94,
+          -3.7,
+          -2.13
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.29,
+          -2.12,
+          -0.43
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.28,
+          1.45,
+          3.19
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -3.02,
+          -4.12,
+          -1.84
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.24,
+          -2.53,
+          0.02
+        ],
+        "folds_first_higher": 1
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.67,
+          2.29,
+          4.94
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -4.3,
+          -5.56,
+          -3.06
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.86,
+          -3.25,
+          -0.57
+        ],
+        "folds_first_higher": 1
+      },
+      {
+        "pair": "radbert (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.22,
+          1.89,
+          4.63
+        ],
+        "folds_first_higher": 5
+      }
+    ],
+    "paired radbert-B3, not truncated": [
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          6.86,
+          6.17,
+          7.53
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.69,
+          4.99,
+          6.39
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.83,
+          2.13,
+          3.55
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          7.8,
+          7.06,
+          8.61
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          6.14,
+          5.31,
+          6.91
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.16,
+          2.37,
+          3.98
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          7.64,
+          6.8,
+          8.51
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          6.13,
+          5.34,
+          7.04
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "radbert (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.46,
+          2.56,
+          4.34
+        ],
+        "folds_first_higher": 5
+      }
+    ],
+    "difference_of_differences": [
+      {
+        "outcome": "reference",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -2.94,
+          -3.7,
+          -2.13
+        ],
+        "ENC-B3 not truncated": [
+          6.86,
+          6.17,
+          7.53
+        ],
+        "difference of differences": [
+          -9.8,
+          -10.86,
+          -8.77
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -1.29,
+          -2.12,
+          -0.43
+        ],
+        "ENC-B3 not truncated": [
+          5.69,
+          4.99,
+          6.39
+        ],
+        "difference of differences": [
+          -6.98,
+          -8.01,
+          -5.81
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          2.28,
+          1.45,
+          3.19
+        ],
+        "ENC-B3 not truncated": [
+          2.83,
+          2.13,
+          3.55
+        ],
+        "difference of differences": [
+          -0.55,
+          -1.67,
+          0.61
+        ],
+        "folds_did_below_0": 3
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -3.02,
+          -4.12,
+          -1.84
+        ],
+        "ENC-B3 not truncated": [
+          7.8,
+          7.06,
+          8.61
+        ],
+        "difference of differences": [
+          -10.82,
+          -12.34,
+          -9.38
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -1.24,
+          -2.53,
+          0.02
+        ],
+        "ENC-B3 not truncated": [
+          6.14,
+          5.31,
+          6.91
+        ],
+        "difference of differences": [
+          -7.37,
+          -8.81,
+          -5.82
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          3.67,
+          2.29,
+          4.94
+        ],
+        "ENC-B3 not truncated": [
+          3.16,
+          2.37,
+          3.98
+        ],
+        "difference of differences": [
+          0.51,
+          -1.13,
+          1.97
+        ],
+        "folds_did_below_0": 2
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -4.3,
+          -5.56,
+          -3.06
+        ],
+        "ENC-B3 not truncated": [
+          7.64,
+          6.8,
+          8.51
+        ],
+        "difference of differences": [
+          -11.95,
+          -13.51,
+          -10.42
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -1.86,
+          -3.25,
+          -0.57
+        ],
+        "ENC-B3 not truncated": [
+          6.13,
+          5.34,
+          7.04
+        ],
+        "difference of differences": [
+          -7.99,
+          -9.65,
+          -6.51
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          3.22,
+          1.89,
+          4.63
+        ],
+        "ENC-B3 not truncated": [
+          3.46,
+          2.56,
+          4.34
+        ],
+        "difference of differences": [
+          -0.25,
+          -1.87,
+          1.42
+        ],
+        "folds_did_below_0": 3
+      }
+    ],
+    "overlap": [
+      {
+        "outcome": "reference",
+        "capacity_%": 3,
+        "positives": 17883,
+        "found by both": 6992,
+        "only B3": 810,
+        "only radbert": 1320,
+        "by neither": 8761,
+        "queue overlap_%": 52.08,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 53.32,
+        "truncated share, radbert queue_%": 41.79,
+        "truncated share, only-B3 positives_%": 61.36,
+        "truncated share, only-radbert positives_%": 21.36
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 5,
+        "positives": 17883,
+        "found by both": 7842,
+        "only B3": 960,
+        "only radbert": 1466,
+        "by neither": 7615,
+        "queue overlap_%": 52.09,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 51.64,
+        "truncated share, radbert queue_%": 49.08,
+        "truncated share, only-B3 positives_%": 56.46,
+        "truncated share, only-radbert positives_%": 30.49
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 10,
+        "positives": 17883,
+        "found by both": 9375,
+        "only B3": 1106,
+        "only radbert": 1572,
+        "by neither": 5830,
+        "queue overlap_%": 56.32,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 48.31,
+        "truncated share, radbert queue_%": 54.56,
+        "truncated share, only-B3 positives_%": 42.22,
+        "truncated share, only-radbert positives_%": 40.33
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 3,
+        "positives": 14188,
+        "found by both": 3348,
+        "only B3": 821,
+        "only radbert": 1376,
+        "by neither": 8643,
+        "queue overlap_%": 47.03,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 51.66,
+        "truncated share, radbert queue_%": 40.71,
+        "truncated share, only-B3 positives_%": 60.54,
+        "truncated share, only-radbert positives_%": 24.93
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 5,
+        "positives": 14188,
+        "found by both": 4177,
+        "only B3": 982,
+        "only radbert": 1477,
+        "by neither": 7552,
+        "queue overlap_%": 49.28,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 50.57,
+        "truncated share, radbert queue_%": 48.78,
+        "truncated share, only-B3 positives_%": 55.3,
+        "truncated share, only-radbert positives_%": 32.5
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 10,
+        "positives": 14188,
+        "found by both": 5711,
+        "only B3": 1105,
+        "only radbert": 1579,
+        "by neither": 5793,
+        "queue overlap_%": 55.28,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 47.73,
+        "truncated share, radbert queue_%": 54.49,
+        "truncated share, only-B3 positives_%": 41.72,
+        "truncated share, only-radbert positives_%": 41.04
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 3,
+        "positives": 12846,
+        "found by both": 2248,
+        "only B3": 845,
+        "only radbert": 1255,
+        "by neither": 8498,
+        "queue overlap_%": 43.41,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 54.79,
+        "truncated share, radbert queue_%": 42.71,
+        "truncated share, only-B3 positives_%": 63.79,
+        "truncated share, only-radbert positives_%": 26.53
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 5,
+        "positives": 12846,
+        "found by both": 2996,
+        "only B3": 1013,
+        "only radbert": 1418,
+        "by neither": 7419,
+        "queue overlap_%": 47.0,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 52.67,
+        "truncated share, radbert queue_%": 50.36,
+        "truncated share, only-B3 positives_%": 57.26,
+        "truncated share, only-radbert positives_%": 34.63
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 10,
+        "positives": 12846,
+        "found by both": 4475,
+        "only B3": 1117,
+        "only radbert": 1550,
+        "by neither": 5704,
+        "queue overlap_%": 53.97,
+        "truncated share, all reports_%": 17.31,
+        "truncated share, B3 queue_%": 48.92,
+        "truncated share, radbert queue_%": 55.37,
+        "truncated share, only-B3 positives_%": 43.33,
+        "truncated share, only-radbert positives_%": 41.16
+      }
+    ]
+  }
+}
