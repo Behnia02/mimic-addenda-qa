@@ -1,0 +1,288 @@
+{
+  "provenance": {
+    "protocol_version": "1.4",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "2636f448536a78ea074179ec1aadc59cc33e45da",
+    "branch": "encoder",
+    "clean_tree": true,
+    "notebook_committed_and_unchanged": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-26T18:50:42+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "emb_name": "Bio_ClinicalBERT",
+    "emb_suffix": "",
+    "neg_frac": 0.1,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "c_grid_wide": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "edge_folds_rule": 3,
+    "scaler": "StandardScaler fitted on the training sample with the sample weights",
+    "max_iter": 1000,
+    "inner_fold": "(k + 1) mod 5"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "embedding_meta": {
+    "script_version": "0.1.1",
+    "embeddings_version": "ENC-emb-v1",
+    "model": "emilyalsentzer/Bio_ClinicalBERT",
+    "model_revision": "d5892b39a4adaed74b92212a44081509db72f87b",
+    "split": "train",
+    "max_length": 512,
+    "batch_size": 32,
+    "debug_frac": null,
+    "n_reports": 1604666,
+    "dim": 768,
+    "text_rule": "R1",
+    "rules_version": "C1-v2.3",
+    "input": "text_clean.parquet (text_clean)",
+    "cohort": "addendum-only reports excluded; file order of text_clean.parquet",
+    "truncation": "head 128 + tail 382 tokens, plus [CLS] and [SEP]",
+    "pooling": "mean over non-padding tokens of the last hidden layer (includes [CLS] and [SEP])",
+    "dtype": "float32",
+    "device": "mps",
+    "torch": "2.14.1",
+    "transformers": "5.20.2",
+    "python": "3.12.15",
+    "finished_utc": "2026-10-25T14:24:54+00:00",
+    "local_only": "never commit; vectors can carry information about report text"
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "models": [
+    "B1 exam-name",
+    "Encoder frozen LR (Bio_ClinicalBERT)"
+  ],
+  "pairs": [
+    [
+      "Encoder frozen LR (Bio_ClinicalBERT)",
+      "B1 exam-name"
+    ]
+  ],
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "rows": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        2.5,
+        2.28,
+        2.7
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        1.71,
+        1.57,
+        1.84
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        0.78,
+        0.71,
+        0.85
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        6.73,
+        6.17,
+        7.25
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        7.66,
+        7.09,
+        8.25
+      ]
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        6.97,
+        6.39,
+        7.65
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        2.43,
+        2.21,
+        2.63
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        1.64,
+        1.52,
+        1.78
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        0.86,
+        0.79,
+        0.94
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        8.25,
+        7.52,
+        8.9
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        9.3,
+        8.62,
+        10.05
+      ]
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        9.72,
+        8.93,
+        10.61
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        0.96,
+        0.76,
+        1.15
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        0.83,
+        0.7,
+        0.96
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        0.55,
+        0.47,
+        0.63
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        3.59,
+        2.86,
+        4.3
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        5.21,
+        4.39,
+        6.01
+      ]
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "Encoder frozen LR (Bio_ClinicalBERT) - B1 exam-name": [
+        6.91,
+        5.94,
+        7.87
+      ]
+    }
+  ]
+}

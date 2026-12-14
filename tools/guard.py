@@ -26,6 +26,9 @@ from pathlib import PurePosixPath
 MAX_BYTES = 1_000_000
 MAX_CELL_CHARS = 200
 ALLOW_TOKEN = "guard:allow"
+# JSON keys whose long string values are code, not text: regex patterns in the settings of a run
+# (protocol 6y A, S12 masks the Reiner triggers with a 1,036-character pattern)
+LONG_STRING_KEYS = {"s12_mask_pattern"}
 
 BLOCKED_EXTENSIONS = {
     ".csv", ".tsv", ".gz", ".zip", ".parquet", ".feather", ".arrow",
@@ -115,14 +118,14 @@ def check_results_table(path: str, text: str) -> list[str]:
             obj = json.loads(text)
         except json.JSONDecodeError:
             return problems
-        stack = [obj]
+        stack = [(None, obj)]
         while stack:
-            cur = stack.pop()
+            key, cur = stack.pop()
             if isinstance(cur, dict):
-                stack += list(cur.values())
+                stack += list(cur.items())
             elif isinstance(cur, list):
-                stack += cur
-            elif isinstance(cur, str) and len(cur) > MAX_CELL_CHARS:
+                stack += [(key, v) for v in cur]
+            elif isinstance(cur, str) and len(cur) > MAX_CELL_CHARS and key not in LONG_STRING_KEYS:
                 problems.append(f"{path}: contains a {len(cur)}-char string (free text?)")
                 break
     return problems

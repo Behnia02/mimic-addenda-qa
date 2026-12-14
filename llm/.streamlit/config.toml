@@ -1,0 +1,21 @@
+# Look of the demo app (read by `streamlit run app/main.py` from the llm/ folder)
+
+[theme]
+base = "light"
+primaryColor = "#1E6FD9"
+backgroundColor = "#F4F6FA"
+secondaryBackgroundColor = "#F2F5F9"
+textColor = "#1B2433"
+font = "sans serif"
+dataframeHeaderBackgroundColor = "#FFFFFF"
+dataframeHeaderTextColor = "#344054"
+
+[client]
+toolbarMode = "minimal"   # hides "Deploy"
+
+[server]
+address = "127.0.0.1"     # only this computer: the app shows MIMIC text and must not be reachable from the network
+runOnSave = true          # rerun the app when a file is saved
+
+[browser]
+gatherUsageStats = false  # no usage statistics sent to Streamlit

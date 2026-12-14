@@ -1,0 +1,1078 @@
+{
+  "provenance": {
+    "script": "scripts/11_baselines.py",
+    "script_version": "1.3.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "f19bbd2ad33262c76fd56c072f9664d821493c53",
+    "branch": "modelling-catarina",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-05T19:35:17+00:00",
+    "python": "3.13.5"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "b3_variant": "sections",
+    "b3sec_version": "B3-sec-v1",
+    "sections_version": "C3-v1",
+    "b3sec_parts": [
+      "impression",
+      "findings",
+      "other"
+    ],
+    "b3sec_per_vectoriser": 66666,
+    "b3sec_total_feature_cap": 399996
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "variant": {
+    "b3_variant": "sections",
+    "b3sec_version": "B3-sec-v1",
+    "sections_version": "C3-v1",
+    "b3sec_parts": [
+      "impression",
+      "findings",
+      "other"
+    ],
+    "b3sec_per_vectoriser": 66666,
+    "b3sec_total_feature_cap": 399996
+  },
+  "reference_model": "B3 TF-IDF LR",
+  "summary": [
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.2,
+      "recall_%": 43.62,
+      "lift": 14.54,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.97,
+      "recall_%": 49.2,
+      "lift": 9.84,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.53,
+      "recall_%": 58.61,
+      "lift": 5.86,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3367
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.66,
+      "recall_%": 29.38,
+      "lift": 9.79,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.43,
+      "recall_%": 36.39,
+      "lift": 7.28,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.25,
+      "recall_%": 48.08,
+      "lift": 4.81,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1178
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.42,
+      "recall_%": 24.06,
+      "lift": 8.02,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 5.0,
+      "recall_%": 31.22,
+      "lift": 6.24,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.48,
+      "recall_%": 43.52,
+      "lift": 4.35,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0565
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 15.76,
+      "recall_%": 42.43,
+      "lift": 14.14,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3258
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.68,
+      "recall_%": 47.93,
+      "lift": 9.59,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3258
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.37,
+      "recall_%": 57.17,
+      "lift": 5.72,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3258
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.27,
+      "recall_%": 28.07,
+      "lift": 9.36,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1057
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.11,
+      "recall_%": 34.54,
+      "lift": 6.91,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1057
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.1,
+      "recall_%": 46.37,
+      "lift": 4.64,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1057
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 5.93,
+      "recall_%": 22.21,
+      "lift": 7.4,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0487
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 4.68,
+      "recall_%": 29.24,
+      "lift": 5.85,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0487
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.31,
+      "recall_%": 41.4,
+      "lift": 4.14,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0487
+    }
+  ],
+  "entry_rule_vs_B1": [
+    {
+      "model": "B3-sec",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "B3-sec",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    }
+  ],
+  "pairs": [
+    [
+      "B3-sec",
+      "B3 TF-IDF LR"
+    ],
+    [
+      "B3-sec",
+      "B1 exam-name"
+    ]
+  ],
+  "n_boot": 1000,
+  "format": "(estimate, ci_low, ci_high), percentage points",
+  "bootstrap": [
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        11.52,
+        11.15,
+        11.9
+      ],
+      "B3 TF-IDF LR": [
+        16.2,
+        15.78,
+        16.64
+      ],
+      "B3-sec": [
+        15.76,
+        15.33,
+        16.17
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.44,
+        -0.58,
+        -0.31
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        4.24,
+        4.02,
+        4.46
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        7.83,
+        7.58,
+        8.07
+      ],
+      "B3 TF-IDF LR": [
+        10.97,
+        10.69,
+        11.24
+      ],
+      "B3-sec": [
+        10.68,
+        10.4,
+        10.94
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.28,
+        -0.38,
+        -0.19
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        2.86,
+        2.69,
+        3.0
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.98,
+        4.85,
+        5.11
+      ],
+      "B3 TF-IDF LR": [
+        6.53,
+        6.38,
+        6.69
+      ],
+      "B3-sec": [
+        6.37,
+        6.23,
+        6.52
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.16,
+        -0.21,
+        -0.11
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        1.39,
+        1.32,
+        1.47
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.0,
+        30.22,
+        31.78
+      ],
+      "B3 TF-IDF LR": [
+        43.62,
+        42.83,
+        44.35
+      ],
+      "B3-sec": [
+        42.43,
+        41.59,
+        43.18
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.2,
+        -1.57,
+        -0.82
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        11.42,
+        10.84,
+        11.99
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        35.11,
+        34.27,
+        35.92
+      ],
+      "B3 TF-IDF LR": [
+        49.2,
+        48.41,
+        49.99
+      ],
+      "B3-sec": [
+        47.93,
+        47.08,
+        48.72
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.27,
+        -1.72,
+        -0.85
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        12.82,
+        12.1,
+        13.46
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "reference",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        44.67,
+        43.82,
+        45.5
+      ],
+      "B3 TF-IDF LR": [
+        58.61,
+        57.86,
+        59.31
+      ],
+      "B3-sec": [
+        57.17,
+        56.4,
+        57.91
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.45,
+        -1.86,
+        -0.98
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        12.49,
+        11.82,
+        13.19
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        4.39,
+        4.19,
+        4.59
+      ],
+      "B3 TF-IDF LR": [
+        8.66,
+        8.41,
+        8.92
+      ],
+      "B3-sec": [
+        8.27,
+        8.02,
+        8.53
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.38,
+        -0.56,
+        -0.25
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        3.88,
+        3.65,
+        4.1
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.53,
+        3.41,
+        3.67
+      ],
+      "B3 TF-IDF LR": [
+        6.43,
+        6.26,
+        6.6
+      ],
+      "B3-sec": [
+        6.11,
+        5.94,
+        6.28
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.33,
+        -0.42,
+        -0.23
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        2.57,
+        2.43,
+        2.72
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.76,
+        2.69,
+        2.85
+      ],
+      "B3 TF-IDF LR": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "B3-sec": [
+        4.1,
+        4.0,
+        4.2
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.15,
+        -0.2,
+        -0.1
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        1.34,
+        1.25,
+        1.41
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.89,
+        14.27,
+        15.51
+      ],
+      "B3 TF-IDF LR": [
+        29.38,
+        28.67,
+        30.11
+      ],
+      "B3-sec": [
+        28.07,
+        27.3,
+        28.76
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.3,
+        -1.88,
+        -0.83
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        13.18,
+        12.39,
+        13.86
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.98,
+        19.27,
+        20.66
+      ],
+      "B3 TF-IDF LR": [
+        36.39,
+        35.59,
+        37.12
+      ],
+      "B3-sec": [
+        34.54,
+        33.74,
+        35.33
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.85,
+        -2.35,
+        -1.28
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        14.55,
+        13.74,
+        15.34
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c1",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        31.25,
+        30.44,
+        32.04
+      ],
+      "B3 TF-IDF LR": [
+        48.08,
+        47.24,
+        48.81
+      ],
+      "B3-sec": [
+        46.37,
+        45.56,
+        47.11
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.71,
+        -2.24,
+        -1.12
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        15.12,
+        14.26,
+        15.94
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.84,
+        3.66,
+        4.0
+      ],
+      "B3 TF-IDF LR": [
+        6.42,
+        6.2,
+        6.64
+      ],
+      "B3-sec": [
+        5.93,
+        5.7,
+        6.14
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.49,
+        -0.65,
+        -0.34
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        2.09,
+        1.89,
+        2.29
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        3.06,
+        2.93,
+        3.18
+      ],
+      "B3 TF-IDF LR": [
+        5.0,
+        4.84,
+        5.15
+      ],
+      "B3-sec": [
+        4.68,
+        4.53,
+        4.83
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.32,
+        -0.41,
+        -0.23
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        1.62,
+        1.48,
+        1.77
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "precision_%",
+      "B1 exam-name": [
+        2.35,
+        2.28,
+        2.43
+      ],
+      "B3 TF-IDF LR": [
+        3.48,
+        3.4,
+        3.57
+      ],
+      "B3-sec": [
+        3.31,
+        3.22,
+        3.4
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -0.17,
+        -0.22,
+        -0.12
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        0.96,
+        0.88,
+        1.04
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 3,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        14.37,
+        13.73,
+        14.92
+      ],
+      "B3 TF-IDF LR": [
+        24.06,
+        23.32,
+        24.78
+      ],
+      "B3-sec": [
+        22.21,
+        21.46,
+        22.89
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.85,
+        -2.43,
+        -1.3
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        7.84,
+        7.08,
+        8.56
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 5,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        19.09,
+        18.36,
+        19.75
+      ],
+      "B3 TF-IDF LR": [
+        31.22,
+        30.42,
+        31.95
+      ],
+      "B3-sec": [
+        29.24,
+        28.38,
+        29.99
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -1.98,
+        -2.57,
+        -1.41
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        10.15,
+        9.29,
+        10.98
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    },
+    {
+      "outcome": "c3",
+      "capacity_%": 10,
+      "metric": "recall_%",
+      "B1 exam-name": [
+        29.39,
+        28.6,
+        30.19
+      ],
+      "B3 TF-IDF LR": [
+        43.52,
+        42.63,
+        44.29
+      ],
+      "B3-sec": [
+        41.4,
+        40.52,
+        42.18
+      ],
+      "B3-sec - B3 TF-IDF LR": [
+        -2.13,
+        -2.77,
+        -1.52
+      ],
+      "B3-sec - B3 TF-IDF LR excludes 0": true,
+      "B3-sec - B1 exam-name": [
+        12.01,
+        11.03,
+        12.98
+      ],
+      "B3-sec - B1 exam-name excludes 0": true
+    }
+  ],
+  "decision": {
+    "rule": "adopt if the difference in recall at 3 % is >= 1 point with the 95 % CI above 0 in at least 2 of the 3 outcomes (protocol 6j)",
+    "per_outcome": {
+      "reference": {
+        "recall_%_difference": [
+          -1.2,
+          -1.57,
+          -0.82
+        ],
+        "meets": false
+      },
+      "c1": {
+        "recall_%_difference": [
+          -1.3,
+          -1.88,
+          -0.83
+        ],
+        "meets": false
+      },
+      "c3": {
+        "recall_%_difference": [
+          -1.85,
+          -2.43,
+          -1.3
+        ],
+        "meets": false
+      }
+    },
+    "outcomes_meeting": "0 of 3",
+    "adopt": false
+  },
+  "section_parts": {
+    "impression non-empty_%": 89.1,
+    "findings non-empty_%": 63.6,
+    "other non-empty_%": 100.0
+  },
+  "peak_memory_gb": {
+    "fold 0": 4.15,
+    "fold 1": 4.4,
+    "fold 2": 4.4,
+    "fold 3": 4.4,
+    "fold 4": 4.4
+  },
+  "convergence_warnings": {
+    "B3 C=1": "0"
+  }
+}

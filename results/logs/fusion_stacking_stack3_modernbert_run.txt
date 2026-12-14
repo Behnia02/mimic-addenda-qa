@@ -1,0 +1,179 @@
+﻿RadBERT run: encft_7b4d7ed69a97_133ff4e0639e_db82039a5c32_full
+ModernBERT run: encft_7b4d7ed69a97_133ff4e0639e_1a068e2da9e4_full
+cohort OK: fold hash 7b4d7ed69a978ca4, order hash 133ff4e0639e
+token lengths read from token_lengths_133ff4e0639e_7162dace6aaa_ac24033fc771.npy
+scores and token lengths read (truncation flag: UCSD-VA-health/RadBERT-RoBERTa-4m, more than 510 tokens)
+stacking models fitted: three inputs (6x E) and B3 + RadBERT (6w), 5 folds x 3 outcomes each
+components: Stacking (B3+RadBERT+ModernBERT)
+fold 0: bootstrap components (1,000 draws) in 0.5 min
+fold 1: bootstrap components (1,000 draws) in 0.5 min
+fold 2: bootstrap components (1,000 draws) in 0.5 min
+fold 3: bootstrap components (1,000 draws) in 0.5 min
+fold 4: bootstrap components (1,000 draws) in 0.5 min
+components: Stacking (RadBERT)
+fold 0: bootstrap components (1,000 draws) in 0.5 min
+fold 1: bootstrap components (1,000 draws) in 0.5 min
+fold 2: bootstrap components (1,000 draws) in 0.5 min
+fold 3: bootstrap components (1,000 draws) in 0.5 min
+fold 4: bootstrap components (1,000 draws) in 0.5 min
+components: RadBERT
+fold 0: bootstrap components (1,000 draws) in 0.5 min
+fold 1: bootstrap components (1,000 draws) in 0.5 min
+fold 2: bootstrap components (1,000 draws) in 0.5 min
+fold 3: bootstrap components (1,000 draws) in 0.6 min
+fold 4: bootstrap components (1,000 draws) in 0.5 min
+components: ModernBERT
+fold 0: bootstrap components (1,000 draws) in 0.6 min
+fold 1: bootstrap components (1,000 draws) in 0.6 min
+fold 2: bootstrap components (1,000 draws) in 0.6 min
+fold 3: bootstrap components (1,000 draws) in 0.6 min
+fold 4: bootstrap components (1,000 draws) in 0.6 min
+components: B3
+fold 0: bootstrap components (1,000 draws) in 0.5 min
+fold 1: bootstrap components (1,000 draws) in 0.5 min
+fold 2: bootstrap components (1,000 draws) in 0.6 min
+fold 3: bootstrap components (1,000 draws) in 0.5 min
+fold 4: bootstrap components (1,000 draws) in 0.5 min
+components: GBM+text
+fold 0: bootstrap components (1,000 draws) in 0.6 min
+fold 1: bootstrap components (1,000 draws) in 0.6 min
+fold 2: bootstrap components (1,000 draws) in 0.6 min
+fold 3: bootstrap components (1,000 draws) in 0.5 min
+fold 4: bootstrap components (1,000 draws) in 0.6 min
+check: B3 and GBM+text match their committed results within 0.01 points
+check: RadBERT and ModernBERT reproduce the components of their runs
+check: Stacking (RadBERT) reproduces the 6w result (reference, 3 / 5 / 10 %)
+check: components line up
+
+== recall
+                           model   outcome  capacity_%              recall_%
+Stacking (B3+RadBERT+ModernBERT) reference           3 [47.84, 47.02, 48.59]
+Stacking (B3+RadBERT+ModernBERT) reference           5  [53.59, 52.8, 54.37]
+Stacking (B3+RadBERT+ModernBERT) reference          10 [62.79, 62.06, 63.51]
+Stacking (B3+RadBERT+ModernBERT)        c1           3 [35.15, 34.38, 35.92]
+Stacking (B3+RadBERT+ModernBERT)        c1           5 [42.01, 41.19, 42.78]
+Stacking (B3+RadBERT+ModernBERT)        c1          10 [53.26, 52.44, 54.04]
+Stacking (B3+RadBERT+ModernBERT)        c3           3 [29.48, 28.71, 30.22]
+Stacking (B3+RadBERT+ModernBERT)        c3           5 [36.84, 35.97, 37.57]
+Stacking (B3+RadBERT+ModernBERT)        c3          10 [48.84, 47.99, 49.66]
+              Stacking (RadBERT) reference           3  [47.0, 46.23, 47.78]
+              Stacking (RadBERT) reference           5 [52.82, 52.02, 53.56]
+              Stacking (RadBERT) reference          10 [62.34, 61.54, 63.03]
+              Stacking (RadBERT)        c1           3 [34.07, 33.28, 34.86]
+              Stacking (RadBERT)        c1           5 [41.13, 40.26, 41.85]
+              Stacking (RadBERT)        c1          10  [52.6, 51.78, 53.37]
+              Stacking (RadBERT)        c3           3 [28.57, 27.76, 29.34]
+              Stacking (RadBERT)        c3           5 [35.78, 34.97, 36.53]
+              Stacking (RadBERT)        c3          10 [48.29, 47.37, 49.06]
+                         RadBERT reference           3 [46.48, 45.68, 47.24]
+                         RadBERT reference           5 [52.05, 51.27, 52.82]
+                         RadBERT reference          10 [61.21, 60.47, 61.98]
+                         RadBERT        c1           3   [33.3, 32.55, 34.1]
+                         RadBERT        c1           5 [39.85, 39.04, 40.61]
+                         RadBERT        c1          10 [51.38, 50.52, 52.15]
+                         RadBERT        c3           3  [27.27, 26.5, 27.99]
+                         RadBERT        c3           5 [34.36, 33.55, 35.17]
+                         RadBERT        c3          10  [46.9, 46.02, 47.71]
+                      ModernBERT reference           3  [47.23, 46.4, 48.02]
+                      ModernBERT reference           5 [52.78, 51.96, 53.54]
+                      ModernBERT reference          10 [61.71, 60.99, 62.49]
+                      ModernBERT        c1           3 [34.42, 33.68, 35.22]
+                      ModernBERT        c1           5 [40.75, 39.98, 41.57]
+                      ModernBERT        c1          10 [52.11, 51.33, 52.94]
+                      ModernBERT        c3           3  [28.7, 27.93, 29.44]
+                      ModernBERT        c3           5  [35.37, 34.58, 36.2]
+                      ModernBERT        c3          10  [47.52, 46.7, 48.41]
+                              B3 reference           3 [43.63, 42.84, 44.35]
+                              B3 reference           5 [49.22, 48.42, 49.98]
+                              B3 reference          10 [58.61, 57.87, 59.33]
+                              B3        c1           3   [29.38, 28.7, 30.1]
+                              B3        c1           5 [36.36, 35.56, 37.09]
+                              B3        c1          10 [48.04, 47.22, 48.81]
+                              B3        c3           3 [24.08, 23.34, 24.76]
+                              B3        c3           5  [31.21, 30.4, 31.95]
+                              B3        c3          10 [43.53, 42.66, 44.32]
+                        GBM+text reference           3 [43.95, 43.15, 44.71]
+                        GBM+text reference           5 [49.41, 48.62, 50.13]
+                        GBM+text reference          10   [59.03, 58.3, 59.8]
+                        GBM+text        c1           3 [30.12, 29.41, 30.83]
+                        GBM+text        c1           5  [36.5, 35.73, 37.25]
+                        GBM+text        c1          10 [48.54, 47.79, 49.31]
+                        GBM+text        c3           3 [24.39, 23.64, 25.04]
+                        GBM+text        c3           5 [31.54, 30.78, 32.29]
+                        GBM+text        c3          10 [43.72, 42.87, 44.49]
+
+== paired differences (Stacking (B3+RadBERT+ModernBERT) minus each)
+                                                 pair   outcome  capacity_% recall_%_difference  folds_first_higher
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT) reference           3  [0.84, 0.56, 1.08]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT) reference           5  [0.77, 0.48, 1.06]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT) reference          10  [0.44, 0.19, 0.76]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c1           3  [1.08, 0.71, 1.43]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c1           5  [0.88, 0.54, 1.26]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c1          10  [0.66, 0.28, 1.02]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c3           3  [0.91, 0.51, 1.31]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c3           5  [1.06, 0.62, 1.42]                   5
+Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)        c3          10   [0.55, 0.15, 1.0]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT reference           3  [1.36, 1.02, 1.69]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT reference           5  [1.54, 1.18, 1.87]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT reference          10  [1.57, 1.21, 1.95]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c1           3  [1.85, 1.39, 2.28]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c1           5  [2.16, 1.71, 2.64]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c1          10   [1.87, 1.4, 2.35]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c3           3  [2.21, 1.77, 2.75]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c3           5  [2.48, 1.91, 2.97]                   5
+           Stacking (B3+RadBERT+ModernBERT) - RadBERT        c3          10  [1.94, 1.44, 2.53]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT reference           3  [0.61, 0.31, 0.85]                   4
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT reference           5  [0.82, 0.51, 1.13]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT reference          10  [1.07, 0.77, 1.39]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c1           3  [0.73, 0.38, 1.02]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c1           5  [1.26, 0.88, 1.62]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c1          10   [1.14, 0.72, 1.5]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c3           3  [0.78, 0.43, 1.19]                   4
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c3           5  [1.47, 0.98, 1.86]                   5
+        Stacking (B3+RadBERT+ModernBERT) - ModernBERT        c3          10  [1.32, 0.82, 1.77]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3 reference           3  [4.21, 3.78, 4.66]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3 reference           5  [4.37, 3.92, 4.84]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3 reference          10  [4.18, 3.75, 4.65]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c1           3  [5.77, 5.23, 6.31]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c1           5  [5.65, 5.05, 6.24]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c1          10  [5.22, 4.61, 5.78]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c3           3   [5.4, 4.84, 6.01]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c3           5  [5.63, 4.98, 6.23]                   5
+                Stacking (B3+RadBERT+ModernBERT) - B3        c3          10  [5.31, 4.68, 5.93]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text reference           3   [3.9, 3.44, 4.29]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text reference           5   [4.18, 3.71, 4.6]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text reference          10  [3.76, 3.29, 4.23]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c1           3  [5.03, 4.49, 5.55]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c1           5    [5.5, 4.9, 6.04]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c1          10  [4.72, 4.12, 5.32]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c3           3  [5.09, 4.48, 5.67]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c3           5   [5.3, 4.65, 5.84]                   5
+          Stacking (B3+RadBERT+ModernBERT) - GBM+text        c3          10  [5.12, 4.47, 5.75]                   5
+
+== coefficients of Stacking (B3+RadBERT+ModernBERT)
+ fold   outcome  intercept   x_B3  x_RadBERT  x_ModernBERT  truncated  truncated * x_B3  truncated * x_RadBERT  truncated * x_ModernBERT
+    0 reference    -6.5227 0.2628     0.3790        0.4703    -0.2345            0.0108                -0.0157                    0.0428
+    0        c1    -6.2311 0.1339     0.3087        0.4477     0.2648            0.0877                -0.1465                   -0.0186
+    0        c3    -6.1634 0.1834     0.2502        0.3913     0.4404            0.0393                -0.1207                   -0.0475
+    1 reference    -6.5370 0.2579     0.3986        0.4555    -0.2356            0.0091                -0.0216                    0.0523
+    1        c1    -6.2521 0.1335     0.3232        0.4373     0.2876            0.0782                -0.1428                   -0.0198
+    1        c3    -6.1889 0.1921     0.2749        0.3662     0.4824            0.0212                -0.1232                   -0.0430
+    2 reference    -6.5421 0.2619     0.3938        0.4607    -0.2238            0.0289                -0.0509                    0.0555
+    2        c1    -6.2438 0.1250     0.3220        0.4439     0.2809            0.1096                -0.1836                   -0.0100
+    2        c3    -6.1759 0.1830     0.2791        0.3659     0.4719            0.0530                -0.1508                   -0.0463
+    3 reference    -6.5327 0.2479     0.3799        0.4800    -0.1985            0.0525                -0.0374                    0.0193
+    3        c1    -6.2425 0.1267     0.3012        0.4608     0.3008            0.1133                -0.1347                   -0.0615
+    3        c3    -6.1720 0.1796     0.2552        0.3882     0.4760            0.0487                -0.1073                   -0.0764
+    4 reference    -6.5065 0.2582     0.3630        0.4809    -0.2267            0.0393                -0.0022                    0.0029
+    4        c1    -6.2229 0.1379     0.2967        0.4517     0.2808            0.0967                -0.1293                   -0.0487
+    4        c3    -6.1577 0.1940     0.2536        0.3757     0.4618            0.0379                -0.1041                   -0.0687
+
+== decision (protocol 6x E)
+  metric: recall at 10 %, three outcomes (protocol 6x E, rule of 6w)
+  pair: Stacking (B3+RadBERT+ModernBERT) - Stacking (RadBERT)
+  cells: {'reference': [0.44, 0.19, 0.76], 'c1': [0.66, 0.28, 1.02], 'c3': [0.55, 0.15, 1.0]}
+  outcomes with at least +1 point and CI above 0: 0
+  accepted (at least 2 of 3): False
+
+written (local, not committed): C:\Users\pedro\Downloads\ThesisNOVA_2026\mimic-data\processed\diagnostics\fusion_stacking_7b4d7ed69a97_133ff4e0639e_stack3_encdb82039a5c32_enc1a068e2da9e4.json
+Nothing about individual reports was printed.

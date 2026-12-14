@@ -1,0 +1,5301 @@
+{
+  "provenance": {
+    "script": "scripts/20_validation_evaluation.py",
+    "script_version": "0.2.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "e312ba4a67cd992004bdba422d7c15e19ce9526b",
+    "branch": "afonso-tests",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-12-04T10:55:06+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1"
+  },
+  "data_versions": {
+    "validation_scores": {
+      "B3": "b3_final_133ff4e0639e_308acb8807b1_full_validation.parquet",
+      "GBM+text": "gbm_text_final_133ff4e0639e_13d4659c5991_full_validation.parquet",
+      "RadBERT": "encoder_final_133ff4e0639e_abf19e48ca06_full_validation.parquet",
+      "Stacking": "stacking_final_133ff4e0639e_7f1a0f767292_full_validation.parquet",
+      "ENC": "encoder_final_133ff4e0639e_4eae0928eea5_full_validation.parquet",
+      "Stacking (B3 + ENC)": "stacking_final_133ff4e0639e_168167e0d1fe_full_validation.parquet"
+    }
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4",
+  "round": 2,
+  "guard_binding": true,
+  "reason_for_repeat": "Amendment 1.9h: round-2 candidates RadBERT and Stacking (B3 + RadBERT) replace ENC and Stacking (B3 + ENC) after 6w; ENC models descriptive",
+  "date_utc": "2026-12-04",
+  "candidates": [
+    {
+      "name": "B3",
+      "family": "B3",
+      "file": "b3_final_133ff4e0639e_308acb8807b1_full_validation.parquet"
+    },
+    {
+      "name": "GBM+text",
+      "family": "GBM",
+      "file": "gbm_text_final_133ff4e0639e_13d4659c5991_full_validation.parquet"
+    },
+    {
+      "name": "RadBERT",
+      "family": "ENC",
+      "file": "encoder_final_133ff4e0639e_abf19e48ca06_full_validation.parquet"
+    },
+    {
+      "name": "Stacking",
+      "family": "FUS",
+      "file": "stacking_final_133ff4e0639e_7f1a0f767292_full_validation.parquet"
+    }
+  ],
+  "descriptive_models": [
+    {
+      "name": "ENC",
+      "family": "descriptive",
+      "file": "encoder_final_133ff4e0639e_4eae0928eea5_full_validation.parquet"
+    },
+    {
+      "name": "Stacking (B3 + ENC)",
+      "family": "descriptive",
+      "file": "stacking_final_133ff4e0639e_168167e0d1fe_full_validation.parquet"
+    },
+    {
+      "name": "Fusion 50/50",
+      "family": "descriptive",
+      "file": null
+    }
+  ],
+  "metric": "recall at 10 %, reference outcome",
+  "design": {
+    "tie_seed": 20261021,
+    "n_boot": 1000,
+    "guard_capacity": 0.1,
+    "guard_groups": {
+      "sex": "gender",
+      "age": "age_group",
+      "race": "race_group_def"
+    },
+    "descriptive_groups": {
+      "language": "language_group_def",
+      "insurance": "insurance",
+      "marital_status": "marital_status"
+    },
+    "guard_min_positives": 100,
+    "guard_ratio": 0.8,
+    "max_rounds": 3,
+    "adoption_binding": false,
+    "descriptive_fusion": "Fusion 50/50",
+    "amendments_committed": {
+      "1.8t": true,
+      "1.8u": true,
+      "1.9h": true
+    }
+  },
+  "validation": {
+    "reports": 343715,
+    "patients": 35645,
+    "positives": {
+      "reference": 3802,
+      "c1": 3031,
+      "c3": 2743
+    }
+  },
+  "results": {
+    "recall": [
+      {
+        "candidate": "B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          42.98,
+          41.3,
+          44.71
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          48.4,
+          46.63,
+          50.07
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.71,
+          56.94,
+          60.36
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          28.74,
+          27.1,
+          30.35
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          35.5,
+          33.84,
+          37.2
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.04,
+          46.36,
+          49.89
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          23.41,
+          21.89,
+          24.96
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.24,
+          29.55,
+          32.95
+        ]
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.86,
+          41.99,
+          45.79
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.53,
+          41.7,
+          45.14
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.05,
+          47.27,
+          50.76
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.92,
+          57.25,
+          60.65
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.36,
+          27.82,
+          30.89
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          35.86,
+          34.19,
+          37.57
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.86,
+          47.1,
+          50.73
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.1,
+          22.49,
+          25.63
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.13,
+          29.33,
+          32.77
+        ]
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          44.22,
+          42.39,
+          46.1
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          46.79,
+          44.96,
+          48.46
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          52.18,
+          50.38,
+          53.83
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          60.55,
+          58.82,
+          62.15
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          33.82,
+          32.06,
+          35.46
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          40.68,
+          38.82,
+          42.63
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.04,
+          49.21,
+          52.95
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          28.25,
+          26.46,
+          29.93
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          34.93,
+          33.0,
+          36.86
+        ]
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          46.59,
+          44.63,
+          48.62
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          47.26,
+          45.44,
+          48.89
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          53.08,
+          51.29,
+          54.76
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          61.94,
+          60.27,
+          63.7
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          34.77,
+          33.04,
+          36.46
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          40.88,
+          39.14,
+          42.74
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          52.62,
+          50.76,
+          54.54
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          29.6,
+          27.76,
+          31.42
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          36.35,
+          34.57,
+          38.33
+        ]
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          48.23,
+          46.2,
+          50.11
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          44.82,
+          42.94,
+          46.6
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.84,
+          48.03,
+          51.61
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.81,
+          57.99,
+          61.46
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          31.31,
+          29.51,
+          33.14
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          37.58,
+          35.69,
+          39.25
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          49.55,
+          47.75,
+          51.34
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          25.45,
+          23.57,
+          27.1
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.79,
+          29.87,
+          33.6
+        ]
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          44.51,
+          42.69,
+          46.57
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.16,
+          43.38,
+          46.76
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          51.66,
+          49.77,
+          53.36
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          60.84,
+          59.22,
+          62.49
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          32.4,
+          30.77,
+          34.15
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          39.59,
+          37.81,
+          41.36
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.4,
+          49.55,
+          53.32
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          27.42,
+          25.58,
+          28.95
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          34.82,
+          33.02,
+          36.63
+        ]
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          46.41,
+          44.54,
+          48.45
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.7,
+          43.95,
+          47.33
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          51.26,
+          49.51,
+          52.99
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          61.18,
+          59.46,
+          62.85
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          32.89,
+          31.27,
+          34.64
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          39.59,
+          37.89,
+          41.49
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.37,
+          49.57,
+          53.32
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          27.52,
+          25.88,
+          29.27
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          35.03,
+          33.18,
+          36.93
+        ]
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          46.99,
+          45.18,
+          49.05
+        ]
+      }
+    ],
+    "paired_differences": [
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.55,
+          -0.11,
+          1.13
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.66,
+          -0.05,
+          1.39
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.21,
+          -0.47,
+          1.05
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.63,
+          -0.16,
+          1.47
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.36,
+          -0.5,
+          1.14
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.82,
+          -0.1,
+          1.67
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.69,
+          -0.27,
+          1.55
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.11,
+          -0.98,
+          0.77
+        ]
+      },
+      {
+        "pair": "GBM+text - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.36,
+          -0.69,
+          1.35
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.81,
+          2.72,
+          4.81
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.79,
+          2.55,
+          4.96
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.84,
+          0.65,
+          3.04
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          5.08,
+          3.7,
+          6.43
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.18,
+          3.58,
+          6.69
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.0,
+          1.52,
+          4.45
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.85,
+          3.22,
+          6.34
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.68,
+          1.91,
+          5.5
+        ]
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.73,
+          1.2,
+          4.41
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.26,
+          2.13,
+          4.34
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.13,
+          1.89,
+          4.35
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.63,
+          0.3,
+          2.77
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.45,
+          3.11,
+          5.76
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.82,
+          3.34,
+          6.4
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.18,
+          0.67,
+          3.66
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.16,
+          2.57,
+          5.66
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.79,
+          2.12,
+          5.57
+        ]
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.37,
+          0.8,
+          4.06
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.29,
+          3.3,
+          5.1
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.68,
+          3.63,
+          5.65
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.24,
+          2.27,
+          4.29
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          6.04,
+          4.71,
+          7.08
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.38,
+          4.06,
+          6.7
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.59,
+          3.21,
+          5.8
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          6.2,
+          4.92,
+          7.5
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.1,
+          3.8,
+          6.53
+        ]
+      },
+      {
+        "pair": "Stacking - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.37,
+          2.93,
+          5.63
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.73,
+          2.67,
+          4.68
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.02,
+          2.9,
+          5.14
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.02,
+          1.95,
+          4.02
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          5.41,
+          4.01,
+          6.56
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.01,
+          3.74,
+          6.4
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.76,
+          2.45,
+          5.06
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          5.5,
+          4.22,
+          6.85
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          5.21,
+          3.91,
+          6.74
+        ]
+      },
+      {
+        "pair": "Stacking - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.01,
+          2.62,
+          5.37
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.47,
+          -0.24,
+          1.07
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.89,
+          0.26,
+          1.49
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.39,
+          0.68,
+          2.17
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.96,
+          0.13,
+          1.65
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.2,
+          -0.57,
+          1.04
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.58,
+          0.59,
+          2.41
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.35,
+          0.44,
+          2.27
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.42,
+          0.55,
+          2.44
+        ]
+      },
+      {
+        "pair": "Stacking - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.64,
+          0.43,
+          2.59
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.84,
+          0.76,
+          2.77
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.45,
+          0.26,
+          2.57
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.1,
+          -0.13,
+          2.29
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.57,
+          1.21,
+          3.94
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.08,
+          0.46,
+          3.48
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.52,
+          -0.03,
+          3.02
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.04,
+          0.43,
+          3.44
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.55,
+          -1.21,
+          2.22
+        ]
+      },
+      {
+        "pair": "ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.66,
+          -0.93,
+          2.38
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.29,
+          0.21,
+          2.29
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.79,
+          -0.52,
+          2.03
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.89,
+          -0.43,
+          2.03
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.95,
+          0.55,
+          3.29
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.72,
+          0.17,
+          3.14
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.69,
+          -0.89,
+          2.15
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.35,
+          -0.18,
+          2.72
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.66,
+          -1.01,
+          2.37
+        ]
+      },
+      {
+        "pair": "ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.29,
+          -1.38,
+          1.99
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.97,
+          -2.77,
+          -1.22
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -2.34,
+          -3.23,
+          -1.38
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.74,
+          -1.77,
+          0.19
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.51,
+          -3.44,
+          -1.45
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -3.1,
+          -4.33,
+          -1.91
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.48,
+          -2.8,
+          -0.26
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.81,
+          -3.96,
+          -1.62
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -3.14,
+          -4.54,
+          -1.86
+        ]
+      },
+      {
+        "pair": "ENC - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -2.08,
+          -3.41,
+          -0.79
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.45,
+          -3.23,
+          -1.7
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -3.24,
+          -4.11,
+          -2.29
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -2.13,
+          -3.16,
+          -1.11
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -3.46,
+          -4.5,
+          -2.31
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -3.3,
+          -4.54,
+          -2.16
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -3.07,
+          -4.32,
+          -1.77
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -4.16,
+          -5.42,
+          -2.99
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -4.56,
+          -5.98,
+          -3.28
+        ]
+      },
+      {
+        "pair": "ENC - Stacking",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -3.72,
+          -4.9,
+          -2.28
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.18,
+          1.37,
+          3.0
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.26,
+          2.32,
+          4.11
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.13,
+          1.18,
+          3.07
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.66,
+          2.67,
+          4.73
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.09,
+          2.91,
+          5.12
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.37,
+          2.14,
+          4.5
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.01,
+          2.7,
+          5.03
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.57,
+          2.4,
+          4.76
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.55,
+          1.44,
+          3.89
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.63,
+          0.83,
+          2.51
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.6,
+          1.57,
+          3.46
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.92,
+          0.81,
+          2.82
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.04,
+          1.91,
+          4.2
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.73,
+          2.48,
+          4.92
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.54,
+          1.35,
+          3.77
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.32,
+          2.05,
+          4.4
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.68,
+          2.48,
+          4.92
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.19,
+          0.91,
+          3.57
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.63,
+          -2.51,
+          -0.72
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.53,
+          -1.49,
+          0.38
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.29,
+          -0.68,
+          1.28
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.42,
+          -2.53,
+          -0.27
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.09,
+          -2.33,
+          0.16
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.36,
+          -0.92,
+          1.56
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.84,
+          -2.1,
+          0.35
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.11,
+          -1.41,
+          1.18
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.18,
+          -1.46,
+          1.19
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.1,
+          -2.75,
+          -1.36
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.42,
+          -2.2,
+          -0.69
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.1,
+          -1.97,
+          -0.32
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.38,
+          -3.23,
+          -1.43
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.29,
+          -2.32,
+          -0.3
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.22,
+          -2.2,
+          -0.19
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.19,
+          -3.3,
+          -1.37
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.53,
+          -2.55,
+          -0.62
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - Stacking",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.82,
+          -2.8,
+          -0.65
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.34,
+          -0.26,
+          1.06
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.81,
+          1.04,
+          2.5
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.03,
+          0.29,
+          1.75
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.09,
+          0.22,
+          1.96
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.01,
+          1.07,
+          3.0
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.85,
+          0.95,
+          2.78
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.97,
+          0.9,
+          2.95
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.03,
+          1.88,
+          4.25
+        ]
+      },
+      {
+        "pair": "Stacking (B3 + ENC) - ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.9,
+          0.76,
+          3.0
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.72,
+          1.88,
+          3.41
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.87,
+          1.97,
+          3.78
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.47,
+          1.57,
+          3.41
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.16,
+          3.12,
+          5.22
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.09,
+          2.9,
+          5.2
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.33,
+          2.23,
+          4.45
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.12,
+          2.94,
+          5.31
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.79,
+          2.52,
+          5.06
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.14,
+          2.0,
+          4.34
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.17,
+          1.37,
+          2.93
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.21,
+          1.16,
+          3.21
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.26,
+          1.2,
+          3.25
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.53,
+          2.46,
+          4.68
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.73,
+          2.56,
+          4.99
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.51,
+          1.41,
+          3.73
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.43,
+          2.34,
+          4.66
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.9,
+          2.66,
+          5.15
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.77,
+          1.58,
+          4.14
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.09,
+          -2.0,
+          -0.27
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.92,
+          -1.75,
+          0.0
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.63,
+          -0.29,
+          1.57
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.92,
+          -2.02,
+          0.26
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.09,
+          -2.15,
+          0.07
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.33,
+          -0.9,
+          1.53
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.73,
+          -1.84,
+          0.54
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.11,
+          -1.1,
+          1.33
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.4,
+          -0.9,
+          1.67
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.57,
+          -2.2,
+          -0.9
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.81,
+          -2.43,
+          -1.16
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.76,
+          -1.42,
+          -0.18
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -1.88,
+          -2.64,
+          -0.96
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.29,
+          -2.1,
+          -0.45
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.25,
+          -2.04,
+          -0.36
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -2.08,
+          -2.95,
+          -1.24
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -1.31,
+          -2.15,
+          -0.51
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -1.24,
+          -2.05,
+          -0.2
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.88,
+          0.03,
+          1.76
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.42,
+          0.44,
+          2.45
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.37,
+          0.36,
+          2.46
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.58,
+          0.45,
+          2.81
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.01,
+          0.79,
+          3.39
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.81,
+          0.58,
+          3.25
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.08,
+          0.78,
+          3.5
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.24,
+          1.88,
+          4.79
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.48,
+          0.98,
+          4.05
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.54,
+          -0.18,
+          1.15
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.39,
+          -1.08,
+          0.4
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.34,
+          -0.48,
+          1.18
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.49,
+          -0.43,
+          1.41
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.0,
+          -0.98,
+          0.97
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.03,
+          -0.99,
+          1.08
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.11,
+          -0.78,
+          1.25
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.22,
+          -0.72,
+          1.19
+        ]
+      },
+      {
+        "pair": "Fusion 50/50 - Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.58,
+          -0.52,
+          1.75
+        ]
+      }
+    ],
+    "AUPRC_point_estimate": [
+      {
+        "candidate": "B3",
+        "outcome": "reference",
+        "AUPRC": 0.3393
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c1",
+        "AUPRC": 0.123
+      },
+      {
+        "candidate": "B3",
+        "outcome": "c3",
+        "AUPRC": 0.0542
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "reference",
+        "AUPRC": 0.3371
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c1",
+        "AUPRC": 0.1235
+      },
+      {
+        "candidate": "GBM+text",
+        "outcome": "c3",
+        "AUPRC": 0.0565
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "reference",
+        "AUPRC": 0.346
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c1",
+        "AUPRC": 0.14
+      },
+      {
+        "candidate": "RadBERT",
+        "outcome": "c3",
+        "AUPRC": 0.0695
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "reference",
+        "AUPRC": 0.3545
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c1",
+        "AUPRC": 0.1474
+      },
+      {
+        "candidate": "Stacking",
+        "outcome": "c3",
+        "AUPRC": 0.0733
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "reference",
+        "AUPRC": 0.3362
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c1",
+        "AUPRC": 0.1087
+      },
+      {
+        "candidate": "ENC",
+        "outcome": "c3",
+        "AUPRC": 0.0587
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "reference",
+        "AUPRC": 0.3486
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c1",
+        "AUPRC": 0.1296
+      },
+      {
+        "candidate": "Stacking (B3 + ENC)",
+        "outcome": "c3",
+        "AUPRC": 0.0666
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "reference",
+        "AUPRC": 0.3532
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c1",
+        "AUPRC": 0.1383
+      },
+      {
+        "candidate": "Fusion 50/50",
+        "outcome": "c3",
+        "AUPRC": 0.0644
+      }
+    ],
+    "descriptive_only": [
+      "ENC",
+      "Stacking (B3 + ENC)",
+      "Fusion 50/50"
+    ]
+  },
+  "selection": {
+    "selected": "Stacking",
+    "selected_index": 3,
+    "steps": [
+      {
+        "candidate": "GBM+text",
+        "against": "B3",
+        "estimate": 0.21041557075223238,
+        "ci": [
+          -0.4746638119666947,
+          1.0543461383084667
+        ],
+        "above_0": false,
+        "replaces": false
+      },
+      {
+        "candidate": "RadBERT",
+        "against": "B3",
+        "estimate": 1.8411362440820582,
+        "ci": [
+          0.6456456198885887,
+          3.041659971143117
+        ],
+        "above_0": true,
+        "replaces": true
+      },
+      {
+        "candidate": "Stacking",
+        "against": "RadBERT",
+        "estimate": 1.3940031562335662,
+        "ci": [
+          0.6775203327872609,
+          2.170530486897041
+        ],
+        "above_0": true,
+        "replaces": true
+      }
+    ]
+  },
+  "adoption_vs_B3": {
+    "binding": false,
+    "per_candidate": {
+      "GBM+text": {
+        "capacity_%": 3,
+        "adopted": false,
+        "outcomes_passing": 0,
+        "per_outcome": [
+          {
+            "outcome": "reference",
+            "estimate": 0.5523408732246153,
+            "ci": [
+              -0.10544851741512531,
+              1.127005951348738
+            ],
+            "above_0": false,
+            "passes": false
+          },
+          {
+            "outcome": "c1",
+            "estimate": 0.6268558231606747,
+            "ci": [
+              -0.1646326910121471,
+              1.4659152323631228
+            ],
+            "above_0": false,
+            "passes": false
+          },
+          {
+            "outcome": "c3",
+            "estimate": 0.6926722566532995,
+            "ci": [
+              -0.26576609872984186,
+              1.5549780976590601
+            ],
+            "above_0": false,
+            "passes": false
+          }
+        ]
+      },
+      "RadBERT": {
+        "capacity_%": 3,
+        "adopted": true,
+        "outcomes_passing": 3,
+        "per_outcome": [
+          {
+            "outcome": "reference",
+            "estimate": 3.813782219884267,
+            "ci": [
+              2.7157328192162815,
+              4.8105499020421965
+            ],
+            "above_0": true,
+            "passes": true
+          },
+          {
+            "outcome": "c1",
+            "estimate": 5.080831408775978,
+            "ci": [
+              3.700099492970567,
+              6.433622910159617
+            ],
+            "above_0": true,
+            "passes": true
+          },
+          {
+            "outcome": "c3",
+            "estimate": 4.848705796573096,
+            "ci": [
+              3.2232005909489483,
+              6.340877542483743
+            ],
+            "above_0": true,
+            "passes": true
+          }
+        ]
+      },
+      "Stacking": {
+        "capacity_%": 3,
+        "adopted": true,
+        "outcomes_passing": 3,
+        "per_outcome": [
+          {
+            "outcome": "reference",
+            "estimate": 4.2872172540768005,
+            "ci": [
+              3.295735471718201,
+              5.097849701258241
+            ],
+            "above_0": true,
+            "passes": true
+          },
+          {
+            "outcome": "c1",
+            "estimate": 6.037611349389643,
+            "ci": [
+              4.709380875073444,
+              7.079191270772333
+            ],
+            "above_0": true,
+            "passes": true
+          },
+          {
+            "outcome": "c3",
+            "estimate": 6.197593875318994,
+            "ci": [
+              4.924490269009683,
+              7.502831714150376
+            ],
+            "above_0": true,
+            "passes": true
+          }
+        ]
+      }
+    }
+  },
+  "fairness_guard": {
+    "capacity_%": 10,
+    "rows": [
+      {
+        "candidate": "B3",
+        "group": "gender",
+        "level": "F",
+        "outcome": "reference",
+        "positives": 2464,
+        "assessed": true,
+        "recall_group_%": 65.02,
+        "recall_overall_%": 58.71,
+        "ratio": 1.107,
+        "gap_ci_%": [
+          5.08,
+          7.51
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "gender",
+        "level": "F",
+        "outcome": "c1",
+        "positives": 1758,
+        "assessed": true,
+        "recall_group_%": 50.68,
+        "recall_overall_%": 48.04,
+        "ratio": 1.055,
+        "gap_ci_%": [
+          1.08,
+          4.29
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "gender",
+        "level": "M",
+        "outcome": "reference",
+        "positives": 1338,
+        "assessed": true,
+        "recall_group_%": 47.09,
+        "recall_overall_%": 58.71,
+        "ratio": 0.802,
+        "gap_ci_%": [
+          -13.91,
+          -9.24
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "gender",
+        "level": "M",
+        "outcome": "c1",
+        "positives": 1273,
+        "assessed": true,
+        "recall_group_%": 44.38,
+        "recall_overall_%": 48.04,
+        "ratio": 0.924,
+        "gap_ci_%": [
+          -5.93,
+          -1.48
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "reference",
+        "positives": 262,
+        "assessed": true,
+        "recall_group_%": 54.58,
+        "recall_overall_%": 58.71,
+        "ratio": 0.93,
+        "gap_ci_%": [
+          -10.11,
+          2.0
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "c1",
+        "positives": 248,
+        "assessed": true,
+        "recall_group_%": 52.42,
+        "recall_overall_%": 48.04,
+        "ratio": 1.091,
+        "gap_ci_%": [
+          -1.63,
+          10.83
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "reference",
+        "positives": 600,
+        "assessed": true,
+        "recall_group_%": 60.83,
+        "recall_overall_%": 58.71,
+        "ratio": 1.036,
+        "gap_ci_%": [
+          -2.11,
+          6.3
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "c1",
+        "positives": 445,
+        "assessed": true,
+        "recall_group_%": 46.52,
+        "recall_overall_%": 48.04,
+        "ratio": 0.968,
+        "gap_ci_%": [
+          -6.03,
+          2.73
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "reference",
+        "positives": 1067,
+        "assessed": true,
+        "recall_group_%": 67.1,
+        "recall_overall_%": 58.71,
+        "ratio": 1.143,
+        "gap_ci_%": [
+          5.55,
+          11.09
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "c1",
+        "positives": 803,
+        "assessed": true,
+        "recall_group_%": 55.92,
+        "recall_overall_%": 48.04,
+        "ratio": 1.164,
+        "gap_ci_%": [
+          4.81,
+          11.17
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "reference",
+        "positives": 842,
+        "assessed": true,
+        "recall_group_%": 57.72,
+        "recall_overall_%": 58.71,
+        "ratio": 0.983,
+        "gap_ci_%": [
+          -4.24,
+          2.14
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "c1",
+        "positives": 679,
+        "assessed": true,
+        "recall_group_%": 47.57,
+        "recall_overall_%": 48.04,
+        "ratio": 0.99,
+        "gap_ci_%": [
+          -4.02,
+          2.76
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "reference",
+        "positives": 605,
+        "assessed": true,
+        "recall_group_%": 55.04,
+        "recall_overall_%": 58.71,
+        "ratio": 0.938,
+        "gap_ci_%": [
+          -7.77,
+          0.6
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "c1",
+        "positives": 496,
+        "assessed": true,
+        "recall_group_%": 44.76,
+        "recall_overall_%": 48.04,
+        "ratio": 0.932,
+        "gap_ci_%": [
+          -7.82,
+          1.17
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "reference",
+        "positives": 426,
+        "assessed": true,
+        "recall_group_%": 44.37,
+        "recall_overall_%": 58.71,
+        "ratio": 0.756,
+        "gap_ci_%": [
+          -18.92,
+          -9.49
+        ],
+        "breach": true
+      },
+      {
+        "candidate": "B3",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "c1",
+        "positives": 360,
+        "assessed": true,
+        "recall_group_%": 34.72,
+        "recall_overall_%": 48.04,
+        "ratio": 0.723,
+        "gap_ci_%": [
+          -17.86,
+          -8.84
+        ],
+        "breach": true
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "reference",
+        "positives": 157,
+        "assessed": true,
+        "recall_group_%": 70.7,
+        "recall_overall_%": 58.71,
+        "ratio": 1.204,
+        "gap_ci_%": [
+          4.05,
+          18.93
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "c1",
+        "positives": 108,
+        "assessed": true,
+        "recall_group_%": 54.63,
+        "recall_overall_%": 48.04,
+        "ratio": 1.137,
+        "gap_ci_%": [
+          -3.14,
+          15.46
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "reference",
+        "positives": 549,
+        "assessed": true,
+        "recall_group_%": 64.85,
+        "recall_overall_%": 58.71,
+        "ratio": 1.105,
+        "gap_ci_%": [
+          1.92,
+          10.38
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "c1",
+        "positives": 384,
+        "assessed": true,
+        "recall_group_%": 50.0,
+        "recall_overall_%": 48.04,
+        "ratio": 1.041,
+        "gap_ci_%": [
+          -2.94,
+          6.65
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "reference",
+        "positives": 226,
+        "assessed": true,
+        "recall_group_%": 63.72,
+        "recall_overall_%": 58.71,
+        "ratio": 1.085,
+        "gap_ci_%": [
+          -1.65,
+          11.77
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "c1",
+        "positives": 185,
+        "assessed": true,
+        "recall_group_%": 54.59,
+        "recall_overall_%": 48.04,
+        "ratio": 1.137,
+        "gap_ci_%": [
+          -0.15,
+          13.99
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 583,
+        "assessed": true,
+        "recall_group_%": 65.35,
+        "recall_overall_%": 58.71,
+        "ratio": 1.113,
+        "gap_ci_%": [
+          3.16,
+          10.21
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 467,
+        "assessed": true,
+        "recall_group_%": 57.82,
+        "recall_overall_%": 48.04,
+        "ratio": 1.204,
+        "gap_ci_%": [
+          5.4,
+          13.82
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "reference",
+        "positives": 162,
+        "assessed": true,
+        "recall_group_%": 51.23,
+        "recall_overall_%": 58.71,
+        "ratio": 0.873,
+        "gap_ci_%": [
+          -16.33,
+          1.01
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "c1",
+        "positives": 131,
+        "assessed": true,
+        "recall_group_%": 41.22,
+        "recall_overall_%": 48.04,
+        "ratio": 0.858,
+        "gap_ci_%": [
+          -15.39,
+          1.48
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "reference",
+        "positives": 2125,
+        "assessed": true,
+        "recall_group_%": 54.45,
+        "recall_overall_%": 58.71,
+        "ratio": 0.927,
+        "gap_ci_%": [
+          -5.76,
+          -2.75
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "B3",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "c1",
+        "positives": 1756,
+        "assessed": true,
+        "recall_group_%": 44.42,
+        "recall_overall_%": 48.04,
+        "ratio": 0.925,
+        "gap_ci_%": [
+          -5.22,
+          -2.1
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "gender",
+        "level": "F",
+        "outcome": "reference",
+        "positives": 2464,
+        "assessed": true,
+        "recall_group_%": 64.94,
+        "recall_overall_%": 58.92,
+        "ratio": 1.102,
+        "gap_ci_%": [
+          4.88,
+          7.23
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "gender",
+        "level": "F",
+        "outcome": "c1",
+        "positives": 1758,
+        "assessed": true,
+        "recall_group_%": 51.25,
+        "recall_overall_%": 48.86,
+        "ratio": 1.049,
+        "gap_ci_%": [
+          0.86,
+          3.91
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "gender",
+        "level": "M",
+        "outcome": "reference",
+        "positives": 1338,
+        "assessed": true,
+        "recall_group_%": 47.83,
+        "recall_overall_%": 58.92,
+        "ratio": 0.812,
+        "gap_ci_%": [
+          -13.48,
+          -8.95
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "gender",
+        "level": "M",
+        "outcome": "c1",
+        "positives": 1273,
+        "assessed": true,
+        "recall_group_%": 45.56,
+        "recall_overall_%": 48.86,
+        "ratio": 0.932,
+        "gap_ci_%": [
+          -5.38,
+          -1.15
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "reference",
+        "positives": 262,
+        "assessed": true,
+        "recall_group_%": 56.49,
+        "recall_overall_%": 58.92,
+        "ratio": 0.959,
+        "gap_ci_%": [
+          -7.97,
+          4.2
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "c1",
+        "positives": 248,
+        "assessed": true,
+        "recall_group_%": 53.63,
+        "recall_overall_%": 48.86,
+        "ratio": 1.098,
+        "gap_ci_%": [
+          -1.52,
+          10.94
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "reference",
+        "positives": 600,
+        "assessed": true,
+        "recall_group_%": 61.17,
+        "recall_overall_%": 58.92,
+        "ratio": 1.038,
+        "gap_ci_%": [
+          -1.95,
+          6.13
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "c1",
+        "positives": 445,
+        "assessed": true,
+        "recall_group_%": 47.64,
+        "recall_overall_%": 48.86,
+        "ratio": 0.975,
+        "gap_ci_%": [
+          -5.55,
+          2.98
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "reference",
+        "positives": 1067,
+        "assessed": true,
+        "recall_group_%": 66.92,
+        "recall_overall_%": 58.92,
+        "ratio": 1.136,
+        "gap_ci_%": [
+          5.05,
+          10.54
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "c1",
+        "positives": 803,
+        "assessed": true,
+        "recall_group_%": 56.79,
+        "recall_overall_%": 48.86,
+        "ratio": 1.162,
+        "gap_ci_%": [
+          4.74,
+          11.02
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "reference",
+        "positives": 842,
+        "assessed": true,
+        "recall_group_%": 57.13,
+        "recall_overall_%": 58.92,
+        "ratio": 0.97,
+        "gap_ci_%": [
+          -4.89,
+          1.3
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "c1",
+        "positives": 679,
+        "assessed": true,
+        "recall_group_%": 48.01,
+        "recall_overall_%": 48.86,
+        "ratio": 0.983,
+        "gap_ci_%": [
+          -4.08,
+          2.56
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "reference",
+        "positives": 605,
+        "assessed": true,
+        "recall_group_%": 54.21,
+        "recall_overall_%": 58.92,
+        "ratio": 0.92,
+        "gap_ci_%": [
+          -8.82,
+          -0.63
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "c1",
+        "positives": 496,
+        "assessed": true,
+        "recall_group_%": 44.76,
+        "recall_overall_%": 48.86,
+        "ratio": 0.916,
+        "gap_ci_%": [
+          -8.49,
+          0.07
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "reference",
+        "positives": 426,
+        "assessed": true,
+        "recall_group_%": 47.42,
+        "recall_overall_%": 58.92,
+        "ratio": 0.805,
+        "gap_ci_%": [
+          -16.29,
+          -6.41
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "c1",
+        "positives": 360,
+        "assessed": true,
+        "recall_group_%": 36.67,
+        "recall_overall_%": 48.86,
+        "ratio": 0.75,
+        "gap_ci_%": [
+          -17.02,
+          -7.68
+        ],
+        "breach": true
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "reference",
+        "positives": 157,
+        "assessed": true,
+        "recall_group_%": 69.43,
+        "recall_overall_%": 58.92,
+        "ratio": 1.178,
+        "gap_ci_%": [
+          2.4,
+          17.14
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "c1",
+        "positives": 108,
+        "assessed": true,
+        "recall_group_%": 53.7,
+        "recall_overall_%": 48.86,
+        "ratio": 1.099,
+        "gap_ci_%": [
+          -4.23,
+          13.24
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "reference",
+        "positives": 549,
+        "assessed": true,
+        "recall_group_%": 65.94,
+        "recall_overall_%": 58.92,
+        "ratio": 1.119,
+        "gap_ci_%": [
+          2.64,
+          11.2
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "c1",
+        "positives": 384,
+        "assessed": true,
+        "recall_group_%": 50.26,
+        "recall_overall_%": 48.86,
+        "ratio": 1.029,
+        "gap_ci_%": [
+          -3.78,
+          5.69
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "reference",
+        "positives": 226,
+        "assessed": true,
+        "recall_group_%": 62.83,
+        "recall_overall_%": 58.92,
+        "ratio": 1.066,
+        "gap_ci_%": [
+          -3.18,
+          10.8
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "c1",
+        "positives": 185,
+        "assessed": true,
+        "recall_group_%": 56.22,
+        "recall_overall_%": 48.86,
+        "ratio": 1.151,
+        "gap_ci_%": [
+          0.58,
+          14.53
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 583,
+        "assessed": true,
+        "recall_group_%": 66.21,
+        "recall_overall_%": 58.92,
+        "ratio": 1.124,
+        "gap_ci_%": [
+          3.72,
+          10.92
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 467,
+        "assessed": true,
+        "recall_group_%": 59.31,
+        "recall_overall_%": 48.86,
+        "ratio": 1.214,
+        "gap_ci_%": [
+          5.95,
+          14.39
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "reference",
+        "positives": 162,
+        "assessed": true,
+        "recall_group_%": 53.09,
+        "recall_overall_%": 58.92,
+        "ratio": 0.901,
+        "gap_ci_%": [
+          -14.49,
+          2.91
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "c1",
+        "positives": 131,
+        "assessed": true,
+        "recall_group_%": 41.22,
+        "recall_overall_%": 48.86,
+        "ratio": 0.844,
+        "gap_ci_%": [
+          -16.69,
+          1.36
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "reference",
+        "positives": 2125,
+        "assessed": true,
+        "recall_group_%": 54.35,
+        "recall_overall_%": 58.92,
+        "ratio": 0.923,
+        "gap_ci_%": [
+          -6.19,
+          -3.0
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "GBM+text",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "c1",
+        "positives": 1756,
+        "assessed": true,
+        "recall_group_%": 45.27,
+        "recall_overall_%": 48.86,
+        "ratio": 0.927,
+        "gap_ci_%": [
+          -5.04,
+          -2.02
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "gender",
+        "level": "F",
+        "outcome": "reference",
+        "positives": 2464,
+        "assessed": true,
+        "recall_group_%": 65.83,
+        "recall_overall_%": 60.55,
+        "ratio": 1.087,
+        "gap_ci_%": [
+          4.17,
+          6.55
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "gender",
+        "level": "F",
+        "outcome": "c1",
+        "positives": 1758,
+        "assessed": true,
+        "recall_group_%": 52.84,
+        "recall_overall_%": 51.04,
+        "ratio": 1.035,
+        "gap_ci_%": [
+          0.13,
+          3.39
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "gender",
+        "level": "M",
+        "outcome": "reference",
+        "positives": 1338,
+        "assessed": true,
+        "recall_group_%": 50.82,
+        "recall_overall_%": 60.55,
+        "ratio": 0.839,
+        "gap_ci_%": [
+          -12.19,
+          -7.6
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "gender",
+        "level": "M",
+        "outcome": "c1",
+        "positives": 1273,
+        "assessed": true,
+        "recall_group_%": 48.55,
+        "recall_overall_%": 51.04,
+        "ratio": 0.951,
+        "gap_ci_%": [
+          -4.72,
+          -0.17
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "reference",
+        "positives": 262,
+        "assessed": true,
+        "recall_group_%": 60.31,
+        "recall_overall_%": 60.55,
+        "ratio": 0.996,
+        "gap_ci_%": [
+          -6.55,
+          5.76
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "c1",
+        "positives": 248,
+        "assessed": true,
+        "recall_group_%": 56.85,
+        "recall_overall_%": 51.04,
+        "ratio": 1.114,
+        "gap_ci_%": [
+          -0.65,
+          12.32
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "reference",
+        "positives": 600,
+        "assessed": true,
+        "recall_group_%": 63.17,
+        "recall_overall_%": 60.55,
+        "ratio": 1.043,
+        "gap_ci_%": [
+          -1.43,
+          6.63
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "c1",
+        "positives": 445,
+        "assessed": true,
+        "recall_group_%": 51.46,
+        "recall_overall_%": 51.04,
+        "ratio": 1.008,
+        "gap_ci_%": [
+          -3.86,
+          4.99
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "reference",
+        "positives": 1067,
+        "assessed": true,
+        "recall_group_%": 67.67,
+        "recall_overall_%": 60.55,
+        "ratio": 1.118,
+        "gap_ci_%": [
+          4.24,
+          9.86
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "c1",
+        "positives": 803,
+        "assessed": true,
+        "recall_group_%": 57.53,
+        "recall_overall_%": 51.04,
+        "ratio": 1.127,
+        "gap_ci_%": [
+          3.26,
+          9.68
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "reference",
+        "positives": 842,
+        "assessed": true,
+        "recall_group_%": 58.31,
+        "recall_overall_%": 60.55,
+        "ratio": 0.963,
+        "gap_ci_%": [
+          -5.58,
+          0.94
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "c1",
+        "positives": 679,
+        "assessed": true,
+        "recall_group_%": 48.45,
+        "recall_overall_%": 51.04,
+        "ratio": 0.949,
+        "gap_ci_%": [
+          -6.12,
+          0.51
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "reference",
+        "positives": 605,
+        "assessed": true,
+        "recall_group_%": 56.36,
+        "recall_overall_%": 60.55,
+        "ratio": 0.931,
+        "gap_ci_%": [
+          -8.36,
+          0.01
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "c1",
+        "positives": 496,
+        "assessed": true,
+        "recall_group_%": 47.98,
+        "recall_overall_%": 51.04,
+        "ratio": 0.94,
+        "gap_ci_%": [
+          -7.49,
+          1.44
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "reference",
+        "positives": 426,
+        "assessed": true,
+        "recall_group_%": 49.53,
+        "recall_overall_%": 60.55,
+        "ratio": 0.818,
+        "gap_ci_%": [
+          -15.74,
+          -6.18
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "c1",
+        "positives": 360,
+        "assessed": true,
+        "recall_group_%": 41.11,
+        "recall_overall_%": 51.04,
+        "ratio": 0.805,
+        "gap_ci_%": [
+          -14.78,
+          -5.02
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "reference",
+        "positives": 157,
+        "assessed": true,
+        "recall_group_%": 66.88,
+        "recall_overall_%": 60.55,
+        "ratio": 1.105,
+        "gap_ci_%": [
+          -2.79,
+          13.23
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "c1",
+        "positives": 108,
+        "assessed": true,
+        "recall_group_%": 51.85,
+        "recall_overall_%": 51.04,
+        "ratio": 1.016,
+        "gap_ci_%": [
+          -9.14,
+          9.26
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "reference",
+        "positives": 549,
+        "assessed": true,
+        "recall_group_%": 64.85,
+        "recall_overall_%": 60.55,
+        "ratio": 1.071,
+        "gap_ci_%": [
+          0.09,
+          8.32
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "c1",
+        "positives": 384,
+        "assessed": true,
+        "recall_group_%": 50.52,
+        "recall_overall_%": 51.04,
+        "ratio": 0.99,
+        "gap_ci_%": [
+          -5.41,
+          4.18
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "reference",
+        "positives": 226,
+        "assessed": true,
+        "recall_group_%": 68.58,
+        "recall_overall_%": 60.55,
+        "ratio": 1.133,
+        "gap_ci_%": [
+          1.2,
+          14.72
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "c1",
+        "positives": 185,
+        "assessed": true,
+        "recall_group_%": 61.08,
+        "recall_overall_%": 51.04,
+        "ratio": 1.197,
+        "gap_ci_%": [
+          2.71,
+          17.56
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 583,
+        "assessed": true,
+        "recall_group_%": 68.27,
+        "recall_overall_%": 60.55,
+        "ratio": 1.128,
+        "gap_ci_%": [
+          4.35,
+          11.42
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 467,
+        "assessed": true,
+        "recall_group_%": 61.46,
+        "recall_overall_%": 51.04,
+        "ratio": 1.204,
+        "gap_ci_%": [
+          6.51,
+          14.56
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "reference",
+        "positives": 162,
+        "assessed": true,
+        "recall_group_%": 53.09,
+        "recall_overall_%": 60.55,
+        "ratio": 0.877,
+        "gap_ci_%": [
+          -15.82,
+          0.8
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "c1",
+        "positives": 131,
+        "assessed": true,
+        "recall_group_%": 41.22,
+        "recall_overall_%": 51.04,
+        "ratio": 0.808,
+        "gap_ci_%": [
+          -18.85,
+          -1.54
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "reference",
+        "positives": 2125,
+        "assessed": true,
+        "recall_group_%": 56.56,
+        "recall_overall_%": 60.55,
+        "ratio": 0.934,
+        "gap_ci_%": [
+          -5.46,
+          -2.39
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "RadBERT",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "c1",
+        "positives": 1756,
+        "assessed": true,
+        "recall_group_%": 48.01,
+        "recall_overall_%": 51.04,
+        "ratio": 0.941,
+        "gap_ci_%": [
+          -4.66,
+          -1.51
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "gender",
+        "level": "F",
+        "outcome": "reference",
+        "positives": 2464,
+        "assessed": true,
+        "recall_group_%": 67.41,
+        "recall_overall_%": 61.94,
+        "ratio": 1.088,
+        "gap_ci_%": [
+          4.34,
+          6.77
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "gender",
+        "level": "F",
+        "outcome": "c1",
+        "positives": 1758,
+        "assessed": true,
+        "recall_group_%": 54.66,
+        "recall_overall_%": 52.62,
+        "ratio": 1.039,
+        "gap_ci_%": [
+          0.57,
+          3.68
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "gender",
+        "level": "M",
+        "outcome": "reference",
+        "positives": 1338,
+        "assessed": true,
+        "recall_group_%": 51.87,
+        "recall_overall_%": 61.94,
+        "ratio": 0.837,
+        "gap_ci_%": [
+          -12.5,
+          -7.93
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "gender",
+        "level": "M",
+        "outcome": "c1",
+        "positives": 1273,
+        "assessed": true,
+        "recall_group_%": 49.8,
+        "recall_overall_%": 52.62,
+        "ratio": 0.946,
+        "gap_ci_%": [
+          -5.15,
+          -0.79
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "reference",
+        "positives": 262,
+        "assessed": true,
+        "recall_group_%": 60.69,
+        "recall_overall_%": 61.94,
+        "ratio": 0.98,
+        "gap_ci_%": [
+          -7.7,
+          4.66
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "c1",
+        "positives": 248,
+        "assessed": true,
+        "recall_group_%": 56.05,
+        "recall_overall_%": 52.62,
+        "ratio": 1.065,
+        "gap_ci_%": [
+          -2.72,
+          10.0
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "reference",
+        "positives": 600,
+        "assessed": true,
+        "recall_group_%": 64.67,
+        "recall_overall_%": 61.94,
+        "ratio": 1.044,
+        "gap_ci_%": [
+          -1.23,
+          6.69
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "c1",
+        "positives": 445,
+        "assessed": true,
+        "recall_group_%": 51.24,
+        "recall_overall_%": 52.62,
+        "ratio": 0.974,
+        "gap_ci_%": [
+          -5.84,
+          3.13
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "reference",
+        "positives": 1067,
+        "assessed": true,
+        "recall_group_%": 70.1,
+        "recall_overall_%": 61.94,
+        "ratio": 1.132,
+        "gap_ci_%": [
+          5.28,
+          10.63
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "c1",
+        "positives": 803,
+        "assessed": true,
+        "recall_group_%": 61.02,
+        "recall_overall_%": 52.62,
+        "ratio": 1.16,
+        "gap_ci_%": [
+          5.17,
+          11.49
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "reference",
+        "positives": 842,
+        "assessed": true,
+        "recall_group_%": 60.93,
+        "recall_overall_%": 61.94,
+        "ratio": 0.984,
+        "gap_ci_%": [
+          -4.11,
+          2.26
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "c1",
+        "positives": 679,
+        "assessed": true,
+        "recall_group_%": 52.87,
+        "recall_overall_%": 52.62,
+        "ratio": 1.005,
+        "gap_ci_%": [
+          -3.25,
+          3.6
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "reference",
+        "positives": 605,
+        "assessed": true,
+        "recall_group_%": 56.36,
+        "recall_overall_%": 61.94,
+        "ratio": 0.91,
+        "gap_ci_%": [
+          -9.78,
+          -1.46
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "c1",
+        "positives": 496,
+        "assessed": true,
+        "recall_group_%": 47.78,
+        "recall_overall_%": 52.62,
+        "ratio": 0.908,
+        "gap_ci_%": [
+          -9.34,
+          -0.72
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "reference",
+        "positives": 426,
+        "assessed": true,
+        "recall_group_%": 48.36,
+        "recall_overall_%": 61.94,
+        "ratio": 0.781,
+        "gap_ci_%": [
+          -18.4,
+          -8.81
+        ],
+        "breach": true
+      },
+      {
+        "candidate": "Stacking",
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "c1",
+        "positives": 360,
+        "assessed": true,
+        "recall_group_%": 39.44,
+        "recall_overall_%": 52.62,
+        "ratio": 0.75,
+        "gap_ci_%": [
+          -17.85,
+          -8.36
+        ],
+        "breach": true
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "reference",
+        "positives": 157,
+        "assessed": true,
+        "recall_group_%": 70.06,
+        "recall_overall_%": 61.94,
+        "ratio": 1.131,
+        "gap_ci_%": [
+          -0.24,
+          15.48
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "c1",
+        "positives": 108,
+        "assessed": true,
+        "recall_group_%": 56.48,
+        "recall_overall_%": 52.62,
+        "ratio": 1.073,
+        "gap_ci_%": [
+          -6.1,
+          12.86
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "reference",
+        "positives": 549,
+        "assessed": true,
+        "recall_group_%": 67.21,
+        "recall_overall_%": 61.94,
+        "ratio": 1.085,
+        "gap_ci_%": [
+          1.12,
+          9.33
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "c1",
+        "positives": 384,
+        "assessed": true,
+        "recall_group_%": 52.08,
+        "recall_overall_%": 52.62,
+        "ratio": 0.99,
+        "gap_ci_%": [
+          -5.72,
+          4.3
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "reference",
+        "positives": 226,
+        "assessed": true,
+        "recall_group_%": 69.03,
+        "recall_overall_%": 61.94,
+        "ratio": 1.114,
+        "gap_ci_%": [
+          0.81,
+          13.11
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "c1",
+        "positives": 185,
+        "assessed": true,
+        "recall_group_%": 61.62,
+        "recall_overall_%": 52.62,
+        "ratio": 1.171,
+        "gap_ci_%": [
+          1.87,
+          15.97
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 583,
+        "assessed": true,
+        "recall_group_%": 70.67,
+        "recall_overall_%": 61.94,
+        "ratio": 1.141,
+        "gap_ci_%": [
+          5.22,
+          12.12
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 467,
+        "assessed": true,
+        "recall_group_%": 61.88,
+        "recall_overall_%": 52.62,
+        "ratio": 1.176,
+        "gap_ci_%": [
+          5.13,
+          13.56
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "reference",
+        "positives": 162,
+        "assessed": true,
+        "recall_group_%": 57.41,
+        "recall_overall_%": 61.94,
+        "ratio": 0.927,
+        "gap_ci_%": [
+          -13.28,
+          3.92
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "c1",
+        "positives": 131,
+        "assessed": true,
+        "recall_group_%": 47.33,
+        "recall_overall_%": 52.62,
+        "ratio": 0.899,
+        "gap_ci_%": [
+          -14.27,
+          3.21
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "reference",
+        "positives": 2125,
+        "assessed": true,
+        "recall_group_%": 57.18,
+        "recall_overall_%": 61.94,
+        "ratio": 0.923,
+        "gap_ci_%": [
+          -6.28,
+          -3.3
+        ],
+        "breach": false
+      },
+      {
+        "candidate": "Stacking",
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "c1",
+        "positives": 1756,
+        "assessed": true,
+        "recall_group_%": 49.49,
+        "recall_overall_%": 52.62,
+        "ratio": 0.94,
+        "gap_ci_%": [
+          -4.67,
+          -1.61
+        ],
+        "breach": false
+      }
+    ],
+    "failing_groups": {
+      "B3": [
+        "age_group=80+"
+      ],
+      "GBM+text": [],
+      "RadBERT": [],
+      "Stacking": [
+        "age_group=80+"
+      ]
+    },
+    "decision": {
+      "selected_by_performance": "Stacking",
+      "retained_after_adoption": "Stacking",
+      "adoption_changed_the_selection": false,
+      "guard_binding": true,
+      "guard_failures_of_retained": [
+        "age_group=80+"
+      ],
+      "final": "Stacking",
+      "guard_passed": false,
+      "unresolved_fairness_violations": [
+        "age_group=80+"
+      ],
+      "outcome": "no candidate within the interval passes the guard; the retained one stays and the failure is reported as a finding"
+    }
+  },
+  "per_group_difference_vs_B3": {
+    "candidate": "Stacking",
+    "rows": [
+      {
+        "group": "gender",
+        "level": "F",
+        "outcome": "reference",
+        "positives": 2464,
+        "difference_%": [
+          2.39,
+          1.33,
+          3.59
+        ]
+      },
+      {
+        "group": "gender",
+        "level": "F",
+        "outcome": "c1",
+        "positives": 1758,
+        "difference_%": [
+          3.98,
+          2.2,
+          5.64
+        ]
+      },
+      {
+        "group": "gender",
+        "level": "M",
+        "outcome": "reference",
+        "positives": 1338,
+        "difference_%": [
+          4.78,
+          2.9,
+          6.74
+        ]
+      },
+      {
+        "group": "gender",
+        "level": "M",
+        "outcome": "c1",
+        "positives": 1273,
+        "difference_%": [
+          5.42,
+          3.42,
+          7.31
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "reference",
+        "positives": 262,
+        "difference_%": [
+          6.11,
+          1.39,
+          11.54
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "17-29",
+        "outcome": "c1",
+        "positives": 248,
+        "difference_%": [
+          3.63,
+          -1.85,
+          9.24
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "reference",
+        "positives": 600,
+        "difference_%": [
+          3.83,
+          1.69,
+          6.43
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "30-44",
+        "outcome": "c1",
+        "positives": 445,
+        "difference_%": [
+          4.72,
+          1.16,
+          8.58
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "reference",
+        "positives": 1067,
+        "difference_%": [
+          3.0,
+          1.25,
+          4.71
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "45-59",
+        "outcome": "c1",
+        "positives": 803,
+        "difference_%": [
+          5.11,
+          2.65,
+          7.39
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "reference",
+        "positives": 842,
+        "difference_%": [
+          3.21,
+          1.07,
+          5.26
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "60-69",
+        "outcome": "c1",
+        "positives": 679,
+        "difference_%": [
+          5.3,
+          2.75,
+          8.11
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "reference",
+        "positives": 605,
+        "difference_%": [
+          1.32,
+          -1.35,
+          3.99
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "70-79",
+        "outcome": "c1",
+        "positives": 496,
+        "difference_%": [
+          3.02,
+          -0.41,
+          6.52
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "reference",
+        "positives": 426,
+        "difference_%": [
+          3.99,
+          1.31,
+          6.37
+        ]
+      },
+      {
+        "group": "age_group",
+        "level": "80+",
+        "outcome": "c1",
+        "positives": 360,
+        "difference_%": [
+          4.72,
+          1.06,
+          8.04
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "reference",
+        "positives": 157,
+        "difference_%": [
+          -0.64,
+          -4.71,
+          3.07
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "asian",
+        "outcome": "c1",
+        "positives": 108,
+        "difference_%": [
+          1.85,
+          -3.6,
+          7.61
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "reference",
+        "positives": 549,
+        "difference_%": [
+          2.37,
+          0.18,
+          4.67
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "black",
+        "outcome": "c1",
+        "positives": 384,
+        "difference_%": [
+          2.08,
+          -1.42,
+          5.41
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "reference",
+        "positives": 226,
+        "difference_%": [
+          5.31,
+          1.75,
+          9.44
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "hispanic",
+        "outcome": "c1",
+        "positives": 185,
+        "difference_%": [
+          7.03,
+          2.21,
+          11.58
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 583,
+        "difference_%": [
+          5.32,
+          2.54,
+          8.35
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 467,
+        "difference_%": [
+          4.07,
+          0.45,
+          7.76
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "reference",
+        "positives": 162,
+        "difference_%": [
+          6.17,
+          0.67,
+          11.18
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "other",
+        "outcome": "c1",
+        "positives": 131,
+        "difference_%": [
+          6.11,
+          0.71,
+          11.48
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "reference",
+        "positives": 2125,
+        "difference_%": [
+          2.73,
+          1.34,
+          4.15
+        ]
+      },
+      {
+        "group": "race_group_def",
+        "level": "white",
+        "outcome": "c1",
+        "positives": 1756,
+        "difference_%": [
+          5.07,
+          3.23,
+          6.63
+        ]
+      },
+      {
+        "group": "language_group_def",
+        "level": "english",
+        "outcome": "reference",
+        "positives": 2925,
+        "difference_%": [
+          2.74,
+          1.63,
+          3.9
+        ]
+      },
+      {
+        "group": "language_group_def",
+        "level": "english",
+        "outcome": "c1",
+        "positives": 2355,
+        "difference_%": [
+          4.46,
+          2.91,
+          5.79
+        ]
+      },
+      {
+        "group": "language_group_def",
+        "level": "not_recorded",
+        "outcome": "reference",
+        "positives": 877,
+        "difference_%": [
+          4.9,
+          2.89,
+          7.0
+        ]
+      },
+      {
+        "group": "language_group_def",
+        "level": "not_recorded",
+        "outcome": "c1",
+        "positives": 676,
+        "difference_%": [
+          5.03,
+          2.39,
+          7.85
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "Medicare",
+        "outcome": "reference",
+        "positives": 535,
+        "difference_%": [
+          4.3,
+          1.33,
+          7.02
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "Medicare",
+        "outcome": "c1",
+        "positives": 517,
+        "difference_%": [
+          4.64,
+          1.12,
+          7.71
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "Other",
+        "outcome": "reference",
+        "positives": 658,
+        "difference_%": [
+          3.04,
+          0.44,
+          5.53
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "Other",
+        "outcome": "c1",
+        "positives": 632,
+        "difference_%": [
+          2.22,
+          -0.47,
+          4.94
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "no_admission",
+        "outcome": "reference",
+        "positives": 2515,
+        "difference_%": [
+          3.26,
+          2.15,
+          4.46
+        ]
+      },
+      {
+        "group": "insurance",
+        "level": "no_admission",
+        "outcome": "c1",
+        "positives": 1790,
+        "difference_%": [
+          5.7,
+          4.02,
+          7.25
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "MARRIED",
+        "outcome": "reference",
+        "positives": 556,
+        "difference_%": [
+          2.88,
+          0.0,
+          5.65
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "MARRIED",
+        "outcome": "c1",
+        "positives": 540,
+        "difference_%": [
+          2.41,
+          -0.37,
+          5.37
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "SINGLE",
+        "outcome": "reference",
+        "positives": 428,
+        "difference_%": [
+          1.4,
+          -2.51,
+          4.76
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "SINGLE",
+        "outcome": "c1",
+        "positives": 405,
+        "difference_%": [
+          1.73,
+          -2.42,
+          5.22
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "WIDOWED",
+        "outcome": "reference",
+        "positives": 152,
+        "difference_%": [
+          8.55,
+          3.14,
+          13.33
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "WIDOWED",
+        "outcome": "c1",
+        "positives": 150,
+        "difference_%": [
+          9.33,
+          4.26,
+          14.38
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "no_admission",
+        "outcome": "reference",
+        "positives": 2515,
+        "difference_%": [
+          3.26,
+          2.15,
+          4.46
+        ]
+      },
+      {
+        "group": "marital_status",
+        "level": "no_admission",
+        "outcome": "c1",
+        "positives": 1790,
+        "difference_%": [
+          5.7,
+          4.02,
+          7.25
+        ]
+      }
+    ]
+  },
+  "note": "recall estimates over rounds are optimistic (the same validation labels are reused, R7)"
+}

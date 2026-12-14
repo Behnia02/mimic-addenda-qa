@@ -1,0 +1,521 @@
+{
+  "provenance": {
+    "protocol_version": "1.4",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "2636f448536a78ea074179ec1aadc59cc33e45da",
+    "branch": "encoder",
+    "clean_tree": true,
+    "notebook_committed_and_unchanged": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-26T18:50:42+00:00",
+    "python": "3.12.15"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "emb_name": "Bio_ClinicalBERT",
+    "emb_suffix": "",
+    "neg_frac": 0.1,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "c_grid_wide": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "edge_folds_rule": 3,
+    "scaler": "StandardScaler fitted on the training sample with the sample weights",
+    "max_iter": 1000,
+    "inner_fold": "(k + 1) mod 5"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "embedding_meta": {
+    "script_version": "0.1.1",
+    "embeddings_version": "ENC-emb-v1",
+    "model": "emilyalsentzer/Bio_ClinicalBERT",
+    "model_revision": "d5892b39a4adaed74b92212a44081509db72f87b",
+    "split": "train",
+    "max_length": 512,
+    "batch_size": 32,
+    "debug_frac": null,
+    "n_reports": 1604666,
+    "dim": 768,
+    "text_rule": "R1",
+    "rules_version": "C1-v2.3",
+    "input": "text_clean.parquet (text_clean)",
+    "cohort": "addendum-only reports excluded; file order of text_clean.parquet",
+    "truncation": "head 128 + tail 382 tokens, plus [CLS] and [SEP]",
+    "pooling": "mean over non-padding tokens of the last hidden layer (includes [CLS] and [SEP])",
+    "dtype": "float32",
+    "device": "mps",
+    "torch": "2.14.1",
+    "transformers": "5.20.2",
+    "python": "3.12.15",
+    "finished_utc": "2026-10-25T14:24:54+00:00",
+    "local_only": "never commit; vectors can carry information about report text"
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "summary": [
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 11.52,
+      "recall_%": 31.0,
+      "lift": 10.33,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 7.83,
+      "recall_%": 35.11,
+      "lift": 7.02,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 4.98,
+      "recall_%": 44.67,
+      "lift": 4.47,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2254
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 4.39,
+      "recall_%": 14.89,
+      "lift": 4.96,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 3.53,
+      "recall_%": 19.98,
+      "lift": 4.0,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 2.76,
+      "recall_%": 31.25,
+      "lift": 3.13,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0361
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 3.84,
+      "recall_%": 14.37,
+      "lift": 4.79,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.06,
+      "recall_%": 19.09,
+      "lift": 3.82,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "B1 exam-name",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.35,
+      "recall_%": 29.39,
+      "lift": 2.94,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0333
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 14.02,
+      "recall_%": 37.73,
+      "lift": 12.58,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.2838
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 9.53,
+      "recall_%": 42.77,
+      "lift": 8.55,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.2838
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 5.76,
+      "recall_%": 51.64,
+      "lift": 5.16,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.2838
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 6.82,
+      "recall_%": 23.14,
+      "lift": 7.71,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.0777
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 5.18,
+      "recall_%": 29.28,
+      "lift": 5.86,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.0777
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 3.62,
+      "recall_%": 40.97,
+      "lift": 4.1,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.0777
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 4.79,
+      "recall_%": 17.96,
+      "lift": 5.99,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0366
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 3.89,
+      "recall_%": 24.3,
+      "lift": 4.86,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0366
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 2.91,
+      "recall_%": 36.3,
+      "lift": 3.63,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0366
+    }
+  ],
+  "entry_rule_vs_B1": [
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "folds_recall@3_not_below_B1": 5
+    },
+    {
+      "model": "Encoder frozen LR (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "folds_recall@3_not_below_B1": 5
+    }
+  ],
+  "choices": [
+    {
+      "outcome": "reference",
+      "fold": 0,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 142388,
+      "inner_recall@3_best": 37.52,
+      "minutes": 1.6
+    },
+    {
+      "outcome": "reference",
+      "fold": 1,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 1.0,
+      "C_at_edge": true,
+      "training_rows": 141419,
+      "inner_recall@3_best": 37.15,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "reference",
+      "fold": 2,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 141646,
+      "inner_recall@3_best": 37.48,
+      "minutes": 1.5
+    },
+    {
+      "outcome": "reference",
+      "fold": 3,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 140943,
+      "inner_recall@3_best": 38.95,
+      "minutes": 1.5
+    },
+    {
+      "outcome": "reference",
+      "fold": 4,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 140904,
+      "inner_recall@3_best": 37.46,
+      "minutes": 1.5
+    },
+    {
+      "outcome": "c1",
+      "fold": 0,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 139711,
+      "inner_recall@3_best": 23.62,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 1,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 138742,
+      "inner_recall@3_best": 22.36,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 2,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 1.0,
+      "C_at_edge": true,
+      "training_rows": 138952,
+      "inner_recall@3_best": 23.31,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 3,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 138280,
+      "inner_recall@3_best": 24.08,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "c1",
+      "fold": 4,
+      "grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "C": 0.01,
+      "C_at_edge": true,
+      "training_rows": 138287,
+      "inner_recall@3_best": 22.61,
+      "minutes": 1.4
+    },
+    {
+      "outcome": "c3",
+      "fold": 0,
+      "grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "C": 0.01,
+      "C_at_edge": false,
+      "training_rows": 138723,
+      "inner_recall@3_best": 18.36,
+      "minutes": 2.0
+    },
+    {
+      "outcome": "c3",
+      "fold": 1,
+      "grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 137786,
+      "inner_recall@3_best": 17.95,
+      "minutes": 2.0
+    },
+    {
+      "outcome": "c3",
+      "fold": 2,
+      "grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "C": 1.0,
+      "C_at_edge": false,
+      "training_rows": 137979,
+      "inner_recall@3_best": 18.66,
+      "minutes": 2.0
+    },
+    {
+      "outcome": "c3",
+      "fold": 3,
+      "grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "C": 0.1,
+      "C_at_edge": false,
+      "training_rows": 137317,
+      "inner_recall@3_best": 18.34,
+      "minutes": 2.1
+    },
+    {
+      "outcome": "c3",
+      "fold": 4,
+      "grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "C": 1.0,
+      "C_at_edge": false,
+      "training_rows": 137329,
+      "inner_recall@3_best": 17.59,
+      "minutes": 2.0
+    }
+  ],
+  "grid_widened": {
+    "reference": false,
+    "c1": false,
+    "c3": true
+  }
+}

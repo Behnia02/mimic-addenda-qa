@@ -1,0 +1,107 @@
+﻿early training reports: about 760,000
+fold 5: training sample about 83,000 reports, 11,303 micro-batches, 5,652 optimiser steps
+fold 5: training text tokenised in 0.2 min
+python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+At line:1 char:1
++ & ~\venvs\encoder\Scripts\python.exe -u tools/s5_temporal.py encoder  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 197/197 [00:00<00:00, 16158.12it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: UCSD-VA-health/RadBERT-RoBERTa-4m
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.decoder.weight     | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+lm_head.decoder.bias       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+classifier.dense.bias      | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model loaded: RobertaForSequenceClassification, attention sdpa, 125M parameters, max length 512
+  fold 5: 250/11,303 micro-batches, mean loss 0.4491, 73 s per 1,000 reports, about 1.8 h left
+  fold 5: 500/11,303 micro-batches, mean loss 0.2575, 73 s per 1,000 reports, about 1.7 h left
+  fold 5: 750/11,303 micro-batches, mean loss 0.1892, 73 s per 1,000 reports, about 1.7 h left
+  fold 5: 1,000/11,303 micro-batches, mean loss 0.1553, 73 s per 1,000 reports, about 1.7 h left
+  fold 5: 1,250/11,303 micro-batches, mean loss 0.1342, 73 s per 1,000 reports, about 1.6 h left
+  fold 5: 1,500/11,303 micro-batches, mean loss 0.1204, 73 s per 1,000 reports, about 1.6 h left
+  fold 5: 1,750/11,303 micro-batches, mean loss 0.1100, 73 s per 1,000 reports, about 1.6 h left
+  fold 5: 2,000/11,303 micro-batches, mean loss 0.1019, 73 s per 1,000 reports, about 1.5 h left
+  fold 5: checkpoint saved
+  fold 5: 2,250/11,303 micro-batches, mean loss 0.0954, 73 s per 1,000 reports, about 1.5 h left
+  fold 5: 2,500/11,303 micro-batches, mean loss 0.0899, 73 s per 1,000 reports, about 1.4 h left
+  fold 5: 2,750/11,303 micro-batches, mean loss 0.0857, 73 s per 1,000 reports, about 1.4 h left
+  fold 5: 3,000/11,303 micro-batches, mean loss 0.0822, 73 s per 1,000 reports, about 1.3 h left
+  fold 5: 3,250/11,303 micro-batches, mean loss 0.0794, 73 s per 1,000 reports, about 1.3 h left
+  fold 5: 3,500/11,303 micro-batches, mean loss 0.0768, 73 s per 1,000 reports, about 1.3 h left
+  fold 5: 3,750/11,303 micro-batches, mean loss 0.0745, 73 s per 1,000 reports, about 1.2 h left
+  fold 5: 4,000/11,303 micro-batches, mean loss 0.0728, 73 s per 1,000 reports, about 1.2 h left
+  fold 5: checkpoint saved
+  fold 5: 4,250/11,303 micro-batches, mean loss 0.0711, 73 s per 1,000 reports, about 1.1 h left
+  fold 5: 4,500/11,303 micro-batches, mean loss 0.0696, 73 s per 1,000 reports, about 1.1 h left
+  fold 5: 4,750/11,303 micro-batches, mean loss 0.0682, 73 s per 1,000 reports, about 1.1 h left
+  fold 5: 5,000/11,303 micro-batches, mean loss 0.0669, 74 s per 1,000 reports, about 1.0 h left
+  fold 5: 5,250/11,303 micro-batches, mean loss 0.0656, 77 s per 1,000 reports, about 1.0 h left
+  fold 5: 5,500/11,303 micro-batches, mean loss 0.0645, 80 s per 1,000 reports, about 1.0 h left
+  fold 5: 5,750/11,303 micro-batches, mean loss 0.0638, 81 s per 1,000 reports, about 1.0 h left
+  fold 5: 6,000/11,303 micro-batches, mean loss 0.0629, 83 s per 1,000 reports, about 1.0 h left
+  fold 5: checkpoint saved
+  fold 5: 6,250/11,303 micro-batches, mean loss 0.0621, 85 s per 1,000 reports, about 1.0 h left
+  fold 5: 6,500/11,303 micro-batches, mean loss 0.0614, 86 s per 1,000 reports, about 0.9 h left
+  fold 5: 6,750/11,303 micro-batches, mean loss 0.0607, 87 s per 1,000 reports, about 0.9 h left
+  fold 5: 7,000/11,303 micro-batches, mean loss 0.0601, 87 s per 1,000 reports, about 0.8 h left
+  fold 5: 7,250/11,303 micro-batches, mean loss 0.0595, 88 s per 1,000 reports, about 0.8 h left
+  fold 5: 7,500/11,303 micro-batches, mean loss 0.0588, 89 s per 1,000 reports, about 0.8 h left
+  fold 5: 7,750/11,303 micro-batches, mean loss 0.0583, 90 s per 1,000 reports, about 0.7 h left
+  fold 5: 8,000/11,303 micro-batches, mean loss 0.0577, 92 s per 1,000 reports, about 0.7 h left
+  fold 5: checkpoint saved
+  fold 5: 8,250/11,303 micro-batches, mean loss 0.0572, 92 s per 1,000 reports, about 0.6 h left
+  fold 5: 8,500/11,303 micro-batches, mean loss 0.0568, 94 s per 1,000 reports, about 0.6 h left
+  fold 5: 8,750/11,303 micro-batches, mean loss 0.0564, 94 s per 1,000 reports, about 0.5 h left
+  fold 5: 9,000/11,303 micro-batches, mean loss 0.0560, 95 s per 1,000 reports, about 0.5 h left
+  fold 5: 9,250/11,303 micro-batches, mean loss 0.0556, 95 s per 1,000 reports, about 0.4 h left
+  fold 5: 9,500/11,303 micro-batches, mean loss 0.0552, 96 s per 1,000 reports, about 0.4 h left
+  fold 5: 9,750/11,303 micro-batches, mean loss 0.0549, 95 s per 1,000 reports, about 0.3 h left
+  fold 5: 10,000/11,303 micro-batches, mean loss 0.0545, 96 s per 1,000 reports, about 0.3 h left
+  fold 5: checkpoint saved
+  fold 5: 10,250/11,303 micro-batches, mean loss 0.0541, 97 s per 1,000 reports, about 0.2 h left
+  fold 5: 10,500/11,303 micro-batches, mean loss 0.0538, 98 s per 1,000 reports, about 0.2 h left
+  fold 5: 10,750/11,303 micro-batches, mean loss 0.0535, 98 s per 1,000 reports, about 0.1 h left
+  fold 5: 11,000/11,303 micro-batches, mean loss 0.0532, 98 s per 1,000 reports, about 0.1 h left
+  fold 5: 11,250/11,303 micro-batches, mean loss 0.0529, 98 s per 1,000 reports, about 0.0 h left
+  fold 5: 11,303/11,303 micro-batches, mean loss 0.0529, 98 s per 1,000 reports, about 0.0 h left
+
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 197/197 [00:00<00:00, 7863.62it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: UCSD-VA-health/RadBERT-RoBERTa-4m
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.decoder.weight     | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+lm_head.decoder.bias       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+classifier.dense.bias      | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+s5: scoring about 184,000 reports
+s5: scored in 66.2 min
+encoder_early: written. Nothing about individual reports was printed.

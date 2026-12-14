@@ -1,0 +1,1533 @@
+{
+  "provenance": {
+    "tool_version": "0.3.0",
+    "code_commit": "e9f01070a0e6ba5f609938cb479c198609e66a91",
+    "branch": "afonso-tests",
+    "code_committed_and_unchanged": true,
+    "run_utc": "2026-11-15T22:32:17+00:00"
+  },
+  "inputs": {
+    "B3": "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full",
+    "GBM+text": "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full",
+    "ENC": "encft_7b4d7ed69a97_133ff4e0639e_76a8a3eee794_full"
+  },
+  "settings": {
+    "seed": 20261021,
+    "n_boot": 1000,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "truncated": "more than 510 tokens (text_clean, emilyalsentzer/Bio_ClinicalBERT, revision d5892b39a4ad, no special tokens)",
+    "fusion": "0.5 x rank percentile + 0.5 x rank percentile within fold, untuned; primary B3+ENC (decision vs B3, reference, 3 %), secondary GBM+text+ENC",
+    "token cache": "133ff4e0639e_d5892b39a4ad_ac24033fc771",
+    "subgroup recall": "global fold queue; labels 0 outside the subgroup"
+  },
+  "results": {
+    "truncation": [
+      {
+        "outcome": "reference",
+        "truncated reports_%": 15.21,
+        "prevalence truncated_%": 2.5,
+        "prevalence not truncated_%": 0.87,
+        "truncated share of positives_%": 34.12
+      },
+      {
+        "outcome": "c1",
+        "truncated reports_%": 15.21,
+        "prevalence truncated_%": 1.89,
+        "prevalence not truncated_%": 0.7,
+        "truncated share of positives_%": 32.56
+      },
+      {
+        "outcome": "c3",
+        "truncated reports_%": 15.21,
+        "prevalence truncated_%": 1.79,
+        "prevalence not truncated_%": 0.62,
+        "truncated share of positives_%": 33.93
+      }
+    ],
+    "paired ENC-B3, truncated": [
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -3.29,
+          -4.03,
+          -2.41
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -2.26,
+          -3.22,
+          -1.24
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.0,
+          0.02,
+          2.02
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -3.53,
+          -4.63,
+          -2.35
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -2.9,
+          -4.23,
+          -1.64
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.1,
+          -0.17,
+          2.52
+        ],
+        "folds_first_higher": 3
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -4.15,
+          -5.24,
+          -2.85
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -3.53,
+          -4.91,
+          -2.09
+        ],
+        "folds_first_higher": 0
+      },
+      {
+        "pair": "ENC (truncated) - B3 (truncated)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.92,
+          -0.47,
+          2.4
+        ],
+        "folds_first_higher": 4
+      }
+    ],
+    "paired ENC-B3, not truncated": [
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.4,
+          3.81,
+          5.0
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.11,
+          2.5,
+          3.69
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.81,
+          0.12,
+          1.45
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          5.26,
+          4.57,
+          6.05
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.74,
+          3.01,
+          4.52
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.16,
+          0.34,
+          1.93
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.52,
+          3.69,
+          5.29
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.11,
+          2.29,
+          3.94
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "ENC (not truncated) - B3 (not truncated)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.86,
+          -0.08,
+          1.74
+        ],
+        "folds_first_higher": 4
+      }
+    ],
+    "difference_of_differences": [
+      {
+        "outcome": "reference",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -3.29,
+          -4.03,
+          -2.41
+        ],
+        "ENC-B3 not truncated": [
+          4.4,
+          3.81,
+          5.0
+        ],
+        "difference of differences": [
+          -7.7,
+          -8.69,
+          -6.62
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -2.26,
+          -3.22,
+          -1.24
+        ],
+        "ENC-B3 not truncated": [
+          3.11,
+          2.5,
+          3.69
+        ],
+        "difference of differences": [
+          -5.37,
+          -6.5,
+          -4.21
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          1.0,
+          0.02,
+          2.02
+        ],
+        "ENC-B3 not truncated": [
+          0.81,
+          0.12,
+          1.45
+        ],
+        "difference of differences": [
+          0.19,
+          -1.03,
+          1.45
+        ],
+        "folds_did_below_0": 2
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -3.53,
+          -4.63,
+          -2.35
+        ],
+        "ENC-B3 not truncated": [
+          5.26,
+          4.57,
+          6.05
+        ],
+        "difference of differences": [
+          -8.79,
+          -10.2,
+          -7.41
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -2.9,
+          -4.23,
+          -1.64
+        ],
+        "ENC-B3 not truncated": [
+          3.74,
+          3.01,
+          4.52
+        ],
+        "difference of differences": [
+          -6.64,
+          -8.25,
+          -5.22
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          1.1,
+          -0.17,
+          2.52
+        ],
+        "ENC-B3 not truncated": [
+          1.16,
+          0.34,
+          1.93
+        ],
+        "difference of differences": [
+          -0.06,
+          -1.58,
+          1.67
+        ],
+        "folds_did_below_0": 2
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 3,
+        "ENC-B3 truncated": [
+          -4.15,
+          -5.24,
+          -2.85
+        ],
+        "ENC-B3 not truncated": [
+          4.52,
+          3.69,
+          5.29
+        ],
+        "difference of differences": [
+          -8.68,
+          -10.12,
+          -7.16
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 5,
+        "ENC-B3 truncated": [
+          -3.53,
+          -4.91,
+          -2.09
+        ],
+        "ENC-B3 not truncated": [
+          3.11,
+          2.29,
+          3.94
+        ],
+        "difference of differences": [
+          -6.64,
+          -8.26,
+          -4.93
+        ],
+        "folds_did_below_0": 5
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 10,
+        "ENC-B3 truncated": [
+          0.92,
+          -0.47,
+          2.4
+        ],
+        "ENC-B3 not truncated": [
+          0.86,
+          -0.08,
+          1.74
+        ],
+        "difference of differences": [
+          0.06,
+          -1.51,
+          1.94
+        ],
+        "folds_did_below_0": 1
+      }
+    ],
+    "overlap": [
+      {
+        "outcome": "reference",
+        "capacity_%": 3,
+        "positives": 17883,
+        "found by both": 6983,
+        "only B3": 819,
+        "only ENC": 1137,
+        "by neither": 8944,
+        "queue overlap_%": 53.47,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 47.77,
+        "truncated share, ENC queue_%": 40.1,
+        "truncated share, only-B3 positives_%": 54.33,
+        "truncated share, only-ENC positives_%": 21.46
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 5,
+        "positives": 17883,
+        "found by both": 7800,
+        "only B3": 1002,
+        "only ENC": 1230,
+        "by neither": 7851,
+        "queue overlap_%": 53.5,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 46.6,
+        "truncated share, ENC queue_%": 44.86,
+        "truncated share, only-B3 positives_%": 49.4,
+        "truncated share, only-ENC positives_%": 29.02
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 10,
+        "positives": 17883,
+        "found by both": 9289,
+        "only B3": 1192,
+        "only ENC": 1348,
+        "by neither": 6054,
+        "queue overlap_%": 57.49,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 43.71,
+        "truncated share, ENC queue_%": 49.51,
+        "truncated share, only-B3 positives_%": 39.35,
+        "truncated share, only-ENC positives_%": 39.32
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 3,
+        "positives": 14188,
+        "found by both": 3308,
+        "only B3": 861,
+        "only ENC": 1201,
+        "by neither": 8818,
+        "queue overlap_%": 47.53,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 47.51,
+        "truncated share, ENC queue_%": 39.9,
+        "truncated share, only-B3 positives_%": 51.92,
+        "truncated share, only-ENC positives_%": 23.65
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 5,
+        "positives": 14188,
+        "found by both": 4108,
+        "only B3": 1051,
+        "only ENC": 1275,
+        "by neither": 7754,
+        "queue overlap_%": 50.36,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 46.36,
+        "truncated share, ENC queue_%": 44.74,
+        "truncated share, only-B3 positives_%": 49.76,
+        "truncated share, only-ENC positives_%": 30.51
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 10,
+        "positives": 14188,
+        "found by both": 5624,
+        "only B3": 1192,
+        "only ENC": 1354,
+        "by neither": 6018,
+        "queue overlap_%": 56.31,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 43.47,
+        "truncated share, ENC queue_%": 49.02,
+        "truncated share, only-B3 positives_%": 39.85,
+        "truncated share, only-ENC positives_%": 38.85
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 3,
+        "positives": 12846,
+        "found by both": 2210,
+        "only B3": 883,
+        "only ENC": 1086,
+        "by neither": 8667,
+        "queue overlap_%": 43.9,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 50.65,
+        "truncated share, ENC queue_%": 42.17,
+        "truncated share, only-B3 positives_%": 53.45,
+        "truncated share, only-ENC positives_%": 26.8
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 5,
+        "positives": 12846,
+        "found by both": 2913,
+        "only B3": 1096,
+        "only ENC": 1206,
+        "by neither": 7631,
+        "queue overlap_%": 47.51,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 48.46,
+        "truncated share, ENC queue_%": 46.8,
+        "truncated share, only-B3 positives_%": 50.55,
+        "truncated share, only-ENC positives_%": 33.17
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 10,
+        "positives": 12846,
+        "found by both": 4377,
+        "only B3": 1215,
+        "only ENC": 1328,
+        "by neither": 5926,
+        "queue overlap_%": 54.64,
+        "truncated share, all reports_%": 15.21,
+        "truncated share, B3 queue_%": 44.65,
+        "truncated share, ENC queue_%": 50.39,
+        "truncated share, only-B3 positives_%": 40.25,
+        "truncated share, only-ENC positives_%": 39.83
+      }
+    ],
+    "fusion recall": [
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.14,
+          44.31,
+          45.91
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          50.82,
+          49.98,
+          51.59
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          60.5,
+          59.74,
+          61.26
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          31.6,
+          30.83,
+          32.32
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          38.74,
+          37.91,
+          39.48
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          50.56,
+          49.71,
+          51.32
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          26.23,
+          25.44,
+          26.95
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          33.46,
+          32.57,
+          34.21
+        ]
+      },
+      {
+        "model": "Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          45.96,
+          45.03,
+          46.74
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.63,
+          42.84,
+          44.35
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.22,
+          48.42,
+          49.98
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.61,
+          57.87,
+          59.33
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.38,
+          28.7,
+          30.1
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.36,
+          35.56,
+          37.09
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.04,
+          47.22,
+          48.81
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.08,
+          23.34,
+          24.76
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.21,
+          30.4,
+          31.95
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.53,
+          42.66,
+          44.32
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.95,
+          43.15,
+          44.71
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.41,
+          48.62,
+          50.13
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.03,
+          58.3,
+          59.8
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          30.12,
+          29.41,
+          30.83
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.5,
+          35.73,
+          37.25
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.54,
+          47.79,
+          49.31
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.39,
+          23.64,
+          25.04
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.54,
+          30.78,
+          32.29
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.72,
+          42.87,
+          44.49
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.41,
+          44.57,
+          46.17
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          50.49,
+          49.64,
+          51.29
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.48,
+          58.7,
+          60.23
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          31.78,
+          31.0,
+          32.55
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          37.94,
+          37.14,
+          38.69
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          49.18,
+          48.38,
+          49.99
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          25.66,
+          24.88,
+          26.35
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          32.06,
+          31.26,
+          32.85
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          44.41,
+          43.49,
+          45.24
+        ]
+      }
+    ],
+    "paired fusion B3+ENC (primary; decision: vs B3, reference, 3 %)": [
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.51,
+          1.11,
+          1.88
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.6,
+          1.22,
+          1.99
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.89,
+          1.53,
+          2.28
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.22,
+          1.75,
+          2.66
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.38,
+          1.86,
+          2.86
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.52,
+          2.01,
+          3.0
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.15,
+          1.62,
+          2.67
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.25,
+          1.71,
+          2.81
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.43,
+          1.89,
+          2.95
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.19,
+          0.8,
+          1.57
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.41,
+          0.98,
+          1.8
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.47,
+          1.03,
+          1.92
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.48,
+          1.01,
+          1.91
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.23,
+          1.7,
+          2.72
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.02,
+          1.47,
+          2.55
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.84,
+          1.3,
+          2.35
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.92,
+          1.38,
+          2.43
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.24,
+          1.62,
+          2.8
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.27,
+          -0.65,
+          0.07
+        ],
+        "folds_first_higher": 1
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.33,
+          -0.05,
+          0.67
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.02,
+          0.61,
+          1.44
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          -0.18,
+          -0.68,
+          0.23
+        ],
+        "folds_first_higher": 1
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.8,
+          0.31,
+          1.28
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.38,
+          0.85,
+          1.88
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.57,
+          0.05,
+          1.04
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.39,
+          0.84,
+          1.96
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion B3+ENC - ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.55,
+          0.99,
+          2.11
+        ],
+        "folds_first_higher": 5
+      }
+    ],
+    "paired fusion GBM+text+ENC (secondary)": [
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.67,
+          1.32,
+          2.08
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.68,
+          1.27,
+          2.11
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.78,
+          1.37,
+          2.19
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.34,
+          1.87,
+          2.84
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.34,
+          1.77,
+          2.87
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.22,
+          1.68,
+          2.71
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.16,
+          1.66,
+          2.73
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.15,
+          1.57,
+          2.69
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.46,
+          1.84,
+          3.01
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.35,
+          1.02,
+          1.68
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.49,
+          1.09,
+          1.85
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.36,
+          0.9,
+          1.73
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.6,
+          1.16,
+          2.05
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.2,
+          1.67,
+          2.67
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.72,
+          1.21,
+          2.2
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.85,
+          1.36,
+          2.38
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.82,
+          1.27,
+          2.3
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.27,
+          1.68,
+          2.78
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.16,
+          -0.06,
+          0.42
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.08,
+          -0.18,
+          0.31
+        ],
+        "folds_first_higher": 3
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.11,
+          -0.44,
+          0.14
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.12,
+          -0.14,
+          0.42
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.04,
+          -0.33,
+          0.28
+        ],
+        "folds_first_higher": 3
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          -0.3,
+          -0.66,
+          0.03
+        ],
+        "folds_first_higher": 3
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.01,
+          -0.28,
+          0.33
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          -0.1,
+          -0.46,
+          0.2
+        ],
+        "folds_first_higher": 2
+      },
+      {
+        "pair": "Fusion GBM+text+ENC - Fusion B3+ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.03,
+          -0.41,
+          0.37
+        ],
+        "folds_first_higher": 2
+      }
+    ]
+  }
+}

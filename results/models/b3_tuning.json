@@ -1,0 +1,154 @@
+{
+  "provenance": {
+    "protocol_version": "1.2",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "a6157900f54f40315ce4842ae695b96488fd1cc3",
+    "branch": "modelling",
+    "clean_tree": true,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-24T15:52:17+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "n_boot": 1000,
+    "debug_frac": null,
+    "text_variant": "R1",
+    "b3_vectoriser": "vocabulary word 1-2-grams + char_wb 3-5-grams, sublinear TF-IDF",
+    "b3_training_sample": "all reference positives + random reference negatives, inverse-probability weights",
+    "b3_neg_frac": 0.1
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "design": "single split: trained on the three inner training folds of outer fold 0, judged on its inner fold",
+  "values": [
+    0.3,
+    1.0,
+    3.0
+  ],
+  "min_gain_points": 0.5,
+  "rows": [
+    {
+      "outcome": "reference",
+      "C": 0.3,
+      "inner_recall@3_%": 42.25,
+      "inner_AUPRC": 0.3311
+    },
+    {
+      "outcome": "c1",
+      "C": 0.3,
+      "inner_recall@3_%": 28.82,
+      "inner_AUPRC": 0.1127
+    },
+    {
+      "outcome": "c3",
+      "C": 0.3,
+      "inner_recall@3_%": 22.77,
+      "inner_AUPRC": 0.052
+    },
+    {
+      "outcome": "reference",
+      "C": 1.0,
+      "inner_recall@3_%": 43.52,
+      "inner_AUPRC": 0.3357
+    },
+    {
+      "outcome": "c1",
+      "C": 1.0,
+      "inner_recall@3_%": 30.26,
+      "inner_AUPRC": 0.1159
+    },
+    {
+      "outcome": "c3",
+      "C": 1.0,
+      "inner_recall@3_%": 24.19,
+      "inner_AUPRC": 0.0527
+    },
+    {
+      "outcome": "reference",
+      "C": 3.0,
+      "inner_recall@3_%": 42.83,
+      "inner_AUPRC": 0.329
+    },
+    {
+      "outcome": "c1",
+      "C": 3.0,
+      "inner_recall@3_%": 28.75,
+      "inner_AUPRC": 0.1099
+    },
+    {
+      "outcome": "c3",
+      "C": 3.0,
+      "inner_recall@3_%": 22.77,
+      "inner_AUPRC": 0.0477
+    }
+  ],
+  "chosen_C": {
+    "reference": 1.0,
+    "c1": 1.0,
+    "c3": 1.0
+  },
+  "minutes": 71.7
+}

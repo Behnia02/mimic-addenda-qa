@@ -1,12 +1,12 @@
 # Decision C1: Inline addenda in the original report text
 
-> **Update (2026-10-19): main text rule answered. R1 is the main rule and R2 the sensitivity analysis** (section 11; the second review confirmed it, closed on 2026-10-21). For the question which rule is the main one, this update replaces the notice below and the wording "R2 is now the primary rule" in the status line, section 2.6, section 3 (option e), section 4 and open question 1 of section 10. Those parts, and the expected values of sections 6 and 7, stay unchanged as the earlier proposal and as the record of the reasoning.
+> **Update (2026-10-19): main text rule answered. R1 is the main rule and R2 the sensitivity analysis** (section 11; the second review was closed on 2026-10-21 as an informal cross-check without an agreement statistic). For the question which rule is the main one, this update replaces the notice below and the wording "R2 is now the primary rule" in the status line, section 2.6, section 3 (option e), section 4 and open question 1 of section 10. Those parts, and the expected values of sections 6 and 7, stay unchanged as the earlier proposal and as the record of the reasoning.
 
 > ⚠ **Partly superseded (2026-10-11)** — see `00_eda_change_log_post_handover.md`, entries C1-1 … C1-11 (R1 provisional, R2 to test). Where they disagree, the change log wins.
 
 > **Small-cell revision (2026-10-14):** where two rates on the same group would differ by fewer than 10 cases, only the overall rate is shown, so that suppressed counts cannot be recomputed.
 
-**Status:** **DECIDED** — R1 is the main rule, R2 the sensitivity analysis, rules version C1-v2.3 (section 11; second review closed on 2026-10-21; open questions 2 to 4 answered on 2026-10-21). Proposed by the EDA team on 2026-10-01 and revised after EDA 7.3b–7.3d (R2 as the primary rule); that proposal is kept below as the record of the reasoning.
+**Status:** **DECIDED** — R1 is the main rule, R2 the sensitivity analysis, rules version C1-v2.3 (section 11; second review closed on 2026-10-21 as an informal cross-check without an agreement statistic; open questions 2 to 4 answered on 2026-10-21). Proposed by the EDA team on 2026-10-01 and revised after EDA 7.3b–7.3d (R2 as the primary rule); that proposal is kept below as the record of the reasoning.
 **Prepared:** 2026-10-01, Ben (EDA, `notebooks/exploration/03_eda.ipynb`, chapter 5.1–5.6)
 **Related:** data-quality log A5, A6, G18–G22 · decision record C7 (outcome definition) · handover protocol `data_preparation_handover.md` (ground rules §1) · analysis specification §9 (sensitivity analyses)
 **Data basis:** training split only (1,604,680 reports, 17,887 positives). Validation and test were not inspected.
@@ -144,6 +144,7 @@ All splits (train, validation, test) — always, in one step over the whole data
 1. **R1:** keep "ADDENDUM AT ATTENDING REVIEW" blocks (149 reports on train) — shows how much model performance depends on these blocks; a large difference indicates leakage.
 2. **Label sensitivity (with C7):** reports with a plain header and no linked addendum (≈ 375 on train) relabelled as positive — tests the effect of label noise (A6).
 3. Raw text (R0) only as a reference to show the size of the cleaning effect (never as a reported model).
+4. **Residual inline blocks (added 2026-10-27).** The stage-2 audit reading found inline addendum blocks that C1-v2.3 does not cut, because the header is "Addendum" in mixed case without a colon ("Addendum -", or "Addendum" alone at a line start). Counted on train with `tools/leak_check_c1.py`: "Addendum" + dash 29 reports, 0 positives; "Addendum" at a line start without colon or future word 203 reports, 60 / 60 / 45 positives (reference / c1 / c3; at most 0.42 % of the positives). Removing these reports changes the B3 − B1 lead in recall at 3 % by at most 0.21 points, and masking the word family "addend…" (S8) costs 0.21 points. Decision (decision log of 2026-10-27; modelling protocol, section 6g): documented limitation, no new rules version. The 29 reports with "Addendum" + dash were supplemented inline but count as negatives; they are added to the label-noise sensitivity analysis (S7, item 2 above).
 
 ## 9. Interactions with other decisions
 
@@ -154,7 +155,7 @@ All splits (train, validation, test) — always, in one step over the whole data
 ## 10. Open questions for the team
 
 - [x] 1. Approve R2 as the primary text rule (R1 as sensitivity analysis) — revised after EDA 7.3b?
-  Answered in section 11: R1 is the main rule and R2 the sensitivity analysis; the second review confirmed it (2026-10-21).
+  Answered in section 11: R1 is the main rule and R2 the sensitivity analysis; the second review was closed on 2026-10-21 as an informal cross-check without an agreement statistic (section 11).
 - [x] 2. Exclude the 14 (≈ 20 full data) addendum-only reports from the modelling cohort?
   **Yes** (2026-10-21, as applied since the first feature run): they are excluded from the modelling cohort, and every training-split figure of the features, the outcomes and the audit excludes them (specification, section 1).
 - [x] 3. Label sensitivity for plain-header negatives: run it, or only document as limitation?
@@ -164,18 +165,18 @@ All splits (train, validation, test) — always, in one step over the whole data
 
 ## 11. Decided on / by
 
-**Open question 1 (main text rule): R1 is the main rule, R2 is the sensitivity analysis.** Rules version in use: C1-v2.3. This section was filled on 2026-10-19 from the decision summary of 2026-10-17 (Ben). It records the result documented there and adds no decision of its own.
+**Open question 1 (main text rule): R1 is the main rule, R2 is the sensitivity analysis.** Rules version in use: C1-v2.3. This section was filled on 2026-10-19 from the decision summary of 2026-10-17. It records the result documented there and adds no decision of its own.
 
-**Decided on / by.** The decision rule was fixed before the labelling, at the team meeting of 2026-10-15. The result and the decision are recorded by Ben in the decision summary of 2026-10-17: R1 is the main rule and R2 the sensitivity analysis, final after the second reviewer's agreement (Afonso), which was given (closed on 2026-10-21). Open questions 2 to 4 of section 10 were answered on 2026-10-21 from the decisions already in force.
+**Decided on / by.** The decision rule was fixed before the labelling, at the team meeting of 2026-10-15. The result and the decision are recorded in the decision summary of 2026-10-17: R1 is the main rule and R2 the sensitivity analysis, final after the agreement of a second reviewer (30 random rows of the review sample, read blind, with Cohen's kappa). That condition was closed on 2026-10-21 without an agreement statistic (row "Second review" below). Open questions 2 to 4 of section 10 were answered on 2026-10-21 from the decisions already in force.
 
 | item | what is documented |
 |---|---|
 | Decision rule (fixed in advance) | S3 with at least 3 reports of later content (ATT_NEW): R2. S3 with none of them and at most 15 unclear: R1. Anything else: R2 as the main rule and R1 as the sensitivity analysis, because leakage is the worse error. |
-| Reading | The first reviewer (Ben) read all 149 training reports where R1 and R2 differ (the recognised attending-review blocks). The sheets were blind: the passage around the cut only, no outcome, no identifier. |
+| Reading | One reviewer read all 149 training reports where R1 and R2 differ (the recognised attending-review blocks). The sheets were blind: the passage around the cut only, no outcome, no identifier. |
 | Result | 149 read as written at the attending review (ATT_ORIG), none as later content (ATT_NEW), none unclear. No block showed a sign of later timing. Under the rule fixed in advance this gives R1. |
 | Other attending-review mentions | A sample of 30 other attending-review mentions (those without the keyword) showed no later content either (ATT_NEW 0), so the rule is not extended to them. |
-| Second review (closed 2026-10-21) | A second reviewer (Afonso) labelled rows of the same review sample, blind and independent, and reached the same result; the rule is confirmed and the decision is final. The second-review sheet is not committed and no agreement statistic is computed; the thesis says that the labels come from one reviewer with an independent cross-check by a second team member, without a formal agreement statistic. |
+| Second review (closed 2026-10-21; wording corrected 2026-11-13) | Planned: a second reviewer labels 30 random rows of the review sample blind, and Cohen's kappa is computed. Done: a second team member cross-checked part of the sample informally; the second-review sheet was not completed and no agreement statistic was computed, so the condition was not met as specified. The decision rests on the rule fixed before the labelling, applied to the reading of all 149 reports by one reviewer. The consequence of the choice is bounded by the R2 sensitivity analysis (S1): with R2 instead of R1, the recall of B3 at 3 % capacity changes by −0.16 / −0.13 / −0.23 percentage points (reference / c1 / c3; `results/models/sensitivity_S1_b3.json`). The earlier wording of this row ("blind and independent", "the rule is confirmed") overstated the check; the thesis says that the labels come from one reviewer, with informal cross-checks by a second team member and no formal agreement statistic. |
 
-**Limits stated in the decision summary.** The timing of the blocks is not observed in the data; the decision rests on the content read by one reviewer, cross-checked by a second reviewer without a formal agreement statistic, and the S4 sample is small (30). The strong association of the blocks with the outcome in the EDA (O/E about 19) is read as more likely a workflow association (cases with attending revisions also receive addenda more often); this is a reading of the labels, not a tested claim. Under R1 the word "addendum" stays in the attending-review headers, a possible shortcut for a model, which the R2 sensitivity analysis addresses.
+**Limits stated in the decision summary.** The timing of the blocks is not observed in the data; the decision rests on the content read by one reviewer, cross-checked informally by a second team member without a formal agreement statistic, and the S4 sample is small (30). The strong association of the blocks with the outcome in the EDA (O/E about 19) is read as more likely a workflow association (cases with attending revisions also receive addenda more often); this is a reading of the labels, not a tested claim. Under R1 the word "addendum" stays in the attending-review headers, a possible shortcut for a model, which the R2 sensitivity analysis addresses.
 
 **Not changed by this entry.** Sections 2.6, 3, 4, 6 and 7 still describe the earlier proposal. The values of rules version C1-v2.3 as implemented were added to section 6 on 2026-10-21.

@@ -1,0 +1,1797 @@
+{
+  "provenance": {
+    "tool_version": "0.2.0",
+    "code_commit": "f194f1531e0a64933bcb6f446a21737a381ee6fc",
+    "branch": "afonso-tests",
+    "code_committed_and_unchanged": true,
+    "protocol_6r_committed": true,
+    "run_utc": "2026-11-29T15:42:59+00:00",
+    "protocol_6w_committed": true
+  },
+  "protocol": "6w",
+  "inputs": {
+    "B3": "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full",
+    "GBM+text": "gbm_text_7b4d7ed69a97_133ff4e0639e_8118f48c5677_full",
+    "ENC": "encft_7b4d7ed69a97_133ff4e0639e_76a8a3eee794_full",
+    "RadBERT": "encft_7b4d7ed69a97_133ff4e0639e_db82039a5c32_full"
+  },
+  "settings": {
+    "seed": 20261021,
+    "n_boot": 1000,
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "features": [
+      "x_B3",
+      "x_ENC",
+      "truncated",
+      "truncated * x_B3",
+      "truncated * x_ENC"
+    ],
+    "design": "frozen design of protocol 6r",
+    "truncated": {
+      "ENC": "more than 510 tokens, emilyalsentzer/Bio_ClinicalBERT",
+      "RadBERT": "more than 510 tokens, UCSD-VA-health/RadBERT-RoBERTa-4m revision 7162dace6aaa"
+    },
+    "decision rule": {
+      "capacity_%": 10,
+      "min_points": 1.0,
+      "min_outcomes": 2
+    },
+    "limitation": "training-fold scores come from base models that saw the held-out fold"
+  },
+  "results": {
+    "recall": [
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          47.0,
+          46.23,
+          47.78
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          52.82,
+          52.02,
+          53.56
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          62.34,
+          61.54,
+          63.03
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          34.07,
+          33.28,
+          34.86
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          41.13,
+          40.26,
+          41.85
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          52.6,
+          51.78,
+          53.37
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          28.57,
+          27.76,
+          29.34
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          35.78,
+          34.97,
+          36.53
+        ]
+      },
+      {
+        "model": "Stacking (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          48.29,
+          47.37,
+          49.06
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.95,
+          45.11,
+          46.72
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          51.54,
+          50.72,
+          52.33
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          61.09,
+          60.35,
+          61.85
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          32.75,
+          31.99,
+          33.51
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          39.7,
+          38.86,
+          40.42
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.1,
+          50.28,
+          51.86
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          27.11,
+          26.3,
+          27.79
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          34.45,
+          33.6,
+          35.16
+        ]
+      },
+      {
+        "model": "Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          46.48,
+          45.62,
+          47.26
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.92,
+          45.11,
+          46.72
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          51.75,
+          50.99,
+          52.49
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          61.51,
+          60.71,
+          62.19
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          32.54,
+          31.75,
+          33.23
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          39.89,
+          39.08,
+          40.65
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.79,
+          50.97,
+          52.54
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          27.18,
+          26.42,
+          27.95
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          34.6,
+          33.74,
+          35.39
+        ]
+      },
+      {
+        "model": "Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          47.45,
+          46.54,
+          48.27
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          46.48,
+          45.68,
+          47.24
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          52.05,
+          51.27,
+          52.82
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          61.21,
+          60.47,
+          61.98
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          33.3,
+          32.55,
+          34.1
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          39.85,
+          39.04,
+          40.61
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          51.38,
+          50.52,
+          52.15
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          27.27,
+          26.5,
+          27.99
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          34.36,
+          33.55,
+          35.17
+        ]
+      },
+      {
+        "model": "RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          46.9,
+          46.02,
+          47.71
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          45.41,
+          44.57,
+          46.17
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          50.49,
+          49.64,
+          51.29
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.48,
+          58.7,
+          60.23
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          31.78,
+          31.0,
+          32.55
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          37.94,
+          37.14,
+          38.69
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          49.18,
+          48.38,
+          49.99
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          25.66,
+          24.88,
+          26.35
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          32.06,
+          31.26,
+          32.85
+        ]
+      },
+      {
+        "model": "ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          44.41,
+          43.49,
+          45.24
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.63,
+          42.84,
+          44.35
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.22,
+          48.42,
+          49.98
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          58.61,
+          57.87,
+          59.33
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.38,
+          28.7,
+          30.1
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.36,
+          35.56,
+          37.09
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.04,
+          47.22,
+          48.81
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.08,
+          23.34,
+          24.76
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.21,
+          30.4,
+          31.95
+        ]
+      },
+      {
+        "model": "B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.53,
+          42.66,
+          44.32
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.95,
+          43.15,
+          44.71
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          49.41,
+          48.62,
+          50.13
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          59.03,
+          58.3,
+          59.8
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          30.12,
+          29.41,
+          30.83
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          36.5,
+          35.73,
+          37.25
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          48.54,
+          47.79,
+          49.31
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          24.39,
+          23.64,
+          25.04
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          31.54,
+          30.78,
+          32.29
+        ]
+      },
+      {
+        "model": "GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          43.72,
+          42.87,
+          44.49
+        ]
+      }
+    ],
+    "paired differences": [
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.05,
+          0.76,
+          1.4
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.28,
+          0.91,
+          1.63
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.25,
+          0.88,
+          1.6
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.32,
+          0.93,
+          1.74
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.42,
+          0.94,
+          1.84
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.5,
+          1.0,
+          1.98
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.46,
+          1.08,
+          1.96
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.32,
+          0.84,
+          1.78
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Stacking (RadBERT) - Stacking (ENC)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.81,
+          1.26,
+          2.29
+        ],
+        "folds_first_higher": 4
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.08,
+          0.8,
+          1.34
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.07,
+          0.78,
+          1.36
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.84,
+          0.55,
+          1.11
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.52,
+          1.19,
+          1.92
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.23,
+          0.82,
+          1.56
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.81,
+          0.44,
+          1.18
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.39,
+          1.01,
+          1.76
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.18,
+          0.78,
+          1.55
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - Fusion 50/50 (RadBERT)",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          0.84,
+          0.4,
+          1.18
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.52,
+          0.25,
+          0.84
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          0.77,
+          0.45,
+          1.05
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.13,
+          0.79,
+          1.42
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          0.77,
+          0.41,
+          1.12
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.28,
+          0.85,
+          1.66
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.22,
+          0.81,
+          1.63
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.3,
+          0.87,
+          1.75
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.42,
+          0.93,
+          1.87
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - RadBERT",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.39,
+          0.88,
+          1.83
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.59,
+          1.23,
+          1.97
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.32,
+          1.88,
+          2.73
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.86,
+          2.38,
+          3.33
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.29,
+          1.78,
+          2.75
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.19,
+          2.63,
+          3.69
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.42,
+          2.8,
+          4.01
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.91,
+          2.38,
+          3.5
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.71,
+          3.12,
+          4.29
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.88,
+          3.21,
+          4.49
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.37,
+          2.98,
+          3.78
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.6,
+          3.13,
+          4.04
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.74,
+          3.29,
+          4.14
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.68,
+          4.15,
+          5.21
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.76,
+          4.15,
+          5.27
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.56,
+          4.0,
+          5.1
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.49,
+          3.95,
+          5.04
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.57,
+          4.02,
+          5.17
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.76,
+          4.1,
+          5.32
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.05,
+          2.64,
+          3.45
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.41,
+          2.95,
+          3.83
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.32,
+          2.81,
+          3.78
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.94,
+          3.43,
+          4.48
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.62,
+          3.98,
+          5.16
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.06,
+          3.43,
+          4.69
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          4.18,
+          3.61,
+          4.73
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          4.24,
+          3.64,
+          4.83
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "Stacking (RadBERT) - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          4.57,
+          3.91,
+          5.19
+        ],
+        "folds_first_higher": 5
+      }
+    ],
+    "paired encoders": [
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.07,
+          0.68,
+          1.45
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.56,
+          1.16,
+          1.99
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          1.73,
+          1.28,
+          2.24
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.52,
+          1.03,
+          2.02
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          1.91,
+          1.35,
+          2.43
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.2,
+          1.59,
+          2.83
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          1.61,
+          1.07,
+          2.17
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.3,
+          1.73,
+          2.93
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - ENC",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.49,
+          1.88,
+          3.12
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.85,
+          2.31,
+          3.35
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.83,
+          2.27,
+          3.39
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.61,
+          2.08,
+          3.16
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.91,
+          3.27,
+          4.54
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.49,
+          2.8,
+          4.13
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.34,
+          2.65,
+          4.01
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.19,
+          2.5,
+          3.81
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.15,
+          2.47,
+          3.89
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - B3",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.37,
+          2.63,
+          4.12
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.53,
+          2.03,
+          2.99
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.64,
+          2.09,
+          3.15
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.19,
+          1.57,
+          2.73
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          3.17,
+          2.58,
+          3.75
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          3.35,
+          2.63,
+          3.96
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          2.84,
+          2.14,
+          3.53
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%_difference": [
+          2.88,
+          2.23,
+          3.49
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%_difference": [
+          2.83,
+          2.13,
+          3.53
+        ],
+        "folds_first_higher": 5
+      },
+      {
+        "pair": "RadBERT - GBM+text",
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%_difference": [
+          3.18,
+          2.42,
+          3.94
+        ],
+        "folds_first_higher": 5
+      }
+    ],
+    "coefficients": [
+      {
+        "fold": 0,
+        "outcome": "reference",
+        "intercept": -6.5091,
+        "x_B3": 0.3905,
+        "x_ENC": 0.7122,
+        "truncated": -0.18,
+        "truncated * x_B3": 0.0299,
+        "truncated * x_ENC": 0.0027
+      },
+      {
+        "fold": 0,
+        "outcome": "c1",
+        "intercept": -6.2157,
+        "x_B3": 0.25,
+        "x_ENC": 0.6331,
+        "truncated": 0.3202,
+        "truncated * x_B3": 0.0795,
+        "truncated * x_ENC": -0.1681
+      },
+      {
+        "fold": 0,
+        "outcome": "c3",
+        "intercept": -6.147,
+        "x_B3": 0.2899,
+        "x_ENC": 0.5283,
+        "truncated": 0.4756,
+        "truncated * x_B3": 0.0176,
+        "truncated * x_ENC": -0.1531
+      },
+      {
+        "fold": 1,
+        "outcome": "reference",
+        "intercept": -6.5255,
+        "x_B3": 0.3836,
+        "x_ENC": 0.7186,
+        "truncated": -0.1808,
+        "truncated * x_B3": 0.0306,
+        "truncated * x_ENC": 0.0066
+      },
+      {
+        "fold": 1,
+        "outcome": "c1",
+        "intercept": -6.2384,
+        "x_B3": 0.249,
+        "x_ENC": 0.6372,
+        "truncated": 0.3345,
+        "truncated * x_B3": 0.0686,
+        "truncated * x_ENC": -0.1579
+      },
+      {
+        "fold": 1,
+        "outcome": "c3",
+        "intercept": -6.176,
+        "x_B3": 0.2936,
+        "x_ENC": 0.532,
+        "truncated": 0.5103,
+        "truncated * x_B3": 0.0009,
+        "truncated * x_ENC": -0.1458
+      },
+      {
+        "fold": 2,
+        "outcome": "reference",
+        "intercept": -6.5305,
+        "x_B3": 0.3865,
+        "x_ENC": 0.7206,
+        "truncated": -0.1665,
+        "truncated * x_B3": 0.0477,
+        "truncated * x_ENC": -0.0198
+      },
+      {
+        "fold": 2,
+        "outcome": "c1",
+        "intercept": -6.23,
+        "x_B3": 0.2434,
+        "x_ENC": 0.6401,
+        "truncated": 0.3351,
+        "truncated * x_B3": 0.0971,
+        "truncated * x_ENC": -0.1896
+      },
+      {
+        "fold": 2,
+        "outcome": "c3",
+        "intercept": -6.162,
+        "x_B3": 0.2818,
+        "x_ENC": 0.5385,
+        "truncated": 0.5098,
+        "truncated * x_B3": 0.0298,
+        "truncated * x_ENC": -0.1796
+      },
+      {
+        "fold": 3,
+        "outcome": "reference",
+        "intercept": -6.5184,
+        "x_B3": 0.3759,
+        "x_ENC": 0.7213,
+        "truncated": -0.1469,
+        "truncated * x_B3": 0.0637,
+        "truncated * x_ENC": -0.0321
+      },
+      {
+        "fold": 3,
+        "outcome": "c1",
+        "intercept": -6.2278,
+        "x_B3": 0.246,
+        "x_ENC": 0.6349,
+        "truncated": 0.3546,
+        "truncated * x_B3": 0.0933,
+        "truncated * x_ENC": -0.1854
+      },
+      {
+        "fold": 3,
+        "outcome": "c3",
+        "intercept": -6.1589,
+        "x_B3": 0.2848,
+        "x_ENC": 0.5316,
+        "truncated": 0.5145,
+        "truncated * x_B3": 0.02,
+        "truncated * x_ENC": -0.1618
+      },
+      {
+        "fold": 4,
+        "outcome": "reference",
+        "intercept": -6.4943,
+        "x_B3": 0.3863,
+        "x_ENC": 0.7063,
+        "truncated": -0.172,
+        "truncated * x_B3": 0.0442,
+        "truncated * x_ENC": -0.0096
+      },
+      {
+        "fold": 4,
+        "outcome": "c1",
+        "intercept": -6.209,
+        "x_B3": 0.253,
+        "x_ENC": 0.6253,
+        "truncated": 0.3309,
+        "truncated * x_B3": 0.081,
+        "truncated * x_ENC": -0.1691
+      },
+      {
+        "fold": 4,
+        "outcome": "c3",
+        "intercept": -6.1443,
+        "x_B3": 0.2926,
+        "x_ENC": 0.5232,
+        "truncated": 0.4934,
+        "truncated * x_B3": 0.012,
+        "truncated * x_ENC": -0.1502
+      }
+    ],
+    "truncation": {
+      "ENC": [
+        {
+          "outcome": "reference",
+          "truncated reports_%": 15.21,
+          "prevalence truncated_%": 2.5,
+          "prevalence not truncated_%": 0.87,
+          "truncated share of positives_%": 34.12
+        },
+        {
+          "outcome": "c1",
+          "truncated reports_%": 15.21,
+          "prevalence truncated_%": 1.89,
+          "prevalence not truncated_%": 0.7,
+          "truncated share of positives_%": 32.56
+        },
+        {
+          "outcome": "c3",
+          "truncated reports_%": 15.21,
+          "prevalence truncated_%": 1.79,
+          "prevalence not truncated_%": 0.62,
+          "truncated share of positives_%": 33.93
+        }
+      ],
+      "RadBERT": [
+        {
+          "outcome": "reference",
+          "truncated reports_%": 17.31,
+          "prevalence truncated_%": 2.64,
+          "prevalence not truncated_%": 0.8,
+          "truncated share of positives_%": 40.95
+        },
+        {
+          "outcome": "c1",
+          "truncated reports_%": 17.31,
+          "prevalence truncated_%": 1.83,
+          "prevalence not truncated_%": 0.69,
+          "truncated share of positives_%": 35.91
+        },
+        {
+          "outcome": "c3",
+          "truncated reports_%": 17.31,
+          "prevalence truncated_%": 1.72,
+          "prevalence not truncated_%": 0.61,
+          "truncated share of positives_%": 37.27
+        }
+      ]
+    },
+    "decision": {
+      "metric": "recall at 10 %, three outcomes (protocol 6w)",
+      "pair": "Stacking (RadBERT) - Stacking (ENC)",
+      "cells": {
+        "reference": [
+          1.25,
+          0.88,
+          1.6
+        ],
+        "c1": [
+          1.5,
+          1.0,
+          1.98
+        ],
+        "c3": [
+          1.81,
+          1.26,
+          2.29
+        ]
+      },
+      "outcomes with at least +1 point and CI above 0": 3,
+      "accepted (at least 2 of 3)": true
+    }
+  }
+}

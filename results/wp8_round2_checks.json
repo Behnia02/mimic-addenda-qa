@@ -1,0 +1,1139 @@
+{
+  "provenance": {
+    "script": "tools/wp8_round2_checks.py",
+    "script_version": "1.0.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "a8f60df6b8b90fb4722d303ab095570ebb38f8d9",
+    "branch": "modelling-behnia",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-05T23:46:30+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "wp8_round2_triggers": {
+      "T1": "prior exam of the same modality despite no comparison",
+      "T2": "prior exam of the same exam despite no comparison",
+      "T3": "missing or almost empty indication",
+      "T4": "exam of the same modality within the previous 24 hours"
+    },
+    "wp8_round2_properties": [
+      "findings_words",
+      "impression_words",
+      "indication_words",
+      "technique_words",
+      "comparison_words",
+      "findings_sentences",
+      "n_negations",
+      "n_hedges",
+      "n_measurements",
+      "n_side_words",
+      "n_digits",
+      "rare_share",
+      "days_since_previous",
+      "reports_previous_7_days"
+    ]
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "round2_version": "WP8-round2-v1",
+  "wp0_types_version": "WP0-types-v0.3",
+  "rule": {
+    "min_reports_with_and_without": 1000,
+    "min_zone_reports_with": 200,
+    "target_rate_ratio_min": 1.5,
+    "zone_mh_rate_ratio_min": 1.3,
+    "top_zone": "B3 out-of-fold score deciles 9 and 10, within fold",
+    "discovery_folds": "folds 0 and 1",
+    "confirmation_folds": "folds 2, 3 and 4",
+    "max_discovered": "three",
+    "indication_min_words": "three"
+  },
+  "triggers": [
+    {
+      "candidate": "T1",
+      "name": "prior exam of the same modality despite no comparison",
+      "targets": [
+        "prior_study"
+      ],
+      "reports_with": "473,490",
+      "reports_without": "1,131,176",
+      "overall": {
+        "reference": {
+          "rate_with_%": 0.73,
+          "rate_without_%": 1.28,
+          "rate_ratio_ci": [
+            0.57,
+            0.55,
+            0.59
+          ]
+        },
+        "c1": {
+          "rate_with_%": 0.69,
+          "rate_without_%": 0.97,
+          "rate_ratio_ci": [
+            0.71,
+            0.69,
+            0.74
+          ]
+        },
+        "c3": {
+          "rate_with_%": 0.67,
+          "rate_without_%": 0.86,
+          "rate_ratio_ci": [
+            0.78,
+            0.75,
+            0.81
+          ]
+        }
+      },
+      "target_type": {
+        "rate_with_%": 0.08,
+        "rate_without_%": 0.16,
+        "rate_ratio_ci": [
+          0.48,
+          0.43,
+          0.53
+        ]
+      },
+      "top_zone": {
+        "reference": {
+          "zone_reports_with": "74,241",
+          "zone_positives_with": "2,044",
+          "zone_positives_without": "10,593",
+          "zone_rate_with_%": 2.75,
+          "zone_rate_without_%": 4.29,
+          "zone_mh_rate_ratio_ci": [
+            0.67,
+            0.64,
+            0.7
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "74,750",
+          "zone_positives_with": "1,854",
+          "zone_positives_without": "7,117",
+          "zone_rate_with_%": 2.48,
+          "zone_rate_without_%": 2.89,
+          "zone_mh_rate_ratio_ci": [
+            0.88,
+            0.84,
+            0.93
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "74,802",
+          "zone_positives_with": "1,743",
+          "zone_positives_without": "5,937",
+          "zone_rate_with_%": 2.33,
+          "zone_rate_without_%": 2.41,
+          "zone_mh_rate_ratio_ci": [
+            0.98,
+            0.93,
+            1.04
+          ]
+        }
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_target_type": false,
+        "3_top_of_list_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "T2",
+      "name": "prior exam of the same exam despite no comparison",
+      "targets": [
+        "prior_study"
+      ],
+      "reports_with": "215,213",
+      "reports_without": "1,389,453",
+      "overall": {
+        "reference": {
+          "rate_with_%": 0.54,
+          "rate_without_%": 1.2,
+          "rate_ratio_ci": [
+            0.45,
+            0.42,
+            0.48
+          ]
+        },
+        "c1": {
+          "rate_with_%": 0.52,
+          "rate_without_%": 0.94,
+          "rate_ratio_ci": [
+            0.56,
+            0.52,
+            0.59
+          ]
+        },
+        "c3": {
+          "rate_with_%": 0.51,
+          "rate_without_%": 0.85,
+          "rate_ratio_ci": [
+            0.6,
+            0.57,
+            0.64
+          ]
+        }
+      },
+      "target_type": {
+        "rate_with_%": 0.07,
+        "rate_without_%": 0.15,
+        "rate_ratio_ci": [
+          0.49,
+          0.42,
+          0.58
+        ]
+      },
+      "top_zone": {
+        "reference": {
+          "zone_reports_with": "21,113",
+          "zone_positives_with": "602",
+          "zone_positives_without": "12,035",
+          "zone_rate_with_%": 2.85,
+          "zone_rate_without_%": 4.01,
+          "zone_mh_rate_ratio_ci": [
+            0.75,
+            0.69,
+            0.82
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "21,370",
+          "zone_positives_with": "566",
+          "zone_positives_without": "8,405",
+          "zone_rate_with_%": 2.65,
+          "zone_rate_without_%": 2.81,
+          "zone_mh_rate_ratio_ci": [
+            0.99,
+            0.91,
+            1.07
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "21,377",
+          "zone_positives_with": "527",
+          "zone_positives_without": "7,153",
+          "zone_rate_with_%": 2.47,
+          "zone_rate_without_%": 2.39,
+          "zone_mh_rate_ratio_ci": [
+            1.07,
+            0.98,
+            1.17
+          ]
+        }
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_target_type": false,
+        "3_top_of_list_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "T3",
+      "name": "missing or almost empty indication",
+      "targets": [
+        "clinical_info"
+      ],
+      "reports_with": "116,384",
+      "reports_without": "1,488,282",
+      "overall": {
+        "reference": {
+          "rate_with_%": 1.08,
+          "rate_without_%": 1.12,
+          "rate_ratio_ci": [
+            0.97,
+            0.92,
+            1.03
+          ]
+        },
+        "c1": {
+          "rate_with_%": 1.03,
+          "rate_without_%": 0.87,
+          "rate_ratio_ci": [
+            1.18,
+            1.12,
+            1.25
+          ]
+        },
+        "c3": {
+          "rate_with_%": 0.75,
+          "rate_without_%": 0.8,
+          "rate_ratio_ci": [
+            0.93,
+            0.87,
+            1.0
+          ]
+        }
+      },
+      "target_type": {
+        "rate_with_%": 0.22,
+        "rate_without_%": 0.12,
+        "rate_ratio_ci": [
+          1.83,
+          1.6,
+          2.08
+        ]
+      },
+      "top_zone": {
+        "reference": {
+          "zone_reports_with": "17,770",
+          "zone_positives_with": "923",
+          "zone_positives_without": "11,714",
+          "zone_rate_with_%": 5.19,
+          "zone_rate_without_%": 3.86,
+          "zone_mh_rate_ratio_ci": [
+            1.26,
+            1.18,
+            1.34
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "17,876",
+          "zone_positives_with": "870",
+          "zone_positives_without": "8,101",
+          "zone_rate_with_%": 4.87,
+          "zone_rate_without_%": 2.67,
+          "zone_mh_rate_ratio_ci": [
+            1.73,
+            1.62,
+            1.85
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "16,061",
+          "zone_positives_with": "535",
+          "zone_positives_without": "7,145",
+          "zone_rate_with_%": 3.33,
+          "zone_rate_without_%": 2.34,
+          "zone_mh_rate_ratio_ci": [
+            1.39,
+            1.28,
+            1.52
+          ]
+        }
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_target_type": true,
+        "3_top_of_list_reference_and_c3": false
+      },
+      "passes": false
+    },
+    {
+      "candidate": "T4",
+      "name": "exam of the same modality within the previous 24 hours",
+      "targets": [
+        "prior_study",
+        "added_finding"
+      ],
+      "reports_with": "264,222",
+      "reports_without": "1,340,444",
+      "overall": {
+        "reference": {
+          "rate_with_%": 0.73,
+          "rate_without_%": 1.19,
+          "rate_ratio_ci": [
+            0.61,
+            0.58,
+            0.64
+          ]
+        },
+        "c1": {
+          "rate_with_%": 0.67,
+          "rate_without_%": 0.93,
+          "rate_ratio_ci": [
+            0.72,
+            0.68,
+            0.76
+          ]
+        },
+        "c3": {
+          "rate_with_%": 0.65,
+          "rate_without_%": 0.83,
+          "rate_ratio_ci": [
+            0.79,
+            0.75,
+            0.83
+          ]
+        }
+      },
+      "target_type": {
+        "rate_with_%": 0.34,
+        "rate_without_%": 0.52,
+        "rate_ratio_ci": [
+          0.65,
+          0.61,
+          0.7
+        ]
+      },
+      "top_zone": {
+        "reference": {
+          "zone_reports_with": "43,120",
+          "zone_positives_with": "1,148",
+          "zone_positives_without": "11,489",
+          "zone_rate_with_%": 2.66,
+          "zone_rate_without_%": 4.14,
+          "zone_mh_rate_ratio_ci": [
+            0.67,
+            0.63,
+            0.71
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "43,193",
+          "zone_positives_with": "983",
+          "zone_positives_without": "7,988",
+          "zone_rate_with_%": 2.28,
+          "zone_rate_without_%": 2.88,
+          "zone_mh_rate_ratio_ci": [
+            0.81,
+            0.76,
+            0.86
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "44,189",
+          "zone_positives_with": "961",
+          "zone_positives_without": "6,719",
+          "zone_rate_with_%": 2.17,
+          "zone_rate_without_%": 2.43,
+          "zone_mh_rate_ratio_ci": [
+            0.9,
+            0.84,
+            0.96
+          ]
+        }
+      },
+      "conditions": {
+        "1_frequency": true,
+        "2_target_type": false,
+        "3_top_of_list_reference_and_c3": false
+      },
+      "passes": false
+    }
+  ],
+  "discovery_ranking": [
+    {
+      "property": "indication_words",
+      "flag": "above the median (11)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "73,428",
+          "zone_positives_with": "3,136",
+          "zone_positives_without": "1,869",
+          "zone_rate_with_%": 4.27,
+          "zone_rate_without_%": 3.43,
+          "zone_mh_rate_ratio_ci": [
+            1.23,
+            1.16,
+            1.3
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "73,072",
+          "zone_positives_with": "2,010",
+          "zone_positives_without": "1,556",
+          "zone_rate_with_%": 2.75,
+          "zone_rate_without_%": 2.83,
+          "zone_mh_rate_ratio_ci": [
+            0.96,
+            0.9,
+            1.03
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "73,240",
+          "zone_positives_with": "1,720",
+          "zone_positives_without": "1,337",
+          "zone_rate_with_%": 2.35,
+          "zone_rate_without_%": 2.44,
+          "zone_mh_rate_ratio_ci": [
+            0.96,
+            0.89,
+            1.03
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "n_measurements",
+      "flag": "at least one",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "70,562",
+          "zone_positives_with": "3,015",
+          "zone_positives_without": "1,990",
+          "zone_rate_with_%": 4.27,
+          "zone_rate_without_%": 3.46,
+          "zone_mh_rate_ratio_ci": [
+            1.16,
+            1.1,
+            1.23
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "70,080",
+          "zone_positives_with": "1,915",
+          "zone_positives_without": "1,651",
+          "zone_rate_with_%": 2.73,
+          "zone_rate_without_%": 2.85,
+          "zone_mh_rate_ratio_ci": [
+            0.92,
+            0.87,
+            0.99
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "70,513",
+          "zone_positives_with": "1,692",
+          "zone_positives_without": "1,365",
+          "zone_rate_with_%": 2.4,
+          "zone_rate_without_%": 2.37,
+          "zone_mh_rate_ratio_ci": [
+            0.98,
+            0.91,
+            1.05
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "comparison_words",
+      "flag": "above the median (1)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "70,560",
+          "zone_positives_with": "2,959",
+          "zone_positives_without": "2,046",
+          "zone_rate_with_%": 4.19,
+          "zone_rate_without_%": 3.56,
+          "zone_mh_rate_ratio_ci": [
+            1.14,
+            1.08,
+            1.2
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "70,122",
+          "zone_positives_with": "1,868",
+          "zone_positives_without": "1,698",
+          "zone_rate_with_%": 2.66,
+          "zone_rate_without_%": 2.93,
+          "zone_mh_rate_ratio_ci": [
+            0.89,
+            0.83,
+            0.95
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "69,844",
+          "zone_positives_with": "1,599",
+          "zone_positives_without": "1,458",
+          "zone_rate_with_%": 2.29,
+          "zone_rate_without_%": 2.51,
+          "zone_mh_rate_ratio_ci": [
+            0.9,
+            0.84,
+            0.96
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "days_since_previous",
+      "flag": "above the median (3.64375)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "52,672",
+          "zone_positives_with": "2,188",
+          "zone_positives_without": "2,817",
+          "zone_rate_with_%": 4.15,
+          "zone_rate_without_%": 3.74,
+          "zone_mh_rate_ratio_ci": [
+            1.14,
+            1.08,
+            1.2
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "52,798",
+          "zone_positives_with": "1,515",
+          "zone_positives_without": "2,051",
+          "zone_rate_with_%": 2.87,
+          "zone_rate_without_%": 2.73,
+          "zone_mh_rate_ratio_ci": [
+            1.07,
+            1.01,
+            1.15
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "52,052",
+          "zone_positives_with": "1,216",
+          "zone_positives_without": "1,841",
+          "zone_rate_with_%": 2.34,
+          "zone_rate_without_%": 2.42,
+          "zone_mh_rate_ratio_ci": [
+            0.99,
+            0.92,
+            1.06
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "n_digits",
+      "flag": "above the median (3)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "94,515",
+          "zone_positives_with": "3,831",
+          "zone_positives_without": "1,174",
+          "zone_rate_with_%": 4.05,
+          "zone_rate_without_%": 3.51,
+          "zone_mh_rate_ratio_ci": [
+            1.1,
+            1.03,
+            1.17
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "94,213",
+          "zone_positives_with": "2,484",
+          "zone_positives_without": "1,082",
+          "zone_rate_with_%": 2.64,
+          "zone_rate_without_%": 3.2,
+          "zone_mh_rate_ratio_ci": [
+            0.79,
+            0.74,
+            0.85
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "95,062",
+          "zone_positives_with": "2,249",
+          "zone_positives_without": "808",
+          "zone_rate_with_%": 2.37,
+          "zone_rate_without_%": 2.45,
+          "zone_mh_rate_ratio_ci": [
+            0.93,
+            0.86,
+            1.0
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "reports_previous_7_days",
+      "flag": "at least one",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "63,203",
+          "zone_positives_with": "2,577",
+          "zone_positives_without": "2,428",
+          "zone_rate_with_%": 4.08,
+          "zone_rate_without_%": 3.75,
+          "zone_mh_rate_ratio_ci": [
+            1.08,
+            1.02,
+            1.14
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "62,929",
+          "zone_positives_with": "1,632",
+          "zone_positives_without": "1,934",
+          "zone_rate_with_%": 2.59,
+          "zone_rate_without_%": 2.97,
+          "zone_mh_rate_ratio_ci": [
+            0.87,
+            0.81,
+            0.93
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "64,039",
+          "zone_positives_with": "1,526",
+          "zone_positives_without": "1,531",
+          "zone_rate_with_%": 2.38,
+          "zone_rate_without_%": 2.39,
+          "zone_mh_rate_ratio_ci": [
+            0.98,
+            0.91,
+            1.05
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "rare_share",
+      "flag": "at least one",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "13,463",
+          "zone_positives_with": "570",
+          "zone_positives_without": "4,435",
+          "zone_rate_with_%": 4.23,
+          "zone_rate_without_%": 3.87,
+          "zone_mh_rate_ratio_ci": [
+            1.01,
+            0.93,
+            1.1
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "13,478",
+          "zone_positives_with": "450",
+          "zone_positives_without": "3,116",
+          "zone_rate_with_%": 3.34,
+          "zone_rate_without_%": 2.72,
+          "zone_mh_rate_ratio_ci": [
+            1.15,
+            1.04,
+            1.27
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "13,603",
+          "zone_positives_with": "409",
+          "zone_positives_without": "2,648",
+          "zone_rate_with_%": 3.01,
+          "zone_rate_without_%": 2.31,
+          "zone_mh_rate_ratio_ci": [
+            1.23,
+            1.11,
+            1.36
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "impression_words",
+      "flag": "above the median (17)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "85,126",
+          "zone_positives_with": "3,332",
+          "zone_positives_without": "1,673",
+          "zone_rate_with_%": 3.91,
+          "zone_rate_without_%": 3.9,
+          "zone_mh_rate_ratio_ci": [
+            0.98,
+            0.93,
+            1.04
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "85,134",
+          "zone_positives_with": "2,224",
+          "zone_positives_without": "1,342",
+          "zone_rate_with_%": 2.61,
+          "zone_rate_without_%": 3.13,
+          "zone_mh_rate_ratio_ci": [
+            0.82,
+            0.77,
+            0.88
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "85,649",
+          "zone_positives_with": "1,916",
+          "zone_positives_without": "1,141",
+          "zone_rate_with_%": 2.24,
+          "zone_rate_without_%": 2.69,
+          "zone_mh_rate_ratio_ci": [
+            0.82,
+            0.76,
+            0.88
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "n_hedges",
+      "flag": "at least one",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "81,292",
+          "zone_positives_with": "2,916",
+          "zone_positives_without": "2,089",
+          "zone_rate_with_%": 3.59,
+          "zone_rate_without_%": 4.47,
+          "zone_mh_rate_ratio_ci": [
+            0.76,
+            0.72,
+            0.8
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "81,780",
+          "zone_positives_with": "2,251",
+          "zone_positives_without": "1,315",
+          "zone_rate_with_%": 2.75,
+          "zone_rate_without_%": 2.85,
+          "zone_mh_rate_ratio_ci": [
+            0.92,
+            0.86,
+            0.99
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "81,074",
+          "zone_positives_with": "1,826",
+          "zone_positives_without": "1,231",
+          "zone_rate_with_%": 2.25,
+          "zone_rate_without_%": 2.62,
+          "zone_mh_rate_ratio_ci": [
+            0.83,
+            0.77,
+            0.89
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "n_side_words",
+      "flag": "above the median (1)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "72,755",
+          "zone_positives_with": "2,357",
+          "zone_positives_without": "2,648",
+          "zone_rate_with_%": 3.24,
+          "zone_rate_without_%": 4.79,
+          "zone_mh_rate_ratio_ci": [
+            0.66,
+            0.62,
+            0.69
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "73,337",
+          "zone_positives_with": "2,099",
+          "zone_positives_without": "1,467",
+          "zone_rate_with_%": 2.86,
+          "zone_rate_without_%": 2.68,
+          "zone_mh_rate_ratio_ci": [
+            1.03,
+            0.97,
+            1.1
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "72,940",
+          "zone_positives_with": "1,750",
+          "zone_positives_without": "1,307",
+          "zone_rate_with_%": 2.4,
+          "zone_rate_without_%": 2.37,
+          "zone_mh_rate_ratio_ci": [
+            0.99,
+            0.92,
+            1.06
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "findings_words",
+      "flag": "above the median (36)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "67,045",
+          "zone_positives_with": "2,021",
+          "zone_positives_without": "2,984",
+          "zone_rate_with_%": 3.01,
+          "zone_rate_without_%": 4.9,
+          "zone_mh_rate_ratio_ci": [
+            0.62,
+            0.59,
+            0.65
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "67,436",
+          "zone_positives_with": "1,762",
+          "zone_positives_without": "1,804",
+          "zone_rate_with_%": 2.61,
+          "zone_rate_without_%": 2.98,
+          "zone_mh_rate_ratio_ci": [
+            0.87,
+            0.82,
+            0.93
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "68,004",
+          "zone_positives_with": "1,603",
+          "zone_positives_without": "1,454",
+          "zone_rate_with_%": 2.36,
+          "zone_rate_without_%": 2.42,
+          "zone_mh_rate_ratio_ci": [
+            0.96,
+            0.9,
+            1.03
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "findings_sentences",
+      "flag": "above the median (4)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "62,112",
+          "zone_positives_with": "1,776",
+          "zone_positives_without": "3,229",
+          "zone_rate_with_%": 2.86,
+          "zone_rate_without_%": 4.9,
+          "zone_mh_rate_ratio_ci": [
+            0.59,
+            0.55,
+            0.62
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "62,559",
+          "zone_positives_with": "1,647",
+          "zone_positives_without": "1,919",
+          "zone_rate_with_%": 2.63,
+          "zone_rate_without_%": 2.93,
+          "zone_mh_rate_ratio_ci": [
+            0.89,
+            0.84,
+            0.95
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "63,537",
+          "zone_positives_with": "1,539",
+          "zone_positives_without": "1,518",
+          "zone_rate_with_%": 2.42,
+          "zone_rate_without_%": 2.35,
+          "zone_mh_rate_ratio_ci": [
+            1.01,
+            0.94,
+            1.09
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "n_negations",
+      "flag": "above the median (3)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "77,431",
+          "zone_positives_with": "2,089",
+          "zone_positives_without": "2,916",
+          "zone_rate_with_%": 2.7,
+          "zone_rate_without_%": 5.77,
+          "zone_mh_rate_ratio_ci": [
+            0.46,
+            0.44,
+            0.49
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "77,866",
+          "zone_positives_with": "1,991",
+          "zone_positives_without": "1,575",
+          "zone_rate_with_%": 2.56,
+          "zone_rate_without_%": 3.14,
+          "zone_mh_rate_ratio_ci": [
+            0.79,
+            0.74,
+            0.84
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "78,922",
+          "zone_positives_with": "1,806",
+          "zone_positives_without": "1,251",
+          "zone_rate_with_%": 2.29,
+          "zone_rate_without_%": 2.55,
+          "zone_mh_rate_ratio_ci": [
+            0.86,
+            0.8,
+            0.93
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    },
+    {
+      "property": "technique_words",
+      "flag": "above the median (4)",
+      "discovery_top_zone": {
+        "reference": {
+          "zone_reports_with": "94,028",
+          "zone_positives_with": "2,674",
+          "zone_positives_without": "2,331",
+          "zone_rate_with_%": 2.84,
+          "zone_rate_without_%": 6.86,
+          "zone_mh_rate_ratio_ci": [
+            0.4,
+            0.38,
+            0.43
+          ]
+        },
+        "c1": {
+          "zone_reports_with": "94,481",
+          "zone_positives_with": "2,441",
+          "zone_positives_without": "1,125",
+          "zone_rate_with_%": 2.58,
+          "zone_rate_without_%": 3.36,
+          "zone_mh_rate_ratio_ci": [
+            0.74,
+            0.69,
+            0.8
+          ]
+        },
+        "c3": {
+          "zone_reports_with": "95,240",
+          "zone_positives_with": "2,193",
+          "zone_positives_without": "864",
+          "zone_rate_with_%": 2.3,
+          "zone_rate_without_%": 2.64,
+          "zone_mh_rate_ratio_ci": [
+            0.83,
+            0.77,
+            0.9
+          ]
+        }
+      },
+      "meets_condition_on_discovery": false
+    }
+  ],
+  "discovered": [],
+  "passed": [],
+  "note": "train CV, aggregates only, cells 1-9 hidden; thresholds own choices fixed in protocol 6l-b before the counts"
+}

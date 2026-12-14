@@ -1,0 +1,748 @@
+[
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-001",
+    "data_mode": "synthetic",
+    "exam_type": "CT Abdomen and Pelvis with contrast",
+    "exam_date": "2026-03-02",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Flank pain.\nFINDINGS: A 1.2 cm simple cyst is seen in the lower pole of the left kidney. No hydronephrosis. The liver, spleen and pancreas are unremarkable.\nIMPRESSION: Simple cyst in the right kidney. No acute abnormality.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 41,
+      "score": 0.231
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "laterality_mismatch"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-LAT",
+        "item": "left_right",
+        "question": "The findings place the simple cyst in the left kidney, the impression in the right kidney. Is the side consistent?",
+        "quote": "lower pole of the left kidney",
+        "source": "rule",
+        "flag": null,
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-LAT2",
+        "item": "left_right",
+        "question": "The findings place the simple cyst in the left kidney, the impression in the right kidney. Is the side consistent?",
+        "quote": "Simple cyst in the right kidney",
+        "source": "rule",
+        "flag": null,
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-002",
+    "data_mode": "synthetic",
+    "exam_type": "CT Chest without contrast",
+    "exam_date": "2026-03-02",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Follow-up of pulmonary nodule.\nCOMPARISON: Outside prior studies have been requested and are not yet available.\nFINDINGS: A 7 mm solid nodule in the right upper lobe. No pleural effusion. Small hiatal hernia.\nIMPRESSION: 7 mm right upper lobe nodule. Comparison with outside studies will follow in an addendum when available.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 12,
+      "score": 0.412
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "comparison_pending",
+      "prior_retrieval"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-PRIOR",
+        "item": "comparison",
+        "question": "The report says 'Outside prior studies have been requested and are not yet available'. Does the report need a supplement once the images arrive?",
+        "quote": "Outside prior studies have been requested and are not yet available",
+        "source": "flag",
+        "flag": "prior_retrieval",
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-IMP",
+        "item": "impression_findings",
+        "question": "The findings mention 'Small hiatal hernia', the impression does not. Should it be in the impression?",
+        "quote": "Small hiatal hernia",
+        "source": "llm",
+        "flag": null,
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-003",
+    "data_mode": "synthetic",
+    "exam_type": "Chest X-ray, PA and lateral",
+    "exam_date": "2026-03-03",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Cough.\nFINDINGS: The lungs are clear. The heart size is normal. No pleural effusion. There is one pneumothorax.\nIMPRESSION: No acute cardiopulmonary process.",
+    "selection": {
+      "source": "random",
+      "rank_position": 18420,
+      "score": 0.004
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [],
+    "checklist": [
+      {
+        "item_id": "CL-DICT",
+        "item": "dictation",
+        "question": "The report says 'one pneumothorax'. Given that the rest of the report describes a normal chest, could 'no pneumothorax' have been meant?",
+        "quote": "There is one pneumothorax",
+        "source": "llm",
+        "flag": null,
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-004",
+    "data_mode": "synthetic",
+    "exam_type": "Screening mammogram, bilateral",
+    "exam_date": "2026-03-03",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Screening.\nFINDINGS: A focal asymmetry is seen in the upper outer quadrant of the left breast on the CC view only.\nIMPRESSION: Incomplete. Additional imaging evaluation is needed. BI-RADS 0.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 27,
+      "score": 0.305
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "birads_0"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-BIRADS0",
+        "item": "comparison",
+        "question": "The report says 'BI-RADS 0'. Does the report need a supplement once the additional images arrive?",
+        "quote": "BI-RADS 0",
+        "source": "flag",
+        "flag": "birads_0",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-005",
+    "data_mode": "synthetic",
+    "exam_type": "CT Chest with contrast",
+    "exam_date": "2026-03-04",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Trauma.\nFINDINGS: No acute traumatic injury. Incidental 9 mm solid nodule in the left lower lobe.\nIMPRESSION: No acute traumatic injury. Incidental 9 mm left lower lobe nodule; follow-up CT in 3 months is recommended.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 88,
+      "score": 0.162
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "recommendation"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-FU",
+        "item": "recommendation",
+        "question": "The report recommends 'follow-up CT in 3 months'. Is it clear what should be done and when?",
+        "quote": "follow-up CT in 3 months is recommended",
+        "source": "flag",
+        "flag": "recommendation",
+        "reaction": null,
+        "comment": null
+      },
+      {
+        "item_id": "CL-COMM",
+        "item": "communication",
+        "question": "The report describes 'Incidental 9 mm solid nodule in the left lower lobe'. Is a communication to the referring physician documented, or is one needed?",
+        "quote": "Incidental 9 mm solid nodule in the left lower lobe",
+        "source": "llm",
+        "flag": null,
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-006",
+    "data_mode": "synthetic",
+    "exam_type": "CT Head without contrast",
+    "exam_date": "2026-03-04",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Fall.\nFINDINGS: Possible small hypodensity in the right frontal lobe, which may represent artifact. No hemorrhage. No midline shift.\nIMPRESSION: No hemorrhage. Questionable right frontal hypodensity; clinical correlation recommended.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 55,
+      "score": 0.198
+    },
+    "status": "pending",
+    "assigned_reviewer": null,
+    "rule_flags": [
+      "hedging",
+      "clinical_correlation"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-HEDGE",
+        "item": "hedging",
+        "question": "The impression says 'Questionable right frontal hypodensity'. Is it clear enough for the clinician to act on?",
+        "quote": "Questionable right frontal hypodensity",
+        "source": "flag",
+        "flag": "hedging",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": null,
+      "opened_at": null,
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": []
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-007",
+    "data_mode": "synthetic",
+    "exam_type": "MRI Lumbar spine",
+    "exam_date": "2026-02-27",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Low back pain.\nFINDINGS: Disc protrusion at L4-L5 contacting the left L5 nerve root. Mild facet arthropathy.\nIMPRESSION: L4-L5 disc protrusion contacting the right L5 nerve root.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 33,
+      "score": 0.266
+    },
+    "status": "forwarded",
+    "assigned_reviewer": "Dr. Afonso Joao",
+    "rule_flags": [
+      "laterality_mismatch"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-LAT",
+        "item": "left_right",
+        "question": "The findings place the nerve root contact on the left, the impression on the right. Is the side consistent?",
+        "quote": "contacting the left L5 nerve root",
+        "source": "rule",
+        "flag": null,
+        "reaction": "confirm",
+        "comment": null
+      },
+      {
+        "item_id": "CL-LAT2",
+        "item": "left_right",
+        "question": "The findings place the nerve root contact on the left, the impression on the right. Is the side consistent?",
+        "quote": "contacting the right L5 nerve root",
+        "source": "rule",
+        "flag": null,
+        "reaction": "confirm",
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": {
+      "option": "possibly_significant",
+      "what_where": "Impression says right L5, findings say left L5",
+      "saved_at": "2026-03-01T10:12:00+00:00"
+    },
+    "findings": [
+      {
+        "finding_id": "DEMO-007-F1",
+        "what_where": "Impression: right L5 nerve root; findings: left L5",
+        "lane": "report_discrepancy",
+        "significance": "possibly_significant",
+        "urgent": false,
+        "learning_case": true,
+        "message_to_owner": "Please check the side in the impression.",
+        "owner_status": "open",
+        "owner_decision": null,
+        "resolved_at": null,
+        "contact": null
+      }
+    ],
+    "final_outcome": "findings",
+    "outcome_changed": false,
+    "change_reason": null,
+    "clinical_check": {
+      "answer": "checked",
+      "comment": null,
+      "at": "2026-03-01T10:20:00+00:00"
+    },
+    "timestamps": {
+      "assigned_at": "2026-03-01T09:00:00+00:00",
+      "opened_at": "2026-03-01T10:05:00+00:00",
+      "blind_saved_at": "2026-03-01T10:12:00+00:00",
+      "submitted_at": "2026-03-01T10:20:00+00:00",
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-01T09:00:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-01T10:05:00+00:00",
+        "action": "open",
+        "by": "Dr. Afonso Joao",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-01T10:12:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Dr. Afonso Joao",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-01T10:20:00+00:00",
+        "action": "submit",
+        "by": "Dr. Afonso Joao",
+        "from": "revealed",
+        "to": "forwarded"
+      }
+    ]
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-008",
+    "data_mode": "synthetic",
+    "exam_type": "Ultrasound Abdomen",
+    "exam_date": "2026-02-27",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Abnormal liver tests.\nFINDINGS: The liver is normal in size and echotexture. The gallbladder contains no stones. The common bile duct measures 4 mm.\nIMPRESSION: Normal abdominal ultrasound.",
+    "selection": {
+      "source": "random",
+      "rank_position": 25103,
+      "score": 0.003
+    },
+    "status": "done",
+    "assigned_reviewer": "Dr. Catarina Palma",
+    "rule_flags": [],
+    "checklist": [],
+    "u1": null,
+    "blind_verdict": {
+      "option": "no_concern",
+      "what_where": null,
+      "saved_at": "2026-03-01T11:02:00+00:00"
+    },
+    "findings": [],
+    "final_outcome": "no_issue",
+    "outcome_changed": false,
+    "change_reason": null,
+    "clinical_check": {
+      "answer": "checked",
+      "comment": null,
+      "at": "2026-03-01T11:03:00+00:00"
+    },
+    "timestamps": {
+      "assigned_at": "2026-03-01T09:00:00+00:00",
+      "opened_at": "2026-03-01T11:00:00+00:00",
+      "blind_saved_at": "2026-03-01T11:02:00+00:00",
+      "submitted_at": "2026-03-01T11:03:00+00:00",
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-01T09:00:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-01T11:00:00+00:00",
+        "action": "open",
+        "by": "Dr. Catarina Palma",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-01T11:02:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Dr. Catarina Palma",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-01T11:03:00+00:00",
+        "action": "submit",
+        "by": "Dr. Catarina Palma",
+        "from": "revealed",
+        "to": "done"
+      }
+    ]
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-009",
+    "data_mode": "synthetic",
+    "exam_type": "CT Pulmonary angiogram",
+    "exam_date": "2026-03-04",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Shortness of breath.\nFINDINGS: Filling defect in a segmental artery of the right lower lobe, consistent with acute pulmonary embolism. No pleural effusion.\nIMPRESSION: No pulmonary embolism. No acute cardiopulmonary process.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 5,
+      "score": 0.533
+    },
+    "status": "forwarded",
+    "assigned_reviewer": "Dr. Behnia Ghadiani",
+    "rule_flags": [],
+    "checklist": [
+      {
+        "item_id": "CL-IMP",
+        "item": "impression_findings",
+        "question": "The findings mention 'Filling defect in a segmental artery of the right lower lobe', the impression does not. Should it be in the impression?",
+        "quote": "Filling defect in a segmental artery of the right lower lobe",
+        "source": "llm",
+        "flag": null,
+        "reaction": "confirm",
+        "comment": null
+      },
+      {
+        "item_id": "CL-COMM",
+        "item": "communication",
+        "question": "The report describes 'consistent with acute pulmonary embolism'. Is a communication to the referring physician documented, or is one needed?",
+        "quote": "consistent with acute pulmonary embolism",
+        "source": "llm",
+        "flag": null,
+        "reaction": "confirm",
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": {
+      "option": "possibly_significant",
+      "what_where": "Impression says no pulmonary embolism; findings describe a segmental embolism",
+      "saved_at": "2026-03-04T09:25:00+00:00"
+    },
+    "findings": [
+      {
+        "finding_id": "DEMO-009-F1",
+        "what_where": "Impression: no pulmonary embolism; findings: segmental embolism, right lower lobe",
+        "lane": "report_discrepancy",
+        "significance": "possibly_significant",
+        "urgent": true,
+        "learning_case": false,
+        "message_to_owner": "The impression contradicts the findings. Please correct it today.",
+        "owner_status": "open",
+        "owner_decision": null,
+        "resolved_at": null,
+        "contact": {
+          "method": "phone",
+          "at": "2026-03-04T10:15:00+00:00",
+          "by": "Original reader"
+        }
+      }
+    ],
+    "final_outcome": "findings",
+    "outcome_changed": false,
+    "change_reason": null,
+    "clinical_check": {
+      "answer": "checked",
+      "comment": null,
+      "at": "2026-03-04T09:40:00+00:00"
+    },
+    "timestamps": {
+      "assigned_at": "2026-03-04T08:30:00+00:00",
+      "opened_at": "2026-03-04T09:10:00+00:00",
+      "blind_saved_at": "2026-03-04T09:25:00+00:00",
+      "submitted_at": "2026-03-04T09:40:00+00:00",
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-04T08:30:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-04T09:10:00+00:00",
+        "action": "open",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-04T09:25:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-04T09:40:00+00:00",
+        "action": "submit",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "revealed",
+        "to": "forwarded"
+      }
+    ]
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-010",
+    "data_mode": "synthetic",
+    "exam_type": "MRI Brain without contrast",
+    "exam_date": "2026-03-02",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Headache.\nFINDINGS: A few small nonspecific white matter hyperintensities. No mass or hemorrhage.\nIMPRESSION: Nonspecific white matter changes. Follow-up recommended.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 19,
+      "score": 0.351
+    },
+    "status": "in_review",
+    "assigned_reviewer": "Dr. Catarina Palma",
+    "rule_flags": [
+      "recommendation"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-FU",
+        "item": "recommendation",
+        "question": "The report recommends 'Follow-up recommended'. Is it clear what should be done and when?",
+        "quote": "Follow-up recommended",
+        "source": "flag",
+        "flag": "recommendation",
+        "reaction": null,
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": null,
+    "findings": [],
+    "final_outcome": null,
+    "outcome_changed": null,
+    "change_reason": null,
+    "clinical_check": null,
+    "timestamps": {
+      "assigned_at": "2026-03-03T00:30:00+00:00",
+      "opened_at": "2026-03-03T08:15:00+00:00",
+      "blind_saved_at": null,
+      "submitted_at": null,
+      "closed_at": null
+    },
+    "history": [
+      {
+        "at": "2026-03-03T00:30:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-03T08:15:00+00:00",
+        "action": "open",
+        "by": "Dr. Catarina Palma",
+        "from": "assigned",
+        "to": "in_review"
+      }
+    ]
+  },
+  {
+    "schema_version": "0.2",
+    "case_id": "DEMO-011",
+    "data_mode": "synthetic",
+    "exam_type": "Ultrasound Thyroid",
+    "exam_date": "2026-03-01",
+    "_guard": "guard:allow synthetic demo text written by the team, not MIMIC", "report_text": "INDICATION: Thyroid nodule follow-up.\nFINDINGS: 1.4 cm solid nodule in the right lobe. Comparison with the prior ultrasound has been requested.\nIMPRESSION: Right thyroid nodule. Comparison pending.",
+    "selection": {
+      "source": "queue",
+      "rank_position": 22,
+      "score": 0.344
+    },
+    "status": "closed",
+    "assigned_reviewer": "Dr. Behnia Ghadiani",
+    "rule_flags": [
+      "comparison_pending"
+    ],
+    "checklist": [
+      {
+        "item_id": "CL-PRIOR",
+        "item": "comparison",
+        "question": "The report says 'Comparison with the prior ultrasound has been requested'. Does the report need a supplement once the images arrive?",
+        "quote": "Comparison with the prior ultrasound has been requested",
+        "source": "flag",
+        "flag": "comparison_pending",
+        "reaction": "confirm",
+        "comment": null
+      }
+    ],
+    "u1": null,
+    "blind_verdict": {
+      "option": "information_missing",
+      "what_where": "Prior ultrasound not yet available",
+      "saved_at": "2026-03-02T09:30:00+00:00"
+    },
+    "findings": [
+      {
+        "finding_id": "DEMO-011-F1",
+        "what_where": "Nodule size not compared with the prior ultrasound",
+        "lane": "pending_images",
+        "significance": null,
+        "urgent": false,
+        "learning_case": false,
+        "message_to_owner": "Please compare once the prior ultrasound has been imported.",
+        "owner_status": "resolved",
+        "owner_decision": "Addendum written",
+        "resolved_at": "2026-03-03T14:00:00+00:00",
+        "contact": null
+      }
+    ],
+    "final_outcome": "findings",
+    "outcome_changed": false,
+    "change_reason": null,
+    "clinical_check": {
+      "answer": "checked",
+      "comment": null,
+      "at": "2026-03-02T09:36:00+00:00"
+    },
+    "timestamps": {
+      "assigned_at": "2026-03-02T09:00:00+00:00",
+      "opened_at": "2026-03-02T09:20:00+00:00",
+      "blind_saved_at": "2026-03-02T09:30:00+00:00",
+      "submitted_at": "2026-03-02T09:36:00+00:00",
+      "closed_at": "2026-03-03T14:00:00+00:00"
+    },
+    "history": [
+      {
+        "at": "2026-03-02T09:00:00+00:00",
+        "action": "assign",
+        "by": "qa_manager",
+        "from": "pending",
+        "to": "assigned"
+      },
+      {
+        "at": "2026-03-02T09:20:00+00:00",
+        "action": "open",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "assigned",
+        "to": "in_review"
+      },
+      {
+        "at": "2026-03-02T09:30:00+00:00",
+        "action": "save_blind_verdict",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "in_review",
+        "to": "revealed"
+      },
+      {
+        "at": "2026-03-02T09:36:00+00:00",
+        "action": "submit",
+        "by": "Dr. Behnia Ghadiani",
+        "from": "revealed",
+        "to": "forwarded"
+      },
+      {
+        "at": "2026-03-03T14:00:00+00:00",
+        "action": "close",
+        "by": "Image import team, then the original reader",
+        "from": "forwarded",
+        "to": "closed"
+      }
+    ]
+  }
+]

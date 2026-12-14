@@ -1,0 +1,349 @@
+{
+  "provenance": {
+    "combine_script_version": "0.1.0",
+    "combine_commit": "fe4d809e94fd7f86527be500a725b684b9cbdc37",
+    "run_commit": "1fb0ee4e4ddad4b80a55d6192088feb4ae08fb2b",
+    "run_device": "cuda",
+    "torch": "2.14.1+cu132",
+    "transformers": "5.20.2",
+    "run_folder": "encft_7b4d7ed69a97_133ff4e0639e_be9d09a567d7_full"
+  },
+  "settings": {
+    "model": "emilyalsentzer/Bio_ClinicalBERT",
+    "revision": "d5892b39a4adaed74b92212a44081509db72f87b",
+    "seed": 20261021,
+    "n_folds": 5,
+    "neg_frac": 0.1,
+    "max_length": 512,
+    "head_tokens": 128,
+    "effective_batch": 16,
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_share": 0.1,
+    "clip_norm": 1.0,
+    "n_boot": 1000,
+    "training": "one epoch; micro-batch 4 x accumulation 4; fp32; no tuning",
+    "training_sample": "B3 sample: all reference positives + 10 % of negatives, weights 1/0.10",
+    "heads": "one model, three logits (reference, c1, c3), weighted BCE"
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "summary": [
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "precision_%": 16.23,
+      "recall_%": 43.69,
+      "lift": 14.56,
+      "ceiling_precision_%": 37.1,
+      "mean_AUPRC": 0.3286
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "precision_%": 10.88,
+      "recall_%": 48.79,
+      "lift": 9.76,
+      "ceiling_precision_%": 22.3,
+      "mean_AUPRC": 0.3286
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "precision_%": 6.43,
+      "recall_%": 57.67,
+      "lift": 5.77,
+      "ceiling_precision_%": 11.1,
+      "mean_AUPRC": 0.3286
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "precision_%": 8.7,
+      "recall_%": 29.51,
+      "lift": 9.84,
+      "ceiling_precision_%": 29.5,
+      "mean_AUPRC": 0.1141
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "precision_%": 6.29,
+      "recall_%": 35.54,
+      "lift": 7.11,
+      "ceiling_precision_%": 17.7,
+      "mean_AUPRC": 0.1141
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "precision_%": 4.13,
+      "recall_%": 46.76,
+      "lift": 4.68,
+      "ceiling_precision_%": 8.8,
+      "mean_AUPRC": 0.1141
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "precision_%": 6.16,
+      "recall_%": 23.08,
+      "lift": 7.69,
+      "ceiling_precision_%": 26.7,
+      "mean_AUPRC": 0.0494
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "precision_%": 4.72,
+      "recall_%": 29.49,
+      "lift": 5.9,
+      "ceiling_precision_%": 16.0,
+      "mean_AUPRC": 0.0494
+    },
+    {
+      "model": "Encoder fine-tuned (Bio_ClinicalBERT)",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "precision_%": 3.33,
+      "recall_%": 41.65,
+      "lift": 4.17,
+      "ceiling_precision_%": 8.0,
+      "mean_AUPRC": 0.0494
+    }
+  ],
+  "intervals": {
+    "format": "[estimate, ci_low, ci_high], percent; 1,000 patient-bootstrap draws",
+    "rows": [
+      {
+        "outcome": "reference",
+        "capacity_%": 3,
+        "recall_%": [
+          43.69,
+          42.82,
+          44.48
+        ],
+        "precision_%": [
+          16.23,
+          15.79,
+          16.66
+        ]
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 5,
+        "recall_%": [
+          48.79,
+          47.94,
+          49.6
+        ],
+        "precision_%": [
+          10.88,
+          10.6,
+          11.16
+        ]
+      },
+      {
+        "outcome": "reference",
+        "capacity_%": 10,
+        "recall_%": [
+          57.67,
+          56.85,
+          58.44
+        ],
+        "precision_%": [
+          6.43,
+          6.28,
+          6.58
+        ]
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 3,
+        "recall_%": [
+          29.51,
+          28.78,
+          30.24
+        ],
+        "precision_%": [
+          8.7,
+          8.45,
+          8.96
+        ]
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 5,
+        "recall_%": [
+          35.54,
+          34.8,
+          36.29
+        ],
+        "precision_%": [
+          6.29,
+          6.12,
+          6.46
+        ]
+      },
+      {
+        "outcome": "c1",
+        "capacity_%": 10,
+        "recall_%": [
+          46.76,
+          45.96,
+          47.56
+        ],
+        "precision_%": [
+          4.13,
+          4.04,
+          4.23
+        ]
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 3,
+        "recall_%": [
+          23.08,
+          22.33,
+          23.81
+        ],
+        "precision_%": [
+          6.16,
+          5.93,
+          6.39
+        ]
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 5,
+        "recall_%": [
+          29.49,
+          28.68,
+          30.22
+        ],
+        "precision_%": [
+          4.72,
+          4.56,
+          4.87
+        ]
+      },
+      {
+        "outcome": "c3",
+        "capacity_%": 10,
+        "recall_%": [
+          41.65,
+          40.75,
+          42.51
+        ],
+        "precision_%": [
+          3.33,
+          3.25,
+          3.42
+        ]
+      }
+    ]
+  },
+  "per_fold": [
+    {
+      "fold": 0,
+      "outcome": "reference",
+      "recall_%@3": 42.62,
+      "AUPRC": 0.3222
+    },
+    {
+      "fold": 0,
+      "outcome": "c1",
+      "recall_%@3": 28.37,
+      "AUPRC": 0.1032
+    },
+    {
+      "fold": 0,
+      "outcome": "c3",
+      "recall_%@3": 21.86,
+      "AUPRC": 0.0443
+    },
+    {
+      "fold": 1,
+      "outcome": "reference",
+      "recall_%@3": 42.8,
+      "AUPRC": 0.3274
+    },
+    {
+      "fold": 1,
+      "outcome": "c1",
+      "recall_%@3": 28.92,
+      "AUPRC": 0.1154
+    },
+    {
+      "fold": 1,
+      "outcome": "c3",
+      "recall_%@3": 22.65,
+      "AUPRC": 0.0492
+    },
+    {
+      "fold": 2,
+      "outcome": "reference",
+      "recall_%@3": 43.87,
+      "AUPRC": 0.317
+    },
+    {
+      "fold": 2,
+      "outcome": "c1",
+      "recall_%@3": 29.84,
+      "AUPRC": 0.1165
+    },
+    {
+      "fold": 2,
+      "outcome": "c3",
+      "recall_%@3": 23.61,
+      "AUPRC": 0.0527
+    },
+    {
+      "fold": 3,
+      "outcome": "reference",
+      "recall_%@3": 44.15,
+      "AUPRC": 0.331
+    },
+    {
+      "fold": 3,
+      "outcome": "c1",
+      "recall_%@3": 30.48,
+      "AUPRC": 0.1223
+    },
+    {
+      "fold": 3,
+      "outcome": "c3",
+      "recall_%@3": 24.3,
+      "AUPRC": 0.0519
+    },
+    {
+      "fold": 4,
+      "outcome": "reference",
+      "recall_%@3": 44.96,
+      "AUPRC": 0.3455
+    },
+    {
+      "fold": 4,
+      "outcome": "c1",
+      "recall_%@3": 29.91,
+      "AUPRC": 0.1133
+    },
+    {
+      "fold": 4,
+      "outcome": "c3",
+      "recall_%@3": 22.94,
+      "AUPRC": 0.0491
+    }
+  ],
+  "paired_differences": {
+    "format": "[estimate, ci_low, ci_high], percentage points",
+    "rows": []
+  }
+}

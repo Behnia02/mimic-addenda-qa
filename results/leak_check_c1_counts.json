@@ -1,0 +1,146 @@
+{
+  "provenance": {
+    "script": "tools/leak_check_c1.py",
+    "script_version": "1.0.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "28e15958d460e192f972b4823600fedc154d6b1d",
+    "branch": "modelling",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-10-27T13:56:35+00:00",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "check_version": "leak-C1-v1",
+    "t1_pattern": "\\baddendum[ \\t]*[-\u2013\u2014]{1,3}(?![A-Za-z])",
+    "t2_pattern": "(?m)^[ \\t]*addendum\\b(?![ \\t]*:)",
+    "t2_excludes": "future / conditional word (addenda.text.FUTURE_CONDITIONAL_RE) in the rest of the sentence",
+    "any_pattern": "\\baddend\\w*",
+    "exclusions": {
+      "E1": [
+        "T1"
+      ],
+      "E2": [
+        "T1",
+        "T2"
+      ],
+      "E3": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "margin_points": 0.5,
+    "seed": 20261021,
+    "n_boot": 1000,
+    "text": "R1 text_clean (C1-v2.3)"
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "tiers": {
+    "T1": "Addendum + dash",
+    "T2": "Addendum at line start, no colon, no future word",
+    "T3": "other addend...",
+    "none": "no addend... left"
+  },
+  "counts": [
+    {
+      "tier": "T1",
+      "reports": "29",
+      "reference_positives": "0",
+      "reference_rate_%": "<10",
+      "reference_share_of_all_positives_%": "<10",
+      "c1_positives": "0",
+      "c1_rate_%": "<10",
+      "c1_share_of_all_positives_%": "<10",
+      "c3_positives": "0",
+      "c3_rate_%": "<10",
+      "c3_share_of_all_positives_%": "<10"
+    },
+    {
+      "tier": "T2",
+      "reports": "203",
+      "reference_positives": "60",
+      "reference_rate_%": 29.56,
+      "reference_share_of_all_positives_%": 0.34,
+      "c1_positives": "60",
+      "c1_rate_%": 29.56,
+      "c1_share_of_all_positives_%": 0.42,
+      "c3_positives": "45",
+      "c3_rate_%": 22.17,
+      "c3_share_of_all_positives_%": 0.35
+    },
+    {
+      "tier": "T3",
+      "reports": "2,659",
+      "reference_positives": "1,296",
+      "reference_rate_%": 48.74,
+      "reference_share_of_all_positives_%": 7.25,
+      "c1_positives": "858",
+      "c1_rate_%": 32.27,
+      "c1_share_of_all_positives_%": 6.05,
+      "c3_positives": "<10",
+      "c3_rate_%": "<10",
+      "c3_share_of_all_positives_%": "<10"
+    },
+    {
+      "tier": "none",
+      "reports": "1,601,775",
+      "reference_positives": "16,527",
+      "reference_rate_%": "<10",
+      "reference_share_of_all_positives_%": "<10",
+      "c1_positives": "13,270",
+      "c1_rate_%": "<10",
+      "c1_share_of_all_positives_%": "<10",
+      "c3_positives": "<10",
+      "c3_rate_%": "<10",
+      "c3_share_of_all_positives_%": "<10"
+    }
+  ]
+}

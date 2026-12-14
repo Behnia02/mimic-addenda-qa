@@ -1,0 +1,1737 @@
+{
+  "provenance": {
+    "script": "tools/capacity_curves.py",
+    "script_version": "0.1.0",
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "data_tag_is_ancestor": true,
+    "code_commit": "1fee9fa2286c506d888a4556c45f95b9e07e8c50",
+    "branch": "modelling-catarina",
+    "clean_tree": true,
+    "files_changed_outside_notebooks_results": 0,
+    "check_local_data_returncode": 0,
+    "run_started_utc": "2026-11-05T19:07:35+00:00",
+    "python": "3.13.5"
+  },
+  "settings": {
+    "protocol_version": "1.6",
+    "data_tag": "data-v1.1",
+    "seed": 20261021,
+    "n_folds": 5,
+    "fold_salt": "mimic-radiology-addenda-cv-v1",
+    "capacities": [
+      0.03,
+      0.05,
+      0.1
+    ],
+    "n_boot": 1000,
+    "smoothing_m": 20,
+    "rare_exam_min": 100,
+    "age_cap": 91,
+    "b2_C": 1.0,
+    "b2_max_iter": 1000,
+    "b3_text_column": "text_clean",
+    "b3_min_df": 5,
+    "b3_word_max": 200000,
+    "b3_char_max": 200000,
+    "b3_use_char": true,
+    "b3_C": 1.0,
+    "b3_neg_frac": 0.1,
+    "gbm_fixed": {
+      "objective": "binary",
+      "learning_rate": 0.1,
+      "n_estimators": 2000,
+      "subsample_freq": 1,
+      "min_data_per_group": 100,
+      "max_cat_to_onehot": 4,
+      "verbose": -1,
+      "n_jobs": -1
+    },
+    "gbm_grid": {
+      "num_leaves": [
+        15,
+        31,
+        63,
+        127
+      ],
+      "min_child_samples": [
+        100,
+        500,
+        2000
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "cat_smooth": [
+        10,
+        50
+      ]
+    },
+    "gbm_n_configs": 12,
+    "gbm_early_stop": 50,
+    "text_variant": "R1",
+    "curves_version": "curves-v1",
+    "grid": "0.1 % steps, 0.1 to 100 %",
+    "table_capacities_%": "1 to 20",
+    "recall_targets_%": [
+      25,
+      50,
+      75
+    ]
+  },
+  "data_versions": {
+    "clean.rules_version": [
+      "C1-v2.3"
+    ],
+    "clean.cleaning_rule": [
+      "R1"
+    ],
+    "text_features.text_rule": [
+      "R1"
+    ],
+    "text_features.rules_version": [
+      "C1-v2.3"
+    ],
+    "text_features.sections_version": [
+      "C3-v1"
+    ],
+    "text_features.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "text_features.relative_length_version": [
+      "F1-v1"
+    ],
+    "text_features.provisional": [
+      "0"
+    ],
+    "time_features.features_version": [
+      "F6-F7-v1"
+    ],
+    "c3.text_rule": [
+      "R1"
+    ],
+    "c3.rules_version": [
+      "C1-v2.3"
+    ],
+    "c3.text_features_version": [
+      "F2-F5-v2"
+    ],
+    "c3.outcomes_version": [
+      "C7-v1"
+    ],
+    "c3.c3_outcome_version": [
+      "C7-c3-v1"
+    ]
+  },
+  "fold_assignment_sha256": "7b4d7ed69a978ca4bd27a4adacd19ed76c2dfab3c2fed7a85571d52fbfb46804",
+  "inputs": {
+    "B3 TF-IDF LR": "baselines_7b4d7ed69a97_133ff4e0639e_f548003e6969_full"
+  },
+  "format": "[estimate, ci_low, ci_high]; recall, precision in %; NNR = reports reviewed per addendum found; review share in % of all reports",
+  "n_boot": 1000,
+  "curve": [
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 1,
+      "recall_%": [
+        34.13,
+        33.34,
+        34.84
+      ],
+      "precision_%": [
+        38.04,
+        36.94,
+        39.13
+      ],
+      "lift": [
+        34.13,
+        33.34,
+        34.84
+      ],
+      "NNR": [
+        2.6,
+        2.6,
+        2.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 2,
+      "recall_%": [
+        39.69,
+        38.87,
+        40.46
+      ],
+      "precision_%": [
+        22.12,
+        21.51,
+        22.71
+      ],
+      "lift": [
+        19.85,
+        19.43,
+        20.23
+      ],
+      "NNR": [
+        4.5,
+        4.4,
+        4.6
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 3,
+      "recall_%": [
+        43.62,
+        42.83,
+        44.35
+      ],
+      "precision_%": [
+        16.2,
+        15.78,
+        16.64
+      ],
+      "lift": [
+        14.54,
+        14.28,
+        14.78
+      ],
+      "NNR": [
+        6.2,
+        6.0,
+        6.3
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 4,
+      "recall_%": [
+        46.42,
+        45.64,
+        47.15
+      ],
+      "precision_%": [
+        12.93,
+        12.6,
+        13.27
+      ],
+      "lift": [
+        11.6,
+        11.41,
+        11.79
+      ],
+      "NNR": [
+        7.7,
+        7.5,
+        7.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 5,
+      "recall_%": [
+        49.2,
+        48.41,
+        49.99
+      ],
+      "precision_%": [
+        10.97,
+        10.69,
+        11.24
+      ],
+      "lift": [
+        9.84,
+        9.68,
+        10.0
+      ],
+      "NNR": [
+        9.1,
+        8.9,
+        9.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 6,
+      "recall_%": [
+        51.44,
+        50.66,
+        52.2
+      ],
+      "precision_%": [
+        9.55,
+        9.33,
+        9.79
+      ],
+      "lift": [
+        8.57,
+        8.44,
+        8.7
+      ],
+      "NNR": [
+        10.5,
+        10.2,
+        10.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 7,
+      "recall_%": [
+        53.52,
+        52.77,
+        54.27
+      ],
+      "precision_%": [
+        8.52,
+        8.32,
+        8.73
+      ],
+      "lift": [
+        7.65,
+        7.54,
+        7.75
+      ],
+      "NNR": [
+        11.7,
+        11.5,
+        12.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 8,
+      "recall_%": [
+        55.33,
+        54.54,
+        56.07
+      ],
+      "precision_%": [
+        7.71,
+        7.53,
+        7.89
+      ],
+      "lift": [
+        6.92,
+        6.82,
+        7.01
+      ],
+      "NNR": [
+        13.0,
+        12.7,
+        13.3
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 9,
+      "recall_%": [
+        57.02,
+        56.24,
+        57.76
+      ],
+      "precision_%": [
+        7.06,
+        6.9,
+        7.23
+      ],
+      "lift": [
+        6.34,
+        6.25,
+        6.42
+      ],
+      "NNR": [
+        14.2,
+        13.8,
+        14.5
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 10,
+      "recall_%": [
+        58.61,
+        57.86,
+        59.31
+      ],
+      "precision_%": [
+        6.53,
+        6.38,
+        6.69
+      ],
+      "lift": [
+        5.86,
+        5.79,
+        5.93
+      ],
+      "NNR": [
+        15.3,
+        15.0,
+        15.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 11,
+      "recall_%": [
+        60.0,
+        59.22,
+        60.73
+      ],
+      "precision_%": [
+        6.08,
+        5.94,
+        6.22
+      ],
+      "lift": [
+        5.45,
+        5.38,
+        5.52
+      ],
+      "NNR": [
+        16.5,
+        16.1,
+        16.8
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 12,
+      "recall_%": [
+        61.48,
+        60.73,
+        62.17
+      ],
+      "precision_%": [
+        5.71,
+        5.59,
+        5.84
+      ],
+      "lift": [
+        5.12,
+        5.06,
+        5.18
+      ],
+      "NNR": [
+        17.5,
+        17.1,
+        17.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 13,
+      "recall_%": [
+        62.87,
+        62.12,
+        63.55
+      ],
+      "precision_%": [
+        5.39,
+        5.27,
+        5.51
+      ],
+      "lift": [
+        4.84,
+        4.78,
+        4.89
+      ],
+      "NNR": [
+        18.6,
+        18.1,
+        19.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 14,
+      "recall_%": [
+        64.03,
+        63.28,
+        64.73
+      ],
+      "precision_%": [
+        5.1,
+        4.99,
+        5.21
+      ],
+      "lift": [
+        4.57,
+        4.52,
+        4.62
+      ],
+      "NNR": [
+        19.6,
+        19.2,
+        20.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 15,
+      "recall_%": [
+        65.21,
+        64.42,
+        65.91
+      ],
+      "precision_%": [
+        4.85,
+        4.74,
+        4.95
+      ],
+      "lift": [
+        4.35,
+        4.29,
+        4.39
+      ],
+      "NNR": [
+        20.6,
+        20.2,
+        21.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 16,
+      "recall_%": [
+        66.38,
+        65.62,
+        67.07
+      ],
+      "precision_%": [
+        4.62,
+        4.53,
+        4.72
+      ],
+      "lift": [
+        4.15,
+        4.1,
+        4.19
+      ],
+      "NNR": [
+        21.6,
+        21.2,
+        22.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 17,
+      "recall_%": [
+        67.48,
+        66.76,
+        68.16
+      ],
+      "precision_%": [
+        4.42,
+        4.33,
+        4.52
+      ],
+      "lift": [
+        3.97,
+        3.93,
+        4.01
+      ],
+      "NNR": [
+        22.6,
+        22.1,
+        23.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 18,
+      "recall_%": [
+        68.66,
+        67.93,
+        69.29
+      ],
+      "precision_%": [
+        4.25,
+        4.16,
+        4.34
+      ],
+      "lift": [
+        3.81,
+        3.77,
+        3.85
+      ],
+      "NNR": [
+        23.5,
+        23.0,
+        24.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 19,
+      "recall_%": [
+        69.77,
+        69.05,
+        70.47
+      ],
+      "precision_%": [
+        4.09,
+        4.01,
+        4.18
+      ],
+      "lift": [
+        3.67,
+        3.63,
+        3.71
+      ],
+      "NNR": [
+        24.4,
+        23.9,
+        24.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "reference",
+      "capacity_%": 20,
+      "recall_%": [
+        70.64,
+        69.94,
+        71.36
+      ],
+      "precision_%": [
+        3.94,
+        3.86,
+        4.02
+      ],
+      "lift": [
+        3.53,
+        3.5,
+        3.57
+      ],
+      "NNR": [
+        25.4,
+        24.9,
+        25.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 1,
+      "recall_%": [
+        18.95,
+        18.38,
+        19.59
+      ],
+      "precision_%": [
+        16.76,
+        16.25,
+        17.39
+      ],
+      "lift": [
+        18.95,
+        18.38,
+        19.59
+      ],
+      "NNR": [
+        6.0,
+        5.7,
+        6.2
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 2,
+      "recall_%": [
+        25.24,
+        24.6,
+        25.9
+      ],
+      "precision_%": [
+        11.16,
+        10.83,
+        11.51
+      ],
+      "lift": [
+        12.62,
+        12.3,
+        12.95
+      ],
+      "NNR": [
+        9.0,
+        8.7,
+        9.2
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 3,
+      "recall_%": [
+        29.38,
+        28.67,
+        30.11
+      ],
+      "precision_%": [
+        8.66,
+        8.41,
+        8.92
+      ],
+      "lift": [
+        9.79,
+        9.56,
+        10.04
+      ],
+      "NNR": [
+        11.5,
+        11.2,
+        11.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 4,
+      "recall_%": [
+        33.01,
+        32.26,
+        33.75
+      ],
+      "precision_%": [
+        7.3,
+        7.1,
+        7.5
+      ],
+      "lift": [
+        8.25,
+        8.06,
+        8.44
+      ],
+      "NNR": [
+        13.7,
+        13.3,
+        14.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 5,
+      "recall_%": [
+        36.39,
+        35.59,
+        37.12
+      ],
+      "precision_%": [
+        6.43,
+        6.26,
+        6.6
+      ],
+      "lift": [
+        7.28,
+        7.12,
+        7.42
+      ],
+      "NNR": [
+        15.5,
+        15.1,
+        16.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 6,
+      "recall_%": [
+        39.25,
+        38.44,
+        40.03
+      ],
+      "precision_%": [
+        5.78,
+        5.64,
+        5.93
+      ],
+      "lift": [
+        6.54,
+        6.41,
+        6.67
+      ],
+      "NNR": [
+        17.3,
+        16.9,
+        17.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 7,
+      "recall_%": [
+        41.95,
+        41.12,
+        42.69
+      ],
+      "precision_%": [
+        5.3,
+        5.17,
+        5.44
+      ],
+      "lift": [
+        5.99,
+        5.87,
+        6.1
+      ],
+      "NNR": [
+        18.9,
+        18.4,
+        19.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 8,
+      "recall_%": [
+        44.16,
+        43.32,
+        44.91
+      ],
+      "precision_%": [
+        4.88,
+        4.76,
+        5.0
+      ],
+      "lift": [
+        5.52,
+        5.41,
+        5.61
+      ],
+      "NNR": [
+        20.5,
+        20.0,
+        21.0
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 9,
+      "recall_%": [
+        46.17,
+        45.37,
+        46.96
+      ],
+      "precision_%": [
+        4.54,
+        4.43,
+        4.64
+      ],
+      "lift": [
+        5.13,
+        5.04,
+        5.22
+      ],
+      "NNR": [
+        22.0,
+        21.5,
+        22.6
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 10,
+      "recall_%": [
+        48.08,
+        47.24,
+        48.81
+      ],
+      "precision_%": [
+        4.25,
+        4.15,
+        4.35
+      ],
+      "lift": [
+        4.81,
+        4.72,
+        4.88
+      ],
+      "NNR": [
+        23.5,
+        23.0,
+        24.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 11,
+      "recall_%": [
+        50.13,
+        49.31,
+        50.89
+      ],
+      "precision_%": [
+        4.03,
+        3.94,
+        4.13
+      ],
+      "lift": [
+        4.56,
+        4.48,
+        4.63
+      ],
+      "NNR": [
+        24.8,
+        24.2,
+        25.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 12,
+      "recall_%": [
+        51.87,
+        51.05,
+        52.63
+      ],
+      "precision_%": [
+        3.82,
+        3.74,
+        3.91
+      ],
+      "lift": [
+        4.32,
+        4.25,
+        4.39
+      ],
+      "NNR": [
+        26.2,
+        25.6,
+        26.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 13,
+      "recall_%": [
+        53.38,
+        52.58,
+        54.1
+      ],
+      "precision_%": [
+        3.63,
+        3.56,
+        3.71
+      ],
+      "lift": [
+        4.11,
+        4.04,
+        4.16
+      ],
+      "NNR": [
+        27.5,
+        26.9,
+        28.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 14,
+      "recall_%": [
+        55.0,
+        54.19,
+        55.74
+      ],
+      "precision_%": [
+        3.47,
+        3.4,
+        3.55
+      ],
+      "lift": [
+        3.93,
+        3.87,
+        3.98
+      ],
+      "NNR": [
+        28.8,
+        28.2,
+        29.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 15,
+      "recall_%": [
+        56.39,
+        55.56,
+        57.14
+      ],
+      "precision_%": [
+        3.32,
+        3.26,
+        3.4
+      ],
+      "lift": [
+        3.76,
+        3.7,
+        3.81
+      ],
+      "NNR": [
+        30.1,
+        29.5,
+        30.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 16,
+      "recall_%": [
+        58.11,
+        57.28,
+        58.81
+      ],
+      "precision_%": [
+        3.21,
+        3.14,
+        3.27
+      ],
+      "lift": [
+        3.63,
+        3.58,
+        3.68
+      ],
+      "NNR": [
+        31.1,
+        30.5,
+        31.8
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 17,
+      "recall_%": [
+        59.37,
+        58.55,
+        60.07
+      ],
+      "precision_%": [
+        3.09,
+        3.02,
+        3.15
+      ],
+      "lift": [
+        3.49,
+        3.44,
+        3.53
+      ],
+      "NNR": [
+        32.4,
+        31.7,
+        33.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 18,
+      "recall_%": [
+        60.61,
+        59.81,
+        61.32
+      ],
+      "precision_%": [
+        2.98,
+        2.92,
+        3.04
+      ],
+      "lift": [
+        3.37,
+        3.32,
+        3.41
+      ],
+      "NNR": [
+        33.6,
+        32.9,
+        34.3
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 19,
+      "recall_%": [
+        61.97,
+        61.2,
+        62.74
+      ],
+      "precision_%": [
+        2.88,
+        2.83,
+        2.94
+      ],
+      "lift": [
+        3.26,
+        3.22,
+        3.3
+      ],
+      "NNR": [
+        34.7,
+        34.0,
+        35.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c1",
+      "capacity_%": 20,
+      "recall_%": [
+        63.24,
+        62.48,
+        63.97
+      ],
+      "precision_%": [
+        2.8,
+        2.74,
+        2.85
+      ],
+      "lift": [
+        3.16,
+        3.12,
+        3.2
+      ],
+      "NNR": [
+        35.8,
+        35.1,
+        36.5
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 1,
+      "recall_%": [
+        13.57,
+        13.04,
+        14.18
+      ],
+      "precision_%": [
+        10.86,
+        10.41,
+        11.4
+      ],
+      "lift": [
+        13.57,
+        13.04,
+        14.18
+      ],
+      "NNR": [
+        9.2,
+        8.8,
+        9.6
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 2,
+      "recall_%": [
+        19.55,
+        18.86,
+        20.2
+      ],
+      "precision_%": [
+        7.83,
+        7.52,
+        8.13
+      ],
+      "lift": [
+        9.78,
+        9.43,
+        10.1
+      ],
+      "NNR": [
+        12.8,
+        12.3,
+        13.3
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 3,
+      "recall_%": [
+        24.06,
+        23.32,
+        24.78
+      ],
+      "precision_%": [
+        6.42,
+        6.2,
+        6.64
+      ],
+      "lift": [
+        8.02,
+        7.77,
+        8.26
+      ],
+      "NNR": [
+        15.6,
+        15.1,
+        16.1
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 4,
+      "recall_%": [
+        27.83,
+        27.11,
+        28.54
+      ],
+      "precision_%": [
+        5.57,
+        5.4,
+        5.75
+      ],
+      "lift": [
+        6.96,
+        6.78,
+        7.13
+      ],
+      "NNR": [
+        18.0,
+        17.4,
+        18.5
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 5,
+      "recall_%": [
+        31.22,
+        30.42,
+        31.95
+      ],
+      "precision_%": [
+        5.0,
+        4.84,
+        5.15
+      ],
+      "lift": [
+        6.24,
+        6.08,
+        6.39
+      ],
+      "NNR": [
+        20.0,
+        19.4,
+        20.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 6,
+      "recall_%": [
+        34.43,
+        33.61,
+        35.19
+      ],
+      "precision_%": [
+        4.59,
+        4.46,
+        4.72
+      ],
+      "lift": [
+        5.74,
+        5.6,
+        5.86
+      ],
+      "NNR": [
+        21.8,
+        21.2,
+        22.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 7,
+      "recall_%": [
+        36.93,
+        36.04,
+        37.7
+      ],
+      "precision_%": [
+        4.22,
+        4.1,
+        4.34
+      ],
+      "lift": [
+        5.28,
+        5.15,
+        5.39
+      ],
+      "NNR": [
+        23.7,
+        23.0,
+        24.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 8,
+      "recall_%": [
+        39.27,
+        38.41,
+        40.07
+      ],
+      "precision_%": [
+        3.93,
+        3.82,
+        4.04
+      ],
+      "lift": [
+        4.91,
+        4.8,
+        5.01
+      ],
+      "NNR": [
+        25.5,
+        24.8,
+        26.2
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 9,
+      "recall_%": [
+        41.52,
+        40.64,
+        42.32
+      ],
+      "precision_%": [
+        3.69,
+        3.6,
+        3.79
+      ],
+      "lift": [
+        4.61,
+        4.52,
+        4.7
+      ],
+      "NNR": [
+        27.1,
+        26.4,
+        27.8
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 10,
+      "recall_%": [
+        43.52,
+        42.63,
+        44.29
+      ],
+      "precision_%": [
+        3.48,
+        3.4,
+        3.57
+      ],
+      "lift": [
+        4.35,
+        4.26,
+        4.43
+      ],
+      "NNR": [
+        28.7,
+        28.0,
+        29.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 11,
+      "recall_%": [
+        45.56,
+        44.63,
+        46.36
+      ],
+      "precision_%": [
+        3.32,
+        3.24,
+        3.4
+      ],
+      "lift": [
+        4.14,
+        4.06,
+        4.21
+      ],
+      "NNR": [
+        30.2,
+        29.4,
+        30.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 12,
+      "recall_%": [
+        47.31,
+        46.43,
+        48.14
+      ],
+      "precision_%": [
+        3.16,
+        3.08,
+        3.24
+      ],
+      "lift": [
+        3.94,
+        3.87,
+        4.01
+      ],
+      "NNR": [
+        31.7,
+        30.9,
+        32.4
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 13,
+      "recall_%": [
+        49.11,
+        48.27,
+        49.93
+      ],
+      "precision_%": [
+        3.02,
+        2.96,
+        3.1
+      ],
+      "lift": [
+        3.78,
+        3.71,
+        3.84
+      ],
+      "NNR": [
+        33.1,
+        32.3,
+        33.8
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 14,
+      "recall_%": [
+        50.77,
+        49.93,
+        51.59
+      ],
+      "precision_%": [
+        2.9,
+        2.84,
+        2.97
+      ],
+      "lift": [
+        3.63,
+        3.57,
+        3.69
+      ],
+      "NNR": [
+        34.4,
+        33.7,
+        35.2
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 15,
+      "recall_%": [
+        52.25,
+        51.42,
+        53.05
+      ],
+      "precision_%": [
+        2.79,
+        2.73,
+        2.85
+      ],
+      "lift": [
+        3.48,
+        3.43,
+        3.54
+      ],
+      "NNR": [
+        35.9,
+        35.1,
+        36.7
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 16,
+      "recall_%": [
+        53.86,
+        53.03,
+        54.67
+      ],
+      "precision_%": [
+        2.69,
+        2.64,
+        2.76
+      ],
+      "lift": [
+        3.37,
+        3.31,
+        3.42
+      ],
+      "NNR": [
+        37.1,
+        36.3,
+        37.9
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 17,
+      "recall_%": [
+        55.32,
+        54.45,
+        56.1
+      ],
+      "precision_%": [
+        2.61,
+        2.55,
+        2.67
+      ],
+      "lift": [
+        3.25,
+        3.2,
+        3.3
+      ],
+      "NNR": [
+        38.4,
+        37.5,
+        39.2
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 18,
+      "recall_%": [
+        56.94,
+        56.1,
+        57.73
+      ],
+      "precision_%": [
+        2.53,
+        2.48,
+        2.59
+      ],
+      "lift": [
+        3.16,
+        3.12,
+        3.21
+      ],
+      "NNR": [
+        39.5,
+        38.6,
+        40.3
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 19,
+      "recall_%": [
+        58.4,
+        57.55,
+        59.17
+      ],
+      "precision_%": [
+        2.46,
+        2.41,
+        2.51
+      ],
+      "lift": [
+        3.07,
+        3.03,
+        3.11
+      ],
+      "NNR": [
+        40.6,
+        39.8,
+        41.6
+      ]
+    },
+    {
+      "model": "B3 TF-IDF LR",
+      "outcome": "c3",
+      "capacity_%": 20,
+      "recall_%": [
+        59.77,
+        58.95,
+        60.61
+      ],
+      "precision_%": [
+        2.39,
+        2.34,
+        2.45
+      ],
+      "lift": [
+        2.99,
+        2.95,
+        3.03
+      ],
+      "NNR": [
+        41.8,
+        40.9,
+        42.7
+      ]
+    }
+  ],
+  "review_share_needed": {
+    "B3 TF-IDF LR | reference": {
+      "recall 25 %": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "recall 50 %": [
+        5.4,
+        5.1,
+        5.7
+      ],
+      "recall 75 %": [
+        25.3,
+        24.3,
+        26.2
+      ]
+    },
+    "B3 TF-IDF LR | c1": {
+      "recall 25 %": [
+        2.0,
+        1.9,
+        2.1
+      ],
+      "recall 50 %": [
+        11.0,
+        10.6,
+        11.4
+      ],
+      "recall 75 %": [
+        32.5,
+        31.7,
+        33.4
+      ]
+    },
+    "B3 TF-IDF LR | c3": {
+      "recall 25 %": [
+        3.3,
+        3.1,
+        3.5
+      ],
+      "recall 50 %": [
+        13.6,
+        13.1,
+        14.1
+      ],
+      "recall 75 %": [
+        35.6,
+        34.6,
+        36.5
+      ]
+    }
+  },
+  "ranking_metrics": {
+    "B3 TF-IDF LR | reference": {
+      "AUROC_mean_min_max": [
+        0.836,
+        0.8309,
+        0.8436
+      ],
+      "AUPRC_mean_min_max": [
+        0.3367,
+        0.3226,
+        0.3483
+      ]
+    },
+    "B3 TF-IDF LR | c1": {
+      "AUROC_mean_min_max": [
+        0.7932,
+        0.7883,
+        0.7997
+      ],
+      "AUPRC_mean_min_max": [
+        0.1178,
+        0.1154,
+        0.1207
+      ]
+    },
+    "B3 TF-IDF LR | c3": {
+      "AUROC_mean_min_max": [
+        0.7743,
+        0.7695,
+        0.779
+      ],
+      "AUPRC_mean_min_max": [
+        0.0565,
+        0.0535,
+        0.0588
+      ]
+    }
+  },
+  "note": "reporting only (protocol 6k); AUROC is secondary and never a selection metric"
+}
