@@ -1,7 +1,7 @@
 # MIMIC-IV Radiology Addenda — AI-Assisted Prioritization for Quality Review
 
 Master's thesis (Nova SBE, AI in Healthcare). Research question: can the language and exam context of an
-original MIMIC-IV radiology report prioritize reports for quality review better than random selection
+original MIMIC-IV radiology report prioritize reports for quality review better than random selection and a queue by examination type
 under a fixed review budget, using linked addenda as the outcome?
 
 > **Data rule:** MIMIC data never leaves your laptop. GitHub holds code and aggregate results only.
@@ -96,21 +96,63 @@ The data used by the models are frozen as the git tag `data-v1.0` (decision log)
 
 ---
 
+## Thesis pipeline, in order
+
+Script and file names are cited in the protocol and the decision log, so files are never renamed or moved.
+
+**Data (thesis chapter 4):** 01 build → 02 audit and split → 03 clean text (R1, R2) → 04 cleaning QA → 06 privacy and fairness groups → 07 C1 evidence counts → 08 text features → 09 time features → 10 c3 outcome. There is no script 05.
+
+**Models in cross-validation on the training set (chapters 5 and 6):** 11 baselines (B0–B3, BM, sensitivity analyses) → 12 GBM and GBM+text → 14 encoder fine-tuning (clinical encoder, RadBERT and ModernBERT via `--base-model`) → 15 combine the five folds of the clinical encoder (`results/models/encoder_finetuned_cv.json`) → `tools/fusion_stacking.py` (stacked combination).
+
+**Final fits, validation and test:** 16 encoder final → 17 B3 final → 18 GBM+text final → 19 stacking final → 20 validation rounds → 21 validation and test analyses → 22 single test run. Further result tools: `tools/s5_temporal.py` (temporal validation S5), `tools/capacity_curves.py`, `tools/wp0_addendum_types.py` (addendum types), `tools/encoder_diagnostics.py`.
+
+**Preliminary work, kept for the record:** `13_encoder_embeddings.py` (frozen encoder, Appendix A.10) and `14_encoder_finetune_speed_test.py`.
+
+**Completed checks, kept for the record:** the remaining files in `tools/` (manual audits `audit_*`, section-extraction checks `c3_*`, `verify_*`, `leak_check_c1.py`, `laterality_check.py`, `wp8_*`, `gbm_text_posweight.py`, `encoder_windows.py`, `windows_pilot_analysis.py`, `encoder_memory_check.py`, `x2_ablation.py`, `run_overnight.ps1`). Each is described in the decision log.
+
+---
+
+## Notebooks
+
+Notebooks were used for exploration; every thesis number comes from a script or notebook that writes a file in `results/`.
+
+- **Exploratory analysis:** `03_eda_Combination.ipynb` is the reviewed version; `03_eda_.ipynb` and `03_eda_B.ipynb` are earlier versions (`03_eda_B` is still cited for the period bins). `03b_eda_thesis_values.ipynb` writes the values quoted in chapter 4 (`results/thesis/eda_thesis_values.json`).
+- **Baselines and GBM:** `05_baselines_B0_B3.ipynb`, `06_gbm_structured.ipynb`, `07_gbm_text.ipynb`, `08_results_baselines.ipynb`; the two `05b_…` notebooks compare the B3 negative sample (10 % against 15 % and 20 %; decision log, "Share of negatives for B3").
+- `notebooks/07_encoder_frozen_eval.ipynb` stays outside `exploration/` because the decision log cites this path.
+
+---
+
+## LLM demo (prototype, thesis Appendix A.13)
+
+Setup and use: see `llm/README.md`.
+
+- Runs only against a local Ollama server on 127.0.0.1. Set `OLLAMA_NO_CLOUD=1` before starting Ollama; the client refuses other hosts and cloud models. Never use an online LLM service with MIMIC text.
+- Model: `gemma4:12b`, chosen over `qwen3.5:9b` (decision log, WP7). Neither model is trained or fine-tuned on MIMIC.
+- `scripts/24_llm_training_sets.py` draws three sets of 40 reports from the **training split** to develop and choose the prompts. No model is trained on them; "training" refers to the split.
+- MIMIC demo cases and all LLM outputs stay under `<processed>/demo/`, outside the repository. Never commit, zip or share them. The 100 MIMIC demo cases are test reports used for display only, never as a thesis result.
+- The public demo uses Indiana University reports (Open-i, CC BY-NC-ND 4.0) with an **illustrative** ranking that is not a model result. It is shown only in the thesis presentation.
+
+---
+
 ## Repository layout
 
 ```
 mimic-addenda-qa/
 ├── config.example.yaml      # template; your config.yaml is gitignored
-├── src/addenda/             # reusable code: config, text cleaning (text.py), outcome rules (outcomes.py), features F6/F7 (features.py), exam periods (periods.py), sections (sections.py), text features F2-F5 (text_features.py), relative length F1 (relative_length.py), small-cell helpers (small_cells.py), fairness groups of decision M4 (fairness_groups.py); audit stage 1 (audit_frame.py, audit_analysis.py, audit_readers.py, audit_pilot.py) and stage 2 (audit_markers.py)
-├── scripts/                 # pipeline: 01_build_dataset.py, 02_audit_and_split.py, 03_clean_text.py, 04_clean_qa.py, 06_privacy_fairness_checks.py, 07_c1_evidence_counts.py, 08_text_features.py, 09_time_features.py, 10_c3_outcome.py
-├── notebooks/exploration/   # outputs stripped on commit, kept locally
-├── results/
-│   ├── metrics/             # JSON metrics per experiment
-│   ├── tables/              # aggregate CSV tables only
-│   └── figures/             # PNG/SVG figures
-├── tests/                   # tests on synthetic data only
-├── tools/                   # setup_dev.py, guard.py; local checks (check_local_data.py, verify_bcr3.py, verify_f6_f7.py, c7_rule_counts.py); manual validation of the section extraction (c3_validation_sample.py, c3_validation_notes.py, c3_findings_cut_count.py, c3_weak_struct_check.py); audit stage 1 (audit_frame_counts.py, audit_draw_sample.py, audit_weight_check.py, audit_pilot.py, audit_split_readers.py, audit_stage1_analysis.py) and stage 2 (audit_stage2.py, audit_stage2_pilot.py); model comparison across machines (bootstrap_components.py)
 ├── config/                  # modality_map.json (reviewed exam-name mapping)
+├── src/addenda/             # reusable code: data build, text cleaning, outcomes, features, audits, addendum types, fairness groups; models/ (model code and settings); demo/ (LLM prompts)
+├── scripts/                 # 01–22 thesis pipeline, 23–28 LLM demo (see "Thesis pipeline, in order")
+├── tools/                   # setup_dev.py, guard.py, check_local_data.py; result tools and completed checks (see "Thesis pipeline, in order")
+├── notebooks/               # exploration/ (outputs stripped on commit, kept locally) and 07_encoder_frozen_eval.ipynb
+├── llm/                     # LLM demo app: app/, core/, pipeline/, tests/, docs/, examples/ (synthetic cases only); see llm/README.md
+├── results/                 # aggregates only, never text or row-level data
+│   ├── *.json               # data build, cleaning, features, audits and checks (thesis chapter 4)
+│   ├── models/              # cross-validation results on the training set
+│   ├── validation/          # validation rounds 1 and 2
+│   ├── test/                # single test run and temporal validation S5
+│   ├── logs/                # run logs
+│   └── metrics/, tables/, figures/, thesis/   # thesis/: values quoted in chapter 4 (from 03b_eda_thesis_values.ipynb)
+├── tests/                   # tests on synthetic data only
 └── docs/                    # start with docs/document_map.md: which document says what and which one wins
 ```
 
